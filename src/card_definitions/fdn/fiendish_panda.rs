@@ -16,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::GraveCreaturePower {
+            targets: one(TargetRule::GraveCreaturePower {
                 excluded_subtype: "Bear",
                 maximum: None,
-            })),
+            }),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],

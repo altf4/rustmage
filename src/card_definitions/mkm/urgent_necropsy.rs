@@ -1,4 +1,4 @@
-const fn optional(kinds: u8) -> TargetSpec {
+const fn optional(kinds: u16) -> TargetSpec {
     TargetSpec {
         rule: object(kinds),
         min: 0,

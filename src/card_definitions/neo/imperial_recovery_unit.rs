@@ -23,27 +23,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 2,
-            },
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
+                base: &TargetRule::Object(ObjectTarget {
                     max_mana: 2,
-                },
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                }),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             },
         ])),

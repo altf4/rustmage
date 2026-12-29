@@ -1,14 +1,5 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const PERMANENT: TargetSpec = TargetSpec::one(object(0));
 const NO_OVERRIDES: crate::engine::CopyOverrides = crate::engine::CopyOverrides {
     name: None,
     legendary: None,

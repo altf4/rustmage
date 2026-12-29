@@ -3,21 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Abrade deals 3 damage to target creature.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Destroy target artifact.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(object(16)),
             program: &[Instruction::Destroy],
         },
     ]),

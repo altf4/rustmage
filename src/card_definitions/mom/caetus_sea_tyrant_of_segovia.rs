@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 4,
-        }),
+        targets: TargetPlan::up_to(4, TargetRule::CREATURE),
         program: &[Instruction::Untap],
     }],
     ..CardRules::EMPTY

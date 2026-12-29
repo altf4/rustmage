@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            min_mana: 0,
             max_mana: 3,
-            tapped: false,
-        }),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     activated: &[ActivatedAbility {

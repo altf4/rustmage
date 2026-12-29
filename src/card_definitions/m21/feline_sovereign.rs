@@ -26,11 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(&["Cat"]),
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::permanent(16 | 32, TargetRelation::DamagedPlayer),
+        ),
         program: &[Instruction::Destroy],
     }],
     ..CardRules::EMPTY

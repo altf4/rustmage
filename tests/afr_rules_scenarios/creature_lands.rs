@@ -41,7 +41,10 @@ const TRIGGER_LAND: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacksDefendingPlayer),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::DefendingGraveyardCard)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                0,
+                TargetRelation::DefendingPlayer,
+            ))),
             program: &[Instruction::ExileGraveTargets],
         },
         TriggeredAbility {

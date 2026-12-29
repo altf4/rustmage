@@ -1,18 +1,7 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const FIGHTER: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const OPPONENT_CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const FIGHTER: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const OPPONENT_CREATURE: TargetSpec = TargetSpec::one(TargetRule::OPPOSING_CREATURE);
 
 const COUNTERS: Instruction = Instruction::PutCountersOnTargetGroup {
     group: 0,

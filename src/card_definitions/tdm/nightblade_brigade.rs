@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::surveil(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::Mobilize {
                 token: Card(5255),
                 amount: AmountValue::Fixed(1),

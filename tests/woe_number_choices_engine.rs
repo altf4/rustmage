@@ -42,7 +42,7 @@ const OBSERVER: CardRules = CardRules {
 
 const COPY_TRIGGER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY
@@ -76,7 +76,7 @@ const OWN_TURN: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::Tap],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

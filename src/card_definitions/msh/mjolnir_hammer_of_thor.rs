@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[Instruction::damage(4)],
     }],
     activated: &[
@@ -42,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
                     base: &TargetRule::Filtered {
-                        base: &TargetRule::creature_you_control(),
+                        base: &TargetRule::YOUR_CREATURE,
                         predicate: &TargetPredicate::Legendary,
                     },
                     predicate: &TargetPredicate::WithoutSubtype("Villain"),

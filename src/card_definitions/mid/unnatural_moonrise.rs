@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::BecomeDayNight(DayNight::Night),
             Instruction::grow(Subject::Targets, 1, 0),

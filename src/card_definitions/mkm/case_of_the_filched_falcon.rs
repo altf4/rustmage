@@ -44,16 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &object(16),
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[

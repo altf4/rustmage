@@ -13,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::Mill(
                 PlayerSet::Targeted,
                 MillAmount::Amount(AmountValue::Stat(StatValue::Count(CountFilter {

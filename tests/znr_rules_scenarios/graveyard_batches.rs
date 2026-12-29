@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn grave_class(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &GRAVE_CREATURE,
@@ -65,16 +56,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
 };
 const GRAVE_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::graveyard(1, TargetRelation::Any)),
         &[Instruction::Exile],
     ),
     ..CardRules::EMPTY
@@ -388,7 +370,7 @@ fn x_is_an_individual_ceiling_and_only_surviving_original_graveyard_targets_retu
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourSpell),
+        one(TargetRule::YOUR_SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

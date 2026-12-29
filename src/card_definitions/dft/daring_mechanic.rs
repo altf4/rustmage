@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+        targets: one(TargetRule::Union(&[
             TargetRule::Filtered {
                 base: &PERMANENT,
                 predicate: &TargetPredicate::Subtype("Mount"),
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &PERMANENT,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             },
-        ]))),
+        ])),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
@@ -32,13 +32,4 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = object(0);

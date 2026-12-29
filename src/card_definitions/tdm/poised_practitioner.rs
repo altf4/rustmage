@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             ordinal: Some(2),
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::scry(1),

@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const LINKED_CAST: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
@@ -371,7 +362,7 @@ const COPIER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::CopyTargetForSourceIncarnation],
         sorcery: false,
         once_per_turn: false,

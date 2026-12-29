@@ -1,6 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {
             colored: [0, 1, 0, 0, 0, 0],

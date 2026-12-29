@@ -1,15 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(object(1 | PLANESWALKER_KIND)),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(7)),
             Instruction::IfAmountAtLeast {
@@ -26,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::opposing_permanent(16 | 32),
             amount: AmountValue::ReflexiveTargetLimit,
             maximum: None,
         }),

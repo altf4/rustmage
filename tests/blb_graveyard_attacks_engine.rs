@@ -195,16 +195,7 @@ fn paid_return_chooses_the_defender_without_declaring_another_attacker() {
 
 #[test]
 fn reanimation_attack_uses_signed_live_and_departed_toughness_and_sacrifices_exact_entrant() {
-    const GRAVEYARD_CREATURE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVEYARD_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
     const GRAVEYARD_ELEMENTAL: TargetRule = TargetRule::Filtered {
         base: &GRAVEYARD_CREATURE,
         predicate: &TargetPredicate::Subtype("Elemental"),

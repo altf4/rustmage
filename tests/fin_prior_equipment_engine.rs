@@ -16,7 +16,7 @@ const SOURCE: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
@@ -32,16 +32,10 @@ const SOURCE: CardRules = CardRules {
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -51,16 +45,7 @@ const BLINK: CardRules = CardRules {
 };
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY

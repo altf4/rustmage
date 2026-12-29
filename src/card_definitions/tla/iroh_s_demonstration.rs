@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Deal 4 damage to target creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(4)],
         },
     ]),

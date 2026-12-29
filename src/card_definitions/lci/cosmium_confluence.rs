@@ -26,16 +26,7 @@ const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationS
     keywords: Keywords::HASTE,
     duration: AnimationDuration::Permanent,
 });
-const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 32,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const ENCHANTMENT: TargetSpec = TargetSpec::one(object(32));
 const DESTROY: Instruction = Instruction::Destroy;
 const NEXT_TARGET: Instruction = Instruction::SelectGroup(1);
 const LAST_TARGET: Instruction = Instruction::SelectGroup(2);

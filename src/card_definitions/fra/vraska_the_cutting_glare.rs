@@ -21,16 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: SIX_LANDS,
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::opposing_permanent(0)),
         program: &[Instruction::DestroyAndCreateForController {
             token: Card(5302),
             amount: 1,

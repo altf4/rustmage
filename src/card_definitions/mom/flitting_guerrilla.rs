@@ -1,23 +1,4 @@
-const IN_YOUR_GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const GRAVEYARD_PERMANENT: TargetRule = TargetRule::Union(&[
-    TargetRule::Filtered {
-        base: &IN_YOUR_GRAVEYARD,
-        predicate: &TargetPredicate::Kinds(1),
-    },
-    TargetRule::Filtered {
-        base: &IN_YOUR_GRAVEYARD,
-        predicate: &TargetPredicate::Kinds(256),
-    },
-]);
+const CREATURE_OR_BATTLE: TargetRule = TargetRule::in_your_graveyard(1 | BATTLE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -34,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(GRAVEYARD_PERMANENT)),
+            targets: one(CREATURE_OR_BATTLE),
             program: &[Instruction::TopLibrary],
         },
     ],

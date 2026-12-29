@@ -15,7 +15,7 @@ const CONTROLLED_EQUIPMENT: CountFilter = CountFilter {
 };
 const BOLT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DamageWithController {
             damage: 5,
             controller_damage: AmountValue::Stat(StatValue::Count(CONTROLLED_EQUIPMENT)),
@@ -25,7 +25,7 @@ const BOLT: CardRules = CardRules {
 };
 const KNIGHT_BOLT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DamageWithController {
             damage: 5,
             controller_damage: AmountValue::Stat(StatValue::Count(CountFilter {
@@ -38,7 +38,7 @@ const KNIGHT_BOLT: CardRules = CardRules {
 };
 const BORROW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

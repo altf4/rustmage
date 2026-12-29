@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,

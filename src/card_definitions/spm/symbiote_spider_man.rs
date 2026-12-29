@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantTargetPermanentTrigger(1),

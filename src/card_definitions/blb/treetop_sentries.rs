@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Forage { skip: 1 }, Instruction::draw(1)],
     }],
     activated: &[],

@@ -2,16 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 1 | 16,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
             max_mana: 3,
-        }),
+            ..ObjectTarget::OPPONENTS
+        })),
         program: &[Instruction::ExileUntilSourceLeaves],
     }],
     extras: &CardExtras {

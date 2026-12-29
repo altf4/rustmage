@@ -1,9 +1,6 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::draw(1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     triggers: &[],
     activated: &[],
     enters: Counters {

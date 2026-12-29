@@ -63,11 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     mode_counts: Some(&[0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 1, 2, 3, 2]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY

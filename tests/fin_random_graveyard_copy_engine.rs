@@ -88,16 +88,10 @@ const EXILE_CARD_CHECK_KIND: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         program: &[
             Instruction::IfTargetCardKinds {
                 group: 0,

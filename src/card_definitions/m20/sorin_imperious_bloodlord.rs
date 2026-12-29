@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            one(TargetRule::creature_you_control()),
+            one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

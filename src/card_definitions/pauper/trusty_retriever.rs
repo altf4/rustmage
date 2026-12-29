@@ -15,16 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Return target artifact or enchantment card from your graveyard to your hand.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 48,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                targets: one(TargetRule::in_your_graveyard(16 | 32)),
                 program: &[Instruction::ReturnToHand],
             },
         ])],

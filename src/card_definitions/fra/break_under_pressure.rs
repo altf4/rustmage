@@ -1,9 +1,7 @@
 // Direct Oracle and pinned XMage behavior; gated pending rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeGreatestManaValue,

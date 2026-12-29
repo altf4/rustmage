@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::RequireArtifactOrColorBlockersThisTurn {
             subject: Subject::Targets,
             color: ChoiceColor::Red,

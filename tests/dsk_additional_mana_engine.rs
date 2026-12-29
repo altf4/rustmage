@@ -28,7 +28,7 @@ const ADDITIONAL: CardExtras = CardExtras {
     ..CardExtras::EMPTY
 };
 const SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(5)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(5)]),
     extras: &ADDITIONAL,
     ..CardRules::EMPTY
 };
@@ -106,7 +106,7 @@ const REDUCER: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -457,7 +457,7 @@ fn equal_locked_totals_keep_the_route_on_copies_and_across_rollback() {
 
 const COUNT_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::PaidAdditionalCostCount,

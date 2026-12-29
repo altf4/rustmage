@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         // Twisted Caverns
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::PreventTargetAttackUntilNextTurn],
         },
         // Lost Level

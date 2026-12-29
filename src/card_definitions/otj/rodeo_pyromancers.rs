@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             ordinal: Some(1),
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Fixed([
             0, 0, 0, 2, 0, 0,
         ]))],

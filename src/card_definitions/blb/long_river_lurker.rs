@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

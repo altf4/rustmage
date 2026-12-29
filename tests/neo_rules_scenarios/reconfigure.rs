@@ -12,16 +12,10 @@ const EQUIPMENT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const TARGET_ARTIFACT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const TARGET_ARTIFACT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    16,
+    TargetRelation::Any,
+)));
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET_ARTIFACT,
@@ -45,26 +39,8 @@ const BLANK: CardRules = CardRules {
 const OTHER_ATTACH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::permanent(16, TargetRelation::Any)),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::AttachEquipmentByGroups {
             equipment: 0,

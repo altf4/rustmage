@@ -6,16 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const POWER_COHORT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: 1,
         }),
@@ -49,7 +40,7 @@ const GRANT_PERMANENTS: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
         }),
         program: &[Instruction::Destroy],
@@ -62,16 +53,7 @@ const GRANT_PERMANENTS: CardRules = CardRules {
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(16, TargetRelation::Any)),
         &[Instruction::AnimateTargets(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Additional(&["Golem"]),

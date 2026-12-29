@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Draw four cards.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(4)],
         },
         SpellMode {
             text: "Splatter Technique deals 4 damage to each creature and planeswalker.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE_OR_PLANESWALKER]),
                 AmountValue::Fixed(4),

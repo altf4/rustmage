@@ -79,9 +79,7 @@ const DISCOUNTED_ACTIVATION: CardRules = CardRules {
 
 const REVEAL_SUBSET: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealTargetHandSubsetDiscard(
             AmountValue::Stat(StatValue::PartySize),
         )],

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     own_turn: false,
                 },
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
@@ -18,16 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(3),
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::in_your_graveyard(1)),
             program: &[Instruction::ReturnTargetAndGainToughness],
         },
     ],

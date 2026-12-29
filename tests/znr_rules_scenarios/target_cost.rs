@@ -16,8 +16,8 @@ const TAX: CardRules = CardRules {
 const REPEATED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::gain_life(1)],
     ),
@@ -33,7 +33,7 @@ const ACT: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         once_per_turn: false,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
@@ -134,7 +134,7 @@ fn projected_mana_pays_two_distinct_sources_and_an_activated_ability_pays_neithe
 
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::ControllerGraveyardCardsAtLeast(8),
     },
     discount: ManaCost {
@@ -145,7 +145,7 @@ const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
 const DOMINATION: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             value: None,
         }),
@@ -165,16 +165,7 @@ const DOMINATION: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 const RETURN_ONE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {

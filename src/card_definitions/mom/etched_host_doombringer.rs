@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Drain an opponent",
-                targets: one(TargetRule::Player {
-                    opponent_only: true,
-                }),
+                targets: one(TargetRule::OPPONENT),
                 program: &[
                     Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                     Instruction::gain_life(2),
@@ -16,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Change a battle’s defense",
-                targets: one(TargetRule::Filtered {
-                    base: &TargetRule::Any,
-                    predicate: &TargetPredicate::Kinds(256),
-                }),
+                targets: one(object(BATTLE_KIND)),
                 program: &[
                     Instruction::IfLiveTarget {
                         predicate: LiveTargetPredicate::BattleProtectedByOpponent,

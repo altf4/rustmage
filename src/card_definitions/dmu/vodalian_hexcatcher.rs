@@ -25,10 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+        targets: one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
             excluded: 1,
-        })),
+        }),
         program: &[Instruction::CounterUnlessPay {
             cost: ManaCost {
                 colored: [0; 6],

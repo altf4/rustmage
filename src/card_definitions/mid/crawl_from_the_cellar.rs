@@ -1,33 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            TargetSpec::one(TargetRule::in_your_graveyard(1)),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Zombie"),
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[
             Instruction::SelectGroup(0),

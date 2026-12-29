@@ -7,16 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::CreatureDied,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "You gain 2 life.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::gain_life(2)],
             },
             SpellMode {
                 text: "You draw a card and you lose 1 life.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::draw(1), Instruction::lose_life(1)],
             },
         ])],

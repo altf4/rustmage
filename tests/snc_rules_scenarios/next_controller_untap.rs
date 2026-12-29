@@ -4,7 +4,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,

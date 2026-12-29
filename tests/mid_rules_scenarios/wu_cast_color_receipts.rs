@@ -40,7 +40,7 @@ const WATCH: CardRules = CardRules {
 };
 const PAINT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::SetColors {
             subject: Subject::Targets,
             colors: ColorValue::Fixed(2 | 8 | 16),

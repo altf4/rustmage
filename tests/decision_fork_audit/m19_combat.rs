@@ -9,16 +9,7 @@ fn private_entry_queues_public_reflexive(audit: &mut Audit) {
     const ENTRY: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
             program: &[Instruction::EventObjectPowerDamage],
         }],
         ..spell(&[Instruction::SelectLibraryThenReflexiveEntry {

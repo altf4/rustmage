@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 2)],
     }],
     activated: &[
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 1, 0, 0,
             ]))],
@@ -60,7 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 0, 1, 0,
             ]))],

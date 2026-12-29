@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nontoken: false,
             subtype: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1))],
     }],
     ..CardRules::EMPTY

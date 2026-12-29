@@ -1,21 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Spell),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 4,
-            },
+            TargetSpec::one(TargetRule::SPELL),
+            TargetSpec::up_to(4, TargetRule::in_your_graveyard(0)),
         ]),
         &[
             Instruction::CounterExile,

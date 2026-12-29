@@ -5,16 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(16, TargetRelation::Any)),
         &[Instruction::AnimateTargetsWithBaseExceptSubtype {
             spec: AnimationSpec {
                 artifact: true,

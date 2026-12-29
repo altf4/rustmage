@@ -17,7 +17,7 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: AURA_GROUPS,
 

@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::Discard(
             PlayerSet::Targeted,
             AmountValue::Fixed(2),
@@ -30,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::grow(Subject::Targets, -4, -4)],
     }],
     ..CardRules::EMPTY

@@ -19,7 +19,7 @@ const SET: AttachedCharacteristics = AttachedCharacteristics {
 };
 const fn aura(groups: &'static [StaticAbilityGroup]) -> CardRules {
     CardRules {
-        effect: Effect::Aura(one(TargetRule::Creature)),
+        effect: Effect::Aura(one(TargetRule::CREATURE)),
         aura: Some(AuraSpec::YOUR_CREATURE),
         static_groups: groups,
         ..CardRules::EMPTY
@@ -134,7 +134,7 @@ const RESTRICT: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::GrantKeywords {
                 subject: Subject::Source,

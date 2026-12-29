@@ -79,7 +79,7 @@ const MODAL: CardRules = CardRules {
         SpellMode {
             text: "Divide three damage",
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 1,
                 max: 2,
             }),
@@ -99,7 +99,7 @@ const MODAL: CardRules = CardRules {
 const SCALED_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: usize::MAX,
         }),
@@ -318,7 +318,7 @@ fn printed_storm_freezes_all_players_prior_actual_casts_including_countered_and_
 fn zero_count_storm_and_countered_storm_ability_make_no_extra_permanents() {
     const ABILITY_COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -585,7 +585,7 @@ const SUSPENDER: CardRules = CardRules {
 };
 const ABILITY_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -715,7 +715,7 @@ fn printed_suspend_checks_cast_timing_and_restrictions_but_defers_targets() {
     let p = Player::P0;
     const TARGETED: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::ReturnToHand],
         ),
         ..PRINTED_SUSPEND
@@ -1186,7 +1186,7 @@ fn suspend_free_x_is_zero_and_a_zero_toughness_creature_still_dies_after_cast() 
 fn suspend_haste_obeys_layer_six_removal_later_grants_and_exact_battlefield_departure() {
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY

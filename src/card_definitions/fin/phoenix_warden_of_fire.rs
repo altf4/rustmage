@@ -15,23 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::in_your_graveyard(1),
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[
                 Instruction::ReturnTargets(ReturnSpec::OWNER),
                 Instruction::ExileBattlefieldSourceReturn {

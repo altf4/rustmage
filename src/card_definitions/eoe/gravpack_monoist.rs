@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tapped_tokens(Card(5309), 1)],
     }],
     activated: &[],

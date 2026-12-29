@@ -61,9 +61,7 @@ const RANDOM: CardRules = CardRules {
 };
 const TARGET_PLACES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::CounterDistribution {
                 kind: CounterKind::Deathtouch,
@@ -118,7 +116,7 @@ const REMEMBER: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::SourceHasCounters,
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::May { skip: 1 },
                 Instruction::MoveAllCountersFromSource,
@@ -136,16 +134,7 @@ const BOUNTY: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::Bounty,

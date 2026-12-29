@@ -1,7 +1,5 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+const PLAYER: TargetRule = TargetRule::PLAYER;
 const RABBIT: Instruction = Instruction::ChangeTargetCreatureForm(AnimationSpec {
     artifact: false,
     creature_types: AnimationCreatureTypes::Named(&["Rabbit"]),
@@ -20,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Turn target creature into a white 0/1 Rabbit",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[RABBIT, WHITE],
         },
         SpellMode {
@@ -31,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Turn target creature into a white 0/1 Rabbit and draw two cards",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(PLAYER),
             ]),
             program: &[RABBIT, WHITE, Instruction::SelectGroup(1), DRAW],

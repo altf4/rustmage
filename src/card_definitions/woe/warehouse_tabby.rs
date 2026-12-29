@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             exclude_source_kinds: 0,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5323), 1)],
     }],
     activated: &[ActivatedAbility {
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::DEATHTOUCH,

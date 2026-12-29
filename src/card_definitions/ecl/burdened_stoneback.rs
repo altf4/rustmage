@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((None, 1)),
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::INDESTRUCTIBLE,

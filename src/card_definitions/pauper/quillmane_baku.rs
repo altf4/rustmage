@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
             maximum: None,
         }),

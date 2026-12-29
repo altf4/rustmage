@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
             include_source: true,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::EnteredBattlefieldThisTurn,
-        })),
+        }),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

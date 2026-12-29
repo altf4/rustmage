@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FIRST_STRIKE,
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Tap],
             once_per_turn: false,
             sorcery: false,

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 },
                 predicate: &TargetPredicate::PowerLessThanSourcePower,
@@ -18,9 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDamaged,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
         },
     ],

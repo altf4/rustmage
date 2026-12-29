@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
@@ -57,16 +53,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-1),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            targets: one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
                 tapped: true,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::Stat(StatValue::CardsDrawnThisTurn),
                 factor: 2,

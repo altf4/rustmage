@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantTargetSelfAbilityUntilEndOfTurn(
                     crate::engine::SelfGrantedAbilityKind::ExileOnLeavingBattlefield,

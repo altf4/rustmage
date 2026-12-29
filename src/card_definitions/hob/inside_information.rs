@@ -1,12 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: true,
-            },
-            min: 1,
-            max: 1,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::ExileTargetLibraryPlayLife {
             amount: AmountValue::ChosenX,
         }],

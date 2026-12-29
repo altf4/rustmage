@@ -16,16 +16,7 @@ const VIGILANCE: KeywordGrant = KeywordGrant {
     own_turn: false,
     keywords: Keywords::VIGILANCE,
 };
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = TargetRule::your_permanent(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -42,10 +33,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            min: 0,
-            max: 1,
-            rule: TargetRule::Union(&[
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Union(&[
                 TargetRule::Filtered {
                     base: &PERMANENT,
                     predicate: &TargetPredicate::Subtype("Mount"),
@@ -55,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Subtype("Vehicle"),
                 },
             ]),
-        }),
+        ),
         program: &[
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,

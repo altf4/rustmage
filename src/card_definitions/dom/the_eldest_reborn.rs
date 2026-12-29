@@ -23,16 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                relation: -1,
-                kinds: 1 | PLANESWALKER_KIND as u8,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::graveyard(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            )),
             program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
         },
     ],

@@ -56,7 +56,7 @@ const BODY: CardRules = CardRules {
 };
 const CHANGE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Camel"],

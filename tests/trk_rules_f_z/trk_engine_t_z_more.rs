@@ -24,16 +24,7 @@ const SOURCE_COPY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 const OWNERS_SHUFFLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {

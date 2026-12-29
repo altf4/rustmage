@@ -16,23 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 kind: CounterKind::Impostor,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::OtherThanEventObject {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::OtherThanEventObject {
+                    base: &TargetRule::in_your_graveyard(1),
                     excluded: None,
                 },
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[
                 Instruction::ExileEventGraveyardCard,
                 Instruction::ReturnTargets(ReturnSpec::OWNER),

@@ -11,16 +11,7 @@ fn aer_granted_activation_replays_a_receivers_target_before_the_donor_leaves() {
         },
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
             program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
         }],
         activated: &[ActivatedAbility {

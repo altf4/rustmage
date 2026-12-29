@@ -20,7 +20,7 @@ const PROVIDER: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

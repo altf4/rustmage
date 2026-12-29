@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Surgical Separation — Destroy target creature. Its controller creates two Officers.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::DestroyAndCreateForController {
                 token: Card::from_catalogue_id(6008),
                 amount: 2,

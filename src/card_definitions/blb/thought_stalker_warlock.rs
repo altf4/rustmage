@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::If {
                 guard: StepGuard::OpponentLostLife,

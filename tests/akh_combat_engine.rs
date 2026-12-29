@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const REFLECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockedOrWasBlockedByZombieThisTurn,
         })),
         &[Instruction::Exile],

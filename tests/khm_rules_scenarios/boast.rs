@@ -90,18 +90,18 @@ const GIVE: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
+        one(TargetRule::ABILITY),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -445,7 +445,7 @@ fn entering_attacking_or_returning_after_a_blink_does_not_supply_a_boast_declara
     };
     const BLINK: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,

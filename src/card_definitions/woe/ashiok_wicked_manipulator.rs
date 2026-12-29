@@ -57,9 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: loyalty(-7),
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter {

@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Coordinated Maneuver deals damage equal to the number of creatures you control to target creature or planeswalker.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 4294967295,
-            })),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
                 CountFilter {
                     zone: CountZone::Battlefield,
@@ -28,16 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy target enchantment.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(object(32)),
             program: &[Instruction::Destroy],
         },
     ]),

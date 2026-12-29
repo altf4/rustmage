@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::AuraOrEquipmentAttachedToControlledCreature,
             }),
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         program: &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,

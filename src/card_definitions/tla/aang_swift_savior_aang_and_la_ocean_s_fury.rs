@@ -4,23 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::FLASH),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Union(&[
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: -1,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                TargetRule::Spell,
-            ]),
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Union(&[TargetRule::OTHER_CREATURE, TargetRule::SPELL]),
+        ),
         program: &[Instruction::AirbendTargets],
     }],
     activated: &[ActivatedAbility {

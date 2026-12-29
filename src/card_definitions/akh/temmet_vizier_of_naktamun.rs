@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::Token,
         }),
         program: &[

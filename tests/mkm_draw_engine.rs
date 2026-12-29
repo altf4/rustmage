@@ -42,7 +42,7 @@ const DRAW_THREE: CardRules = CardRules {
 };
 const DRAW_AND_BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[Instruction::draw(3), Instruction::ReturnToHand],
     ),
     ..CardRules::EMPTY
@@ -89,7 +89,7 @@ const MEMORY: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,

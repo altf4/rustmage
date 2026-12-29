@@ -76,7 +76,7 @@ const INDESTRUCTIBLE_TWO: CardRules = CardRules {
 const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const GROUP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
                 relation: 0,

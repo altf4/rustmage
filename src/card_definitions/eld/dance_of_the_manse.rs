@@ -1,33 +1,19 @@
-const fn own_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::ManaValueAtMost {
+        TargetPlan::up_to(
+            usize::MAX,
+            TargetRule::ManaValueAtMost {
                 base: &TargetRule::Union(&[
-                    own_graveyard(16),
+                    TargetRule::in_your_graveyard(16),
                     TargetRule::Filtered {
-                        base: &own_graveyard(32),
+                        base: &TargetRule::in_your_graveyard(32),
                         predicate: &TargetPredicate::WithoutSubtype("Aura"),
                     },
                 ]),
                 amount: AmountValue::ChosenX,
                 maximum: None,
             },
-            min: 0,
-            max: usize::MAX,
-        }),
+        ),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
             Instruction::IfAmountAtLeast {

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Ward,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0; 6],
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::ExileTopPlay {
                 player: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {

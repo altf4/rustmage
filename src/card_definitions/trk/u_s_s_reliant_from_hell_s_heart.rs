@@ -8,16 +8,11 @@ const BASE: BaseStatSetter = BaseStatSetter {
         minimum: 10,
     }),
 };
-const CREATURE: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const CREATURE: TargetPlan = one(TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 4,
-});
+    ..ObjectTarget::YOUR_GRAVEYARD
+}));
 const RETURN: &[Instruction] = &[Instruction::ReturnTargets(
     ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
 )];

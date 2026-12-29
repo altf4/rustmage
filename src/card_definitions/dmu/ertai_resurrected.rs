@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Counter target spell, activated ability, or triggered ability. Its controller draws a card.",
-                targets: one(TargetRule::Union(&[TargetRule::Spell, TargetRule::Ability])),
+                targets: one(TargetRule::Union(&[TargetRule::SPELL, TargetRule::ABILITY])),
                 program: &[
                     Instruction::Counter,
                     Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
@@ -20,16 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Destroy another target creature or planeswalker. Its controller draws a card.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: -1,
+                targets: one(TargetRule::Object(ObjectTarget {
+                    kinds: 1 | PLANESWALKER_KIND,
                     other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::ANY
+                })),
                 program: &[
                     Instruction::Destroy,
                     Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),

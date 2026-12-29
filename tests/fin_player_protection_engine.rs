@@ -15,7 +15,7 @@ const PROVIDER: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -53,7 +53,7 @@ const DEALER: CardRules = CardRules {
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

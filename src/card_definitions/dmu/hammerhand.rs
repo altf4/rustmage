@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
     }],
     static_groups: &[StaticAbilityGroup {

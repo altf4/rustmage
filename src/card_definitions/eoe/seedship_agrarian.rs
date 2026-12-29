@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5238), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

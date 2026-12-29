@@ -5,9 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ExileFromRevealedHandAndGraveyard { kinds: 1 | 16 }],
     ),
     ..CardRules::EMPTY
@@ -98,9 +96,7 @@ fn consecutive_mandatory_choices_leave_both_cards_in_place_until_the_exile_event
 fn bulk_hand_and_graveyard_exile_reveals_the_whole_hand() {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[Instruction::RevealTargetHandExileHandAndGraveyardExceptKinds(1 | 2)],
         ),
         ..CardRules::EMPTY
@@ -144,16 +140,11 @@ fn bulk_hand_and_graveyard_exile_reveals_the_whole_hand() {
 fn matching_creature_exile_uses_its_frozen_controller_across_zones() {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 2,
-            })),
+                ..ObjectTarget::OPPONENTS
+            }))),
             &[Instruction::ExileTargetCreatureAndMatchingCardsFromController],
         ),
         ..CardRules::EMPTY

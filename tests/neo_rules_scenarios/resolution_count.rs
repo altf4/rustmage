@@ -22,7 +22,7 @@ const EQUIPMENT: CardRules = CardRules {
     activated: &[
         GROW,
         ActivatedAbility {
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             cost: ActivationCost::ZERO,
             sorcery: true,
@@ -33,7 +33,7 @@ const EQUIPMENT: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
+        one(TargetRule::ABILITY),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

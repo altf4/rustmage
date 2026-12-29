@@ -10,9 +10,7 @@ const WWUU: Mana = [2, 2, 0, 0, 0, 0];
 const SURCHARGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 0,
             max: 2,
         }),

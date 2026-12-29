@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(0),
-            min: 0,
-            max: 3,
-        }),
+        targets: TargetPlan::up_to(3, object(0)),
         program: &[Instruction::Tap],
     }],
     extras: &CardExtras {

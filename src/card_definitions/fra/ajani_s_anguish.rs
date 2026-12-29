@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::ChosenX)],
     }],
     static_groups: GROUPS,

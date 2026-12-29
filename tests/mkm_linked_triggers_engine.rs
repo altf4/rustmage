@@ -103,8 +103,8 @@ fn the_graveyard_observer_follows_actual_own_sacrifices_and_exact_identity() {
 const EXILE_ALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::ExileAllTargets],
     ),

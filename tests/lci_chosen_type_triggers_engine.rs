@@ -51,7 +51,7 @@ const TARGETED: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: CAST_EVENT,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
@@ -104,7 +104,7 @@ const KINDRED_OBSERVER: CardRules = CardRules {
 };
 const CHANGE_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::SetCreatureTypes {
             subject: Subject::Targets,
             types: &["Goblin"],

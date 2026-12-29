@@ -1,6 +1,6 @@
 // Direct Oracle behavior and pinned XMage sources; admission awaits rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

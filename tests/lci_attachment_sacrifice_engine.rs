@@ -6,16 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
-const CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 2,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const TORCH: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {

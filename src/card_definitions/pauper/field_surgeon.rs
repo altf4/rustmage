@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventNextDamageToTarget {
             amount: AmountValue::Fixed(1),
         }],

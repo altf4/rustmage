@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerPermanent { kinds: 2 }),
+        targets: one(TargetRule::permanent(2, TargetRelation::DamagedPlayer)),
         program: &[
             Instruction::Tap,
             Instruction::PreventNextControllerUntap(Subject::Targets),

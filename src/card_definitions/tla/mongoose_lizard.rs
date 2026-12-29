@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 6),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::damage(1)],
     }],
     activated: &[ActivatedAbility {
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::Subtype("Mountain"),
             1,

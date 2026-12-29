@@ -30,9 +30,7 @@ const CONQUEROR: CardRules = CardRules {
 };
 const CARETAKER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ExileTargetLibraryUntilNonlandCastFree],
     ),
     ..CardRules::EMPTY
@@ -46,7 +44,7 @@ const NEEDS: CardRules = CardRules {
 };
 const WRATH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::damage(1),
             Instruction::ScheduleStepWithTargetThisTurn {
@@ -123,9 +121,7 @@ const FIRST_CHARGE: CardRules = CardRules {
 };
 const PRIVATE_LOOK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::LookTargetHand, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY

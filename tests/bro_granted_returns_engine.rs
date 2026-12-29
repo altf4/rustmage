@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
     ),
     triggers: &[TriggeredAbility {
@@ -23,7 +23,7 @@ const GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Exile]),
     ..CardRules::EMPTY
 };
 
@@ -135,16 +135,11 @@ fn exiled_meld_components_share_one_granted_return_and_each_moves_independently(
 
 const RECOMMISSION: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 17,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: 1 | 16,
             max_mana: 3,
-        }),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         &[Instruction::ReturnToBattlefieldWithCounterIfKinds {
             kind: CounterKind::PlusOne,
             kinds: 1,
@@ -218,7 +213,7 @@ fn a_return_counter_uses_the_prospective_entrant_after_the_copy_replacement() {
 
 const EXCAVATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfTargetHasUnearth { skip: 3 },
             Instruction::ExileTargetsRemember,
@@ -240,7 +235,7 @@ const HAS_UNEARTH: CardRules = CardRules {
 };
 const LEND_UNEARTH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
     ),
     activated: &[UNEARTH],

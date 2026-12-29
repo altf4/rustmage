@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Deal damage equal to your creatures and Vehicles",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Damage(AmountValue::Stat(
                 StatValue::CountUnion(&[
                     CREATURES,
@@ -27,16 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy target artifact",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(object(16)),
             program: &[Instruction::Destroy],
         },
     ]),

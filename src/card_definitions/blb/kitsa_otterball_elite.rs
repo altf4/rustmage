@@ -37,9 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YourSpellKinds {
-                kinds: 4 | 8,
-            })),
+            targets: one(TargetRule::your_spell(4 | 8)),
             program: &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: true,

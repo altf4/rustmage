@@ -13,7 +13,7 @@ const GRANT: CardRules = CardRules {
 };
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY

@@ -15,7 +15,7 @@ const DESCEND_FOUR: StepGuard = StepGuard::Expression {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::grow(Subject::Targets, -5, -5),
             Instruction::If {

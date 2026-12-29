@@ -1,15 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
+        one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::YOURS
+        })),
         &[Instruction::ReturnToHand],
     ),
     extras: &CardExtras {
@@ -19,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 1, 0, 0, 0, 0],
             },
             x_symbols: 0,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::ReturnToHand],
         }),
         ..CardExtras::EMPTY

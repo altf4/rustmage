@@ -1,10 +1,4 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 1,
-            excluded: 0,
-        }),
-        &[Instruction::CounterExile],
-    ),
+    effect: Effect::Spell(one(TargetRule::spell(1)), &[Instruction::CounterExile]),
     ..CardRules::EMPTY
 };

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Ward,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0, 0, 0, 0, 0, 0],
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power_min: None,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 1,

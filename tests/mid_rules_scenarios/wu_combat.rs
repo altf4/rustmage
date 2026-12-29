@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 fn token_creation_on_target_death_uses_original_incarnation_and_spell_controller() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::CreateTokenWhenTargetDiesThisTurn(
                 Card::DrakeToken,
             )],

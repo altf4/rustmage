@@ -23,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[loyalty(
         -1,
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),
             Instruction::ExileGraveyard(PlayerSet::Opponent),

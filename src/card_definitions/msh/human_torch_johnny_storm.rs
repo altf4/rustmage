@@ -23,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::damage(1)],
     }],
     activated: &[ActivatedAbility {

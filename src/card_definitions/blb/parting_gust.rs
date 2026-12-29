@@ -1,7 +1,7 @@
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Creature,
+const TARGET: TargetPlan = one(TargetRule::Filtered {
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Nontoken,
-}));
+});
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

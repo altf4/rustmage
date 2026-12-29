@@ -1,5 +1,5 @@
 const FACE_DOWN_CREATURE: TargetPlan = one(TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::FaceDown,
 });
 const TURN_UP: Instruction = Instruction::TurnTargetFaceUp;

@@ -59,7 +59,7 @@ const VARIABLE: CardRules = CardRules {
 };
 const COPIER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -461,16 +461,7 @@ fn foretelling_a_spell_front_grants_no_land_play_and_graveyard_targets_need_thei
     const RECOVER: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::HasForetell,
             }),
             &[Instruction::ReturnToHand],

@@ -1,5 +1,5 @@
 const BLINK: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Nontoken,
 };
 const RETURN_AT_END: Instruction = Instruction::BlinkExiledTargetsUntilEndStep;
@@ -14,14 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy creature if no other has greater power",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[DESTROY],
         },
         SpellMode {
             text: "Blink nontoken creature + Destroy creature if no other has greater power",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(BLINK),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[RETURN_AT_END, Instruction::SelectGroup(1), DESTROY],
         },

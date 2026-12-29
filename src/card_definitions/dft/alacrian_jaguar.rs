@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 2)],
     }],
     activated: &[ActivatedAbility {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::BecomeSaddled { minimum: 1 }],
         sorcery: true,
         once_per_turn: false,

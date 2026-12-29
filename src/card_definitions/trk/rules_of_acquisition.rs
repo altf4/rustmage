@@ -3,16 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Follow the 3rd Rule",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+                ..ObjectTarget::OPPONENTS
+            })),
             program: &[
                 Instruction::GainControl {
                     subject: Subject::Targets,
@@ -24,19 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Follow the 98th Rule",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
+                TargetSpec::one(TargetRule::OPPONENT),
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::YOURS
+                })),
             ]),
             program: &[
                 Instruction::GainControlRememberCount {

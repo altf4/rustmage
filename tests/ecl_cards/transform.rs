@@ -1755,7 +1755,7 @@ fn ecl_transform_grub_self_blight_freezes_simultaneous_lethal_and_legend_choices
 const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter::NONLAND;
 const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TransformTarget, Instruction::gain_life(1)],
     ),
     ..authored::CardRules::EMPTY
@@ -1959,7 +1959,7 @@ const OBSERVE_GOLEM_TRANSFORMS: authored::CardRules = authored::CardRules {
 };
 const ADD_GOLEM_TYPE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Golem"],

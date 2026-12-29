@@ -3,23 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage a flyer",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
             program: &[Instruction::damage(5)],
         },
         SpellMode {
             text: "Destroy an artifact",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(object(16)),
             program: &[Instruction::Destroy],
         },
     ]),

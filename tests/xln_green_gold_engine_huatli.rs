@@ -18,7 +18,7 @@ const HUATLI: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),

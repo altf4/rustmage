@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::OtherSubtypeEntersYou(
             "Villain",
         )),
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

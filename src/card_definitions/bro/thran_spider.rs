@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Each,
             token: Card::from_catalogue_id(6972),

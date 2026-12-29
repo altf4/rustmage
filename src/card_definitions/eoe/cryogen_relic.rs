@@ -32,20 +32,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
                 tapped: true,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+                ..ObjectTarget::ANY
+            }),
+        ),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Stun,

@@ -59,16 +59,10 @@ const PROVIDER: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const WALKER: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 64,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const WALKER: TargetPlan = one(TargetRule::permanent(
+    PLANESWALKER_KIND,
+    TargetRelation::Any,
+));
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
         WALKER,

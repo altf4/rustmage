@@ -177,7 +177,7 @@ fn printed_and_granted_ninjutsu_share_the_discount_and_per_incarnation_turn_limi
 fn hand_knowledge_survives_private_choices_until_last_ninjutsu_leaves_the_stack() {
     const COUNTER_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY

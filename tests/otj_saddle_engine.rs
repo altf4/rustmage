@@ -35,14 +35,14 @@ const MOUNT: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const DESIGNATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::MarkSaddled(Subject::Targets)],
     ),
     ..CardRules::EMPTY
@@ -301,7 +301,7 @@ const TARGET_RIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::SaddledSourceThisTurn,
         })),
         program: &[Instruction::put_counters(

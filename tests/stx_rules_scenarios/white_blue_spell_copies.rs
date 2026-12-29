@@ -4,7 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const SHOW: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
@@ -24,13 +24,13 @@ const RESPONSE: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
+        one(TargetRule::ABILITY),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const PLUMB: CardRules = CardRules {

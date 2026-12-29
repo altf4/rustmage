@@ -31,7 +31,7 @@ const RUMMAGE: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourAbility)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
         &[Instruction::CopyTargetSpellOrAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

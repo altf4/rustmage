@@ -6,16 +6,7 @@ const ENCHANTMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::permanent(2, TargetRelation::Any)),
         program: &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
     }],
     activated: &[ActivatedAbility {

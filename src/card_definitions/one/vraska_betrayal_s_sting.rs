@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::MakeTargetsTreasure],
             ..LOYALTY
         },
@@ -47,9 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-9),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::Targeted,
                 kind: PlayerCounterKind::Poison,

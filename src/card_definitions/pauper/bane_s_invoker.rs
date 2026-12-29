@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        targets: TargetPlan::up_to(2, TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {

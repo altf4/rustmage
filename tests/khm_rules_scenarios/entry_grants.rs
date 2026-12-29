@@ -37,14 +37,14 @@ const CHANGELING: CardRules = CardRules {
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -233,16 +233,7 @@ const INACCESSIBLE_FOREST: CardRules = CardRules {
 };
 const REENTER_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::ReturnToHand,
             Instruction::DiscardHand(PlayerSet::Controller),
@@ -252,7 +243,7 @@ const REENTER_GRAVEYARD: CardRules = CardRules {
 };
 const TOKEN_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

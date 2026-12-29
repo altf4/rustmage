@@ -13,22 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         once_per_turn: false,
         sorcery: false,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                predicate: &TargetPredicate::Subtype("Zombie"),
-            },
-            min: 1,
-            max: 1,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::in_your_graveyard(1),
+            predicate: &TargetPredicate::Subtype("Zombie"),
         }),
         cost: ActivationCost {
             colored: [0; 6],

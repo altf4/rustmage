@@ -362,7 +362,7 @@ const WATCH: CardRules = CardRules {
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -372,7 +372,7 @@ const BLINK: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,
@@ -382,7 +382,7 @@ const COPY: CardRules = CardRules {
 };
 const TOP: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
         &[Instruction::TopLibrary],
     ),
     ..CardRules::EMPTY
@@ -1028,7 +1028,7 @@ fn merged_characteristics_obey_the_relative_timestamp_of_copy_effects() {
 
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Spell),
+        rustmage_core::cards::authored::one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1489,7 +1489,7 @@ fn the_retained_copy_activation_remains_usable_from_beneath_a_new_top() {
 fn a_modified_spell_copy_contributes_its_exceptions_in_the_chosen_position() {
     const MODIFIED: CardRules = CardRules {
         effect: Effect::Spell(
-            rustmage_core::cards::authored::one(TargetRule::Spell),
+            rustmage_core::cards::authored::one(TargetRule::SPELL),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

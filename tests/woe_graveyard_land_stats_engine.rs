@@ -78,16 +78,10 @@ fn select(game: &Game, id: CardId) -> Action {
 
 #[test]
 fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
-    const LANDS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    const LANDS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        2,
+        TargetRelation::Any,
+    )));
     const RECOVERY: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -101,9 +95,7 @@ fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
                 Instruction::CaptureEntryResult,

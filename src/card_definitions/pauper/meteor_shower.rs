@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::Any),
         &[Instruction::DamageDivided {
             total: AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
             remember_creatures: false,

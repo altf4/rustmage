@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::Single(TargetSpec {
                 min: 0,
-                ..TargetSpec::one(TargetRule::Creature)
+                ..TargetSpec::one(TargetRule::CREATURE)
             }),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

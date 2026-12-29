@@ -2,37 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile a creature or planeswalker",
-            targets: one(object(1 | 64)),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Exile],
         },
         SpellMode {
             text: "Return a creature or planeswalker card",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
             program: &[Instruction::ReturnToHand],
         },
         SpellMode {
             text: "Exile and return",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(1 | 64)),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1 | 64,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(object(1 | PLANESWALKER_KIND)),
+                TargetSpec::one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
             ]),
             program: &[
                 Instruction::Exile,

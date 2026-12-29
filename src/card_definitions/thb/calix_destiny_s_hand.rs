@@ -19,26 +19,8 @@ const fn loyalty(
     }
 }
 
-const VICTIM: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 32,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const ANCHOR: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 32,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const VICTIM: TargetSpec = TargetSpec::one(TargetRule::opposing_permanent(1 | 32));
+const ANCHOR: TargetSpec = TargetSpec::one(TargetRule::your_permanent(32));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

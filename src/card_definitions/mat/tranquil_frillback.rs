@@ -1,16 +1,5 @@
-const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16 | 32,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(object(16 | 32));
+const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const EXILE_GRAVEYARD: Instruction = Instruction::ExileGraveyard(PlayerSet::Targeted);
 const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 

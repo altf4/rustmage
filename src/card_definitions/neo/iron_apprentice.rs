@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDiesWithCounters,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::PutEventCountersOnTargets],
     }],
     enters: Counters {

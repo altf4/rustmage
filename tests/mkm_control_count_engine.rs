@@ -9,20 +9,9 @@ use rustmage_core::{cards::*, engine::*};
 const CONTROL_BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(0),
                 min: 0,
                 max: usize::MAX,
             },
@@ -323,7 +312,7 @@ fn live_land_count_rechecks_a_creatures_power_at_resolution() {
     const DESTROY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtMostStat(StatValue::CONTROLLER_LANDS),
             })),
             &[Instruction::Destroy],
@@ -411,16 +400,10 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 1,
-                    other: false,
+                base: &TargetRule::Object(ObjectTarget {
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::OPPONENTS
+                }),
                 amount: AmountValue::ReflexiveTargetLimit,
                 maximum: None,
             })),

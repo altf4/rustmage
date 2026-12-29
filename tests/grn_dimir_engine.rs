@@ -971,16 +971,7 @@ const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(1),
             amount: AmountValue::ChosenX,
             value: None,
         })),
@@ -1001,7 +992,7 @@ const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
 };
 const COPY_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,
@@ -1144,7 +1135,7 @@ fn optional_exile_skips_a_prohibited_payment_but_honors_a_replaced_payment() {
 
 const STACK_MANA_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1156,10 +1147,7 @@ const STACK_MANA_COPY: CardRules = CardRules {
 const STACK_MANA_CEILING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::SpellKinds {
-                kinds: 4 | 8,
-                excluded: 0,
-            },
+            base: &TargetRule::spell(4 | 8),
             amount: AmountValue::Fixed(4),
             maximum: None,
         })),
@@ -1177,7 +1165,7 @@ const STACK_MANA_EXACT_X: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+            base: &TargetRule::your_spell(4 | 8),
             amount: AmountValue::ChosenX,
             value: None,
         })),
@@ -1402,7 +1390,7 @@ fn scalar_activation_keeps_every_funded_sparse_stack_mana_value() {
 
 const COPY_AS_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1416,7 +1404,8 @@ const COPY_AS_ARTIFACT_SPELL: CardRules = CardRules {
 };
 const NONARTIFACT_CREATURE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 1,
             excluded: 16,
         })),
@@ -1426,10 +1415,10 @@ const NONARTIFACT_CREATURE_SPELL: CardRules = CardRules {
 };
 const OPPOSING_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKindsControlled {
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell {
+            controller: CastRelation::Opponent,
             kinds: 16,
             excluded: 0,
-            relation: 1,
         })),
         &[Instruction::Counter],
     ),
@@ -1437,7 +1426,7 @@ const OPPOSING_ARTIFACT_SPELL: CardRules = CardRules {
 };
 const OWN_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpellKinds { kinds: 16 })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_spell(16))),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

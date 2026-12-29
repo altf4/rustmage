@@ -106,9 +106,7 @@ fn parity_exiles_even_indestructible_creatures_on_both_sides() {
 
 const EITHER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::ExileNonlandFromRevealedHandOrGraveyard],
     ),
     ..CardRules::EMPTY
@@ -164,14 +162,17 @@ fn single_pick_from_two_zones_reveals_even_an_all_land_hand() {
 
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellTargetsControlledPermanent),
+        one(TargetRule::SpellTargetsPermanent {
+            controller: CastRelation::You,
+            kinds: 0,
+        }),
         &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(TargetZone::Battlefield, 0, -1)),
+        one(TargetRule::permanent(0, TargetRelation::Any)),
         &[Instruction::ReturnToHand],
     ),
     ..CardRules::EMPTY
@@ -204,7 +205,7 @@ fn spell_targeting_an_ordinary_land_rechecks_its_bound_incarnation() {
 
 const EXILE_LOSS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::ExileRememberToughness,
             Instruction::If {
@@ -247,7 +248,7 @@ const DISCARD: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY
@@ -283,7 +284,7 @@ fn discard_accepts_an_artifact_land_but_only_aims_for_a_nonland() {
 const LEGENDARY_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Ability,
+            TargetRule::ABILITY,
             TargetRule::LegendarySpell,
         ])),
         &[Instruction::Counter],
@@ -293,7 +294,7 @@ const LEGENDARY_COUNTER: CardRules = CardRules {
 
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -379,7 +380,7 @@ const PLAYER_COUNTER: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::SpellTargetsYou),
+        targets: one(TargetRule::SpellTargetsPlayer(CastRelation::You)),
         program: &[Instruction::Counter],
         sorcery: false,
         once_per_turn: false,
@@ -390,10 +391,8 @@ const PLAYER_COUNTER: CardRules = CardRules {
 const TWO_TARGETS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[Instruction::damage(2)],
     ),

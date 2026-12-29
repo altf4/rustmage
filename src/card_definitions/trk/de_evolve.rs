@@ -11,7 +11,7 @@ const OWN_GRAVEYARD_CARDS: StatValue = StatValue::Count(CountFilter {
     cards_only: true,
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

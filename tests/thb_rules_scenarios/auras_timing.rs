@@ -49,9 +49,7 @@ const CONDITIONAL: CardRules = CardRules {
 };
 const FREEZE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Targeted,

@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const FRONT: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         transforming_double_face: true,
         bound_face: Some(DayNight::Day),

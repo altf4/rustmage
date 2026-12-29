@@ -55,7 +55,7 @@ fn cast_must_share_a_name_with_a_still_exiled_card_of_the_same_source_incarnatio
     }
 }
 const MIMIC: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AtStep {

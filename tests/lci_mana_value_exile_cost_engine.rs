@@ -46,16 +46,7 @@ const RETURN: ActivatedAbility = ActivatedAbility {
         }),
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
     program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     sorcery: true,
     ..TAP_MANA

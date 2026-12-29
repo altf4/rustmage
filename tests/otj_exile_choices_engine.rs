@@ -7,9 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const BINDING: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::RevealTargetHandDiscardOrMoveExileToGraveyard],
     ),
     ..CardRules::EMPTY
@@ -190,9 +188,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::damage(1)],
         sorcery: false,
         once_per_turn: false,

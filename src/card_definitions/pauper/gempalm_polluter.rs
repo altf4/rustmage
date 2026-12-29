@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::May { skip: 1 },
             Instruction::LoseLife(

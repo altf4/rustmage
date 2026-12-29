@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::TapSource],
         },
         TriggeredAbility {
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::UntapSource],
         },
     ],

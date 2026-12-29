@@ -130,7 +130,7 @@ fn turn_scoped_block_prohibition_includes_new_and_newly_controlled_creatures() {
 
 const EXACT_BLOCK_LOCK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PreventTargetsBlockingThisTurn],
     ),
     ..CardRules::EMPTY

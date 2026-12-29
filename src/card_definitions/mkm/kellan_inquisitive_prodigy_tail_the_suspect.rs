@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, object(16)),
         program: &[Instruction::Destroy, Instruction::DrawIfTargetController],
     }],
     extras: &CardExtras {

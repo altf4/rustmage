@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 0)],
     }],
     activated: &[],

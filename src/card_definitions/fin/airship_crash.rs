@@ -1,22 +1,13 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 48,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+        one(TargetRule::Union(&[
+            object(16 | 32),
             TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             },
-        ]))),
+        ])),
         &[Instruction::Destroy],
     ),
     triggers: &[],
@@ -39,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,

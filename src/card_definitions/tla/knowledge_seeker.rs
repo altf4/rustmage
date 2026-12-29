@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5296), 1)],
         },
     ],

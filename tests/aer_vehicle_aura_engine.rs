@@ -25,7 +25,7 @@ const VEHICLE_ANIMATION: StaticAbilityGroup = StaticAbilityGroup {
 
 const AERIAL_RULES: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
     aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {

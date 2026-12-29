@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::WithoutSubtype("Human"),
         }),
         program: &[Instruction::AttachSource],
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         exhaust: false,
         cycling: false,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
     }],
     static_groups: &[StaticAbilityGroup {

@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            object(PLANESWALKER_KIND),
         ])),
         program: &[Instruction::damage(2)],
         sorcery: false,

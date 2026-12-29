@@ -8,16 +8,11 @@ use rustmage_core::{cards::*, engine::*};
 const DETECTIVE: Card = Card::test_index(5329);
 const GATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             other: true,
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+            ..ObjectTarget::ANY
+        }))),
         &[
             Instruction::IfSubjectControlledBy {
                 subject: Subject::Targets,

@@ -17,7 +17,7 @@ const GEAR: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
         sorcery: true,
         once_per_turn: false,
@@ -35,7 +35,7 @@ const GEAR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const UNTAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Untap]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Untap]),
     ..CardRules::EMPTY
 };
 const BLANK_ATTACHMENT: CardRules = CardRules {

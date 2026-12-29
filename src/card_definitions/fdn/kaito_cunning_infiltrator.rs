@@ -42,11 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: Some(1),
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,

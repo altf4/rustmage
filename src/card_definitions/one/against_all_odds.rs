@@ -1,23 +1,9 @@
-const OWN: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
+const OWN: TargetRule = TargetRule::your_permanent(1 | 16);
+const GRAVEYARD: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1 | 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1 | 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 3,
-};
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 const BLINK: Instruction = Instruction::BlinkImmediately {
     counter: None,
     tapped: false,

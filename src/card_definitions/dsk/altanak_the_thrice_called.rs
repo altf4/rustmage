@@ -22,16 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::in_your_graveyard(2)),
         program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         sorcery: false,
         once_per_turn: false,

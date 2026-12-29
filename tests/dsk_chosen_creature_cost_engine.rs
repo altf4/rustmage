@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::Damage(AmountValue::ChosenCostCreaturePower)],
     ),
     extras: &CardExtras {
@@ -38,7 +38,7 @@ const CDA: CardRules = CardRules {
 };
 const WEAKEN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, -6, 0)],
     ),
     ..CardRules::EMPTY

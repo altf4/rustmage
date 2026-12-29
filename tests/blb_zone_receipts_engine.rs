@@ -13,28 +13,10 @@ const CARD_GIFT: GiftSpec = GiftSpec {
 };
 
 const TARGET_OPPOSING_CREATURE: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1,
-        relation: 1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE));
 
 const TARGET_OWN_GRAVEYARD_CREATURE: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1)));
 
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(

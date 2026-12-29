@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(1 | 16),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, object(1 | 16)),
             program: &[Instruction::BlinkUntilOwnersEndStep],
             ..LOYALTY
         },

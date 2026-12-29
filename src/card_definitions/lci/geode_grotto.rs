@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::Grow {
                     subject: Subject::Targets,

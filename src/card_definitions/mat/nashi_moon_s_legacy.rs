@@ -1,13 +1,4 @@
-const OWN_GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
@@ -25,8 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Union(&[
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Union(&[
                     TargetRule::Filtered {
                         base: &OWN_GRAVEYARD,
                         predicate: &TargetPredicate::Legendary,
@@ -36,9 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         predicate: &TargetPredicate::Subtype("Rat"),
                     },
                 ]),
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[Instruction::ExileTargetCopyCastPaid],
         },
     ],

@@ -1,19 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Permanent,
-        })),
+        one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),
         &[Instruction::GiveGift, Instruction::ReturnToHand],
     ),
     triggers: &[],
@@ -33,19 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: GiftKind::Card,
                 token: None,
                 promised_targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::Permanent,
-                    },
+                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
                     min: 2,
                     max: 2,
                 }),

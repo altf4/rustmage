@@ -25,9 +25,7 @@ const STORMTAMER_RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const ONE_PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const ONE_PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const TARGETED_ACTIVATION: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
@@ -47,16 +45,7 @@ const TARGETED_ACTIVATION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const TWO_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
@@ -162,9 +151,7 @@ const AXIS_EXCHANGE: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 2,
             max: 2,
         }),
@@ -263,16 +250,7 @@ fn two_required_surviving_player_targets_exchange_life_atomically_or_decline() {
 
 const BLINK_FOR_PIRATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[
             Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
                 "Pirate",
@@ -367,16 +345,7 @@ fn a_pirate_token_that_cannot_return_still_supplies_the_blink_exile_receipt() {
 }
 
 const WIDE_PERMANENT_PLAN: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    rule: TargetRule::permanent(0, TargetRelation::Any),
     min: 1,
     max: 32,
 });
@@ -575,7 +544,7 @@ const TARGET_BUNDLE_WIDTH_PROVIDER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const WIDTH_CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const WIDTH_CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const WIDTH_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         WIDTH_CREATURE_TARGET,
@@ -754,16 +723,10 @@ fn subtype_tax_does_not_revisit_equivalent_maskwood_nexuses_for_each_real_target
 fn repeated_exact_stack_bindings_share_one_creature_type_timeline() {
     const TARGET_PHYSICAL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                0,
+                TargetRelation::Any,
+            ))),
             &[],
         ),
         ..CardRules::EMPTY
@@ -810,25 +773,56 @@ fn repeated_exact_stack_bindings_share_one_creature_type_timeline() {
             characteristic_layers::AnimationTypeMode::AddCreature,
         );
         for (world, expected) in [(&game, 0), (&creature, bindings)] {
-            ability_evaluation::during_visit(world, || {
-                let packet = world.activation_packet(player, guard, 0);
-                let mut count = 0;
-                Game::take_type_reads();
-                world.visit_item_targets(
-                    &packet,
+            for (rule, expected) in [
+                (
                     TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
-                    |_| {
+                    expected,
+                ),
+                (
+                    TargetRule::SpellTargetsPermanent {
+                        controller: CastRelation::Any,
+                        kinds: 1,
+                    },
+                    expected,
+                ),
+                (
+                    TargetRule::SpellTargetsPermanent {
+                        controller: CastRelation::You,
+                        kinds: 1,
+                    },
+                    expected,
+                ),
+                (
+                    TargetRule::SpellTargetsPermanent {
+                        controller: CastRelation::You,
+                        kinds: 1 | 16,
+                    },
+                    bindings,
+                ),
+                (
+                    TargetRule::SpellTargetsPermanent {
+                        controller: CastRelation::You,
+                        kinds: 0,
+                    },
+                    bindings,
+                ),
+            ] {
+                ability_evaluation::during_visit(world, || {
+                    let packet = world.activation_packet(player, guard, 0);
+                    let mut count = 0;
+                    Game::take_type_reads();
+                    world.visit_item_targets(&packet, rule, |_| {
                         count += 1;
                         false
-                    },
-                );
-                assert_eq!(count, expected);
-                let work = Game::take_type_reads();
-                assert!(
-                    work <= 4 * (local_forms + 1) as usize,
-                    "{bindings} exact bindings to one permanent with {local_forms} local forms read {work} type rows"
-                );
-            });
+                    });
+                    assert_eq!(count, expected, "{rule:?}");
+                    let work = Game::take_type_reads();
+                    assert!(
+                        work <= 4 * (local_forms + 1) as usize,
+                        "{rule:?} with {bindings} exact bindings to one permanent with {local_forms} local forms read {work} type rows"
+                    );
+                });
+            }
         }
     }
 }

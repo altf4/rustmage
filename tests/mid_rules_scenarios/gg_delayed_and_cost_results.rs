@@ -4,7 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::CaptureEntryResult,
             Instruction::BlinkFollowingPublicMove { all_groups: false },

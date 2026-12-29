@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
         cycling: false,
         exhaust: false,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 0,
-            max: 2,
-        }),
+        targets: TargetPlan::up_to(2, TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
@@ -28,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

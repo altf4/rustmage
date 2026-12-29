@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player discards two cards.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::Discard(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(2),
@@ -12,9 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Choose a card from target player's revealed hand to discard.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::RevealHandDiscard { excluded_kinds: 0 }],
         },
     ]),

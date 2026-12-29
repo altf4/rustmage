@@ -1,11 +1,5 @@
-const CREATURES: TargetSpec = TargetSpec {
-    rule: TargetRule::Creature,
-    min: 0,
-    max: 2,
-};
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const CREATURES: TargetSpec = TargetSpec::up_to(2, TargetRule::CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const RETURN: Instruction = Instruction::ReturnToHand;
 const SCRY: Instruction = Instruction::scry(2);
 const DRAW: Instruction = Instruction::draw(2);

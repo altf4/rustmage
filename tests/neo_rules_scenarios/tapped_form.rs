@@ -27,7 +27,7 @@ const FORM: CardRules = CardRules {
 };
 const LATER_FORM: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::SetCreatureTypes {
                 subject: Subject::Targets,

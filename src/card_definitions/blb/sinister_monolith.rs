@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(2)],
         sorcery: true,
         once_per_turn: false,

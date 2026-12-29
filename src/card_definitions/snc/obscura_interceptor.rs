@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Spell,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::SPELL),
             program: &[Instruction::ReturnSpellToHand],
         },
     ],

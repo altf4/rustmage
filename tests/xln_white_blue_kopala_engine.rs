@@ -4,7 +4,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const GROUPS: TargetPlan = TargetPlan::Groups(&[CREATURE, CREATURE]);
 const DRAW: &[Instruction] = &[Instruction::draw(1)];
 const SUBTYPE_TAX: CardRules = CardRules {
@@ -232,26 +232,20 @@ fn targeted_triggered_abilities_do_not_pay_the_bundle_tax() {
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
 }
 
-const fn nonland(kinds: u8, relation: i8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation,
-        other: false,
-        nonland: true,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-
 #[test]
 fn separate_subtype_and_kind_bundle_taxes_can_share_one_exact_target() {
     const MIXED_SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(nonland(0, 1)),
-                TargetSpec::one(nonland(16, 1)),
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
+                    nonland: true,
+                    ..ObjectTarget::OPPONENTS
+                })),
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
+                    kinds: 16,
+                    nonland: true,
+                    ..ObjectTarget::OPPONENTS
+                })),
             ]),
             DRAW,
         ),
@@ -338,7 +332,10 @@ fn subtype_tax_recognizes_noncreature_kindred_and_uses_current_permanent_control
         ..SUBTYPE_TAX
     };
     const NONLAND_SPELL: CardRules = CardRules {
-        effect: Effect::Spell(TargetPlan::Single(TargetSpec::one(nonland(0, -1))), DRAW),
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::NONLAND_PERMANENT)),
+            DRAW,
+        ),
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[

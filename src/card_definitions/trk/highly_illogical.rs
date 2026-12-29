@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 1, 0, 0, 0, 0],
             generic: 1,
         }),
-        kicked_targets: Some(one(TargetRule::Spell)),
+        kicked_targets: Some(one(TargetRule::SPELL)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -5,7 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const ATTACHED_PLAYER: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -30,16 +30,10 @@ const OPPOSING_PLAYER_TAX: CardRules = CardRules {
 
 const DESTROY_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::Destroy],
     ),
     ..CardRules::EMPTY

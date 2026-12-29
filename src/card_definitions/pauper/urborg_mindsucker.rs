@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::DiscardRandom(PlayerSet::Targeted, 1)],
         once_per_turn: false,
         sorcery: true,

@@ -1,7 +1,7 @@
 // Complete typed Oracle behavior; see paired source provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::damage(5), Instruction::ExileIfDiesThisTurn],
     ),
     static_groups: &[StaticAbilityGroup {

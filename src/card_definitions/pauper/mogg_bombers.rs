@@ -6,10 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
         },
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            object(PLANESWALKER_KIND),
         ])),
         program: &[Instruction::SacrificeSource, Instruction::damage(3)],
     }],

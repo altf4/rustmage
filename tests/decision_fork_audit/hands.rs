@@ -23,7 +23,7 @@ macro_rules! hand_cases {
                 const SOURCE: CardRules = CardRules {
                     activated: &[ActivatedAbility {
                         targets: TargetPlan::Single(TargetSpec::one(
-                            TargetRule::Player { opponent_only: true },
+                            TargetRule::OPPONENT,
                         )),
                         ..ability(&[$($instruction,)+])
                     }],
@@ -149,9 +149,7 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
 fn revealed_pair(audit: &mut Audit) {
     const SOURCE: CardRules = CardRules {
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             ..ability(&[RevealTargetHandDiscardMatching {
                 count: 2,
                 subtypes: &[],

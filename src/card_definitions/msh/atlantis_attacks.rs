@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player creates a 6/5 blue Leviathan creature token with hexproof.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card::MshLeviathanToken,
@@ -16,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return one or two target nonland permanents to their owners’ hands.",
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::NONLAND_PERMANENT,
                 min: 1,
                 max: 2,
             }),
@@ -34,20 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
                 TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
-                        nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    rule: TargetRule::NONLAND_PERMANENT,
                     min: 1,
                     max: 2,
                 },

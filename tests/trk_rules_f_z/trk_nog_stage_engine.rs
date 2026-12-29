@@ -79,7 +79,7 @@ const SOURCE: CardRules = CardRules {
 };
 const TAKE_CONTROL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -89,7 +89,7 @@ const TAKE_CONTROL: CardRules = CardRules {
 };
 const REPLACE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::SetCreatureTypes {
             subject: Subject::Targets,
             types: &["Officer"],
@@ -99,7 +99,7 @@ const REPLACE_TYPES: CardRules = CardRules {
 };
 const RESTORE_SCOUT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::SetCreatureTypes {
             subject: Subject::Targets,
             types: &["Scout"],
@@ -109,7 +109,7 @@ const RESTORE_SCOUT: CardRules = CardRules {
 };
 const REMOVE_ABILITIES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveAbilities {
             subject: Subject::Targets,
             duration: AnimationDuration::EndOfTurn,

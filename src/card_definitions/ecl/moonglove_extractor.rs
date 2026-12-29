@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     activated: &[],

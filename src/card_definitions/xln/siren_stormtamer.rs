@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(
-            TargetRule::SpellOrAbilityTargetsYouOrControlledCreature,
-        )),
+        targets: one(TargetRule::SpellOrAbilityTargetsYouOrControlledCreature),
         program: &[Instruction::Counter],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

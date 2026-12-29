@@ -7,16 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Each other artifact you control becomes a copy of target artifact you control until end of turn.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(16)),
             program: &[Instruction::CopyTargetToOtherControlledArtifactsUntilEndOfTurn],
         },
     ]),

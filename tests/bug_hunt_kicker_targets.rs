@@ -67,7 +67,7 @@ fn mode_menu_keeps_a_fundable_kicked_target_plan() {
     const MODAL: CardRules = CardRules {
         effect: Effect::Modal(&[SpellMode {
             text: "Target a creature unless kicked",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::draw(1)],
         }]),
         extras: &CardExtras {

@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
     ),
     static_groups: &[StaticAbilityGroup {

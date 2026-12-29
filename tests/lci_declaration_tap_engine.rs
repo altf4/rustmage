@@ -148,16 +148,7 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
         },
         SpellMode {
             text: "Target creature can't block this turn",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::CANT_BLOCK,

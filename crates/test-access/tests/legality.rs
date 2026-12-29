@@ -718,7 +718,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_subtypes.rs", "for_source", "rows"),
         (
             "engine_ability_evaluation.rs",
-            "stack_target_creature",
+            "stack_target_matches",
             "get",
         ),
         (
@@ -843,6 +843,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_stack_copies.rs",
             "stack_target_rule_matches",
             "rows",
+        ),
+        (
+            "engine_stack_copies.rs",
+            "stack_target_rule_matches",
+            "stack_target_matches",
         ),
         ("engine_evidence.rs", "evidence_selection_total", "insert"),
         (

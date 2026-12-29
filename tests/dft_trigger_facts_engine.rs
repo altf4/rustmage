@@ -107,7 +107,7 @@ const VEHICLE_ONLY: CardRules = CardRules {
 };
 const ADD_PIRATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Pirate"],
@@ -118,7 +118,7 @@ const ADD_PIRATE: CardRules = CardRules {
 const GRIM: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::DelayTargetEvent {
@@ -137,7 +137,7 @@ const GRIM: CardRules = CardRules {
 const HOWLER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::CombatDamageToPlayer,
             ability: 0,
@@ -152,14 +152,14 @@ const HOWLER: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -167,7 +167,7 @@ const REMOVE: CardRules = CardRules {
 const COPIER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

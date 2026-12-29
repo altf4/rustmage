@@ -1,4 +1,4 @@
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET: TargetPlan = one(TargetRule::CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TARGET),

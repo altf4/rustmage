@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Kinds(32),
         }),
         program: &[

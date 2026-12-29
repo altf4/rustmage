@@ -31,7 +31,7 @@ const ENTRANT: CardRules = CardRules {
 };
 
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power_min: None,
                 guard: StepGuard::Always,
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::MayPayMana {
                     cost: generic(2),

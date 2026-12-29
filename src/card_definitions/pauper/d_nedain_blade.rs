@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             sorcery: true,
             cycling: false,
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Subtype("Human"),
             }),
             program: &[Instruction::AttachSource],

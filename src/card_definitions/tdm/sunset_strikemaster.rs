@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 1, 0, 0,
             ]))],
@@ -27,10 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
-            })),
+            }),
             program: &[Instruction::damage(6)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

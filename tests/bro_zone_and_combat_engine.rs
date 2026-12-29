@@ -12,16 +12,14 @@ const FOG: CardRules = CardRules {
 };
 const EXILE_TOKENS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ExileTargetAndItsControllersSameNameTokens],
     ),
     ..CardRules::EMPTY
 };
 const EXILE_GRAVE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),

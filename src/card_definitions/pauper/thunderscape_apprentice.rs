@@ -10,9 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
@@ -31,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 1, 1)],
             once_per_turn: false,
             sorcery: false,

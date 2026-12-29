@@ -79,17 +79,12 @@ const SPOT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
                     kinds: 1,
-                    relation: -1,
-                    other: false,
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::GRAVEYARD
+                })),
             ]),
             program: &[Instruction::ExileAllTargetsLinkedToSource],
         },
@@ -153,7 +148,7 @@ fn death_cost_uses_the_exact_graveyard_card_and_returns_both_linked_groups() {
 const HIDE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }]),

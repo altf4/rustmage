@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
-            targets: one(TargetRule::Union(&[TargetRule::Spell, TargetRule::Ability])),
+            targets: one(TargetRule::Union(&[TargetRule::SPELL, TargetRule::ABILITY])),
             program: &[Instruction::Counter],
         },
     ],

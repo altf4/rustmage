@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 const OWN_EXILE: TargetRule = TargetRule::FaceUpExiledCard {
     owner: CastRelation::You,
 };

@@ -17,7 +17,7 @@ const FIRST_CAST_BONUS: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

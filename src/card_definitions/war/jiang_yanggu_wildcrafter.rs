@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[loyalty(
         -1,
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

@@ -157,7 +157,7 @@ fn combat_library_selection(audit: &mut Audit) {
 fn choose_x_for_a_virtual_spell(audit: &mut Audit) {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -175,7 +175,7 @@ fn choose_x_for_a_virtual_spell(audit: &mut Audit) {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+                base: &TargetRule::your_spell(4 | 8),
                 amount: AmountValue::ChosenX,
                 value: None,
             })),

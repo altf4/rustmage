@@ -1,5 +1,5 @@
 const SUSPECTED: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::Suspected,
 };
 const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
@@ -16,18 +16,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy target creature.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Destroy],
         },
         SpellMode {
             text: "Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected.",
-            targets: TargetPlan::Single(TargetSpec::one(SUSPECTED)),
+            targets: one(SUSPECTED),
             program: &[COUNTER, IF_STILL_SUSPECTED, MAY, UNSUSPECT],
         },
         SpellMode {
             text: "Choose both modes.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(SUSPECTED),
             ]),
             program: &[

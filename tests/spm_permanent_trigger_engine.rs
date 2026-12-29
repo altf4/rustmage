@@ -36,7 +36,7 @@ const GRAVE_GRANT: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::GrantTargetPermanentTrigger(0)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,

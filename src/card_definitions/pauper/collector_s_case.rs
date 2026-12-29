@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[
             Instruction::Tap,
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
@@ -22,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
         sorcery: false,
         cycling: false,

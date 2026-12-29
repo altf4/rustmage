@@ -10,7 +10,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
     cycling: false,
     sorcery: true,
     once_per_turn: false,
-    targets: one(TargetRule::creature_you_control()),
+    targets: one(TargetRule::YOUR_CREATURE),
     program: &[Instruction::AttachSource],
 };
 
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..EQUIP.cost
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Subtype("Detective"),
             }),
             ..EQUIP

@@ -1,25 +1,10 @@
 // Direct typed multiplicities of the two printed modes, in printed resolution order.
-const DESTROY: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const DESTROY: TargetRule = TargetRule::NONLAND_PERMANENT;
 const RETURN: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
+    base: &TargetRule::Object(ObjectTarget {
         nonland: true,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+        ..ObjectTarget::YOUR_GRAVEYARD
+    }),
     predicate: &TargetPredicate::WithoutKinds(12),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

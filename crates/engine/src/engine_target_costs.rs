@@ -1026,10 +1026,10 @@ impl Game {
                                     .is_none()
                                 && matches!(
                                     spec.rule,
-                                    TargetRule::Object {
+                                    TargetRule::Object(ObjectTarget {
                                         zone: TargetZone::Battlefield,
                                         ..
-                                    }
+                                    })
                                 )
                         }) =>
                 {

@@ -1,6 +1,6 @@
 const RED_TARGET: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Colors(8),
     },
     discount: generic(2),
@@ -9,7 +9,7 @@ const RED_TARGET: TargetSpellReduction = TargetSpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
         &[Instruction::damage(4), Instruction::gain_life(2)],

@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(
-            TargetRule::another_nonland_permanent_you_control(),
-        )),
+        targets: one(TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL),
         program: &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

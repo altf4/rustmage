@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Backup,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantBackupAbilities(BackupGrants {
@@ -16,16 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::in_your_graveyard(1)),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],

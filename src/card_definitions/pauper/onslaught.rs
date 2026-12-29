@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Creature,
             ordinal: None,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
     }],
     ..CardRules::EMPTY

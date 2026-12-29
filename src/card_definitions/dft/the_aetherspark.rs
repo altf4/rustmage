@@ -48,11 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ability(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             &[
                 Instruction::AttachSource,
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

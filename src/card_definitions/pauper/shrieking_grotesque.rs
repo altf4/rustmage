@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             color: 2,
             minimum: 1,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Discard(
             PlayerSet::Targeted,
             AmountValue::Fixed(1),

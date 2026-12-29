@@ -7,7 +7,7 @@ const SECOND_CAST: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastOrdinal(2),
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
@@ -264,7 +264,7 @@ const ACTIVATION_LOCK: CardRules = CardRules {
 
 const GHOSTFORM_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
             Instruction::GrantTargetPermanentTrigger(0),
@@ -390,7 +390,7 @@ fn only_the_own_hand_cast_bounces_nonlands_without_either_live_subtype() {
 }
 
 const BINDING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,

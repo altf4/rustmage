@@ -5,9 +5,7 @@ const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),

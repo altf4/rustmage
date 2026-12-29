@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target spell unless its controller pays {4}.",
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::CounterUnlessPay {
                 cost: generic(4),
                 subject: CounterSubject::Targets,

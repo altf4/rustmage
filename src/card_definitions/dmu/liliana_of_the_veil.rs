@@ -26,9 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter::CREATURE,
@@ -46,9 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::PartitionTargetPlayersPermanents],
             cycling: false,
             exhaust: false,

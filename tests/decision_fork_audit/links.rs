@@ -87,7 +87,7 @@ fn attachment(audit: &mut Audit) {
             },
         ],
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             ..ability(&[AttachSource])
         }],
         ..CardRules::EMPTY

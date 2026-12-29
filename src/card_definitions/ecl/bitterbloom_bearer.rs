@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::lose_life(1),
             Instruction::create_tokens(Card(5291), 1),

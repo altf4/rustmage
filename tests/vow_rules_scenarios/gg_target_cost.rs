@@ -111,7 +111,7 @@ const FRONT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BACK: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTargetedByAuraSpell {

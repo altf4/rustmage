@@ -375,7 +375,7 @@ fn entry_trigger_rules_use_observer_controller_and_zone() {
 const ENTRY_BLINK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 3,
             max: 3,
         }),

@@ -12,16 +12,11 @@ const WALKER: u8 = PLANESWALKER_KIND as u8;
 
 const fn targets(zone: TargetZone, kinds: u8) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Object {
+        rule: TargetRule::Object(ObjectTarget {
             zone,
-            relation: -1,
-            kinds,
-            nonland: false,
-            other: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+            kinds: kinds as u16,
+            ..ObjectTarget::ANY
+        }),
         min: 0,
         max: usize::MAX,
     })
@@ -75,7 +70,7 @@ const PREVENTION: CardRules = CardRules {
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
     aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[StaticAbilityGroup {

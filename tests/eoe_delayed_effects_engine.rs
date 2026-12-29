@@ -68,7 +68,7 @@ fn temporary_token_waits_for_its_creators_next_own_turn() {
 
 const COPIES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateHastyCopiesWithDelayedSacrifice(
             AmountValue::Fixed(2),
         )],
@@ -101,16 +101,7 @@ fn hasty_copies_have_one_exact_cleanup_batch_and_leave_the_original() {
 
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(0, TargetRelation::Any)),
         &[Instruction::PutCountersThenScheduleEndStep {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
@@ -171,7 +162,7 @@ fn counter_cleanup_requires_actual_placement_and_tracks_the_exact_recipient() {
 
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GrantUntilEndTurn { ability: 0 },
             Instruction::MayTargetController { skip: 1 },
@@ -219,7 +210,7 @@ fn temporary_damage_grant_observes_one_lethal_batch_for_the_recipients_controlle
 }
 
 const PAIN: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[
         TriggeredAbility {

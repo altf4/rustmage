@@ -17,25 +17,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 16,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                TargetSpec::up_to(
+                    1,
+                    TargetRule::Filtered {
+                        base: &TargetRule::your_permanent(16),
                         predicate: &TargetPredicate::Subtype("Equipment"),
                     },
-                    min: 0,
-                    max: 1,
-                },
+                ),
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 }),
             ]),

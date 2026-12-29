@@ -1,16 +1,8 @@
-const OWN_SMALL_PERMANENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: 3,
-    },
-    predicate: &TargetPredicate::Permanent,
-};
+const OWN_SMALL_PERMANENT: TargetRule = TargetRule::Object(ObjectTarget {
+    kinds: PERMANENT_KINDS,
+    max_mana: 3,
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 const fn colors(number: u8) -> TargetRule {
     match number {
         2 => TargetRule::Filtered {
@@ -46,24 +38,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Counter an instant or sorcery spell",
-            targets: one(TargetRule::SpellKinds {
-                kinds: 4 | 8,
-                excluded: 0,
-            }),
+            targets: one(TargetRule::spell(4 | 8)),
             program: &[Instruction::Counter],
         },
         SpellMode {
             text: "Destroy a creature or planeswalker with mana value 3 or less",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: 1 | PLANESWALKER_KIND,
                 max_mana: 3,
-            }),
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::Destroy],
         },
     ]),

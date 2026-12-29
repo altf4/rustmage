@@ -1,20 +1,10 @@
-const LEGENDARY_CREATURES: TargetSpec = TargetSpec {
-    rule: TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+const LEGENDARY_CREATURES: TargetSpec = TargetSpec::up_to(
+    2,
+    TargetRule::Filtered {
+        base: &TargetRule::in_your_graveyard(1),
         predicate: &TargetPredicate::Legendary,
     },
-    min: 0,
-    max: 2,
-};
+);
 
 const LEGENDARY_DISCOUNT: SpellReduction = SpellReduction {
     source_only: false,

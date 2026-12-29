@@ -5,9 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const TARGET_OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const TARGET_OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const fn selection(program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,

@@ -13,13 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::PLAYER),
             program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
             sorcery: false,
             once_per_turn: false,
@@ -36,13 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::PLAYER),
             program: &[Instruction::Mill(
                 PlayerSet::Targeted,
                 MillAmount::RecipientGraveyard,

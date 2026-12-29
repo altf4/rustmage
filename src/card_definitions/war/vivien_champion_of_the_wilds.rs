@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::GrantKeywordsUntilNextTurn {
                 subject: Subject::Targets,
                 keywords: Keywords::REACH.union(Keywords::VIGILANCE),

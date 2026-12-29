@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            targets: one(TargetRule::Any),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
                 CountFilter {
                     zone: CountZone::Battlefield,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5302), 1)],
         },
     ],

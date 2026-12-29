@@ -20,7 +20,7 @@ const HASTE: CardRules = CardRules {
 
 const ATTACKING_EQUIPPED: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Attacking,
     },
     predicate: &TargetPredicate::Equipped,

@@ -16,16 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(1 | 16)),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,

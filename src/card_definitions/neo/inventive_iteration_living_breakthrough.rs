@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(1 | 64),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::ReturnToHand],
         },
         TriggeredAbility {

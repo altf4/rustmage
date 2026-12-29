@@ -15,26 +15,26 @@ const SURGEON: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DESTROY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Destroy]),
     ..CardRules::EMPTY
 };
 const REGENERATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::Regenerate(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
 const NO_REGENERATION: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::DestroyWithoutRegeneration],
     ),
     ..CardRules::EMPTY
 };
 const SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[Instruction::SacrificeTarget { group: 0 }],
     ),
     ..CardRules::EMPTY

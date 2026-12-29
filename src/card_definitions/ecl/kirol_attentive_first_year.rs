@@ -24,7 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::TriggeredAbility { relation: 0 }),
+        targets: one(TargetRule::Ability {
+            controller: CastRelation::You,
+            triggered_only: true,
+        }),
         program: &[Instruction::CopyTargetAbility { group: 0 }],
         sorcery: false,
         once_per_turn: true,

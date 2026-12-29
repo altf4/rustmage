@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, 4, 4)],
     ),
     triggers: &[],
@@ -20,16 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: 4294967295,
-                    },
+                    base: &object(0),
                     predicate: &TargetPredicate::Subtype("Spider"),
                 },
                 discount: ManaCost {

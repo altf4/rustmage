@@ -503,16 +503,10 @@ const COPY_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCastUsingSourceMana(CastFilter::Permanent),
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
+            rule: TargetRule::Object(ObjectTarget {
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::YOURS
+            }),
             min: 0,
             max: 1,
         }),

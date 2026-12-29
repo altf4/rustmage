@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(5285),

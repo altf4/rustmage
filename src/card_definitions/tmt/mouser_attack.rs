@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Create a 1/1 colorless Robot artifact creature token.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5277), 1)],
         },
         SpellMode {
             text: "Target creature gets +3/+0 and gains first strike until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 3, 0),
                 Instruction::GrantKeywords {

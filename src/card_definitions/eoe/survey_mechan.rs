@@ -30,9 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         program: &[
             Instruction::SelectGroup(0),

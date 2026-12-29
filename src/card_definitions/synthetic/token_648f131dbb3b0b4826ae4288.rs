@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::SourceToughnessAtMost(3),
             event: &TriggerCondition::GrantedAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

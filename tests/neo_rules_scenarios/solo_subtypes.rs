@@ -21,7 +21,7 @@ const OBSERVER: CardRules = CardRules {
 
 const GRANT_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Warrior", "Samurai"],

@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[Instruction::PowerDamage {
             sources: &[0],
             recipients: CreaturePowerDamageRecipients::OtherCreatures,
@@ -18,7 +18,7 @@ const SWEEP: CardRules = CardRules {
 const SELF_HIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(TargetRule::Grouped {
                 base: &TargetRule::Any,
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
@@ -36,16 +36,7 @@ const BIRD_GROUP: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
         program: &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
                 subtype: Some("Bird"),
@@ -295,7 +286,7 @@ fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() 
         effect: Effect::Spell(
             TargetPlan::Groups(&[
                 TargetSpec {
-                    rule: TargetRule::creature_you_control(),
+                    rule: TargetRule::YOUR_CREATURE,
                     min: 1,
                     max: 2,
                 },
@@ -316,14 +307,11 @@ fn creature_group_uses_separate_live_sources_against_a_planeswalker_or_battle() 
         effect: Effect::Spell(
             TargetPlan::Groups(&[
                 TargetSpec {
-                    rule: TargetRule::creature_you_control(),
+                    rule: TargetRule::YOUR_CREATURE,
                     min: 1,
                     max: 2,
                 },
-                TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Any,
-                    predicate: &TargetPredicate::Kinds(256),
-                }),
+                TargetSpec::one(TargetRule::permanent(BATTLE_KIND, TargetRelation::Any)),
             ]),
             match GROUP.effect {
                 Effect::Spell(_, program) => program,
@@ -374,11 +362,11 @@ fn disjoint_target_groups_reject_an_incomplete_spell_and_dead_end_first_choice()
     const DISJOINT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec {
                     rule: TargetRule::Grouped {
                         base: &TargetRule::Filtered {
-                            base: &TargetRule::Creature,
+                            base: &TargetRule::CREATURE,
                             predicate: &TargetPredicate::Subtype("Bear"),
                         },
                         constraint: TargetGroupConstraint::OtherThanGroup(0),

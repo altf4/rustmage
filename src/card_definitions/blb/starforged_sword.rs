@@ -1,5 +1,4 @@
-const EQUIP_TARGET: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
+const EQUIP_TARGET: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -7,7 +7,7 @@ use rustmage_core::engine::*;
 
 const WARRIOR: Card = Card::test_index(5255);
 const FOOD: Card = Card::test_index(5246);
-const OWN: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
+const OWN: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE));
 const fn callback(targets: TargetPlan, program: &'static [Instruction]) -> TriggeredAbility {
     TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
@@ -157,14 +157,14 @@ const PAIR_PHASE: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const SALT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::Destroy,
             Instruction::CreateTemporaryTokens {
@@ -203,16 +203,7 @@ const MARDU: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::OTHER_CREATURE_YOU_CONTROL,
                 min: 0,
                 max: 1,
             }),

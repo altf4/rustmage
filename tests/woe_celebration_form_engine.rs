@@ -58,7 +58,7 @@ const FORM: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveAbilities {
             subject: Subject::Targets,
             duration: AnimationDuration::EndOfTurn,
@@ -68,7 +68,7 @@ const BLANK: CardRules = CardRules {
 };
 const ARTIFACTIZE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddArtifactToTargets],
     ),
     ..CardRules::EMPTY

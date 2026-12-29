@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Damage(AmountValue::SourcePower)],
         sorcery: true,
         once_per_turn: false,

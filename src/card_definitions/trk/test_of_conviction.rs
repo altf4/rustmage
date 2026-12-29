@@ -12,9 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Begin Negotiations — opponent draws one, then you draw two",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 Instruction::draw(2),

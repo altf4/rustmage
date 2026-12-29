@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::ActivationX,
             Instruction::TargetsExactlyX,

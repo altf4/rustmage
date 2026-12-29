@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
                 BattlefieldGroup::OPPOSING_CREATURES,
                 -2,
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: false,
                 subtype: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::LoseLife(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(2),

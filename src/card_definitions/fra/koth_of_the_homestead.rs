@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SubtypeEntersYou("Plains"),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

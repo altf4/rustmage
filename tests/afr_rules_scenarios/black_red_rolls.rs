@@ -53,16 +53,10 @@ const ELEMENTAL: CardRules = CardRules {
 };
 const FIREBALL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(
+            1 | PLANESWALKER_KIND,
+            TargetRelation::Any,
+        )),
         &[
             Instruction::damage(5),
             ROLL,
@@ -372,16 +366,7 @@ const NO_TREASURE: CardRules = CardRules {
 };
 const COPY_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(16, TargetRelation::Any)),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
-        })),
+        }),
         &[
             Instruction::Destroy,
             Instruction::create_tokens(Card::from_catalogue_id(5296), 1),

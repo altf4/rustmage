@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::May { skip: 1 },
             Instruction::grow(Subject::Targets, 2, 0),

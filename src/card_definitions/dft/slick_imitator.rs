@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        targets: one(TargetRule::YOUR_SPELL),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

@@ -51,7 +51,7 @@ const SINGLE_RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[room(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::Tap],
     )],
     ..CardRules::EMPTY
@@ -366,7 +366,7 @@ mod room_effects {
         ],
     )]);
     const ATTACK_LOCK: CardRules = chamber(&[room(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PreventTargetAttackUntilNextTurn],
     )]);
     const ARTIFACT_CREATURE_LAND: SacrificeFilter = SacrificeFilter {

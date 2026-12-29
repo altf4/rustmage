@@ -18,23 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::Modal(&[
                 SpellMode {
                     text: "Return nonland permanents with total mana value 6 or less",
-                    targets: TargetPlan::Single(TargetSpec {
-                        rule: TargetRule::Grouped {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 0,
-                                relation: -1,
-                                other: false,
-                                nonland: true,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                    targets: TargetPlan::up_to(
+                        usize::MAX,
+                        TargetRule::Grouped {
+                            base: &TargetRule::NONLAND_PERMANENT,
                             constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                         },
-                        min: 0,
-                        max: usize::MAX,
-                    }),
+                    ),
                     program: &[Instruction::ReturnAllTargetsToHand],
                 },
                 SpellMode {

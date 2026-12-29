@@ -20,17 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::DamagedPlayerObject {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                    },
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::graveyard(1, TargetRelation::DamagedPlayer),
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
         },
     ],

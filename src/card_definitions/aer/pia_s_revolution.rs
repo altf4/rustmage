@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
             ..DepartureRule::ANY
         }),
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::MayForPlayer {
                 player: PlayerSet::Targeted,

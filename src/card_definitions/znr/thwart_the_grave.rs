@@ -1,13 +1,4 @@
-const OWN_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn party_role(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &OWN_CREATURE,
@@ -30,16 +21,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(OWN_CREATURE),
-            TargetSpec {
-                rule: TargetRule::Union(&[
+            TargetSpec::up_to(
+                1,
+                TargetRule::Union(&[
                     party_role(&TargetPredicate::Subtype("Cleric")),
                     party_role(&TargetPredicate::Subtype("Rogue")),
                     party_role(&TargetPredicate::Subtype("Warrior")),
                     party_role(&TargetPredicate::Subtype("Wizard")),
                 ]),
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[Instruction::ReturnAllTargetsToBattlefield],
     ),

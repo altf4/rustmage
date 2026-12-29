@@ -36,7 +36,7 @@ const AMULET: CardRules = CardRules {
             mana_component: true,
             ..TAP_ABILITY.cost
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             REMOVE_CHARGE,
             Instruction::Damage(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
@@ -128,16 +128,7 @@ const LARGE_CREATURE: CardRules = CardRules {
 const SMASHING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: 2,
         }),
@@ -437,7 +428,7 @@ const KINDS: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             targets: one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
                 maximum: None,
             }),
@@ -446,7 +437,7 @@ const KINDS: CardRules = CardRules {
         },
         ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: usize::MAX,
             }),

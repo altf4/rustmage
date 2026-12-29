@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(1 | 16),
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, object(1 | 16)),
         program: &[
             Instruction::Tap,
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),

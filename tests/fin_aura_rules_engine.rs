@@ -10,16 +10,10 @@ const TAP_ATTACHMENT: TriggeredAbility = TriggeredAbility {
     program: &[Instruction::TapAttached],
 };
 const fn aura_targets(kinds: u8) -> TargetPlan {
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))
+    TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        kinds as u16,
+        TargetRelation::Any,
+    )))
 }
 const SLEEP: CardRules = CardRules {
     effect: Effect::Aura(aura_targets(1)),

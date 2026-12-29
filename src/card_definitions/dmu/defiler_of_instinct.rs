@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY

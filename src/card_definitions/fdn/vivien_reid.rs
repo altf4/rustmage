@@ -58,22 +58,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: Some(-3),
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16 | 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::Union(&[
+                object(16 | 32),
                 TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Keyword(Keywords::FLYING),
                 },
-            ]))),
+            ])),
             program: &[Instruction::Destroy],
             sorcery: true,
             once_per_turn: false,

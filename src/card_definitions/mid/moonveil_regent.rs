@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            targets: one(TargetRule::Any),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
                 CountFilter {
                     zone: CountZone::Battlefield,

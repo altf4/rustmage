@@ -10,9 +10,9 @@ const HUMAN: Card = Card(5254);
 const FOOD: Card = Card(5246);
 const RAT: Card = Card(5323);
 const WICKED_ROLE: Card = Card(5248);
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
-const CONTROLLED_CREATURE: TargetRule = TargetRule::creature_you_control();
+const CONTROLLED_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 
 const fn filtered(predicate: &'static TargetPredicate) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
@@ -72,16 +72,10 @@ const DESTROY: CardRules = CardRules {
 };
 const DESTROY_ENCHANTMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            32,
+            TargetRelation::Any,
+        ))),
         DESTROY_AND_DRAW,
     ),
     ..CardRules::EMPTY

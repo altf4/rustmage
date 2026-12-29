@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         sorcery: true,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::gain_life(1),

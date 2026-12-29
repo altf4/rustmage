@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,
@@ -35,9 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: FOOD_COST,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(3),

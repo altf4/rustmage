@@ -56,7 +56,7 @@ const NAME_FORM: CardRules = CardRules {
 
 const DAMAGED_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberCount(AmountValue::TargetDamagedThisTurn(0)),
             Instruction::Exile,
@@ -105,7 +105,7 @@ const DISCARD_ONE: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

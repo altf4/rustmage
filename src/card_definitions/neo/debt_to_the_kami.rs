@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile a creature",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,
@@ -15,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Exile a controlled enchantment",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,

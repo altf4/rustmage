@@ -1,14 +1,5 @@
 // Source-audited direct typed definition; see paired provenance.
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {
@@ -24,11 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+        targets: one(TargetRule::ManaValueExactly {
             base: &GRAVE_CREATURE,
             amount: AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
             value: None,
-        })),
+        }),
         program: &[
             Instruction::ActivationNonmanaX,
             Instruction::ReturnTargets(ReturnSpec::OWNER),

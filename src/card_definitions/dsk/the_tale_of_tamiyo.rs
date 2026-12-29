@@ -4,19 +4,6 @@ const MILL_CHAPTER: &[Instruction] = &[
     Instruction::DrawAndRepeatMillingIfSharedType,
 ];
 
-const fn own_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -37,17 +24,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Union(&[
-                    own_graveyard(4 | 8),
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Union(&[
+                    TargetRule::in_your_graveyard(4 | 8),
                     TargetRule::Filtered {
-                        base: &own_graveyard(64),
+                        base: &TargetRule::in_your_graveyard(PLANESWALKER_KIND),
                         predicate: &TargetPredicate::Subtype("Tamiyo"),
                     },
                 ]),
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[Instruction::ExileTargetsCopyCastPaid],
         },
     ],

@@ -36,9 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::RevealTargetHandChoose {
             kinds: 4 | 8,
             exile: false,

@@ -8,12 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::Forage { skip: 0 }],
         },
         TriggeredAbility {
             condition: TriggerCondition::Foraged,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,

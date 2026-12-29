@@ -15,9 +15,7 @@ fn optional_two_player_exchange(audit: &mut Audit) {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
+                rule: TargetRule::PLAYER,
                 min: 2,
                 max: 2,
             }),
@@ -73,7 +71,7 @@ fn combat_target_after_exact_source_departure(audit: &mut Audit) {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::CombatOpponentOfSource,
             })),
             program: &[Instruction::Damage(AmountValue::SourceToughness)],

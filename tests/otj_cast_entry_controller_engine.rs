@@ -17,8 +17,9 @@ const ENTRY: CardRules = CardRules {
 
 const COPY_TRIGGER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
-            relation: 1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability {
+            controller: CastRelation::Opponent,
+            triggered_only: true,
         })),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),

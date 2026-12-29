@@ -23,16 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 0, 1, 0, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(1 | 16)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::Oil, 2),
                 Instruction::draw(1),

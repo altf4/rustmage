@@ -225,9 +225,7 @@ fn attack_trigger_uses_live_attackers_and_colors_then_keeps_its_exact_grants() {
 fn each_tap_group_uses_effective_color_and_the_targeted_players_current_lands() {
     const TAP: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[
                 Instruction::AffectBattlefieldGroup {
                     group: BattlefieldGroup::ControlledBy {

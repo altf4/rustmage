@@ -547,7 +547,7 @@ const STUN_CHOICE: EffectChoiceKind = EffectChoiceKind::CountersOnTarget {
 const TAP_AND_CHOOSE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }),
@@ -780,16 +780,7 @@ fn lore_removal_chooses_any_subset_of_distinct_controlled_sagas() {
     parent.state.objects[stolen as usize].controller = player;
     let opposing = lore_saga(&mut parent, opponent, 2);
     let empty = lore_saga(&mut parent, player, 0);
-    let enchantment = TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 32,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    let enchantment = TargetRule::your_permanent(32);
     for (saga, targetable) in [(protected, false), (stolen, true)] {
         assert_eq!(
             parent.activation_target_matches(

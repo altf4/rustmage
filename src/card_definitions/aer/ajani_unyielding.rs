@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ExileAndGainLifeEqualPower],
             cycling: false,
             exhaust: false,

@@ -72,16 +72,7 @@ const EXILE_WITH_FREE_GIANT: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const SCHEMES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[

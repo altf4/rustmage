@@ -20,7 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::ActivatedOrTriggeredAbility { relation: 1 }),
+        targets: one(TargetRule::Ability {
+            controller: CastRelation::Opponent,
+            triggered_only: false,
+        }),
         program: &[Instruction::Counter],
     }],
     ..CardRules::EMPTY

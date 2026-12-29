@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Ability,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::ABILITY),
         program: &[Instruction::CounterAbilityAndRemoveSourceAbilities],
     }],
     ..CardRules::EMPTY

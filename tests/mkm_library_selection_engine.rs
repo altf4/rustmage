@@ -65,7 +65,7 @@ const LOOK_FOR_LEGEND: CardRules = CardRules {
 };
 const EXCESS_LOOK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(5)),
             Instruction::SelectLibrary(LibrarySelectionEffect {

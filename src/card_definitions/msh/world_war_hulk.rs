@@ -1,14 +1,5 @@
 // Direct typed behavior for all three frozen Oracle chapters.
-const OWN_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

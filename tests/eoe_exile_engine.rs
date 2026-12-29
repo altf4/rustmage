@@ -27,9 +27,7 @@ const TAXED_CHOICE: CardRules = CardRules {
 };
 const TARGETED_CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileFromHand,
             players: PlayerSet::Targeted,

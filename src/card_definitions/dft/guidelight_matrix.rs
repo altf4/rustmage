@@ -1,14 +1,5 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const CONTROLLED: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: TargetRule = TargetRule::your_permanent(0);
 const COST: ActivationCost = ActivationCost {
     generic: 2,
     mana_component: true,
@@ -29,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: COST,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            targets: one(TargetRule::Filtered {
                 base: &CONTROLLED,
                 predicate: &TargetPredicate::Subtype("Mount"),
-            })),
+            }),
             program: &[Instruction::MarkSaddled(Subject::Targets)],
             sorcery: true,
             once_per_turn: false,
@@ -43,10 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: COST,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            targets: one(TargetRule::Filtered {
                 base: &CONTROLLED,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
-            })),
+            }),
             program: &[Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,

@@ -33,7 +33,7 @@ const WITHOUT_LOSS: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

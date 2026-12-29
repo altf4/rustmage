@@ -11,11 +11,7 @@ const REDUCTION: SpellReduction = SpellReduction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, object(1 | PLANESWALKER_KIND)),
         &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(6))],
     ),
     static_groups: &[StaticAbilityGroup {

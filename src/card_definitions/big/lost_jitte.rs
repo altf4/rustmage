@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             sorcery: true,
             once_per_turn: false,
@@ -70,21 +70,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::Modal(&[
                 SpellMode {
                     text: "Untap target land.",
-                    targets: one(TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 2,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    }),
+                    targets: one(object(2)),
                     program: &[Instruction::Untap],
                 },
                 SpellMode {
                     text: "Target creature can't block this turn.",
-                    targets: one(TargetRule::Creature),
+                    targets: one(TargetRule::CREATURE),
                     program: &[Instruction::GrantKeywords {
                         subject: Subject::Targets,
                         keywords: Keywords::CANT_BLOCK,

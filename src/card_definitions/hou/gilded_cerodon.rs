@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: DESERTS,
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
     }],
     ..CardRules::EMPTY

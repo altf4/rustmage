@@ -13,22 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Deal 2 damage to target creature",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::damage(2)],
             },
             SpellMode {
                 text: "Destroy target colorless nonland permanent",
                 targets: one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
-                        nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::NONLAND_PERMANENT,
                     predicate: &TargetPredicate::ColorCount(ColorCount::Exactly(0)),
                 }),
                 program: &[Instruction::Destroy],

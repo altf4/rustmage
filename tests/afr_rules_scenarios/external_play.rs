@@ -3,9 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const XANATHAR: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,
@@ -302,7 +300,7 @@ fn select_pool(index: u16) -> Action {
 fn each_resolved_outside_grant_pays_for_one_ordinary_play_with_hidden_cancel_and_restore() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

@@ -23,7 +23,7 @@ const BACK_RULE: CardExtras = CardExtras {
     ..CardExtras::EMPTY
 };
 const CREATURE_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     extras: &BACK_RULE,
     static_groups: &[StaticAbilityGroup {
@@ -37,9 +37,7 @@ const CREATURE_AURA: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CURSE: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..BACK_RULE

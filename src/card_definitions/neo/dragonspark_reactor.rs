@@ -19,14 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::PLAYER),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         program: &[Instruction::DamageAllTargetsScaled(
             AmountValue::SourceCounterQuantity(CounterKind::Charge),

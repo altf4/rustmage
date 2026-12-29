@@ -15,16 +15,7 @@ const TAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 
-const GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
 
 const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
@@ -56,12 +47,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..TAP.cost
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+            targets: one(TargetRule::Union(&[
                 subtype(&TargetPredicate::Subtype("Bat")),
                 subtype(&TargetPredicate::Subtype("Lizard")),
                 subtype(&TargetPredicate::Subtype("Rat")),
                 subtype(&TargetPredicate::Subtype("Squirrel")),
-            ]))),
+            ])),
             program: &[Instruction::ReturnToHand],
             ..TAP
         },

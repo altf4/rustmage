@@ -6,21 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Kithkin you control. Target player creates a green and white Kithkin token.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Kithkin"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -41,19 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Kithkin you control. Target creature you control gets +3/+3 until end of turn.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Kithkin"),
                 }),
-                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -69,29 +49,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Kithkin you control. Target creature you control fights target opposing creature.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Kithkin"),
                 }),
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -109,10 +71,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target player creates a green and white Kithkin token. Target creature you control gets +3/+3 until end of turn.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -129,20 +89,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target player creates a green and white Kithkin token. Target creature you control fights target opposing creature.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -162,18 +111,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target creature you control gets +3/+3 until end of turn. Target creature you control fights target opposing creature.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),

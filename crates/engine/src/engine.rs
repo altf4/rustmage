@@ -266,10 +266,11 @@ use crate::cards::{
     DamageQualification, DamageSubject, Effect, EffectChoiceKind, EmblemInfo, EntryChoiceKind,
     EntryChoiceValue, EntryCounterAmount, EntryTapped, InitialCounters, Instruction, ManaCost,
     ManaProduction, MillAmount, MilledCount, MilledDestination, MilledFilter, MilledSelectionSpec,
-    NamedCounters, PaymentRows, PlayerSet, RecoveryFilter, ResolvedStatValue, ReturnKind, RoomDoor,
-    SacrificeFilter, SaddleRiderEffect, SearchSpec, SpellMode, StatExpr, StatValue, Stats,
-    StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan, TargetPredicate, TargetRule,
-    TargetSpec, TargetZone, TriggerCondition, TriggerStep,
+    NamedCounters, ObjectTarget, PaymentRows, PlayerSet, RecoveryFilter, ResolvedStatValue,
+    ReturnKind, RoomDoor, SacrificeFilter, SaddleRiderEffect, SearchSpec, SpellMode, StatExpr,
+    StatValue, Stats, StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan,
+    TargetPredicate, TargetRelation, TargetRule, TargetSpec, TargetZone, TriggerCondition,
+    TriggerStep,
 };
 use transaction::Rollback;
 #[doc(hidden)]
@@ -2437,61 +2438,6 @@ impl SpellView {
             StackKind::TriggeredAbility { ability } => {
                 let a = &self.trigger_definition().triggers()[ability as usize];
                 let targets = match a.targets {
-                    TargetPlan::Single(mut spec)
-                        if spec.rule == TargetRule::DamagedPlayerNonlandPermanentCard =>
-                    {
-                        const fn graveyard_rule(relation: i8) -> TargetRule {
-                            TargetRule::Object {
-                                zone: TargetZone::Graveyard,
-                                kinds: 0,
-                                relation,
-                                other: false,
-                                nonland: true,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            }
-                        }
-                        const OWN: TargetRule = graveyard_rule(0);
-                        const OPPONENT: TargetRule = graveyard_rule(1);
-                        let player = self.damage_event?.player;
-                        spec.rule = TargetRule::Filtered {
-                            base: if player == self.controller {
-                                &OWN
-                            } else {
-                                &OPPONENT
-                            },
-                            predicate: &crate::cards::TargetPredicate::Permanent,
-                        };
-                        TargetPlan::Single(spec)
-                    }
-                    TargetPlan::Single(mut spec)
-                        if matches!(
-                            spec.rule,
-                            TargetRule::DamagedPlayerPermanent { .. }
-                                | TargetRule::DamagedPlayerObject { .. }
-                        ) =>
-                    {
-                        let (zone, kinds) = match spec.rule {
-                            TargetRule::DamagedPlayerPermanent { kinds } => {
-                                (TargetZone::Battlefield, kinds)
-                            }
-                            TargetRule::DamagedPlayerObject { zone, kinds } => (zone, kinds),
-                            _ => unreachable!(),
-                        };
-                        let player = self.damage_event?.player;
-                        spec.rule = TargetRule::Object {
-                            zone,
-                            kinds,
-                            relation: if player == self.controller { 0 } else { 1 },
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        };
-                        TargetPlan::Single(spec)
-                    }
                     TargetPlan::Single(mut spec)
                         if matches!(
                             spec.rule,

@@ -4,17 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5303), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5303), 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::SnapshotDoubleCreatures(CreatureFilter::YOURS)],
         },
     ],

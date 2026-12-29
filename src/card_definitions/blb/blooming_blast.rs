@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GiveGift,
             Instruction::IfGift {
@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Treasure,
                 token: Some(Card(5302)),
-                promised_targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                promised_targets: one(TargetRule::CREATURE),
             };
             Some(SPEC)
         },

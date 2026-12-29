@@ -19,7 +19,7 @@ const DEMON_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: usize::MAX,
             }),
@@ -44,7 +44,7 @@ const FILTERED_DISCARD: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Damage(AmountValue::Multiple {
                 value: &AmountValue::ReflexiveTargetLimit,
                 factor: 2,
@@ -66,14 +66,12 @@ const FANATIC_RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA_RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::LookTargetHandMayDiscardNonland],
         },
         TriggeredAbility {

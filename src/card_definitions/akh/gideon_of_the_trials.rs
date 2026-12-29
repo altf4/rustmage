@@ -21,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Permanent,
-            }),
+            targets: one(object(PERMANENT_KINDS)),
             program: &[Instruction::PreventDamageFromTargetsUntilNextTurn],
             ..LOYALTY
         },

@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
     ),
     activated: &[ActivatedAbility {
@@ -10,16 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: true,
-            min_mana: 0,
-            max_mana: u32::MAX,
-            tapped: false,
-        }),
+        targets: one(TargetRule::NONLAND_PERMANENT),
         program: &[Instruction::ReturnToHand],
         sorcery: false,
         cycling: false,

@@ -131,16 +131,10 @@ const GRAVEYARD: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -164,16 +158,10 @@ const COPY: CardRules = CardRules {
 };
 
 const BLANK: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,

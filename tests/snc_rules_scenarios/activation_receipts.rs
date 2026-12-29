@@ -65,7 +65,7 @@ const BASE_ABILITY: ActivatedAbility = ActivatedAbility {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

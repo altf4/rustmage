@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacksDefendingPlayer),
-        targets: one(TargetRule::DefendingGraveyardCard),
+        targets: one(TargetRule::graveyard(0, TargetRelation::DefendingPlayer)),
         program: &[Instruction::ExileGraveTargets],
     }],
     ..CardRules::EMPTY

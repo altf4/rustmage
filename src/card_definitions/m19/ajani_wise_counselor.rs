@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-9),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,

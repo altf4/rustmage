@@ -1,17 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3);
 const SCRY: Instruction = Instruction::ScryTargetPlayer(3);
 const ANIMATE: Instruction = Instruction::AnimateEarthbendTargets;

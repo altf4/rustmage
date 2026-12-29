@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Union(&[TargetRule::Spell, TargetRule::Ability])),
+        targets: one(TargetRule::Union(&[TargetRule::SPELL, TargetRule::ABILITY])),
         program: &[Instruction::CounterUnlessPay {
             cost: generic(3),
             subject: CounterSubject::Targets,

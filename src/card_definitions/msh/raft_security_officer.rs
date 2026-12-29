@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
         sorcery: false,
         once_per_turn: false,
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
             TargetActivationReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::PowerAtMost(3),
                 },
                 generic: 1,

@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
             &EntryPredicate::CreatureWithKeyword(Keywords::FLYING),
         )),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
-        })),
+        }),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

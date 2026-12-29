@@ -8,16 +8,10 @@ const DEATHGORGE: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         program: &[
             Instruction::May { skip: 5 },
             Instruction::ExileTargetsRemember,

@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::GraveCreatureEnteredThisTurn)),
+        targets: one(TargetRule::GraveCreatureEnteredThisTurn),
         program: &[
             Instruction::ExileAndCopyNightmare,
             Instruction::ExileOtherNightmares,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target creature you control.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::put_counters(
                     Subject::Targets,
                     CounterKind::PlusOne,
@@ -16,24 +16,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "This creature fights target creature token.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                targets: one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Token,
-                })),
+                }),
                 program: &[Instruction::FightSource],
             },
             SpellMode {
                 text: "Destroy target artifact or enchantment.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16 | 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })),
+                targets: one(object(16 | 32)),
                 program: &[Instruction::Destroy],
             },
         ])],

@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target creature loses flying until end of turn.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::RemoveKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

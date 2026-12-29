@@ -20,25 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Return target spell you do not control to its owner’s hand.",
-                targets: one(TargetRule::SpellKindsControlled {
+                targets: one(TargetRule::Spell {
+                    controller: CastRelation::Opponent,
                     kinds: 0,
                     excluded: 0,
-                    relation: 1,
                 }),
                 program: &[Instruction::ReturnSpellToHand],
             },
             SpellMode {
                 text: "Return target nonland permanent to its owner’s hand.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                targets: one(TargetRule::NONLAND_PERMANENT),
                 program: &[Instruction::ReturnToHand],
             },
         ])],

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 2, 0, 0, 0, 0],
             },
             x_symbols: 0,
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter],
         }),
         ..CardExtras::EMPTY

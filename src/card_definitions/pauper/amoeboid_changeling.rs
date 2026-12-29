@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ChangeCreatureTypesUntilEndTurn {
                 subject: Subject::Targets,
                 types: CREATURE_TYPES,
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ChangeCreatureTypesUntilEndTurn {
                 subject: Subject::Targets,
                 types: &[],

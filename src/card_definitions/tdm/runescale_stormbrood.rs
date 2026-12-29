@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::AnyOf(&[CastFilter::Noncreature, CastFilter::Subtype("Dragon")]),
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 0)],
     }],
     activated: &[],

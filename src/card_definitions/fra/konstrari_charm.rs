@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Konstrari Charm deals 6 damage to target creature with flying.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
             program: &[Instruction::damage(6)],
         },
         SpellMode {
             text: "Put two +1/+1 counters on target creature. It gains trample until end of turn.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
                 Instruction::GrantKeywords {

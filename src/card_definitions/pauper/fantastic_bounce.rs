@@ -1,14 +1,9 @@
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
-    rule: TargetRule::Object {
-        zone: TargetZone::Battlefield,
+    rule: TargetRule::Object(ObjectTarget {
         kinds: 1,
-        relation: -1,
-        other: false,
-        nonland: false,
         tapped: true,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+        ..ObjectTarget::ANY
+    }),
     discount: generic(2),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -18,16 +13,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::NONLAND_PERMANENT),
         &[Instruction::ReturnToHand, Instruction::draw(1)],
     ),
     static_groups: GROUPS,

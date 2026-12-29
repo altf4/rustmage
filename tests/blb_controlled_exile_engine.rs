@@ -7,9 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHOOSE_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileControlled,
             players: PlayerSet::Targeted,

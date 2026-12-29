@@ -90,7 +90,7 @@ const EXILE: CardRules = CardRules {
 };
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberTargetTapped,
             Instruction::ReturnToHand,

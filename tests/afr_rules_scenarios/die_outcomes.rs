@@ -118,7 +118,7 @@ const COMBAT_EMBLEM: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::FirstCombatPhase,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::Untap, Instruction::AdditionalCombat],
     }],
     ..CardRules::EMPTY

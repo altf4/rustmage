@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {

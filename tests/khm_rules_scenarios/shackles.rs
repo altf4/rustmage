@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,
@@ -32,7 +32,7 @@ const GEAR: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::AttachSource],
         sorcery: false,
         once_per_turn: false,

@@ -1,7 +1,7 @@
 // Direct typed obligations reviewed against complete Oracle and pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[Instruction::damage_group(
             BattlefieldGroup::CREATURES,
             AmountValue::Fixed(2),
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,

@@ -3,21 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfGiftEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::GiveGift],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfGiftEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 48,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::opposing_permanent(16 | 32)),
             program: &[Instruction::Destroy],
         },
     ],
@@ -36,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Card,
                 token: None,
-                promised_targets: TargetPlan::Single(TargetSpec::NONE),
+                promised_targets: TargetPlan::NONE,
             };
             Some(SPEC)
         },

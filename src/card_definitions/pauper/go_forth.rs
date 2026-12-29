@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target creature gets +2/+2 until end of turn.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
     ]),

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5251), 1)],
         },
         TriggeredAbility {
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power_min: None,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::draw(1),
                 Instruction::PutLandCards {

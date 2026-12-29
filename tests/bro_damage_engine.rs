@@ -131,7 +131,7 @@ const RECEIPT_SPELL: CardRules = CardRules {
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
     aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[StaticAbilityGroup {

@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: one(TargetRule::your_permanent(16)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {

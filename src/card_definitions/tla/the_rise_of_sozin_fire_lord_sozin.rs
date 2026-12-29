@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::ChooseCardName { nonland: false },
                 Instruction::ExileTargetNamedCards { maximum: 4 },

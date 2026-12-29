@@ -2,7 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target noncreature spell unless its controller pays {2}.",
-            targets: one(TargetRule::SpellKinds {
+            targets: one(TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
                 excluded: 1,
             }),
@@ -15,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Izzet Charm deals 2 damage to target creature.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(2)],
         },
         SpellMode {

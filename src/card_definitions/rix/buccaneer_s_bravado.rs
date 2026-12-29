@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target creature gets +1/+1 and gains first strike",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 1, 1),
                 Instruction::GrantKeywords {

@@ -1,5 +1,5 @@
 const ATTACKING: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Attacking,
 };
 
@@ -14,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[Instruction::grow(Subject::Targets, 1, 1)],
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+        targets: one(TargetRule::Filtered {
             base: &ATTACKING,
             predicate: &TargetPredicate::Subtype("Vampire"),
-        })),
+        }),
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

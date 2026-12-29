@@ -137,9 +137,7 @@ const MASTER_OF_METAL: CardRules = CardRules {
             loyalty: Some(-8),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::GainControlOfTargetPlayersPermanents { kinds: 1 | 16 }],
         sorcery: true,
         cycling: false,
@@ -245,16 +243,7 @@ const BANDAR: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
         program: &[Instruction::ChooseAmountToMoveCountersFromSource(
             CounterKind::PlusOne,
         )],
@@ -385,16 +374,10 @@ fn upkeep_counter_transfer_chooses_a_bounded_live_amount_and_preserves_exact_obj
 }
 
 const TOUCH: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        16,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: 16,
         relation: -1,

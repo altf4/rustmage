@@ -9,9 +9,7 @@ const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
     guard: StepGuard::Always,
 };
 const JUDGE: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY
@@ -62,7 +60,7 @@ fn judgment_uses_the_actual_enchanted_player_and_last_counters_when_the_curse_de
 }
 
 const FRONT_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         transforming_double_face: true,
@@ -70,17 +68,13 @@ const FRONT_AURA: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer],
     }],
     ..CardRules::EMPTY
 };
 const BACK_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY

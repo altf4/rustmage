@@ -5,19 +5,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
 const EARTHBEND: &[Instruction] = &[
     Instruction::AnimateEarthbendTargets,
     Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),

@@ -53,7 +53,7 @@ const SWEEP: CardRules = CardRules {
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -121,16 +121,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::OtherThanEventObject {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(1),
                 excluded: None,
             },
             min: 0,
@@ -883,10 +874,7 @@ fn mom_damage_replacement_checks_the_dealer_and_recipient() {
 fn mom_creature_or_battle_spell_can_be_countered() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-                kinds: 1 | BATTLE_KIND,
-                excluded: 0,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::spell(1 | BATTLE_KIND))),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -917,9 +905,7 @@ fn mom_creature_or_battle_spell_can_be_countered() {
 
 #[test]
 fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
-    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Player {
-        opponent_only: true,
-    });
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[TARGET, TARGET]),
@@ -1316,16 +1302,10 @@ fn self_target_acquisition_binds_the_controlled_creature_of_the_required_subtype
 fn a_permanent_land_type_replacement_survives_cleanup_but_not_blink() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                2,
+                TargetRelation::Any,
+            ))),
             &[Instruction::SetFixedBasicLandType(BasicLandType::Swamp)],
         ),
         ..CardRules::EMPTY

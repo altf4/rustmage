@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 28,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::graveyard(28, TargetRelation::Any)),
         program: &[Instruction::BottomLibrary],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

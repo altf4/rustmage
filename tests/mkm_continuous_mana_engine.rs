@@ -22,16 +22,7 @@ const CONTROLLED_COLORS_AND_TYPES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(0)));
 
 const ADD_LAND_TYPE: CardRules = CardRules {
     effect: Effect::Spell(

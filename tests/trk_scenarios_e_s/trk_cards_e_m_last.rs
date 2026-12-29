@@ -716,16 +716,10 @@ fn gul_dukat_drains_each_opponent_for_life_already_lost_this_turn() {
 
 const ONE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Charge,

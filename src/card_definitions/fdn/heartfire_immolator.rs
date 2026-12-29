@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 1, 1)],
     }],
     activated: &[ActivatedAbility {
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(object(1 | 64)),
+        targets: one(object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::Damage(AmountValue::SourcePower)],
         sorcery: false,
         once_per_turn: false,

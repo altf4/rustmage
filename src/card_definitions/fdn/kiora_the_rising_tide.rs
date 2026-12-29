@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(2), Instruction::discard(2)],
         },
         TriggeredAbility {
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: None,
                 },
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },
                 Instruction::create_tokens(Card(5334), 1),

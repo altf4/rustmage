@@ -1,6 +1,6 @@
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Token,
     },
     discount: ManaCost {
@@ -15,7 +15,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,

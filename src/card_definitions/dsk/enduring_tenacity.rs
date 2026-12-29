@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 first_only: false,
                 own_turn: false,
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
         },
         TriggeredAbility {

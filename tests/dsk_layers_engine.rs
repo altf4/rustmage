@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const CREATURE_KIND: u16 = 1;
 const ARTIFACT_KIND: u16 = 16;
 const ENCHANTMENT_KIND: u16 = 32;

@@ -1,25 +1,11 @@
 // The combined mode keeps both target occurrences and resolves them in printed order.
-const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(object(1 | PLANESWALKER_KIND));
 const SMALL_NONCREATURE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
+    base: &TargetRule::Object(ObjectTarget {
         nonland: true,
-        tapped: false,
-        min_mana: 0,
         max_mana: 1,
-    },
+        ..ObjectTarget::ANY
+    }),
     predicate: &TargetPredicate::WithoutKinds(1),
 });
 

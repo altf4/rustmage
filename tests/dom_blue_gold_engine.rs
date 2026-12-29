@@ -241,11 +241,9 @@ const FREE_HAND_CAST: CardRules = CardRules {
 const LEGENDARY_SUNDERING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             },
@@ -782,10 +780,8 @@ fn split_mana_keeps_only_the_chosen_mana_colors_through_the_turn() {
 const WHITE_ASSIGNED_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[Instruction::power_damage(&[0], 1)],
     ),
@@ -833,7 +829,7 @@ const CREATURE_TARGETER: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::Tap],
         cycling: false,
         exhaust: false,
@@ -1132,7 +1128,7 @@ fn white_spell_sacrifice_replacement_can_cause_opponent_life_gain_during_casting
 }
 
 const LEGENDARY_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -1256,7 +1252,7 @@ const KNIGHT_TAP_THRESHOLD: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::PowerAtMostX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         })),
         program: &[Instruction::Destroy],

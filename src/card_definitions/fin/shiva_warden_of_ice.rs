@@ -1,6 +1,6 @@
 const MESMERIZE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::GrantKeywords {
         subject: Subject::Targets,
         keywords: Keywords::CANT_BE_BLOCKED,

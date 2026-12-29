@@ -1,7 +1,7 @@
 // Pinned Oracle and XMage: sacrifice kicker changes the single target's reduction.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfKicked { skip: 2 },
             Instruction::grow(Subject::Targets, -6, -6),

@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 0, 0, 1,
             ]))],
@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::search(SearchSpec::to_battlefield(
                     SearchFilter::Subtype("Gate"),

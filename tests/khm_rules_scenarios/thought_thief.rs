@@ -3,9 +3,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const LOOK: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {

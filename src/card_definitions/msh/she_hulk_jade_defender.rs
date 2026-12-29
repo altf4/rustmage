@@ -21,20 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 48,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, object(16 | 32)),
         program: &[
             Instruction::Destroy,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

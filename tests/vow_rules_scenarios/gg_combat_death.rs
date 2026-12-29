@@ -73,7 +73,7 @@ fn a_stolen_dying_card_returns_untapped_and_transformed_only_from_its_exact_grav
 
 const COPIES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateTargetCopyTappedAttackingDoubleForSubtypes(&["Bear"])],
     ),
     ..CardRules::EMPTY

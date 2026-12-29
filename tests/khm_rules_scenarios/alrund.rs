@@ -34,7 +34,7 @@ const FORETELL: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

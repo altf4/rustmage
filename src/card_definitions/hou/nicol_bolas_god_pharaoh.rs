@@ -13,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(2),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ExileTargetLibraryUntilNonlandFreeThisTurn],
             cycling: false,
             exhaust: false,
@@ -44,19 +42,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 65,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                TargetRule::OPPONENT,
+                TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
             ])),
             program: &[Instruction::damage(7)],
             cycling: false,

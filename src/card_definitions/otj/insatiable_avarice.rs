@@ -7,9 +7,7 @@ const TUTOR: Instruction = Instruction::search_required(SearchSpec {
 });
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3));
 const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3));
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const fn life_mode(generic: u32) -> ManaCost {
     ManaCost {
         colored: [0, 0, 2, 0, 0, 0],

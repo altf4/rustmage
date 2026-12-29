@@ -47,7 +47,7 @@ const LIVE_UNTAP_LOCK: CardRules = CardRules {
 
 const TORMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 3),
             Instruction::SacrificeDiscardOrLoseLifeFor {
@@ -62,7 +62,7 @@ const TORMENT: CardRules = CardRules {
 
 const GOD_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ExileTargetRevealHandAndExileNameIfSubtype(
             "God",
         )],
@@ -478,16 +478,10 @@ fn exact_stack_color_checks_do_not_rescan_the_stack_for_each_legal_spell() {
 
 const DEFEAT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: PLANESWALKER_KIND as u8,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(
+            PLANESWALKER_KIND,
+            TargetRelation::Any,
+        )),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsWithSubtype {

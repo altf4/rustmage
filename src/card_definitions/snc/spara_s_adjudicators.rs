@@ -13,31 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: one(object(2)),
         program: &[Instruction::GrantLandManaChoiceUntilSourceCast { colors: 19 }],
     }],
 
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::PreventTargetAttackAndBlockUntilNextTurn],
     }],
     ..CardRules::EMPTY

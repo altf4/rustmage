@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const PUT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::WithoutCounter(CounterKind::PlusOne),
         }),
         &[Instruction::put_counters(

@@ -368,7 +368,7 @@ fn tmt_mondo_gecko_keeps_earlier_hexproof_colors_after_the_color_changes_again()
             let card = g.state.objects[id as usize].card;
             assert_eq!(
                 g.cast_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p.other(),
                     g.object_ref(id),
                     card,
@@ -376,7 +376,7 @@ fn tmt_mondo_gecko_keeps_earlier_hexproof_colors_after_the_color_changes_again()
                 ),
                 !blocked
             );
-            assert!(g.cast_target_matches(TargetRule::Creature, p, g.object_ref(id), card, target));
+            assert!(g.cast_target_matches(TargetRule::CREATURE, p, g.object_ref(id), card, target));
         }
     }
 }

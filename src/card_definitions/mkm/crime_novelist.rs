@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: SacrificeFilter::ARTIFACT,
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),

@@ -552,17 +552,8 @@ pub const fn one(rule: TargetRule) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(rule))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub const fn object(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+pub const fn object(kinds: u16) -> TargetRule {
+    TargetRule::permanent(kinds, TargetRelation::Any)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {

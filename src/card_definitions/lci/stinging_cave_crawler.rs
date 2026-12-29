@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     activated: &[],

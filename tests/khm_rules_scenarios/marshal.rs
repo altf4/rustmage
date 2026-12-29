@@ -43,27 +43,18 @@ const SHIFTER: CardRules = CardRules {
 };
 const TAKE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const RESTORE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY

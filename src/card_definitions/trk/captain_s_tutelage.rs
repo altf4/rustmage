@@ -1,11 +1,11 @@
 // Pinned Oracle and XMage: Flash Aura, entry first strike, lasting +2/+0 attachment.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {
             subject: Subject::Attached,
             keywords: Keywords::FIRST_STRIKE,

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         cycling: false,
         exhaust: false,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
         sorcery: false,
         once_per_turn: false,

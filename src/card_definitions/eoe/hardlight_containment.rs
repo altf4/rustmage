@@ -1,32 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(one(TargetRule::your_permanent(16))),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::ExileUntilSourceLeaves],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0, 0, 0, 0, 0, 0],

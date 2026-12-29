@@ -13,9 +13,7 @@ const EXILE_PREFIX: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::ExileTargetLibraryUntilInstantSorceryCastAndBottom],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -379,16 +377,7 @@ const CLEANSE_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
             Instruction::RemoveAllCounters,
             Instruction::PreventCountersOnTargetsWhileSourceRemains,
@@ -400,9 +389,7 @@ const CLEANSE_PLAYER: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
             Instruction::RemoveAllPlayerCounters(PlayerSet::Targeted),
             Instruction::PreventCountersOnTargetsWhileSourceRemains,

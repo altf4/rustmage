@@ -82,19 +82,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Villain"),
-            })),
+            }),
             program: &[Instruction::connive(Subject::Targets, 1)],
             sorcery: true,
             once_per_turn: false,

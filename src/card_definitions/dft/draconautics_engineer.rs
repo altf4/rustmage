@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::grant_group(BattlefieldGroup::YOUR_OTHER_CREATURES, Keywords::HASTE),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5279), 1)],
             sorcery: false,
             once_per_turn: false,

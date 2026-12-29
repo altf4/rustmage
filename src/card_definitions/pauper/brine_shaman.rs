@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],
             once_per_turn: false,
             sorcery: false,
@@ -26,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::SpellKinds {
-                kinds: 1,
-                excluded: 0,
-            }),
+            targets: one(TargetRule::spell(1)),
             program: &[Instruction::Counter],
             once_per_turn: false,
             sorcery: false,

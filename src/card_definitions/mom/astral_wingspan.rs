@@ -8,7 +8,7 @@ const AURA_ABILITIES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         has_convoke: true,

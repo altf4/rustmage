@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::AddCombatRed(AmountValue::Fixed(1))],
     }],
     activated: &[ActivatedAbility {
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         sorcery: false,
         once_per_turn: false,

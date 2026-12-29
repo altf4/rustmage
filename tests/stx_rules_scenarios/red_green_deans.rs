@@ -23,16 +23,7 @@ const GUARD: CardRules = CardRules {
 const TARGETS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(0, TargetRelation::Any),
             min: 2,
             max: 2,
         }),

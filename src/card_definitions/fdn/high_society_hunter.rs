@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: true,
                 subtype: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },
     ],

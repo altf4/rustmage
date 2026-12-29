@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const PROMOTE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Promotion,
@@ -19,7 +19,7 @@ const PROMOTE: CardRules = CardRules {
 };
 const DEMOTE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Promotion,

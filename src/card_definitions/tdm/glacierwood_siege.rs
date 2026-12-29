@@ -16,9 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
     }],
     extras: &CardExtras {

@@ -4,24 +4,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 1, 0, 0,
             ]))],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 1, 0, 0,
             ]))],

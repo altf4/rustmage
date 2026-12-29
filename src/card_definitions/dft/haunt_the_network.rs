@@ -1,9 +1,7 @@
 // Create the artifacts before measuring the drain, including those newly created tokens.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::create_tokens(Card(5266), 2),
             Instruction::LoseOpponentGainSame(AmountValue::Stat(StatValue::Count(CountFilter {

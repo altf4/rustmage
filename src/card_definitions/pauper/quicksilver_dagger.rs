@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            object(PLANESWALKER_KIND),
         ])),
         program: &[Instruction::damage(1), Instruction::draw(1)],
         sorcery: false,

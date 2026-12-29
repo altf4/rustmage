@@ -9,7 +9,7 @@ const FAMILIAR: Card = Card::from_catalogue_id(1630);
 const OPTIONAL_FIXED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: 3,
         }),

@@ -16,7 +16,7 @@ const EQUIPMENT: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

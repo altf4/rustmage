@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 5,
-        }),
+        TargetPlan::up_to(5, object(1 | PLANESWALKER_KIND)),
         &[
             Instruction::DamageDivided {
                 total: AmountValue::Fixed(5),

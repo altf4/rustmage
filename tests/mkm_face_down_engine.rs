@@ -22,7 +22,7 @@ const CLOAK_OPPOSING_TOP: CardRules = CardRules {
 };
 const REMOVE_ABILITIES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -376,7 +376,7 @@ const WATCHDOG: CardRules = CardRules {
 };
 const FORCE_TURN_UP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TurnTargetFaceUp],
     ),
     ..CardRules::EMPTY

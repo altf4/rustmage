@@ -4,7 +4,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const COPY_TARGET: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::OtherThanAttachmentEventRecipient,
 };
 const HERO: Card = Card(5328);
@@ -37,7 +37,7 @@ const BLADE: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::AttachSource],
     }],
     ..CardRules::EMPTY

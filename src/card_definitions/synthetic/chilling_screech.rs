@@ -1,11 +1,11 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellCharacteristics {
+        one(TargetRule::SpellCharacteristics {
             colors: 0,
             min_mana: 0,
             max_mana: 2,
-        })),
+        }),
         &[Instruction::Counter],
     ),
     triggers: &[],

@@ -29,9 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(2),
@@ -39,25 +37,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -1,
-            one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            one(TargetRule::in_your_graveyard(1)),
             &[Instruction::ReturnToHand],
         ),
         loyalty(
             -7,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
+            TargetPlan::up_to(2, TargetRule::CREATURE),
             &[
                 Instruction::Destroy,
                 Instruction::ChooseGraveyardReturnFromEitherUpTo(2),

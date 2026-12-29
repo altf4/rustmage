@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::AirbendTargets],
         },
         TriggeredAbility {
@@ -33,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: None,
                 },
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,

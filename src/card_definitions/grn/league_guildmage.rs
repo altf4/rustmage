@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::ManaValueExactly {
-                base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+                base: &TargetRule::your_spell(4 | 8),
                 amount: AmountValue::ChosenX,
                 value: None,
             }),

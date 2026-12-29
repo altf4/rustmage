@@ -1,7 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::create_tokens(Card(5296), 1),

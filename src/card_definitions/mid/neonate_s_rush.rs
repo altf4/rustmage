@@ -20,7 +20,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::DamageWithController {
                 damage: 1,

@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const PROTECTION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::ChooseGrantKeywords {
                 subject: Subject::Targets,
@@ -23,7 +23,7 @@ const PROTECTION: CardRules = CardRules {
 
 const COLORLESS_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY

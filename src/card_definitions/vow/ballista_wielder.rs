@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[
             Instruction::DamageRemember {
                 amount: AmountValue::Fixed(1),

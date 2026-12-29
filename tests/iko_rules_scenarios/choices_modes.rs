@@ -5,8 +5,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const FIELD: TargetRule = object(TargetZone::Battlefield, 1, 0);
-const GRAVE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const FIELD: TargetRule = TargetRule::YOUR_CREATURE;
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn species(base: &'static TargetRule, human: bool) -> TargetSpec {
     TargetSpec::one(TargetRule::Filtered {
         base,
@@ -149,9 +149,7 @@ fn creature_type_modes_check_the_right_player_and_revalidate_each_incarnation() 
 const GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec::one(TargetRule::Any),
         ]),
         &[

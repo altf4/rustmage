@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::damage(1)],
         sorcery: false,
         once_per_turn: false,

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 3, 1),
             Instruction::GrantKeywords {

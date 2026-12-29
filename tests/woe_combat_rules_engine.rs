@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const SQUEAK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::grow(Subject::Targets, 1, 1),
             Instruction::RestrictBlockerPower {
@@ -20,7 +20,7 @@ const SQUEAK: CardRules = CardRules {
 };
 const STRIP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

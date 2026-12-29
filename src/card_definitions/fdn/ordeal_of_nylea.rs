@@ -1,6 +1,6 @@
 // Directly authored from complete pinned Oracle and XMage executable behavior.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {

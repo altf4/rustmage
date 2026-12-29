@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Subtype("Human"),
-        })),
+        }),
         &[Instruction::damage(3), Instruction::gain_life(3)],
     ),
     extras: &CardExtras {
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 2, 0, 0, 0],
             },
             x_symbols: 0,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(3), Instruction::gain_life(3)],
         }),
         ..CardExtras::EMPTY

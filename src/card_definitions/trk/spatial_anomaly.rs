@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::damage(2),
                 Instruction::create_tapped_tokens(Card(6009), 1),

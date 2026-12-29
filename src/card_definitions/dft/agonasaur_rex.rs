@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::CreatureOrVehicle { relation: -1 },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CreatureOrVehicle(CastRelation::Any)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::GrantKeywords {
@@ -35,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,

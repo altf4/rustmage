@@ -13,13 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                TargetRule::Filtered {
-                    base: &TargetRule::Any,
-                    predicate: &TargetPredicate::Kinds(256),
-                },
+                TargetRule::OPPONENT,
+                object(BATTLE_KIND),
             ])),
             program: &[
                 Instruction::Damage(SACRIFICED),

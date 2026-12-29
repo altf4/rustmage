@@ -50,16 +50,11 @@ const RETURN_AND_RESTRICT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
             max_mana: 2,
-        })),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }))),
         program: &[
             Instruction::CaptureEntryResult,
             Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
@@ -273,7 +268,7 @@ fn returned_creature_keeps_its_controller_and_exact_combat_lock_expires() {
 const MIXED_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 1,
         }),

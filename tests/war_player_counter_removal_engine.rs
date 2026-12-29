@@ -17,19 +17,8 @@ const OPPONENT: Action = Action::ChooseTarget {
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                relation: 0,
-                kinds: 1 | 16 | PLANESWALKER_KIND as u8,
-                nonland: false,
-                other: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            TargetRule::Player {
-                opponent_only: true,
-            },
+            TargetRule::your_permanent(1 | 16 | PLANESWALKER_KIND),
+            TargetRule::OPPONENT,
         ])),
         &[Instruction::RemoveUpToTargetCounters(5)],
     ),

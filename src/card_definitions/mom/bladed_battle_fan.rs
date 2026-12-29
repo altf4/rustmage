@@ -1,5 +1,4 @@
-const RECIPIENT: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
+const RECIPIENT: TargetPlan = one(TargetRule::YOUR_CREATURE);
 const BONUS: Stats = Stats {
     power: 1,
     toughness: 0,

@@ -1,9 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::damage(3),
             Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2)),

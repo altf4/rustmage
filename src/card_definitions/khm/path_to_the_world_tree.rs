@@ -19,14 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::OPPONENT),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         program: &[
             Instruction::gain_life(2),

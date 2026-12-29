@@ -12,9 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: StepGuard::GainedOrLostLife,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::OpponentSacrificeDiscardOrLoseLife {
             repetitions: AmountValue::Fixed(1),
             life: 3,

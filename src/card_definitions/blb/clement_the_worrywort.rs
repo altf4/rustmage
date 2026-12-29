@@ -24,14 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             other: false,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[Instruction::ReturnToHand],
     }],
     ..CardRules::EMPTY

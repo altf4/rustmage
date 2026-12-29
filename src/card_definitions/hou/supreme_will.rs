@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter unless its controller pays three",
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0; 6],

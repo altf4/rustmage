@@ -2,23 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::PLAYER),
+            TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         &[
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),

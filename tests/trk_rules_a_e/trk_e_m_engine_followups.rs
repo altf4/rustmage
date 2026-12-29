@@ -54,9 +54,7 @@ const EXPEDITION_PLAY: CardRules = CardRules {
 };
 const MIRROR_COHORT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::CopyTargetPlayersCreaturesWithExceptions(
             CopyExceptions {
                 add_keywords: Keywords::MENACE,
@@ -634,16 +632,10 @@ const GEORDI: CardRules = CardRules {
 };
 const PLACE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Charge,
@@ -888,16 +880,7 @@ fn sunburst_places_charge_counters_for_distinct_paid_colors() {
 
 const REPLACE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Doctor"],
@@ -908,16 +891,7 @@ const REPLACE_TYPES: CardRules = CardRules {
 };
 const ADD_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Warrior"],

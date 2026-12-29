@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GROUNDED: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
     })),
     aura: Some(AuraSpec::CREATURE),

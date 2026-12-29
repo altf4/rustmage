@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::Opponent,
             ordinal: Some(2),
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5302), 1)],
     }],
     activated: &[ActivatedAbility {
@@ -29,9 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 2,
             max: 2,
         }),

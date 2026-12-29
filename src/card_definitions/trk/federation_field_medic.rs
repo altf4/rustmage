@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target creature. It gains vigilance until end of turn.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[
                     Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                     Instruction::GrantKeywords {

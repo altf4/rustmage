@@ -1,26 +1,14 @@
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
-const REANIMATION: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
+const REANIMATION: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 2,
-});
-const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
+    ..ObjectTarget::YOUR_GRAVEYARD
+}));
+const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 3,
-});
+    ..ObjectTarget::ANY
+}));
 
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);

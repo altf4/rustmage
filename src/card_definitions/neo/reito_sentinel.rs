@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEFENDER,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3))],
     }],
     activated: &[ActivatedAbility {
@@ -20,16 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[Instruction::BottomLibrary],
     }],
     ..CardRules::EMPTY

@@ -2,14 +2,12 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+const PLAYER: TargetRule = TargetRule::PLAYER;
 const DINOSAUR: Card = Card::from_catalogue_id(5570);
 const POWER_GAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(PLAYER),
             TargetSpec::one(PLAYER),
         ]),

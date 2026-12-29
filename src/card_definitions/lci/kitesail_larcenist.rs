@@ -1,27 +1,27 @@
-const fn optional_permanent(relation: i8) -> TargetSpec {
-    TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
-        min: 0,
-        max: 1,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Groups(&[optional_permanent(0), optional_permanent(1)]),
+            targets: TargetPlan::Groups(&[
+                TargetSpec::up_to(
+                    1,
+                    TargetRule::Object(ObjectTarget {
+                        kinds: 1 | 16,
+                        other: true,
+                        ..ObjectTarget::YOURS
+                    }),
+                ),
+                TargetSpec::up_to(
+                    1,
+                    TargetRule::Object(ObjectTarget {
+                        kinds: 1 | 16,
+                        other: true,
+                        ..ObjectTarget::OPPONENTS
+                    }),
+                ),
+            ]),
             program: &[Instruction::MakeTargetsTreasureWhileSourceRemains],
         },
         TriggeredAbility {

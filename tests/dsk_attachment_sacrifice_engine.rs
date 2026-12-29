@@ -43,12 +43,10 @@ const PREVENT_MOVE: CardRules = CardRules {
 };
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeExceptSourceAttachment,
             players: PlayerSet::Targeted,

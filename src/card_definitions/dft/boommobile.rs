@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            targets: one(TargetRule::Any),
             program: &[
                 Instruction::ActivationX,
                 Instruction::Damage(AmountValue::ChosenX),

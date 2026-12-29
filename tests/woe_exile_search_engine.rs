@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const EXILE_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::ExileTargetAndSearchItsController],
     ),
     ..CardRules::EMPTY
@@ -20,7 +20,7 @@ const BODYGUARD: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::OtherThanSource,
                 },
                 predicate: &TargetPredicate::WithoutSubtype("Fox"),

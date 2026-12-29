@@ -130,9 +130,7 @@ fn copied_chosen_x_spell_keeps_both_thresholds_after_the_original_returns_to_han
 
 const TARGET_PLAYER_AND_BOARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::DamageTargetAndPermanents {
             target_group: 0,
             player_group: 0,
@@ -371,16 +369,7 @@ fn x_reanimation_keeps_an_exact_departure_replacement_without_the_source_or_coun
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::in_your_graveyard(1),
                     amount: AmountValue::ChosenX,
                     value: None,
                 })),
@@ -549,16 +538,10 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
     };
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                1,
+                TargetRelation::Any,
+            ))),
             &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
                 BLACK_ZOMBIE,
             )],
@@ -641,7 +624,7 @@ fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 2,
             }),

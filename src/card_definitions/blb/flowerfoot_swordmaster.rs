@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfOffspring,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,
                 amount: 1,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::FirstTargetedByController,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
                 BattlefieldGroup::Creatures(&[CreatureFilter {
                     subtype: Some("Mouse"),

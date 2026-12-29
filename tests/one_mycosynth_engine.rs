@@ -32,13 +32,7 @@ const SEARCH: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 16,
-            excluded: 0,
-        }),
-        &[Instruction::Counter],
-    ),
+    effect: Effect::Spell(one(TargetRule::spell(16)), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const MANA: Mana = [0, 0, 0, 1, 0, 1];

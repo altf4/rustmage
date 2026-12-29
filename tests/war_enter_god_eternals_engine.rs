@@ -9,10 +9,8 @@ const SOURCE: &str = "Divination";
 const ENTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
             Instruction::DamageRemember {

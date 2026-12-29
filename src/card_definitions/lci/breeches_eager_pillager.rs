@@ -7,7 +7,7 @@ const MODES: &[SpellMode] = &[
     },
     SpellMode {
         text: "Target creature can't block this turn.",
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::CANT_BLOCK,

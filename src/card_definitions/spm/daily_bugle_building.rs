@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: PAID_TAP,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Legendary,
             }),
             program: &[Instruction::GrantKeywords {

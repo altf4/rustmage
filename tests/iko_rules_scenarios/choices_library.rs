@@ -68,7 +68,7 @@ fn permissions_are_exact_cast_only_and_check_the_current_provider() {
 const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(1);
 const TRADE_UP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(TargetZone::Battlefield, 1, 0)),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
             Instruction::Exile,

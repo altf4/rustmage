@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: usize::MAX,
-            }),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
                 Instruction::grow(Subject::Targets, -2, -2),

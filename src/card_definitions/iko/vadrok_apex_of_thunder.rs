@@ -22,16 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            base: &TargetRule::Object(ObjectTarget {
                 max_mana: 3,
-            },
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[Instruction::CastTargetedGraveyardFreeWithoutExile],

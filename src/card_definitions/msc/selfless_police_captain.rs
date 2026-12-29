@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,

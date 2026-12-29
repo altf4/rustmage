@@ -47,9 +47,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const LOOK: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
                 &[LookAtTargetLibraryTop(3)],
             ),
             ..CardRules::EMPTY
@@ -174,9 +172,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const DISCARD: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 &[RevealHandDiscardAtLeast { minimum: 3 }],
             ),
             ..CardRules::EMPTY

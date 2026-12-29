@@ -171,7 +171,7 @@ fn two_targets_are_one_crime_and_later_items_reach_unlimited_and_graveyard_obser
 
 const COPY_OWN_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -285,7 +285,7 @@ fn outlaw_sacrifice_uses_the_exact_cost_object_even_when_death_is_redirected() {
 
 const CRIME_FLASH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::damage(1)],
     ),
     extras: &CardExtras {

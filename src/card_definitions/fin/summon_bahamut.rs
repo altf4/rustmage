@@ -1,18 +1,5 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const UP_TO_ONE_NONLAND: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: true,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
-    min: 0,
-    max: 1,
-});
+const UP_TO_ONE_NONLAND: TargetPlan = TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(9, 9),
     keywords: Keywords::FLYING,

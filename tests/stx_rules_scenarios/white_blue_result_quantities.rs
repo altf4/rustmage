@@ -7,16 +7,7 @@ const MODAL_X: CardRules = CardRules {
         SpellMode {
             text: "Recover a card within the chosen limit",
             targets: one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(1),
                 amount: AmountValue::ChosenX,
                 maximum: None,
             }),
@@ -24,16 +15,7 @@ const MODAL_X: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy an opposing creature",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::Destroy],
         },
     ]),
@@ -74,7 +56,7 @@ const RESTRICTED_MANA: CardRules = CardRules {
 fn temporary_base_stats_let_crew_expire_without_removing_the_crew_ability() {
     const EFFECT: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::SetTargetCreatureBaseUntilNextTurn {
                 power: 0,
                 toughness: 2,
@@ -370,16 +352,7 @@ const HAND: CardRules = CardRules {
 };
 const LOYALTY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 64,
-            relation: 1,
-            other: false,
-            tapped: false,
-            nonland: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::opposing_permanent(PLANESWALKER_KIND)),
         &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Loyalty,

@@ -18,7 +18,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | 64)), &[Instruction::Exile]),
+    effect: Effect::Spell(one(object(1 | PLANESWALKER_KIND)), &[Instruction::Exile]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

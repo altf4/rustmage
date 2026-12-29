@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::MayPayMana {
                 cost: ManaCost {

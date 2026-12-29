@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const OPTIONAL: TargetSpec = TargetSpec {
     rule: TargetRule::Grouped {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
     },
     min: 0,
@@ -14,7 +14,7 @@ const OPTIONAL: TargetSpec = TargetSpec {
 };
 const DISJOINT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Groups(&[TargetSpec::one(TargetRule::Creature), OPTIONAL, OPTIONAL]),
+        TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE), OPTIONAL, OPTIONAL]),
         &[
             Instruction::GrowTargetGroup {
                 group: 0,
@@ -37,7 +37,7 @@ const DISJOINT: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -104,7 +104,7 @@ fn all_preceding_occurrences_exclude_their_targets_when_a_middle_group_is_skippe
 }
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

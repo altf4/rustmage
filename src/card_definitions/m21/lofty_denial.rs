@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(

@@ -36,11 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                min: 0,
-                max: 3,
-                rule: TargetRule::Creature,
-            }),
+            targets: TargetPlan::up_to(3, TargetRule::CREATURE),
             program: &[
                 Instruction::DistributeCounters {
                     total: AmountValue::Fixed(3),

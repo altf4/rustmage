@@ -4,16 +4,7 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::zone_replacements::ZoneReplacementKind, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::your_permanent(2))),
     aura: Some(AuraSpec {
         kinds: 2,
         relation: 0,
@@ -50,7 +41,7 @@ const DESTROY_ALL: CardRules = CardRules {
 };
 const SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[Instruction::SacrificeTarget { group: 0 }],
     ),
     ..CardRules::EMPTY

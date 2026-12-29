@@ -15,16 +15,7 @@ const TAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 
-const OWN_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_PERMANENT: TargetRule = TargetRule::your_permanent(0);
 
 const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
@@ -54,12 +45,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..TAP.cost
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+            targets: one(TargetRule::Union(&[
                 subtype(&TargetPredicate::Subtype("Lizard")),
                 subtype(&TargetPredicate::Subtype("Mouse")),
                 subtype(&TargetPredicate::Subtype("Otter")),
                 subtype(&TargetPredicate::Subtype("Raccoon")),
-            ]))),
+            ])),
             program: &[
                 Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::CreatureOrVehicle { relation: 0 }),
+            targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::CreatureOrVehicle { relation: 0 }),
+            targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {

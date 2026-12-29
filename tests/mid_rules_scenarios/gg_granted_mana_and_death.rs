@@ -58,16 +58,7 @@ fn a_human_with_no_other_activation_can_fund_a_white_spell_from_its_own_colors()
 }
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::CaptureEntryResult,
             Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
@@ -78,7 +69,7 @@ const RETURN: CardRules = CardRules {
 };
 const STRIP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

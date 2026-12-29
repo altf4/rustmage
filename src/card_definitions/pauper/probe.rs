@@ -13,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
             colored: [0, 0, 1, 0, 0, 0],
         }),
-        kicked_targets: Some(one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        kicked_targets: Some(one(TargetRule::PLAYER)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

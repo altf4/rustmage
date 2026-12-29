@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const MARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueLessThanX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         })),
         &[Instruction::SearchCreatureWithTargetName(

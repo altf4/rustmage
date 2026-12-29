@@ -10,9 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Strike a Deal — You and target opponent each draw two cards.",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
         },
     ]),

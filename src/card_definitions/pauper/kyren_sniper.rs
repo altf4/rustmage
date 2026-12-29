@@ -7,10 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            object(PLANESWALKER_KIND),
         ])),
         program: &[Instruction::May { skip: 1 }, Instruction::damage(1)],
     }],

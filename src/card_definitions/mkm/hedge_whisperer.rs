@@ -21,16 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: one(TargetRule::your_permanent(2)),
         program: &[Instruction::AnimateTargetsWhileSourceTapped {
             creature_types: &["Plant", "Boar"],
             colors: 1 << 4,

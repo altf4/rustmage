@@ -27,16 +27,7 @@ const ORIGINS: CardRules = CardRules {
 
 const LAND_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(2))),
         &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
@@ -435,7 +426,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::DamageWithController {
             damage: 2,
             controller_damage: AmountValue::Fixed(2),

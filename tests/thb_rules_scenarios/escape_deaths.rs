@@ -65,7 +65,7 @@ fn simultaneous_deaths_use_each_qualifying_creatures_predeath_power() {
 }
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
@@ -115,7 +115,7 @@ const DEALER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,

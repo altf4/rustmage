@@ -25,7 +25,7 @@ const LYRE: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: one(TargetRule::PowerAtMostX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         }),
         program: &[

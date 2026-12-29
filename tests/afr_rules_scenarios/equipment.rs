@@ -7,7 +7,7 @@ const LIFE_EQUIP: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
     cost: ActivationCost::ZERO,
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
     program: &[Instruction::EquipPayLifeForHand, Instruction::AttachSource],
     sorcery: true,
     once_per_turn: false,

@@ -9,20 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             graveyard_only: true,
             counters: DepartureCounters::Any,
         }),
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 17,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::your_permanent(1 | 16)),
         program: &[Instruction::PutEventCountersOnTargets],
     }],
     activated: &[ActivatedAbility {
@@ -44,20 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 1,
-            max: 1,
-        }),
+        targets: one(TargetRule::your_permanent(16)),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
             Instruction::AnimateNoncreatureTargets(AnimationSpec {

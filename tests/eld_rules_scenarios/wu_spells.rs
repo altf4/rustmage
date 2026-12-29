@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const COUNTER_MILL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::Counter,
             Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(3)),

@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::OpponentLostLife,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
             CountFilter {
                 zone: CountZone::Battlefield,

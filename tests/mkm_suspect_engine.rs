@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const ATTACHED_PROHIBITION: CardRules = CardRules {
     effect: Effect::Aura(CREATURE_TARGET),
     aura: Some(AuraSpec::CREATURE),
@@ -35,7 +35,7 @@ const SUSPECT: CardRules = CardRules {
 const SUSPECTED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Suspected,
         })),
         &[

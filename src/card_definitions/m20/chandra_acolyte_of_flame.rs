@@ -52,16 +52,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -2,
-            one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            one(TargetRule::Object(ObjectTarget {
                 kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            })),
             &[Instruction::CastTargetedGraveyardPaid {
                 spend_any_mana: false,
                 exile_on_graveyard: true,

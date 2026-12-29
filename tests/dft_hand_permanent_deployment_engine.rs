@@ -381,9 +381,7 @@ fn owned_private_selection_can_finish_independently_after_parent_drop_raw_index_
 fn completed_deployment_metadata_does_not_intercept_a_following_positive_hand_selector() {
     const FOLLOW: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[
                 Instruction::DeployHandPermanents,
                 Instruction::RevealTargetHandChoose {

@@ -220,15 +220,24 @@ impl Game {
                 self.spell_face_kinds_for(item.controller, source.object, source.card)
             })
         };
-        let targets_controlled = |kinds: u16| {
-            item.kind == StackKind::Spell
-                && legality_work::rows(&item.targets).iter().any(|bound| {
-                    matches!(bound.target, Target::Card(id)
-                        if self.same_target_object(*bound)
-                            && self.on_battlefield(id)
-                            && self.state.objects[id as usize].controller == controller
-                            && (kinds == 0 || self.current_kinds(id) & kinds != 0))
-                })
+        // Inspect each packet's bindings directly. A projected permanent
+        // must still be the exact object targeted by that spell.
+        let targets_permanent = |relation: CastRelation, kinds: u16| {
+            legality_work::rows(&item.targets).iter().any(|bound| {
+                let Target::Card(id) = bound.target else {
+                    return false;
+                };
+                let object = world.object(id);
+                bound.object == Some(world.reference(id))
+                    && object.zone == Zone::Battlefield
+                    && relation.matches(controller, object.controller)
+                    && ability_evaluation::stack_target_matches(world, id, kinds)
+            })
+        };
+        let targets_player = |relation: CastRelation| {
+            legality_work::rows(&item.targets).iter().any(|bound| {
+                matches!(bound.target, Target::Player(player) if relation.matches(controller, player))
+            })
         };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
@@ -237,86 +246,50 @@ impl Game {
                     && self.ability_source_kinds(item) & kinds != 0
             }
             TargetRule::SingleTargetStackObject => item.targets.len() == 1,
-            TargetRule::Ability => item.kind != StackKind::Spell,
-            TargetRule::ActivatedOrTriggeredAbility { relation } => {
-                !matches!(item.kind, StackKind::Spell | StackKind::InherentRule { .. })
-                    && (relation < 0 || (item.controller == controller) == (relation == 0))
+            TargetRule::Ability {
+                controller: relation,
+                triggered_only,
+            } => {
+                // All stack objects other than spells and activated abilities
+                // are triggers, including inherent rules with no object source.
+                item.kind != StackKind::Spell
+                    && (!triggered_only || !matches!(item.kind, StackKind::ActivatedAbility { .. }))
+                    && relation.matches(controller, item.controller)
             }
-            TargetRule::YourAbility => {
-                item.kind != StackKind::Spell && item.controller == controller
+            TargetRule::Spell {
+                kinds,
+                excluded,
+                controller: relation,
+            } => {
+                item.kind == StackKind::Spell
+                    && relation.matches(controller, item.controller)
+                    && (kinds | excluded == 0
+                        || spell_kinds(kinds | excluded).is_some_and(|current| {
+                            (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                        }))
             }
-            TargetRule::TriggeredAbility { relation } => {
-                !matches!(
-                    item.kind,
-                    StackKind::Spell
-                        | StackKind::ActivatedAbility { .. }
-                        | StackKind::InherentRule { .. }
-                ) && (relation < 0 || (item.controller == controller) == (relation == 0))
-            }
-            TargetRule::Spell => item.kind == StackKind::Spell,
             TargetRule::SpellNotCastFromHand => {
                 item.kind == StackKind::Spell
                     && (item.is_copy || item.cast.is_none_or(|cast| cast.origin != Zone::Hand))
             }
-            TargetRule::YourSpell => item.kind == StackKind::Spell && item.controller == controller,
             TargetRule::YourUncastSpell => {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
             }
-            TargetRule::YourSpellKinds { kinds } => {
-                let kinds = u16::from(kinds);
-                item.controller == controller
-                    && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
+            TargetRule::SpellTargetsPermanent {
+                controller: relation,
+                kinds,
+            } => item.kind == StackKind::Spell && targets_permanent(relation, kinds),
+            TargetRule::SpellTargetsPlayer(relation) => {
+                item.kind == StackKind::Spell && targets_player(relation)
             }
-            TargetRule::SpellTargetsControlledCreature => {
-                targets_controlled(PermanentType::Creature.mask())
-            }
-            TargetRule::SpellTargetsControlledArtifactOrCreature => {
-                targets_controlled(PermanentType::Artifact.mask() | PermanentType::Creature.mask())
-            }
-            TargetRule::SpellTargetsControlledPermanent => targets_controlled(0),
             TargetRule::LegendarySpell => {
                 item.kind == StackKind::Spell
                     && item
                         .source
                         .is_some_and(|source| self.spell_face_legendary(source.object, source.card))
             }
-            TargetRule::SpellTargetsCreature => {
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets).iter().any(|bound| {
-                        matches!(bound.target, Target::Card(id) if self.same_target_object(*bound)
-                            && self.on_battlefield(id) && self.current_kinds(id) & 1 != 0)
-                    })
-            }
-            TargetRule::SpellTargetsPlayer => {
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets)
-                        .iter()
-                        .any(|bound| matches!(bound.target, Target::Player(_)))
-            }
             TargetRule::SpellOrAbilityTargetsYouOrControlledCreature => {
-                // The visitor borrows the exact candidate packet. Inspect only
-                // its own bindings and classify their live projected objects.
-                legality_work::rows(&item.targets)
-                    .iter()
-                    .any(|bound| match bound.target {
-                        Target::Player(player) => player == controller,
-                        Target::Card(id) => {
-                            let object = world.object(id);
-                            bound.object == Some(world.reference(id))
-                                && object.zone == Zone::Battlefield
-                                && object.controller == controller
-                                && ability_evaluation::stack_target_creature(world, id)
-                        }
-                        Target::Spell(_) | Target::Stack(_) => false,
-                    })
-            }
-            TargetRule::SpellTargetsYou => {
-                // The candidate visitor already holds this stack item. Each
-                // target row is visited only for the spell it belongs to.
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets)
-                        .iter()
-                        .any(|bound| bound.target == Target::Player(controller))
+                targets_player(CastRelation::You) || targets_permanent(CastRelation::You, 1)
             }
             TargetRule::CreatureOrLegendarySpell => {
                 item.kind == StackKind::Spell
@@ -352,21 +325,7 @@ impl Game {
                     || current & kinds != 0
                     || subtypes.iter().any(matches))
                     && !excluded_subtypes.iter().any(matches)
-                    && (!targets_controlled_permanent || targets_controlled(0))
-            }
-            TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
-                .is_some_and(|current| {
-                    (kinds == 0 || current & kinds != 0) && current & excluded == 0
-                }),
-            TargetRule::SpellKindsControlled {
-                kinds,
-                excluded,
-                relation,
-            } => {
-                (relation < 0 || (item.controller == controller) == (relation == 0))
-                    && spell_kinds(kinds | excluded).is_some_and(|current| {
-                        (kinds == 0 || current & kinds != 0) && current & excluded == 0
-                    })
+                    && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
             TargetRule::SpellCharacteristics {
                 colors,

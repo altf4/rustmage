@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RequireTargetsAttackNextControllerCombat],
     ),
     ..CardRules::EMPTY

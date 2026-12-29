@@ -6,9 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const CREATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::DrakeToken,

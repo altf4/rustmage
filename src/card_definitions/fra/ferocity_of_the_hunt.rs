@@ -1,11 +1,11 @@
 // Direct typed port; the return tracks the exact card produced by the death event.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
     }],
     static_groups: &[StaticAbilityGroup {

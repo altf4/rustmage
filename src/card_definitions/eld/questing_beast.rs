@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerPermanent { kinds: 64 }),
+        targets: one(TargetRule::permanent(
+            PLANESWALKER_KIND,
+            TargetRelation::DamagedPlayer,
+        )),
         program: &[Instruction::Damage(AmountValue::DamageEventAmount)],
     }],
     ..CardRules::EMPTY

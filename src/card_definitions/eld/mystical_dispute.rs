@@ -8,7 +8,7 @@ const BLUE: TargetSpellReduction = TargetSpellReduction {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CounterUnlessPay {
             subject: CounterSubject::Targets,
             cost: generic(3),

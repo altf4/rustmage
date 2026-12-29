@@ -20,9 +20,7 @@ const HALO: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const PLAYER_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY
@@ -33,9 +31,7 @@ const TARGETED_HIT: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost::ZERO,
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
-    targets: one(TargetRule::Player {
-        opponent_only: false,
-    }),
+    targets: one(TargetRule::PLAYER),
     program: &[Instruction::damage(2)],
     cycling: false,
     exhaust: false,

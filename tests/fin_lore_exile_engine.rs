@@ -21,7 +21,7 @@ const SAGA: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const LORE: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,

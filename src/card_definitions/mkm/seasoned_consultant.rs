@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power_min: None,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 2, 0)],
     }],
     activated: &[],

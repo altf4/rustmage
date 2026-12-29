@@ -1,7 +1,7 @@
 // One simultaneous damage event after the optional gift draw.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
             Instruction::GiveGift,
             Instruction::affect_group(
@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Card,
                 token: None,
-                promised_targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+                promised_targets: one(TargetRule::Any),
             };
             Some(SPEC)
         },

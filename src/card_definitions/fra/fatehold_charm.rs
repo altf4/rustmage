@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target spell or creature to its owner's hand.",
             targets: one(TargetRule::Union(&[
-                TargetRule::Spell,
-                TargetRule::Creature,
+                TargetRule::SPELL,
+                TargetRule::CREATURE,
             ])),
             program: &[Instruction::ReturnSpellToHand, Instruction::ReturnToHand],
         },

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Ward,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
@@ -26,16 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::in_your_graveyard(1)),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],

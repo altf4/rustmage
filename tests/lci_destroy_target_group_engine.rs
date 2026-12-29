@@ -18,21 +18,16 @@ const PROVIDER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ARTIFACT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
+const ARTIFACT: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 16,
-    relation: -1,
-    other: false,
     nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+    ..ObjectTarget::ANY
+});
 const MODAL: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy a creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::Destroy],
         },
         SpellMode {
@@ -43,7 +38,7 @@ const MODAL: CardRules = CardRules {
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(ARTIFACT),
             ]),
             program: &[
@@ -58,8 +53,8 @@ const MODAL: CardRules = CardRules {
 const REPEATED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
             Instruction::Destroy,

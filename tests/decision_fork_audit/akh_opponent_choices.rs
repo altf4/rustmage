@@ -62,9 +62,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const LAY_BARE: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 &[Instruction::RevealTargetHandDiscardNonlegendaryNonland],
             ),
             ..CardRules::EMPTY

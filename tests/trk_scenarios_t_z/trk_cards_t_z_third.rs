@@ -126,16 +126,7 @@ fn tell_me_what_you_see_opponent_choice_and_dilemma_bounce_are_independent() {
 }
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(0))),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Lore,

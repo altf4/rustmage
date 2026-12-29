@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 1,
-            max: 1,
-        }),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
         sorcery: false,
         once_per_turn: false,

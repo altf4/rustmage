@@ -3,9 +3,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const ACTIVATE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
@@ -70,16 +68,7 @@ const DIVIDE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
@@ -272,16 +261,10 @@ fn divided_damage_can_omit_positive_x_targets_and_drops_only_an_illegal_share() 
     assert_eq!(game.object_view(doomed_target).damage, 0);
 }
 
-const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    1 | PLANESWALKER_KIND,
+    TargetRelation::Any,
+)));
 const EXILING_DAMAGE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[

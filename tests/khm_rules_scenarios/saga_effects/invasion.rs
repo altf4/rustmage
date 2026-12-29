@@ -31,12 +31,7 @@ const CHAPTERS: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(64),
-            ])),
+            targets: one(TargetRule::Union(&[TargetRule::OPPONENT, object(64)])),
             program: &[Instruction::damage(2)],
         },
     ],

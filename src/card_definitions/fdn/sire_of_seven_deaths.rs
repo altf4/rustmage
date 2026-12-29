@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::CounterRelatedUnlessPayLife(7)],
     }],
     activated: &[],

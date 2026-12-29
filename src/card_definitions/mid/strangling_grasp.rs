@@ -1,14 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 65,
-        relation: 1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND))),
     aura: Some(AuraSpec {
         kinds: 65,
         relation: 1,

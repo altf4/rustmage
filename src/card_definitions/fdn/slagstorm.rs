@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Slagstorm deals 3 damage to each creature.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(3),
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Slagstorm deals 3 damage to each player.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::Each, 3)],
         },
     ]),

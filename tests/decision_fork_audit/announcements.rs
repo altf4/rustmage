@@ -154,16 +154,7 @@ fn loyalty_copy_retargets(audit: &mut Audit) {
 fn order_copies_of_resolution_casts(audit: &mut Audit) {
     const SOURCE: &str = "Red Sun's Twilight";
     const fn graveyard_spell(kinds: u8) -> TargetRule {
-        TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }
+        TargetRule::in_your_graveyard(kinds as u16)
     }
     const fn role(base: &'static TargetRule) -> TargetSpec {
         TargetSpec {
@@ -229,7 +220,7 @@ fn order_copies_of_resolution_casts(audit: &mut Audit) {
 fn sacrifice_or_life(audit: &mut Audit) {
     const EFFECT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Destroy],
         ),
         extras: &CardExtras {

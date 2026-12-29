@@ -387,9 +387,7 @@ const ONE_CARD: SearchSpec = SearchSpec {
 
 const OTHER_PLAYER_SEARCHES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::SearchFor {
             player: PlayerSet::Targeted,
             required: false,

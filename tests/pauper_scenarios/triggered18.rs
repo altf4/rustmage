@@ -208,7 +208,7 @@ fn treefolk_destroys_each_aura_on_the_opposing_creature() {
 fn phyrexians_restrict_destruction_by_color_and_bypass_regeneration() {
     const PROTECT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Regenerate(Subject::Targets)],
         ),
         ..CardRules::EMPTY

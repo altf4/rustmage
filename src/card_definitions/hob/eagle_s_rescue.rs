@@ -18,7 +18,7 @@ const HYBRID: &[ManaCost] = &[
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::PowerAtMost(1),
         }),
         program: &[Instruction::ReturnSourceAuraAttached],

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::PermanentDamaged {
             relation: CastRelation::You,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
     }],
     extras: &CardExtras {

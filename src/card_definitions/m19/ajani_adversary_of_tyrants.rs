@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
@@ -32,16 +28,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            targets: one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 2,
-            }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            })),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

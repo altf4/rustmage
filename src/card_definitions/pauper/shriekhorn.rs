@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
         sorcery: false,
         cycling: false,

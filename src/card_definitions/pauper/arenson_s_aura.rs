@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::SpellKinds {
-                kinds: 32,
-                excluded: 0,
-            }),
+            targets: one(TargetRule::spell(32)),
             program: &[Instruction::Counter],
             sorcery: false,
             cycling: false,

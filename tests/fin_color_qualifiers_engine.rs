@@ -6,16 +6,10 @@ use rustmage_core::{cards::*, engine::*};
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            base: &TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::OPPONENTS
+            }),
             predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(2)),
         })),
         &[Instruction::ReturnToHand],

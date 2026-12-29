@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const OTHERS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[Instruction::CopyTargetToOtherControlledCreaturesNonlegendary],
     ),
     ..CardRules::EMPTY
@@ -30,7 +30,7 @@ const ENTERED: CardRules = CardRules {
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const DEATH_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
@@ -43,7 +34,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
             },
             min: 0,

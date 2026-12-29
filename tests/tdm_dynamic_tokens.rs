@@ -51,7 +51,7 @@ const MONUMENT: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,
@@ -61,7 +61,7 @@ const COPY: CardRules = CardRules {
 };
 const FIXED_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 1,
@@ -72,7 +72,7 @@ const FIXED_COPY: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,

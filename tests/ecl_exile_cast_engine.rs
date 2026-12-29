@@ -413,9 +413,7 @@ fn each_first_nonland_exile_stops_at_empty_libraries_without_a_cast_offer() {
 
 const REMEMBER_TOP_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Controller,
@@ -889,9 +887,7 @@ const HAND: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::RevealHandForControlledCast(
             AmountValue::Fixed(2),
         )],

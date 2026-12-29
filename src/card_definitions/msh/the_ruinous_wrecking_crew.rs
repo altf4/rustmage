@@ -23,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Lose 2 life",
-                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                        opponent_only: true,
-                    })]),
+                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::OPPONENT)]),
                     program: &[
                         Instruction::SelectGroup(0),
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
@@ -33,9 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Rummage + Lose 2 life",
-                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                        opponent_only: true,
-                    })]),
+                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::OPPONENT)]),
                     program: &[
                         Instruction::discard(1),
                         Instruction::draw(1),
@@ -46,16 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy token",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 0,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &object(0),
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[Instruction::SelectGroup(0), Instruction::Destroy],
@@ -63,16 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Destroy token",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 0,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &object(0),
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -85,20 +63,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Lose 2 life + Destroy token",
                     targets: TargetPlan::Groups(&[
-                        TargetSpec::one(TargetRule::Player {
-                            opponent_only: true,
-                        }),
+                        TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 0,
-                                relation: -1,
-                                other: false,
-                                nonland: false,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                            base: &object(0),
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -112,20 +79,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Lose 2 life + Destroy token",
                     targets: TargetPlan::Groups(&[
-                        TargetSpec::one(TargetRule::Player {
-                            opponent_only: true,
-                        }),
+                        TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 0,
-                                relation: -1,
-                                other: false,
-                                nonland: false,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                            base: &object(0),
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -158,9 +114,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Lose 2 life + Each player sacrifices",
-                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                        opponent_only: true,
-                    })]),
+                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::OPPONENT)]),
                     program: &[
                         Instruction::SelectGroup(0),
                         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
@@ -169,9 +123,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Rummage + Lose 2 life + Each player sacrifices",
-                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                        opponent_only: true,
-                    })]),
+                    targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::OPPONENT)]),
                     program: &[
                         Instruction::discard(1),
                         Instruction::draw(1),
@@ -183,16 +135,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 0,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &object(0),
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -204,16 +147,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 0,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &object(0),
                         predicate: &TargetPredicate::Token,
                     })]),
                     program: &[
@@ -227,20 +161,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Lose 2 life + Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[
-                        TargetSpec::one(TargetRule::Player {
-                            opponent_only: true,
-                        }),
+                        TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 0,
-                                relation: -1,
-                                other: false,
-                                nonland: false,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                            base: &object(0),
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),
@@ -255,20 +178,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Rummage + Lose 2 life + Destroy token + Each player sacrifices",
                     targets: TargetPlan::Groups(&[
-                        TargetSpec::one(TargetRule::Player {
-                            opponent_only: true,
-                        }),
+                        TargetSpec::one(TargetRule::OPPONENT),
                         TargetSpec::one(TargetRule::Filtered {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 0,
-                                relation: -1,
-                                other: false,
-                                nonland: false,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                            base: &object(0),
                             predicate: &TargetPredicate::Token,
                         }),
                     ]),

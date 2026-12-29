@@ -1,6 +1,6 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | 64)), &[Instruction::Exile]),
+    effect: Effect::Spell(one(object(1 | PLANESWALKER_KIND)), &[Instruction::Exile]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
         cost_alternatives: &[ManaCost {

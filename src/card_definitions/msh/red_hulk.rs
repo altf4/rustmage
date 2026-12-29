@@ -15,9 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
+                TargetRule::PLAYER,
                 TargetRule::Filtered {
                     base: &TargetRule::Any,
                     predicate: &TargetPredicate::OtherThanSource,

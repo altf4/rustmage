@@ -1,9 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[Instruction::ReturnToHand],
     ),
     triggers: &[],

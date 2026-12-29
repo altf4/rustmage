@@ -26,20 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 2,
-        }),
+        targets: TargetPlan::up_to(2, TargetRule::NONLAND_PERMANENT),
         program: &[Instruction::Tap],
     }],
     ..CardRules::EMPTY

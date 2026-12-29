@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -2,
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {

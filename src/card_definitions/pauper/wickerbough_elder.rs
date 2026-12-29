@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::MinusOne), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(object(48)),
+        targets: one(object(16 | 32)),
         program: &[Instruction::Destroy],
         once_per_turn: false,
         sorcery: false,

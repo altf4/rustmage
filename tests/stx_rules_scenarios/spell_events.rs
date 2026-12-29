@@ -30,7 +30,7 @@ const COPY: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     cycling: false,
     cost: ActivationCost::ZERO,
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
     program: &[Instruction::CopyTargetSpell {
         group: 0,
         retarget: false,

@@ -25,7 +25,7 @@ const BOTTOM_SPELL: CardRules = CardRules {
 
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -176,7 +176,7 @@ fn graveyard_restriction_blocks_printed_and_granted_activations_but_preserves_tr
 const TREASURE: Card = Card::from_catalogue_id(5302);
 const COUNTER_FOR_VALUE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[
             Instruction::RememberCount(AmountValue::TargetSpellManaValue(0)),
             Instruction::Counter,

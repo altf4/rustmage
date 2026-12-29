@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Stall for Time — Tap up to three target creatures.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 3,
-            }),
+            targets: TargetPlan::up_to(3, TargetRule::CREATURE),
             program: &[Instruction::Tap],
         },
         SpellMode {

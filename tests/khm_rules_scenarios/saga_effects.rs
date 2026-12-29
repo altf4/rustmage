@@ -52,16 +52,7 @@ const BLINK: CardRules = CardRules {
 };
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter {
                 types: &["Angel", "Warrior"],
@@ -623,7 +614,7 @@ const ADD_LORE: CardRules = CardRules {
 };
 const DUPLICATE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -827,7 +818,7 @@ fn the_final_chapter_observes_each_actual_qualifying_cast_after_the_saga_leaves(
 const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 1,
     }),
@@ -839,9 +830,7 @@ const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
 };
 const FALL_EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 3 },
-    targets: one(TargetRule::Player {
-        opponent_only: true,
-    }),
+    targets: one(TargetRule::OPPONENT),
     program: &[Instruction::ChooseObjects {
         kind: EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature,
         players: PlayerSet::Controller,
@@ -891,7 +880,7 @@ fn the_chapter_controller_breaks_ties_for_the_targeted_opponents_current_signed_
     };
     const PUMP: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::grow(Subject::Targets, 3, 0)],
         ),
         ..CardRules::EMPTY

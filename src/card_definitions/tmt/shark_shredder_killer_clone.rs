@@ -8,14 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DamagedPlayerObject {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::graveyard(1, TargetRelation::DamagedPlayer)),
         program: &[Instruction::ReturnToBattlefieldAttacking(
             PlayerSet::DamagedPlayer,
         )],

@@ -328,17 +328,8 @@ fn conversion_changes_expired_mana_and_keeps_each_spending_rule() {
 const FIGHT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
             Instruction::FightForExcess {
@@ -407,7 +398,7 @@ fn fight_adds_actual_excess_and_retains_red_from_before_and_after_resolution() {
 fn excess_life_accounts_for_existing_marked_damage() {
     const LIFE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::DamageForExcess(AmountValue::Fixed(4)),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::ExcessDamage),

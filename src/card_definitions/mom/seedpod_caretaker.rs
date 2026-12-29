@@ -1,15 +1,6 @@
 const INCUBATOR: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::your_permanent(0),
         predicate: &TargetPredicate::Subtype("Incubator"),
     },
     predicate: &TargetPredicate::Token,
@@ -23,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Add a +1/+1 counter",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 16,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                targets: one(TargetRule::your_permanent(1 | 16)),
                 program: &[Instruction::put_counters(
                     Subject::Targets,
                     CounterKind::PlusOne,

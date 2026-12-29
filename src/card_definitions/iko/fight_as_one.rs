@@ -1,9 +1,9 @@
 const HUMAN: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::Subtype("Human"),
 });
 const NONHUMAN: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::WithoutSubtype("Human"),
 });
 const BOOST: Instruction = Instruction::grow(Subject::Targets, 1, 1);

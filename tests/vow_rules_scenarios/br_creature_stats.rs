@@ -20,7 +20,7 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     ],
 }];
 const GIFT: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: AURA_GROUPS,
     ..CardRules::EMPTY

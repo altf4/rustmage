@@ -1,6 +1,6 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Destroy]),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17710)),
         aftermath: true,

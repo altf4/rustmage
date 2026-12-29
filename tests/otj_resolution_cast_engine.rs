@@ -8,16 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const COPY_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::graveyard(0, TargetRelation::Any),
             predicate: &TargetPredicate::Colors(1 << 2),
         })),
         &[

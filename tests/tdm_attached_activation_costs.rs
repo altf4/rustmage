@@ -21,7 +21,7 @@ const UNTAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 const NO_TAP: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

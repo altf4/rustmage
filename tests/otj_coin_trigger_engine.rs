@@ -125,9 +125,7 @@ const SACRIFICE_EXILE: CardRules = CardRules {
             },
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Targeted,

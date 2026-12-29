@@ -65,7 +65,7 @@ const DUPLIMANCY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const CHOSEN_TWICE: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -99,7 +99,7 @@ const CHOSEN_TWICE: CardRules = CardRules {
 const BOUNDED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             maximum: None,
         })),

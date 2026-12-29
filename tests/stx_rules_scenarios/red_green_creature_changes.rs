@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DoubleTargetPowerTimes(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
@@ -29,7 +29,7 @@ const TRAMPLE: CardRules = CardRules {
 };
 const DEATH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TriggerWhenTargetDiesThisTurn(0)],
     ),
     triggers: &[TriggeredAbility {
@@ -67,17 +67,8 @@ fn a_delayed_death_trigger_keeps_the_selected_target_group_and_exact_incarnation
     const TWO_TARGETS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
             ]),
             &[
                 Instruction::SelectGroup(1),

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target creature has base power and toughness 1/1 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::SetBaseStats {
                 subject: Subject::Targets,
                 power: Some(1),
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target creature has base power and toughness 4/5 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::SetBaseStats {
                 subject: Subject::Targets,
                 power: Some(4),

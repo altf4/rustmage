@@ -30,16 +30,7 @@ const SEARCH: CardRules = CardRules {
 const TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::graveyard(1, TargetRelation::Any),
             predicate: &TargetPredicate::Subtype("Giant"),
         }),
         &[Instruction::Exile],

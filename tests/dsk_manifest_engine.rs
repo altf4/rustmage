@@ -332,7 +332,7 @@ fn linked_exile_owners_choose_once_each_before_either_manifest_commits() {
 fn destruction_sends_the_private_choice_to_the_targets_controller_even_if_it_survives() {
     const REMAKE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::Destroy,
                 Instruction::ManifestDreadForTargetController,
@@ -384,7 +384,7 @@ fn destruction_sends_the_private_choice_to_the_targets_controller_even_if_it_sur
 fn the_spell_controller_manifests_after_a_counter_attempt() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CounterAndManifestForController],
         ),
         ..CardRules::EMPTY
@@ -582,7 +582,7 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
         fragments: &[StaticAbilityFragment::AttachedFaceUpProhibited],
     }];
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AuraSpec::CREATURE),
         static_groups: GROUPS,
         ..CardRules::EMPTY
@@ -626,7 +626,7 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
 #[test]
 fn shuffling_uses_the_last_exact_attachment_then_manifests_even_if_it_left() {
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {

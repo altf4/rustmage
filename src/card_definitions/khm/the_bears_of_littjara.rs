@@ -8,14 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::creature_you_control(),
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Filtered {
+                    base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Subtype("Shapeshifter"),
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[Instruction::SetBaseStatsPermanent {
                 subject: Subject::Targets,
                 power: Some(4),
@@ -24,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(1 | 64),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::PermanentsDealPowerDamageAtLeast {
                 filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,

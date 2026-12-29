@@ -33,18 +33,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: 3,
-                },
-                predicate: &TargetPredicate::Permanent,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: PERMANENT_KINDS,
+                nonland: true,
+                max_mana: 3,
+                ..ObjectTarget::YOUR_GRAVEYARD
             })),
             program: &[Instruction::ReturnTargets(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),

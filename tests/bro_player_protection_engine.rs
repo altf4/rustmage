@@ -11,9 +11,7 @@ const PROTECTION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY

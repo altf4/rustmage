@@ -427,9 +427,7 @@ fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
     const MILL: CardRules = spell(&[Mill(PlayerSet::Each, MillAmount::Fixed(2))]);
     const EXILE_ONE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
                 players: PlayerSet::Targeted,

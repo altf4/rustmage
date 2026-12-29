@@ -132,16 +132,10 @@ const LAND_MANA_ROOM: CardRules = CardRules {
 
 const ANY_PERMANENT_REMOVAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::Destroy],
     ),
     ..CardRules::EMPTY
@@ -150,16 +144,7 @@ const ANY_PERMANENT_REMOVAL: CardRules = CardRules {
 const TOGGLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Room"),
         })),
         &[Instruction::ChooseRoomDoor {
@@ -210,7 +195,7 @@ const RETURN_OR_UNLOCK: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -288,7 +273,7 @@ const MULTIPLIER_ROOM: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 1,

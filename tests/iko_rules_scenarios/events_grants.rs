@@ -16,7 +16,7 @@ const GRANT: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
         sorcery: false,
         once_per_turn: false,
@@ -115,7 +115,7 @@ const BYPASS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

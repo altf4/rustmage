@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 0, 0, 1,
             ]))],
@@ -48,19 +48,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::opposing_permanent(2),
                 predicate: &TargetPredicate::Nonbasic,
-            })),
+            }),
             program: &[Instruction::DestroyLandAndSearch],
             sorcery: false,
             once_per_turn: false,

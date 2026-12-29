@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutSubtype("Zombie"),
                 },
                 predicate: &TargetPredicate::WithoutSubtype("Werewolf"),

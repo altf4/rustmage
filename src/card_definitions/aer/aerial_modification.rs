@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::CreatureOrVehicle { relation: -1 })),
+    effect: Effect::Aura(one(TargetRule::CreatureOrVehicle(CastRelation::Any))),
     aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),

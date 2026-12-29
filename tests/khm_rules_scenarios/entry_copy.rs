@@ -150,7 +150,7 @@ fn copying_an_animated_land_checks_the_entrant_for_counters_and_changeling() {
 const REFLECT: CardRules = CardRules {
     effect: Effect::Spell(
         rustmage_core::cards::authored::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
         &[Instruction::NextEntryCohortCopiesTarget { kinds: 1 | 64 }],

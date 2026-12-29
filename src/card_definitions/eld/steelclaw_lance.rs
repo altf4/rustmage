@@ -1,4 +1,4 @@
-const CREATURE: TargetRule = TargetRule::creature_you_control();
+const CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 
 const fn equip(generic: u32, target: TargetRule) -> ActivatedAbility {
     ActivatedAbility {

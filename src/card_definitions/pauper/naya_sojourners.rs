@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfCycled,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::May { skip: 1 },
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::May { skip: 1 },
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

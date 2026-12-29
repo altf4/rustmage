@@ -1,8 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::OwnerLibrary],
-    ),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::OwnerLibrary]),
     triggers: &[],
     activated: &[],
     enters: Counters {
@@ -21,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
                     base: &TargetRule::Filtered {
-                        base: &TargetRule::Creature,
+                        base: &TargetRule::CREATURE,
                         predicate: &TargetPredicate::Attacking,
                     },
                     predicate: &TargetPredicate::Nontoken,

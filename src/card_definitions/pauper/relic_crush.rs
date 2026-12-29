@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: object(48),
+            rule: object(16 | 32),
             min: 1,
             max: 2,
         }),

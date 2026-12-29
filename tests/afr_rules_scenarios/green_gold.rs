@@ -69,16 +69,7 @@ const DRIZZT: CardRules = CardRules {
 
 const LAND_ANIMATION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
         &[Instruction::AnimateTargetsWithAbility {
             spec: AnimationSpec {
                 artifact: false,
@@ -408,10 +399,7 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
                 one_or_more: false,
             },
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::DamagedPlayerObject {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                },
+                rule: TargetRule::graveyard(0, TargetRelation::DamagedPlayer),
                 min: 0,
                 max: usize::MAX,
             }),

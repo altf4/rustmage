@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::WithoutCounter(CounterKind::PlusOne),
         }),
         program: &[Instruction::put_counters(

@@ -1,10 +1,4 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 8,
-            excluded: 0,
-        }),
-        &[Instruction::Counter],
-    ),
+    effect: Effect::Spell(one(TargetRule::spell(8)), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };

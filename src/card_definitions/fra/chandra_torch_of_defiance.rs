@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: loyalty(-3),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(4)],
             sorcery: true,
             once_per_turn: false,

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::SpellTargetsYou),
+        targets: one(TargetRule::SpellTargetsPlayer(CastRelation::You)),
         program: &[Instruction::Counter],
         sorcery: false,
         exhaust: false,

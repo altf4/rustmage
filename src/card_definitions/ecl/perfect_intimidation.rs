@@ -10,23 +10,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target opponent exiles two cards from their hand.",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[EXILE],
         },
         SpellMode {
             text: "Remove all counters from target creature.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::RemoveAllCounters],
         },
         SpellMode {
             text: "Choose both.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                }),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::OPPONENT),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),

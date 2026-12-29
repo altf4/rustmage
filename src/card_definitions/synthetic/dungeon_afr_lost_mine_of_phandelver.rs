@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         // Storeroom
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
@@ -75,7 +75,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         // Fungi Cavern
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::TargetStatsUntilNextTurn {
                 power: -4,
                 toughness: 0,

@@ -7,9 +7,7 @@ use rustmage_core::engine::*;
 
 const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const ARTIFACTS: SacrificeFilter = SacrificeFilter { kinds: 16, ..ANY };
-const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const fn ability(
     cost: ActivationCost,
     targets: TargetPlan,
@@ -153,9 +151,9 @@ const EXILE_BLOCKER_MANA: CardRules = CardRules {
 };
 const SIDESWIPE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle(
+            CastRelation::Any,
+        ))),
         &[
             Instruction::Destroy,
             Instruction::IfSacrificedVehicle { skip: 1 },
@@ -175,7 +173,7 @@ const COPIER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ability(
         ActivationCost::ZERO,
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     )],
     ..CardRules::EMPTY

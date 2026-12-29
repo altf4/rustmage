@@ -639,9 +639,7 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
                 min: 0,
-                ..TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })
+                ..TargetSpec::one(TargetRule::PLAYER)
             }),
             &[Instruction::SetPlayersLifeToHalfStarting {
                 players: PlayerSet::Targeted,
@@ -688,9 +686,7 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
 fn one_player_target_takes_damage_with_only_their_creatures_and_planeswalkers() {
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[Instruction::DamageTargetAndPermanents {
                 target_group: 0,
                 player_group: 0,
@@ -1958,7 +1954,7 @@ fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent
 
 const KICKED_DIVISION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::IfKicked { skip: 3 },
             Instruction::SelectGroup(1),

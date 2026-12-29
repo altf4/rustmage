@@ -8,16 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            base: &TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::OPPONENTS
+            }),
             predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(2)),
         }),
         program: &[Instruction::Exile],

@@ -1,19 +1,10 @@
 const SPACECRAFT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &object(0),
     predicate: &TargetPredicate::Subtype("Spacecraft"),
 };
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Attacking,
     },
     discount: ManaCost {
@@ -29,7 +20,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Union(&[TargetRule::Creature, SPACECRAFT])),
+        one(TargetRule::Union(&[TargetRule::CREATURE, SPACECRAFT])),
         &[Instruction::OwnerLibrary],
     ),
     static_groups: GROUPS,

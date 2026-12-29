@@ -354,8 +354,8 @@ const TAX: CardRules = CardRules {
 const TWO: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
             Instruction::Tap,
@@ -461,7 +461,7 @@ fn nonhand_prohibition_filters_a_resolution_offer_per_card_without_revealing_the
 fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
     const DISCOUNT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::GainControlUntilEndTurn,
                 Instruction::Untap,

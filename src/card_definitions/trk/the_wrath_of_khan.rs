@@ -1,15 +1,6 @@
 // Complete Oracle reviewed; pinned XMage has no class. Chapter I remembers
 // the exact damaged creature for the next combat, even if it changes control.
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

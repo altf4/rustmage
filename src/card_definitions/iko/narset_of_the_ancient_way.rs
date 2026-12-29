@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(object(1 | 64)),
+        targets: one(object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::Damage(AmountValue::DiscardedCardManaValue)],
     }],
     ..CardRules::EMPTY

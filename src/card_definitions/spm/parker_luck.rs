@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 2,
             max: 2,
         }),

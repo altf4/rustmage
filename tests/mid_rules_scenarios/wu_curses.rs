@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{CardName, cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         entry_choice: Some(EntryChoiceKind::CardName),
@@ -36,9 +34,7 @@ const AURA: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Player {
-                        opponent_only: false,
-                    },
+                    base: &TargetRule::PLAYER,
                     predicate: &TargetPredicate::OtherThanEventPlayer,
                 },
             }),

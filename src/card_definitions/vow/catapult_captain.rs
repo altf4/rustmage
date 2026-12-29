@@ -10,9 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::LoseLife(
             PlayerSet::Targeted,
             AmountValue::SacrificedToughness,

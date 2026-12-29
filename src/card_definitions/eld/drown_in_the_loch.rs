@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target spell with mana value at most the number of cards in its controller's graveyard.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Spell,
+                base: &TargetRule::SPELL,
                 predicate: LIMIT,
             }),
             program: &[Instruction::Counter],
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature with mana value at most the number of cards in its controller's graveyard.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: LIMIT,
             }),
             program: &[Instruction::Destroy],

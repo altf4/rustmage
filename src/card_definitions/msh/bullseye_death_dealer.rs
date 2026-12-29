@@ -4,7 +4,7 @@ const PAYMENT: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeOrDiscard { nonland: true },
     filter: SacrificeFilter::ARTIFACT,
 };
-const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
+const TARGETS: TargetPlan = one(TargetRule::Any);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[

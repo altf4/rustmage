@@ -544,7 +544,7 @@ const BLANK_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[StaticAbilityFragment::RemoveAttachedAbilities],
 }];
 const BLANK_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: BLANK_GROUPS,
     ..CardRules::EMPTY

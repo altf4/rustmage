@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: OTHER_CREATURE,
             own_turn: false,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Targeted,

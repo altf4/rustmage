@@ -17,9 +17,7 @@ const FIXED_LIFE: CardRules = CardRules {
             loyalty: Some(-10),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::SetPlayersLife {
             players: PlayerSet::Targeted,
             value: ResolvedStatValue::Fixed(1),

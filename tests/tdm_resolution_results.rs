@@ -6,27 +6,12 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANY_CREATURE: TargetRule = TargetRule::Creature;
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const OWN_NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
+const ANY_CREATURE: TargetRule = TargetRule::CREATURE;
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const OWN_NONLAND: TargetRule = TargetRule::Object(ObjectTarget {
     nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+    ..ObjectTarget::YOURS
+});
 const LANDS: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
     zone: CountZone::Battlefield,
     relation: 0,
@@ -70,9 +55,7 @@ const CLIMBER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 0,
             max: 1,
         }),
@@ -200,16 +183,11 @@ const YATHAN: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            })),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }))),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
     ],

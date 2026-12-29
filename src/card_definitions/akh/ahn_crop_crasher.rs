@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackExerted,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
     }],
     ..CardRules::EMPTY

@@ -8,19 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Token,
-            })),
+            }),
             program: &[Instruction::CreateCopyToken {
                 subject: Subject::Targets,
                 amount: 1,

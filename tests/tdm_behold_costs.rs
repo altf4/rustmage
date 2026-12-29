@@ -74,7 +74,7 @@ const EQUIP: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::AttachSource],
         sorcery: true,
         once_per_turn: false,
@@ -86,12 +86,12 @@ const EQUIP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAGON_RULE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Subtype("Dragon"),
 };
 const PREY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::Destroy],
     ),
     extras: &CardExtras {
@@ -133,7 +133,7 @@ const X_TARGETS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 0,
         }),
@@ -543,7 +543,7 @@ fn exact_x_binds_a_zero_placeholder_and_respects_an_explicit_target_limit() {
     const CAPPED: CardRules = CardRules {
         activated: &[ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             }),

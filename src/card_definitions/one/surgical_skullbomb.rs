@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 1, 0, 0, 0, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ReturnToHand, Instruction::draw(1)],
             sorcery: true,
             ..DRAW

@@ -2,21 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Fight the Current",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::ReturnToHand],
         },
         SpellMode {
             text: "Find a Crossing",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {

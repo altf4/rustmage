@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Union(&[
-            TargetRule::Creature,
+            TargetRule::CREATURE,
             TargetRule::Filtered {
                 base: &object(0),
                 predicate: &TargetPredicate::Subtype("Vehicle"),

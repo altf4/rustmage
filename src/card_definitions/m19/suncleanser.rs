@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Remove all counters from target creature and prevent new counters while Suncleanser remains",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[
                     Instruction::RemoveAllCounters,
                     Instruction::PreventCountersOnTargetsWhileSourceRemains,
@@ -14,9 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Target opponent loses all counters and cannot gain counters while Suncleanser remains",
-                targets: one(TargetRule::Player {
-                    opponent_only: true,
-                }),
+                targets: one(TargetRule::OPPONENT),
                 program: &[
                     Instruction::RemoveAllPlayerCounters(PlayerSet::Targeted),
                     Instruction::PreventCountersOnTargetsWhileSourceRemains,

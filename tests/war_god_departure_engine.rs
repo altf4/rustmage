@@ -27,7 +27,7 @@ const SOURCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Exile]),
     ..CardRules::EMPTY
 };
 

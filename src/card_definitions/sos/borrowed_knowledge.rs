@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Discard your hand, then draw cards equal to the number of cards in target opponent's hand.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
                 Instruction::Draw(PlayerSet::Controller, AmountValue::TargetPlayerHandSize),

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
-                base: &TargetRule::CreatureOrVehicle { relation: 0 },
+                base: &TargetRule::CreatureOrVehicle(CastRelation::You),
                 predicate: &TargetPredicate::OtherThanSource,
             },
             min: 1,

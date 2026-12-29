@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SubtypeEntersYou("Gate"),
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::CANT_BE_BLOCKED,
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },
     ],

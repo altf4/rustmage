@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
 const GRAVE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(GRAVE_SPELL));
 const GRAVE_OFFER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

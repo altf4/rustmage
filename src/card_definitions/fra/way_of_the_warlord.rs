@@ -36,23 +36,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: Some(-4),
         },
         targets: TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::up_to(1, object(1 | PLANESWALKER_KIND)),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         program: &[Instruction::DamageByGroup { first: 2, other: 2 }],
     }],

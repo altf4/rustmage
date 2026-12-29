@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 2,
             max: 2,
             rule: TargetRule::Grouped {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 constraint: TargetGroupConstraint::DifferentControllers,
             },
         }),

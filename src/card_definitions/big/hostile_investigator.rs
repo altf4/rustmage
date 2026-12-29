@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::Discard(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),
@@ -17,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::Any,
                 one_or_more: true,
             }),
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5296), 1)],
         },
     ],

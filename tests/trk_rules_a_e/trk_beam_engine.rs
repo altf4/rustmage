@@ -48,7 +48,7 @@ const X_SORCERY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MAROONED_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

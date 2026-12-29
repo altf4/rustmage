@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastOrdinal(2),
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

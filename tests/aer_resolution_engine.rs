@@ -8,16 +8,7 @@ use rustmage_core::{
 
 const fn optional_own_graveyard_type(kinds: u8) -> TargetSpec {
     TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        rule: TargetRule::in_your_graveyard(kinds as u16),
         min: 0,
         max: 1,
     }

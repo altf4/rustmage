@@ -421,6 +421,54 @@ fn dismissal_divides_damage_among_combat_targets() {
 }
 
 #[test]
+fn counters_of_triggered_abilities_can_target_the_speed_trigger_without_a_source() {
+    let mut game = scenario(P);
+    let engine = put(&mut game, P, "Gas Guzzler", Zone::Hand);
+    cast(&mut game, engine, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].speed, 1);
+    let shock = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(Q)));
+    pass_pair(&mut game);
+    let trigger = game.state.stack.last().unwrap();
+    assert!(trigger.source.is_none());
+    assert_eq!(trigger.source_less_rule, Some(SourceLessRule::Speed));
+    let target = Target::Stack(trigger.id);
+    let mut resolved = game.clone();
+    settle(&mut resolved);
+    assert_eq!(resolved.state.players[0].speed, 2);
+
+    act(&mut game, Action::Pass);
+    for name in ["Tale's End", "Disallow", "Spider-Sense"] {
+        let mut branch = game.clone();
+        let counter = put(&mut branch, Q, name, Zone::Hand);
+        let announce = Action::AnnounceCast { card: counter };
+        assert!(branch.legal_actions().contains(&announce), "{name}");
+        act(&mut branch, announce);
+        let choice = Action::ChooseTarget { target };
+        let index = branch
+            .legal_actions()
+            .iter()
+            .position(|a| a == &choice)
+            .unwrap();
+        let checkpoint = branch.snapshot();
+        let mut indexed = branch.clone();
+        indexed.apply_index(Q, indexed.revision(), index).unwrap();
+        act(&mut branch, choice);
+        assert_eq!(branch.snapshot(), indexed.snapshot());
+        indexed.restore(&checkpoint).unwrap();
+        assert_eq!(indexed.snapshot(), checkpoint);
+        if branch.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut branch, Action::FinishTargets);
+        }
+        pay(&mut branch);
+        settle(&mut branch);
+        assert_eq!(branch.state.players[0].speed, 1, "{name}");
+        assert!(branch.state.players[0].speed_triggered_this_turn);
+    }
+}
+
+#[test]
 fn disallow_counters_an_ability_and_leaves_its_source_in_play() {
     let mut game = scenario(P);
     let source = put(&mut game, Q, "Prodigal Pyromancer", Zone::Battlefield);

@@ -26,7 +26,7 @@ const PROVIDER: CardRules = CardRules {
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const TWO_CLAUSES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
@@ -37,7 +37,7 @@ const TWO_CLAUSES: CardRules = CardRules {
 const OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),
@@ -54,7 +54,7 @@ const SCALAR: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -177,7 +177,7 @@ fn copied_spells_can_change_targets_without_paying_a_new_price() {
 }
 
 const X_CREATURES: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::creature_you_control(),
+    rule: TargetRule::YOUR_CREATURE,
     min: 0,
     max: usize::MAX,
 });

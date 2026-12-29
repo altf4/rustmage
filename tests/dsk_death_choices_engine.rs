@@ -34,7 +34,7 @@ const COUNTER_DEPARTURE: CardRules = CardRules {
             counters: DepartureCounters::Any,
             ..DepartureRule::ANY
         }),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::PutEventCountersOnTargets],
     }],
     ..CardRules::EMPTY

@@ -1,14 +1,5 @@
 // Sorcery timing, tap, sacrifice and exact graveyard targets use the normal payment route.
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -34,16 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            TargetRule::in_your_graveyard(1),
             TargetRule::Filtered {
                 base: &OWN_GRAVE,
                 predicate: &TargetPredicate::Subtype("Vehicle"),

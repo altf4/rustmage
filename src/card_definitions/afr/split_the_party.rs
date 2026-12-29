@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        one(TargetRule::PLAYER),
         &[Instruction::ChooseHalfRoundedUp {
             players: PlayerSet::Controller,
             kind: EffectChoiceKind::ReturnTargetPlayersCreatures,

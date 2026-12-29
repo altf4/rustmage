@@ -11,10 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CombatOpponentOfSource,
-        })),
+        }),
         program: &[Instruction::Damage(AmountValue::SourceToughness)],
         cycling: false,
         sorcery: false,

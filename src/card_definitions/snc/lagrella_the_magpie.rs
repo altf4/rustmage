@@ -3,17 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                min: 0,
-                max: 2,
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::Filtered {
-                        base: &TargetRule::Creature,
+                        base: &TargetRule::CREATURE,
                         predicate: &TargetPredicate::OtherThanSource,
                     },
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-            }),
+            ),
             program: &[Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability: 1 }],
         },
         TriggeredAbility {

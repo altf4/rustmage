@@ -37,7 +37,7 @@ const fn ability(targets: TargetPlan, program: &'static [Instruction]) -> Activa
     }
 }
 const PING: &[ActivatedAbility] = &[
-    ability(one(TargetRule::Creature), &[Instruction::damage(2)]),
+    ability(one(TargetRule::CREATURE), &[Instruction::damage(2)]),
     ability(
         TargetPlan::NONE,
         &[Instruction::DamageCreaturesExceptControlledTokens(2)],
@@ -373,7 +373,7 @@ fn eater_of_virtue_grants_the_exiled_bearers_qualified_protection_to_its_current
 fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it_phases_out() {
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[
                 Instruction::ChangeCreatureTypesUntilEndTurn {
                     subject: Subject::Targets,
@@ -441,7 +441,7 @@ fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it
                     assert_eq!(
                         game.item_target_matches(
                             game.state.stack.last().unwrap(),
-                            TargetRule::Creature,
+                            TargetRule::CREATURE,
                             Target::Card(shielded)
                         ),
                         !add_god

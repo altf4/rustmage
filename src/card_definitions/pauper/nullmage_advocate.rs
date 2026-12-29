@@ -9,20 +9,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::graveyard(0, TargetRelation::Opponent),
                 min: 2,
                 max: 2,
             },
-            TargetSpec::one(object(48)),
+            TargetSpec::one(object(16 | 32)),
         ]),
         program: &[
             Instruction::ReturnToHand,

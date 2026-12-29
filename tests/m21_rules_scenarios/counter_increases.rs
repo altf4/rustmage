@@ -25,7 +25,7 @@ const MENTOR: CardRules = CardRules {
 };
 const PLACEMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::put_counters(Subject::Targets, CounterKind::Charge, 1),

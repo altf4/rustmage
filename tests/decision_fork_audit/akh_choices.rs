@@ -5,9 +5,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const DISPOSSESS: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
                 &[
                     Instruction::ChooseArtifactCardName,
                     Instruction::ExileAnyNumberTargetNamedCards,

@@ -4,7 +4,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     const GRACE: CardRules = CardRules {
         aura: Some(AuraSpec::YOUR_CREATURE),
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-            TargetRule::creature_you_control(),
+            TargetRule::YOUR_CREATURE,
         ))),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

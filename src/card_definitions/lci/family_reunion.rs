@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Creatures you control get +1/+1 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 1,
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Creatures you control gain hexproof until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF,

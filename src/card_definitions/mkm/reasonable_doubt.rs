@@ -2,12 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Spell),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::SPELL),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
             Instruction::CounterUnlessPay {

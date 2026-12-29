@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::damage(4),
             Instruction::IfKicked { skip: 2 },
@@ -18,12 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: SacrificeFilter::ANY,
         }),
         kicked_targets: Some(TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::PLAYER,
+                object(PLANESWALKER_KIND),
             ])),
         ])),
         ..CardExtras::EMPTY

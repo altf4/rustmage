@@ -198,7 +198,7 @@ const COMBAT_DAMAGE_BY_TOUGHNESS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         })),
         program: &[Instruction::Damage(AmountValue::SourceToughness)],

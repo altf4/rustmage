@@ -26,14 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Nontoken,
                 },
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
                 Instruction::GrantTargetPermanentTrigger(0),
@@ -50,16 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::Exile],
             sorcery: true,
             once_per_turn: false,

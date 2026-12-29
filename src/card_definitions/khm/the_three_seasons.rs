@@ -1,14 +1,5 @@
 const SNOW_GRAVE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1 | 2 | 16 | 32 | 64 | 128,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
     predicate: &TargetPredicate::Snow,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -24,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: SNOW_GRAVE,
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, SNOW_GRAVE),
             program: &[Instruction::ReturnToHand],
         },
         TriggeredAbility {

@@ -1,13 +1,7 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Union(&[
-            object(1 | 64),
-            TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Kinds(256),
-            },
-        ])),
+        one(object(1 | PLANESWALKER_KIND | BATTLE_KIND)),
         &[
             Instruction::damage(3),
             Instruction::ChooseObjects {

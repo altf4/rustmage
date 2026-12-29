@@ -1,7 +1,7 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::grow(Subject::Targets, 1, 1),
             Instruction::draw(1),

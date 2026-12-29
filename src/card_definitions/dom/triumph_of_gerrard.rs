@@ -1,5 +1,5 @@
 const GREATEST: TargetPlan = one(TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::GreatestPowerYouControl,
 });
 const COUNTER: &[Instruction] = &[Instruction::put_counters(

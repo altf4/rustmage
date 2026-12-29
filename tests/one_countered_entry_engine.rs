@@ -46,7 +46,7 @@ const ENTRANT: CardRules = CardRules {
 };
 const REMOVE_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveAllCounters],
     ),
     ..CardRules::EMPTY

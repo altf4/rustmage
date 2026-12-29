@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::YOUR_CREATURE),
         &[
             Instruction::DistributeCounters {
                 kind: CounterKind::PlusOne,

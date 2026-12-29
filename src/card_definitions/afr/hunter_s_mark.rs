@@ -1,17 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
         ]),
         &[
             Instruction::grow(Subject::Targets, 1, 1),
@@ -24,16 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::opposing_permanent(0),
                     predicate: &TargetPredicate::Colors(2),
                 },
                 discount: generic(3),

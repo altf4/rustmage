@@ -25,29 +25,18 @@ impl Game {
 fn stack_only_target_rule(mut rule: TargetRule) -> bool {
     loop {
         match rule {
-            TargetRule::Spell
-            | TargetRule::YourSpell
+            TargetRule::Spell { .. }
             | TargetRule::YourUncastSpell
             | TargetRule::SpellNotCastFromHand
             | TargetRule::SingleTargetStackObject
-            | TargetRule::Ability
-            | TargetRule::ActivatedOrTriggeredAbility { .. }
-            | TargetRule::YourAbility
-            | TargetRule::TriggeredAbility { .. }
-            | TargetRule::YourSpellKinds { .. }
+            | TargetRule::Ability { .. }
             | TargetRule::YourAbilityFromSourceKinds { .. }
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
-            | TargetRule::SpellTargetsYou
             | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
-            | TargetRule::SpellTargetsCreature
-            | TargetRule::SpellTargetsPlayer
-            | TargetRule::SpellTargetsControlledCreature
-            | TargetRule::SpellTargetsControlledArtifactOrCreature
-            | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellTargetsPlayer(_)
+            | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
-            | TargetRule::SpellKinds { .. }
-            | TargetRule::SpellKindsControlled { .. }
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }
             | TargetRule::Grouped { base, .. }
@@ -80,18 +69,15 @@ pub(super) fn can_target_opposing_permanent(spec: TargetSpec) -> bool {
                 | TargetRule::GraveCreatureEnteredThisTurn
                 | TargetRule::GraveCreatureSourcePower { .. }
                 | TargetRule::GraveCreaturePower { .. }
-                | TargetRule::DefendingGraveyardCard
-                | TargetRule::DamagedPlayerNonlandPermanentCard
-                | TargetRule::Object {
+                | TargetRule::Object(ObjectTarget {
                     zone: TargetZone::Graveyard,
                     ..
-                }
-                | TargetRule::DamagedPlayerObject {
-                    zone: TargetZone::Graveyard,
+                })
+                | TargetRule::Object(ObjectTarget {
+                    relation: TargetRelation::You,
                     ..
-                }
-                | TargetRule::Object { relation: 0, .. }
-                | TargetRule::CreatureOrVehicle { relation: 0 } => return false,
+                })
+                | TargetRule::CreatureOrVehicle(CastRelation::You) => return false,
                 TargetRule::Filtered { base, .. }
                 | TargetRule::Grouped { base, .. }
                 | TargetRule::OtherThanEventObject { base, .. }
@@ -2436,7 +2422,7 @@ impl Game {
     }
     pub(super) fn item_targets_available(&self, item: &SpellView, plan: TargetPlan) -> bool {
         if item.source.is_none() {
-            // The only supported source-less rule has no targets. Future rule
+            // The supported source-less rules have no targets. Future rule
             // abilities with targets need a source-optional target query.
             return plan == TargetPlan::NONE;
         }
@@ -4358,25 +4344,8 @@ impl Game {
         };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
-        let rule = if let TargetRule::DamagedPlayerObject { zone, kinds } = rule {
-            let Some(player) = qualification.and_then(|facts| facts.damaged_player) else {
-                return false;
-            };
-            TargetRule::Object {
-                zone,
-                kinds,
-                relation: if player == controller { 0 } else { 1 },
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }
-        } else {
-            rule
-        };
         match rule {
-            TargetRule::DamagedPlayerObject { .. } | TargetRule::Union(_) => unreachable!(),
+            TargetRule::Union(_) => unreachable!(),
             TargetRule::OtherThanEventObject { excluded, .. } => {
                 let Some(excluded) = excluded else {
                     return false;
@@ -4998,9 +4967,6 @@ impl Game {
                     TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
                     TargetPredicate::Token => object.is_token(),
                     TargetPredicate::Subtype(subtype) => has_subtype(id, subtype),
-                    TargetPredicate::Permanent => {
-                        world.kinds(id) & (1 | 2 | 16 | 32 | 64 | 256) != 0
-                    }
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
@@ -5144,34 +5110,16 @@ impl Game {
                     return false;
                 }
                 match rule {
-                    TargetRule::CreatureOrVehicle { relation } => {
+                    TargetRule::CreatureOrVehicle(relation) => {
                         obj.zone == Zone::Battlefield
+                            && relation.matches(controller, obj.controller)
                             && (world.kinds(id) & 1 != 0 || has_subtype(id, "Vehicle"))
-                            && (relation == -1 || (obj.controller == controller) == (relation == 0))
-                    }
-                    TargetRule::Creature => {
-                        obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
-                    }
-                    TargetRule::DefendingCreature | TargetRule::DefendingPermanent(_) => {
-                        let kinds = match rule {
-                            TargetRule::DefendingPermanent(kinds) => kinds,
-                            _ => 1,
-                        };
-                        obj.zone == Zone::Battlefield
-                            && world.kinds(id) & kinds != 0
-                            && qualification.and_then(|facts| facts.defending_player)
-                                == Some(obj.controller)
-                    }
-                    TargetRule::DefendingGraveyardCard => {
-                        obj.zone == Zone::Graveyard
-                            && obj.is_card()
-                            && qualification.and_then(|facts| facts.defending_player)
-                                == Some(obj.owner)
                     }
                     TargetRule::Any => {
                         obj.zone == Zone::Battlefield
-                            && (world.kinds(id) & 1 != 0
-                                || world.kinds(id) & (64 | crate::cards::BATTLE_KIND) != 0)
+                            && world.kinds(id)
+                                & (1 | crate::cards::PLANESWALKER_KIND | crate::cards::BATTLE_KIND)
+                                != 0
                     }
                     TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle => {
                         let Some(player) = qualification.and_then(|facts| facts.damaged_player)
@@ -5184,36 +5132,44 @@ impl Game {
                                 || kinds & crate::cards::BATTLE_KIND != 0
                                     && world.battle_protector(world.reference(id)) == Some(player))
                     }
-                    TargetRule::Object {
-                        zone,
-                        kinds,
-                        relation,
-                        other,
-                        nonland,
-                        tapped,
-                        min_mana,
-                        max_mana,
-                    } => {
-                        let expected = match zone {
-                            TargetZone::Battlefield => Zone::Battlefield,
-                            TargetZone::Graveyard => Zone::Graveyard,
+                    TargetRule::Object(filter) => {
+                        let player = match filter.zone {
+                            TargetZone::Battlefield if obj.zone == Zone::Battlefield => {
+                                obj.controller
+                            }
+                            TargetZone::Graveyard
+                                if obj.zone == Zone::Graveyard && obj.is_card() =>
+                            {
+                                obj.owner
+                            }
+                            _ => return false,
                         };
-                        obj.zone == expected
-                            && (expected != Zone::Graveyard || obj.is_card())
-                            && (kinds == 0 || world.kinds(id) & u16::from(kinds) != 0)
-                            && (relation == -1
-                                || (if expected == Zone::Battlefield {
-                                    obj.controller
-                                } else {
-                                    obj.owner
-                                } == controller)
-                                    == (relation == 0))
-                            && (!other || self.object_ref(id) != source)
-                            && (!nonland || world.kinds(id) & 2 == 0)
-                            && (!tapped || obj.tapped)
-                            && ((min_mana == 0 && max_mana == u32::MAX) || {
+                        // Compare the live owner or controller with the original
+                        // event. This also works under unions and nested predicates.
+                        let matches_player = match filter.relation {
+                            TargetRelation::Any => true,
+                            TargetRelation::You => player == controller,
+                            TargetRelation::Opponent => player != controller,
+                            TargetRelation::DefendingPlayer => {
+                                qualification.and_then(|facts| facts.defending_player)
+                                    == Some(player)
+                            }
+                            TargetRelation::DamagedPlayer => {
+                                qualification.and_then(|facts| facts.damaged_player) == Some(player)
+                            }
+                        };
+                        matches_player
+                            && (!filter.other || world.reference(id) != source)
+                            && (!filter.tapped || obj.tapped)
+                            && ((filter.kinds == 0 && !filter.nonland) || {
+                                let kinds = world.kinds(id);
+                                (filter.kinds == 0 || kinds & filter.kinds != 0)
+                                    && (!filter.nonland || kinds & 2 == 0)
+                            })
+                            && ((filter.min_mana == 0 && filter.max_mana == u32::MAX) || {
                                 let value = world.mana_value(id);
-                                value >= u64::from(min_mana) && value <= u64::from(max_mana)
+                                value >= u64::from(filter.min_mana)
+                                    && value <= u64::from(filter.max_mana)
                             })
                     }
                     _ => false,

@@ -9,7 +9,7 @@ const DAMAGE: AmountValue = AmountValue::Sum(&[
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 64)),
+        one(object(1 | PLANESWALKER_KIND)),
         &[
             Instruction::RememberCount(DAMAGE),
             Instruction::Damage(AmountValue::RememberedCount),

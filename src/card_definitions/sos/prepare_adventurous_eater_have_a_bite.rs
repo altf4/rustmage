@@ -1,7 +1,7 @@
 // Whole-card typed Oracle behavior; complete XMage source pinned beside this file.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::gain_life(1),

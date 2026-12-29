@@ -10,16 +10,7 @@ const DIVIDED: TargetSpec = TargetSpec {
     max: 4,
 };
 const TWO_PERMANENTS: TargetSpec = TargetSpec {
-    rule: TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        nonland: false,
-        other: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    rule: TargetRule::permanent(0, TargetRelation::Any),
     min: 2,
     max: 2,
 };
@@ -53,7 +44,7 @@ const DAMAGE_SECOND: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

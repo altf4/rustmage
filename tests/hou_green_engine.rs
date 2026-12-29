@@ -156,9 +156,7 @@ fn named_search_shares_roles_across_origins_and_requires_public_matches() {
     }
 }
 
-const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const FREE_EXILED_NONLAND_THIS_TURN: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER_TARGET,
@@ -356,7 +354,7 @@ fn scry_reveals_one_new_top_in_place_and_gains_its_combined_printed_mana_value()
 
 const STACK_VALUE_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::DamageTargetSpellControllerItsManaValue],
     ),
     ..CardRules::EMPTY
@@ -803,21 +801,12 @@ const UNTAP_CREATURES_AND_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 2,
             },
             TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::permanent(2, TargetRelation::Any),
                 min: 0,
                 max: 2,
             },

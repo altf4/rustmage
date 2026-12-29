@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::GrantedAttacks,
-        targets: one(TargetRule::DefendingCreature),
+        targets: one(TargetRule::DEFENDING_CREATURE),
         program: &[Instruction::Tap],
     }],
     static_groups: &[StaticAbilityGroup {

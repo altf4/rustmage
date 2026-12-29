@@ -5,7 +5,7 @@ use super::*;
 fn aer_entry_copy_replays_the_revealed_entrant_and_the_later_shuffle() {
     const REPLACE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::DestroyTargetsRememberActualControllers,
                 Instruction::ReplaceRememberedDestructionsFromLibraries(1 | 16),

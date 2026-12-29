@@ -16,9 +16,7 @@ const SOURCE: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::ExileTargetTopPlayFree(AmountValue::ChosenX)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

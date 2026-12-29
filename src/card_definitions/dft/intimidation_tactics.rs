@@ -1,9 +1,7 @@
 // Complete Oracle/XMage: public positive-kind hand choice; exile has no source link.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealTargetHandChoose {
             kinds: 1 | 16,
             exile: true,

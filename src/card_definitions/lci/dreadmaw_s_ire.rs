@@ -1,10 +1,10 @@
 // Direct whole-card behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
-        })),
+        }),
         &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
@@ -21,9 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         }),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DamagedPlayerPermanent {
-            kinds: 16,
-        })),
+        targets: one(TargetRule::permanent(16, TargetRelation::DamagedPlayer)),
         program: &[Instruction::Destroy],
     }],
     ..CardRules::EMPTY

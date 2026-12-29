@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_only: false,
             own_turn: false,
         }),
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],
     activated: &[ActivatedAbility {
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::LIFELINK.union(Keywords::TRAMPLE),

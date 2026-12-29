@@ -34,7 +34,7 @@ const REFLEXIVE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtMostStat(SHRINES),
             }),
             program: &[Instruction::Destroy],

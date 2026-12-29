@@ -1,13 +1,5 @@
-const OPPOSING_CREATURE_OR_PLANESWALKER: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE_OR_PLANESWALKER: TargetRule =
+    TargetRule::opposing_permanent(1 | PLANESWALKER_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -15,9 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::AddManaChosenScaled {
             players: PlayerSet::Targeted,
             amount: AmountValue::Multiple {

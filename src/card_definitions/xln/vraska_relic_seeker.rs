@@ -45,9 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -10,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::SetPlayersLife {
                 players: PlayerSet::Targeted,
                 value: ResolvedStatValue::Fixed(1),

@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OTHER: TargetRule = TargetRule::opposing_permanent(1 | PLANESWALKER_KIND);
 const FRONT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     extras: &CardExtras {

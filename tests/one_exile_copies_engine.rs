@@ -17,16 +17,7 @@ const KAYA: CardRules = CardRules {
             loyalty: Some(-3),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::permanent(1 | 32, TargetRelation::Any)),
         program: &[
             Instruction::ExileTargetRememberSpiritCopy,
             Instruction::CreateRememberedCopies,

@@ -11,26 +11,8 @@ const DISGUISE: ManaCost = ManaCost {
 };
 const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec {
     rule: TargetRule::Union(&[
-        TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
-        TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        TargetRule::OTHER_CREATURE,
+        TargetRule::graveyard(1, TargetRelation::Any),
     ]),
     min: 0,
     max: usize::MAX,
@@ -64,7 +46,7 @@ const VARIABLE: CardRules = CardRules {
 };
 const FORCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TurnTargetFaceUp],
     ),
     ..CardRules::EMPTY

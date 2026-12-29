@@ -14,20 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            min: 0,
-            max: 5,
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-        }),
+        targets: TargetPlan::up_to(5, TargetRule::YOUR_CREATURE),
         program: &[
             // Lock the target count at announcement; the boost is evaluated
             // independently when the ability resolves.

@@ -1,7 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedPlayerDamaged,
         targets: TargetPlan::NONE,

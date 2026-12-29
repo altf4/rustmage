@@ -12,7 +12,7 @@ const DISCARD: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::damage(3)],
     }],
     ..CardRules::EMPTY

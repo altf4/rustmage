@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::put_group_counters(
             BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Cleric"),

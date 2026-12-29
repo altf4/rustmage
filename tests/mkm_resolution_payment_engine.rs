@@ -5,9 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const SPIRIT: Card = Card::from_catalogue_id(5342);
 const OBJECT_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const TWO_PERMANENTS: CardRules = CardRules {

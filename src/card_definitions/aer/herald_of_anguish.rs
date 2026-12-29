@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::grow(Subject::Targets, -2, -2)],
         cycling: false,
         sorcery: false,

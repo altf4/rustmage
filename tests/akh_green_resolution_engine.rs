@@ -173,7 +173,7 @@ const DEFERMENT: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::AttackedOrBlockedThisTurn,

@@ -18,7 +18,7 @@ const BLOCKER_GEAR: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockingSource,
         })),
         program: &[Instruction::damage(1)],

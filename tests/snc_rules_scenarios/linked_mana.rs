@@ -22,16 +22,10 @@ const FIXER: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            2,
+            TargetRelation::Any,
+        ))),
         program: &[Instruction::GrantLandManaChoiceUntilSourceCast { colors: COLORS }],
     }],
     ..CardRules::EMPTY

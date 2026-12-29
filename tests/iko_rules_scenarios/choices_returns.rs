@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const RETURN_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
@@ -77,7 +77,7 @@ const RETURN_FIGHT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec {
-            rule: object(TargetZone::Battlefield, 1, 1),
+            rule: TargetRule::OPPOSING_CREATURE,
             min: 0,
             max: 1,
         }),
@@ -523,7 +523,7 @@ const FOLLOW_SOURCE: CardRules = CardRules {
 };
 
 const REMOVE_SOURCE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Exile]),
     ..CardRules::EMPTY
 };
 
@@ -765,7 +765,7 @@ fn face_down_source_that_cannot_turn_up_offers_every_exiled_component_in_either_
 const TRANSFORM_ATTACHED: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: one(object(TargetZone::Battlefield, 1 | 64, 1)),
+        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
         program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPermanent],
     }],
     ..MERGE

@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nontoken: false,
             subtype: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {

@@ -69,7 +69,7 @@ const MECH: CardRules = CardRules {
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Nonlegendary,
             },
             predicate: &TargetPredicate::CrewedSourceThisTurn,
@@ -93,7 +93,7 @@ const MECH: CardRules = CardRules {
 };
 const CLONE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

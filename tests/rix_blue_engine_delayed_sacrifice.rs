@@ -4,7 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const TAKE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,

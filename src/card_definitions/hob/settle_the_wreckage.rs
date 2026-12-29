@@ -1,9 +1,7 @@
 // Full Oracle; the player is the sole target, not any attacking creature.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::ExileAttackingCreatures(PlayerSet::Targeted),
             Instruction::MayPlayer {

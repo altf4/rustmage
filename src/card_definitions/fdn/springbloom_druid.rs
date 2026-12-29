@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::may_sacrifice(SacrificeFilter::LAND, 1),
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),

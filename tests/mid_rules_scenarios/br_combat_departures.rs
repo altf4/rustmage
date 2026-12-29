@@ -25,7 +25,7 @@ const WOLF: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CURSE: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

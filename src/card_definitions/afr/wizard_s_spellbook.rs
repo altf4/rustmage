@@ -3,16 +3,7 @@ const ONE: ManaCost = ManaCost {
     ..ManaCost::ZERO
 };
 
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         sorcery: true,
         once_per_turn: false,
-        targets: TargetPlan::Single(TargetSpec::one(GRAVE_SPELL)),
+        targets: one(GRAVE_SPELL),
         program: &[
             Instruction::ExileTargetForLinkedCopy,
             Instruction::RollDice(DiceRollSpec::D20),

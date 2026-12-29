@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Target creature gets -X/-0 until end of turn, where X is the number of cards in your graveyard.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::Count(CountFilter {

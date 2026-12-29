@@ -1,11 +1,6 @@
 // Vicious Verse prepared by Stingerquill Voxmancer.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        &[Instruction::damage(1)],
-    ),
+    effect: Effect::Spell(one(TargetRule::OPPONENT), &[Instruction::damage(1)]),
     extras: &CardExtras {
         cost_alternatives: &[ManaCost {
             colored: [0, 0, 0, 1, 0, 0],

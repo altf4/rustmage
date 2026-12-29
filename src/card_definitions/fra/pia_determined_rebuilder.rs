@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         once_per_turn: false,
         sorcery: false,
         cost: ActivationCost {

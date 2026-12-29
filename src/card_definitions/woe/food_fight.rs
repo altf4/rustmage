@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
             StatValue::Fixed(1),
             StatValue::NamedCount {

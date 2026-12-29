@@ -1,7 +1,7 @@
 // Seed Suture prepared by Vigorbloom Vanguard; gated pending validation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::gain_life(1),

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DefendingCreature)),
+        targets: one(TargetRule::DEFENDING_CREATURE),
         program: &[
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,

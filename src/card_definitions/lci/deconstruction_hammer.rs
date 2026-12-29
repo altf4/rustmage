@@ -19,7 +19,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::creature_you_control()),
+    targets: one(TargetRule::YOUR_CREATURE),
     program: &[Instruction::AttachSource],
     sorcery: true,
     once_per_turn: false,
@@ -41,16 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(object(16 | 32)),
             program: &[Instruction::Destroy],
             sorcery: false,
             ..EQUIP

@@ -362,27 +362,9 @@ fn simultaneous_enchantment_return_cannot_enchant_another_entrant() {
 
 #[test]
 fn sequential_return_modes_can_enchant_the_earlier_creature_or_retain_one_legal_group() {
-    const OWN: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const OWN: TargetRule = TargetRule::in_your_graveyard(1);
     const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::in_your_graveyard(32),
         predicate: &TargetPredicate::Subtype("Aura"),
     });
     const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);

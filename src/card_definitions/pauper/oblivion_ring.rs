@@ -3,16 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
+            targets: one(TargetRule::Object(ObjectTarget {
                 other: true,
                 nonland: true,
-                min_mana: 0,
-                max_mana: u32::MAX,
-                tapped: false,
-            }),
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::ExileTargetsLinkedToSource],
         },
         TriggeredAbility {

@@ -338,7 +338,7 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
     }];
     const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GRANTOR: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AURA),
         static_groups: GRANTS,
         activated: &[ability(
@@ -671,7 +671,7 @@ fn tax_total_locks_after_the_last_target_before_mana_removes_its_provider() {
     };
     const TARGET_SOURCE: CardRules = CardRules {
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             ..ability(
                 ActivationCost::ZERO,
                 &[Instruction::put_counters(

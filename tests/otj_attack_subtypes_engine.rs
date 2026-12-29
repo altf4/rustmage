@@ -47,7 +47,7 @@ const MOUNT_FIXTURE: CardRules = CardRules {
 };
 const ADD_MOUNT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Mount"],

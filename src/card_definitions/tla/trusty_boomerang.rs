@@ -30,13 +30,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ACTIVATION.cost
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Tap, Instruction::ReturnAttachmentGrantorToHand],
             ..ACTIVATION
         },
         ActivatedAbility {
             sorcery: true,
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             ..ACTIVATION
         },

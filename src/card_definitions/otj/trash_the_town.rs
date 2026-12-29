@@ -1,4 +1,4 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2);
 const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,

@@ -8,28 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Counter target activated or triggered ability.",
-                targets: one(TargetRule::Ability),
+                targets: one(TargetRule::ABILITY),
                 program: &[Instruction::Counter],
             },
             SpellMode {
                 text: "Tap up to one target artifact or creature. Put a stun counter on it.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Union(&[
-                        TargetRule::Creature,
-                        TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 16,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                    ]),
-                    min: 0,
-                    max: 1,
-                }),
+                targets: TargetPlan::up_to(
+                    1,
+                    TargetRule::Union(&[TargetRule::CREATURE, object(16)]),
+                ),
                 program: &[
                     Instruction::Tap,
                     Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),

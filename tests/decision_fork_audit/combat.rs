@@ -118,9 +118,7 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
     const fn sacrifice(program: &'static [Instruction]) -> CardRules {
         CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 program,
             ),
             ..CardRules::EMPTY

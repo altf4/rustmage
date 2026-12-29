@@ -165,7 +165,7 @@ fn haktos_rolls_openly_on_each_entry_and_can_only_be_targeted_blocked_or_hurt_at
         assert_eq!(g.can_block_pair(attacker, id), mv == first);
         assert_eq!(
             g.activation_target_matches(
-                TargetRule::Creature,
+                TargetRule::CREATURE,
                 Q,
                 g.object_ref(attacker),
                 Target::Card(id)

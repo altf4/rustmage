@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::ClassLevelAtLeast(2),
             event: &TriggerCondition::YouRolledDice,
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {

@@ -13,20 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 16,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(16)),
             program: &[Instruction::ReturnToHand],
         },
         TriggeredAbility {
@@ -38,16 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     guard: StepGuard::Always,
                 },
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(16)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {

@@ -239,7 +239,7 @@ const OUTLET: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const PLAIN_CREATURE: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,

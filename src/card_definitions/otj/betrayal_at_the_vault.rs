@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 2,

@@ -14,7 +14,7 @@ const TARGETED: ActivatedAbility = ActivatedAbility {
         tap: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::damage(1)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,

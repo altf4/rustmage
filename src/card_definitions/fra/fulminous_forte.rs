@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Fulminous Forte deals 1 damage to each creature and planeswalker your opponents control.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::Matching(&[BattlefieldFilter {
                     kinds: 1 | PLANESWALKER_KIND,
@@ -14,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Fulminous Forte deals 5 damage to target creature or planeswalker.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 4294967295,
-            })),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::damage(5)],
         },
     ]),

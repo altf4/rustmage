@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Bardic Inspiration",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::grow(Subject::Targets, 2, 2)],
             },
             SpellMode {

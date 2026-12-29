@@ -16,23 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
+        targets: one(TargetRule::ManaValueExactly {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Saga"),
             },
             amount: AmountValue::ChosenX,
             value: None,
-        })),
+        }),
         program: &[
             Instruction::ActivationX,
             Instruction::CaptureEntryResult,

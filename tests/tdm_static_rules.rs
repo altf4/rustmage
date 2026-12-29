@@ -8,7 +8,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const MANA: &[Instruction] = &[Instruction::AddMana(ManaProduction::Fixed([
     0, 0, 0, 0, 0, 1,
 ]))];
@@ -523,7 +523,7 @@ fn equipped_hexproof_blocks_only_opposing_exactly_one_color_sources_with_live_co
                 paint(&mut g, source, colors);
                 assert_eq!(
                     g.activation_target_matches(
-                        TargetRule::Creature,
+                        TargetRule::CREATURE,
                         owner,
                         g.object_ref(source),
                         Target::Card(target)

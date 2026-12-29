@@ -42,7 +42,7 @@ const REDUCTIONS: &[SpellReduction] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CounterUnlessPay {
             cost: ManaCost {
                 generic: 3,

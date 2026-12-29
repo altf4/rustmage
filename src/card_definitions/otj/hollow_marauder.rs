@@ -30,13 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: true,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::OPPONENT),
         program: &[Instruction::DiscardOneEachDrawUnlessManaValue {
             players: PlayerSet::Targeted,
             minimum: 4,

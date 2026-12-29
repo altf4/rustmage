@@ -1,21 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
         &[Instruction::Exile],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::up_to(
+            2,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             },
-            min: 0,
-            max: 2,
-        }),
+        ),
         program: &[Instruction::Exile],
     }],
     activated: &[ActivatedAbility {

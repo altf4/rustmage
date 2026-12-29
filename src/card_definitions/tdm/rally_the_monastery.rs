@@ -8,28 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Pump up to two creatures",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::YOUR_CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
         SpellMode {
             text: "Destroy a large creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtLeast(4),
-            })),
+            }),
             program: &[Instruction::Destroy],
         },
     ]),

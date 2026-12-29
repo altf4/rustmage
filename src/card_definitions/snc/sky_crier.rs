@@ -9,9 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1))],
         guard: ActivationGuard::Always,
         exhaust: false,

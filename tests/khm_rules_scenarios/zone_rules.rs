@@ -144,7 +144,7 @@ const CAST_GRANTS: CardRules = CardRules {
 
 const RETURN_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantUntilEndTurn { ability: 0 }],
     ),
     triggers: &[TriggeredAbility {
@@ -180,7 +180,7 @@ const TARGETING_PLANESWALKER: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap],
         sorcery: true,
         cycling: false,

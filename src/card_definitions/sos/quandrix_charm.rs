@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target spell unless its controller pays {2}.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0, 0, 0, 0, 0, 0],
@@ -16,21 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy target enchantment.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(object(32)),
             program: &[Instruction::Destroy],
         },
         SpellMode {
             text: "Target creature has base power and toughness 5/5 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::SetBaseStats {
                 subject: Subject::Targets,
                 power: Some(5),

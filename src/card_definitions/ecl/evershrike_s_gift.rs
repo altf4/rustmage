@@ -1,6 +1,6 @@
 // Direct typed behavior; complete Oracle body and pinned XMage sources reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
         sorcery: true,
         once_per_turn: false,

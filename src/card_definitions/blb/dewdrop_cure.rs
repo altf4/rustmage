@@ -1,20 +1,14 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
+        TargetPlan::up_to(
+            2,
+            TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 2,
-            },
-            min: 0,
-            max: 2,
-        }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
+        ),
         &[
             Instruction::GiveGift,
             Instruction::ReturnTargets(ReturnSpec::OWNER),
@@ -36,20 +30,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Card,
                 token: None,
-                promised_targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Graveyard,
+                promised_targets: TargetPlan::up_to(
+                    3,
+                    TargetRule::Object(ObjectTarget {
                         kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
                         max_mana: 2,
-                    },
-                    min: 0,
-                    max: 3,
-                }),
+                        ..ObjectTarget::YOUR_GRAVEYARD
+                    }),
+                ),
             };
             Some(SPEC)
         },

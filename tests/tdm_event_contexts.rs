@@ -17,7 +17,7 @@ const HOST: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: 1,
         }),
@@ -28,7 +28,7 @@ const HOST: CardRules = CardRules {
 const KILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 1,
             max: 3,
         }),
@@ -38,7 +38,7 @@ const KILL: CardRules = CardRules {
 };
 const MIXED: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PutCountersMixed {
             subject: Subject::Targets,
             amounts: &[
@@ -52,7 +52,7 @@ const MIXED: CardRules = CardRules {
 };
 const DESPERATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::grow(Subject::Targets, 1, -1),
             Instruction::DelayTargetEvent {
@@ -139,7 +139,7 @@ const IMMORTAL: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -149,7 +149,7 @@ const STEAL: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -858,9 +858,7 @@ const PRIEST: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[Instruction::RevealTargetHandMayExileLinked],
         },
         TriggeredAbility {

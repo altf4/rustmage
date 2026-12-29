@@ -8,10 +8,8 @@ use rustmage_core::engine::*;
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPONENT),
         ]),
         &[
             Instruction::SelectGroup(1),
@@ -31,7 +29,7 @@ const REMOVE: CardRules = CardRules {
 };
 const GIVE_STRIKE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::DOUBLE_STRIKE,

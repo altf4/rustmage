@@ -9,7 +9,7 @@ use rustmage_core::engine::*;
 
 const VEHICLE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
@@ -662,16 +662,7 @@ fn funding_worlds_retain_static_type_providers_and_query_projected_control_and_d
 fn chosen_type_entry_is_owned_across_raw_indexed_restore_and_parent_disposal() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
             &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
         ),
         ..CardRules::EMPTY

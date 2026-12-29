@@ -21,9 +21,7 @@ const VIPER: CardRules = CardRules {
 };
 const ONCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::OpponentSacrificeDiscardOrLoseLife {
             repetitions: AmountValue::Fixed(1),
             life: 3,

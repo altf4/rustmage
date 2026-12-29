@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const STACK_PLOT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ExileTargetSpellPlotted],
     ),
     ..CardRules::EMPTY

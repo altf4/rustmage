@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::Oil), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::HASTE,

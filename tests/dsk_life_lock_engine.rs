@@ -254,7 +254,7 @@ fn prevention_and_redirection_do_not_lock_the_original_player_target() {
         ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
     const REDIRECTING_AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-            TargetRule::creature_you_control(),
+            TargetRule::YOUR_CREATURE,
         ))),
         aura: Some(AuraSpec::YOUR_CREATURE),
         static_groups: &[StaticAbilityGroup {
@@ -351,9 +351,7 @@ fn projected_cost_departures_respect_the_same_life_gain_prohibition() {
 }
 
 const PLAYER_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -448,16 +446,10 @@ fn player_aura_follows_actual_damage_batches_and_ends_its_live_restriction_on_de
 fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachments() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }))),
             &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         ),
         ..CardRules::EMPTY

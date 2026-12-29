@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::SpellKindsControlled {
-            kinds: 0,
-            excluded: 0,
-            relation: 0,
-        }),
+        targets: one(TargetRule::YOUR_SPELL),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

@@ -512,16 +512,10 @@ fn intervention_prevents_damage_from_its_chosen_name_to_its_controller() {
 fn targeted_permanent_prevention_blocks_outgoing_damage() {
     const SHIELD: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                0,
+                TargetRelation::Any,
+            ))),
             &[Instruction::PreventDamageFromTargetsUntilNextTurn],
         ),
         ..CardRules::EMPTY

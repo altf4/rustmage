@@ -1,4 +1,4 @@
-const OWN_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
+const OWN_CREATURE: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

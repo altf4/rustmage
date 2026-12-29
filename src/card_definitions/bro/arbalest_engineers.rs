@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Give a counter, trample, and haste",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[
                     Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                     Instruction::GrantKeywords {

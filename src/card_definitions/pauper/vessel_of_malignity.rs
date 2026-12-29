@@ -10,9 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileFromHand,
             players: PlayerSet::Targeted,

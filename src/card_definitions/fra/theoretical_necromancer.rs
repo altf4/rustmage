@@ -21,15 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
+            ..ObjectTarget::YOUR_GRAVEYARD
         })),
         program: &[Instruction::ReturnToHand],
         sorcery: false,

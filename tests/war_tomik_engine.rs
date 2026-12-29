@@ -34,16 +34,10 @@ const PERMANENT_TYPES: CardRules = CardRules {
 };
 
 const fn object_in(zone: TargetZone) -> TargetRule {
-    TargetRule::Object {
+    TargetRule::Object(ObjectTarget {
         zone,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+        ..ObjectTarget::ANY
+    })
 }
 
 const MIXED_TARGET: TargetRule = TargetRule::Union(&[

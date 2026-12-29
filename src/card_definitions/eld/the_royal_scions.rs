@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         PLUS_ONE,
         ActivatedAbility {
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::GrantKeywords {

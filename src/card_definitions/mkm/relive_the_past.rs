@@ -1,16 +1,3 @@
-const fn in_own_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-
 const fn optional(rule: TargetRule) -> TargetSpec {
     TargetSpec {
         rule,
@@ -22,10 +9,10 @@ const fn optional(rule: TargetRule) -> TargetSpec {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            optional(in_own_graveyard(16)),
-            optional(in_own_graveyard(2)),
+            optional(TargetRule::in_your_graveyard(16)),
+            optional(TargetRule::in_your_graveyard(2)),
             optional(TargetRule::Filtered {
-                base: &in_own_graveyard(32),
+                base: &TargetRule::in_your_graveyard(32),
                 predicate: &TargetPredicate::WithoutSubtype("Aura"),
             }),
         ]),

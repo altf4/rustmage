@@ -16,7 +16,7 @@ const fn additional(kind: EffectChoiceKind, kinds: u8) -> AdditionalCost {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -27,16 +27,11 @@ const COPY: CardRules = CardRules {
 };
 
 const fn permanent(kinds: u8, tapped: bool) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: -1,
-        other: false,
-        nonland: false,
+    TargetRule::Object(ObjectTarget {
+        kinds: kinds as u16,
         tapped,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+        ..ObjectTarget::ANY
+    })
 }
 
 fn copy_spell(game: &mut Game, p: Player, spell: CardId) {
@@ -249,9 +244,7 @@ fn hand_only_reveal_is_private_until_committed_and_uses_the_revealed_cards_power
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
                 rule: permanent(1 | 64, false),
                 min: 0,
@@ -431,7 +424,7 @@ fn waiving_the_mana_cost_preserves_a_nonmana_x_and_payment_without_damage() {
 
 const EXILE_X: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::Damage(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {

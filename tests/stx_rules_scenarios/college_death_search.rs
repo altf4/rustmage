@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const DEATH_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::DiesOnce,
             ability: 0,

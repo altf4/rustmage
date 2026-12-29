@@ -1,6 +1,6 @@
 // Direct typed port. All fragments are one printed effect beginning in layer four.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
     }],
     static_groups: &[StaticAbilityGroup {

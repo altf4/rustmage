@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[
         ActivatedAbility {
@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(1)],
             sorcery: false,
             cycling: false,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(2)],
             sorcery: false,
             cycling: false,

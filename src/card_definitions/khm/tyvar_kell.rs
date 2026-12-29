@@ -20,14 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
                     base: &object(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 },
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::Untap,

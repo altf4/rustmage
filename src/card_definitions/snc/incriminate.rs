@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::Grouped {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 constraint: TargetGroupConstraint::SameController,
             },
             min: 2,

@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        targets: one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE),

@@ -56,7 +56,7 @@ const MATCH_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Filtered {
-            base: &object(TargetZone::Battlefield, 0, 0),
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Human"),
         }),
         program: &[

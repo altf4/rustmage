@@ -1,19 +1,10 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 4294967295,
-            },
+        one(TargetRule::Filtered {
+            base: &object(1 | PLANESWALKER_KIND),
             predicate: &TargetPredicate::Colors(18),
-        })),
+        }),
         &[Instruction::Exile, Instruction::surveil(1)],
     ),
     triggers: &[],

@@ -1,7 +1,7 @@
 // Complete typed Oracle behavior; see paired source provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::DoubleCounterKind {

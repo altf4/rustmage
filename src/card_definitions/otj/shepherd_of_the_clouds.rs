@@ -1,16 +1,8 @@
-const OWN_PERMANENT_CARD: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: 3,
-    },
-    predicate: &TargetPredicate::Permanent,
-};
+const OWN_PERMANENT_CARD: TargetRule = TargetRule::Object(ObjectTarget {
+    kinds: PERMANENT_KINDS,
+    max_mana: 3,
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 
 const HAS_MOUNT: StepGuard = StepGuard::Expression {
     value: StatValue::Count(CountFilter {

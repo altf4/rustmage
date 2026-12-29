@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(GRAVE_CREATURE)),
@@ -97,16 +88,7 @@ fn returning_a_creature_gains_its_actual_toughness_after_every_as_entry_choice()
     assert_eq!(indexed.snapshot(), point);
 }
 
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const UNTAP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
@@ -167,9 +149,7 @@ fn name_restrictions_exclude_every_matching_name_even_after_an_in_place_copy() {
 
 const SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::ChooseHalfRoundedUp {
             players: PlayerSet::Controller,
             kind: EffectChoiceKind::ReturnTargetPlayersCreatures,
@@ -327,16 +307,7 @@ fn hand_library_exchange_moves_cards_without_draws_or_discards_even_with_an_empt
 
 const PERSUASION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
         &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {
@@ -423,16 +394,7 @@ fn the_library_choice_belongs_to_the_owner_and_temporary_control_ends_after_the_
     assert_eq!(root.state.rng, rolls);
 }
 
-const ANY_NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_NONLAND: TargetRule = TargetRule::NONLAND_PERMANENT;
 pub(super) const TREASURE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(ANY_NONLAND))),
     aura: Some(AuraSpec {
@@ -607,7 +569,7 @@ fn treasure_aura_keeps_color_and_counters_and_funds_an_actual_spell_by_sacrifici
 }
 const HAS_RED: StatValue = StatValue::AttachedPermanentHasColor(ChoiceColor::Red);
 const RED_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[

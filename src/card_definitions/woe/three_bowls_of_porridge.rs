@@ -18,12 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ModalOnce(&[
             SpellMode {
                 text: "Deal 2 damage to target creature",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::damage(2)],
             },
             SpellMode {
                 text: "Tap target creature",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Tap],
             },
             SpellMode {

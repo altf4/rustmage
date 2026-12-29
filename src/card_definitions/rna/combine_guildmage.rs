@@ -29,9 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::Grouped {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CommittedCrime,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::ChooseGrantKeywords {
             subject: Subject::Targets,
             choices: &[Keywords::MENACE, Keywords::LIFELINK],

@@ -79,6 +79,11 @@ fn graveyard_triggers_recover_exile_or_reorder_real_cards() {
         ("Cadaver Imp", "Bear Cub", false),
         ("Cartographer", "Island", false),
         ("Disciple of the Sun", "Phyrexian Arena", false),
+        (
+            "Disciple of the Sun",
+            "Invasion of Gobakhan // Lightshield Array",
+            false,
+        ),
         ("Disposal Mummy", "Shock", false),
         ("Dukhara Scavenger", "Bear Cub", false),
         ("Dutiful Attendant", "Bear Cub", true),

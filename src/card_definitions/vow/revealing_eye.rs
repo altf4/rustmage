@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTransforms,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen: 1 },
             Instruction::Skip(1),

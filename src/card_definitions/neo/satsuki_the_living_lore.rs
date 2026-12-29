@@ -36,20 +36,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     text: "Return target Saga or enchantment creature you control.",
                     targets: one(TargetRule::Union(&[
                         TargetRule::Filtered {
-                            base: &TargetRule::Object {
-                                zone: TargetZone::Battlefield,
-                                kinds: 32,
-                                relation: 0,
-                                other: false,
-                                nonland: false,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            },
+                            base: &TargetRule::your_permanent(32),
                             predicate: &TargetPredicate::Subtype("Saga"),
                         },
                         TargetRule::Filtered {
-                            base: &TargetRule::creature_you_control(),
+                            base: &TargetRule::YOUR_CREATURE,
                             predicate: &TargetPredicate::Kinds(32),
                         },
                     ])),
@@ -58,16 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Return target Saga card from your graveyard.",
                     targets: one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &TargetRule::in_your_graveyard(0),
                         predicate: &TargetPredicate::Subtype("Saga"),
                     }),
                     program: &[Instruction::ReturnToHand],

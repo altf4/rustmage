@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec {
-                rule: TargetRule::Spell,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::up_to(1, TargetRule::SPELL),
         ]),
         &[
             Instruction::PutCounters {

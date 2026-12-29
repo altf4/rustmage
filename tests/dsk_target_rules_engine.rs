@@ -43,16 +43,7 @@ const NONCREATURE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const TARGET_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(ANY_PERMANENT)),
@@ -259,7 +250,7 @@ const COPY_OBSERVER: CardRules = CardRules {
 const TWO_TARGET_GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Any),
         ]),
         &[Instruction::draw(1)],

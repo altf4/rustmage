@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Fire — {0} — Fire Magic deals 1 damage to each creature.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(1),
@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Fira — {2} — Fire Magic deals 2 damage to each creature.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(2),
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Firaga — {5} — Fire Magic deals 3 damage to each creature.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES,
                 AmountValue::Fixed(3),

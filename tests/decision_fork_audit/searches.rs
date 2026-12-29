@@ -113,9 +113,7 @@ pub(super) fn exercise(audit: &mut Audit) {
 fn controlled_search(audit: &mut Audit) {
     const CONTROL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[ControlTargetPlayerNextTurn],
         ),
         ..CardRules::EMPTY
@@ -177,9 +175,7 @@ fn paired_private_top(audit: &mut Audit, blocked: bool) {
     const PAIRED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
+                rule: TargetRule::PLAYER,
                 min: 2,
                 max: 2,
             }),

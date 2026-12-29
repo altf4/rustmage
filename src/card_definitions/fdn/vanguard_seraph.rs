@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_only: true,
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::surveil(1)],
     }],
     activated: &[],

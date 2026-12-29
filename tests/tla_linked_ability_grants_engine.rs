@@ -17,7 +17,7 @@ const CHOOSER: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::OtherThanSource,
                 },
                 min: 0,
@@ -114,7 +114,7 @@ const LINKED_DONOR: CardRules = CardRules {
         program: &[Instruction::ChooseLinkedCreatureReturn],
     }],
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::ExileTargetsLinkedToSource],
         ..GAIN_ONE
     }],
@@ -131,16 +131,10 @@ const EXILE_KEYWORDS: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         program: &[
             Instruction::ExileTargetsLinkedToSource,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

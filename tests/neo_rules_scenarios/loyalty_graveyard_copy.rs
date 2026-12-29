@@ -3,19 +3,6 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const fn own_nonland_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: true,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-
 const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -25,13 +12,11 @@ const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Union(&[
-                own_nonland_graveyard(1 | 16 | 32 | 64),
-                TargetRule::Filtered {
-                    base: &own_nonland_graveyard(0),
-                    predicate: &TargetPredicate::Kinds(256),
-                },
-            ]),
+            base: &TargetRule::Object(ObjectTarget {
+                kinds: PERMANENT_KINDS,
+                nonland: true,
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             amount: AmountValue::ChosenX,
             value: None,
         }),

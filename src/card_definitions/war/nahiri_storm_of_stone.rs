@@ -23,16 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[loyalty(
         0,
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
             tapped: true,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         &[
             Instruction::SourceCounterCost {
                 kind: CounterKind::Loyalty,

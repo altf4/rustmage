@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: usize::MAX,
-            }),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::UpToTargets(AmountValue::LifeEventAmount),
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

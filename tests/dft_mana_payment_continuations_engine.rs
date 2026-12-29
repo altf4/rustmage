@@ -75,7 +75,7 @@ const GY_BORROWER: CardRules = CardRules {
 };
 const EXILE_BORROWER: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         ..ability(
             ActivationCost::ZERO,
             &[Instruction::ExileAndBorrowActivatedAbilities],
@@ -149,7 +149,7 @@ const AURA_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     )],
 }];
 const GRANTOR: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: AURA_GROUP,
     ..CardRules::EMPTY

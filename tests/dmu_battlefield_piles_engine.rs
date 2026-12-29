@@ -16,9 +16,7 @@ const PARTITION: CardRules = CardRules {
             loyalty: Some(-6),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::PartitionTargetPlayersPermanents],
     }],
     ..CardRules::EMPTY

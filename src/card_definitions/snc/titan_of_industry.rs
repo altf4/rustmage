@@ -1,16 +1,5 @@
-const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16 | 32,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const ARTIFACT_OR_ENCHANTMENT: TargetSpec = TargetSpec::one(object(16 | 32));
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const GAIN: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5));
 const RHINO: Instruction = Instruction::create_tokens(Card(7239), 1);
 const SHIELD: Instruction = Instruction::ChooseObjects {

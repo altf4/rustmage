@@ -32,7 +32,7 @@ const FROM_GRAVEYARD: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::GainControlUntilEndTurn,
             Instruction::SacrificeTargetsAtNextEndStep,

@@ -1,6 +1,4 @@
-const OPPONENT: TargetRule = TargetRule::Player {
-    opponent_only: true,
-};
+const OPPONENT: TargetRule = TargetRule::OPPONENT;
 const ARTIFACT_OR_WALKER: TargetRule = object(16 | 64);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DAMAGE: Instruction = Instruction::damage(3);

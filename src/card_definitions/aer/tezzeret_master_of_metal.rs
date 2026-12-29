@@ -35,9 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Stat(StatValue::Count(CountFilter {
@@ -63,9 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-8),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::GainControlOfTargetPlayersPermanents { kinds: 1 | 16 }],
             cycling: false,
             exhaust: false,

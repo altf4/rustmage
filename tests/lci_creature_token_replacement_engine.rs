@@ -60,16 +60,10 @@ const SINGLE: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(SPIRIT, 1)]),
     ..CardRules::EMPTY
 };
-const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    16,
+    TargetRelation::Any,
+)));
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         ARTIFACT_TARGET,

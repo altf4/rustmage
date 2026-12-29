@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: Some("Mutant"),
             include_source: true,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5278), 1)],
     }],
     activated: &[],

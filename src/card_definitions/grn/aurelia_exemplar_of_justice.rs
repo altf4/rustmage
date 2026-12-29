@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 },
                 predicate: &TargetPredicate::PowerLessThanSourcePower,
@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::IfSubjectColor {

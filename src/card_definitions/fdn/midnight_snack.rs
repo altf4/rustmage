@@ -29,9 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::LoseLife(
             PlayerSet::Targeted,
             AmountValue::LifeGainedThisTurn,

@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     triggers: &[],
     activated: &[],
     enters: Counters {
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::TargetCostReduction(
                 TargetSpellReduction {
                     rule: TargetRule::Filtered {
-                        base: &TargetRule::Creature,
+                        base: &TargetRule::CREATURE,
                         predicate: &TargetPredicate::Keyword(Keywords::FLYING),
                     },
                     discount: ManaCost {

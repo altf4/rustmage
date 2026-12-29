@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Target creature gets +1/+0 until end of turn and can't be blocked this turn.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[
                     Instruction::grow(Subject::Targets, 1, 0),
                     Instruction::GrantKeywords {

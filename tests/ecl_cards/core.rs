@@ -22,7 +22,10 @@ fn hybrid_cast(g: &mut Game, card: CardId) {
 
 fn until_payment(g: &mut Game) {
     for _ in 0..30 {
-        if matches!(g.state.pending, Pending::ResolutionMana { .. }) {
+        if matches!(
+            g.state.pending,
+            Pending::ResolutionMana { .. } | Pending::ResolutionLife { .. }
+        ) {
             return;
         }
         let a = if g.state.pending == Pending::Priority {
@@ -35,7 +38,7 @@ fn until_payment(g: &mut Game) {
         };
         checked(g, a);
     }
-    panic!("missing mana choice");
+    panic!("missing payment choice");
 }
 
 #[test]
@@ -186,23 +189,17 @@ fn ecl_tome_skimmer_optional_life_only_for_own_spell_on_opponents_turn() {
             let hand = g.hand_count(p);
             let life = g.state.players[p.index()].life;
             cast(&mut g, spell, None, &[Target::Card(skimmer)]);
-            for _ in 0..30 {
-                if matches!(g.state.pending, Pending::EffectOptional { .. }) {
-                    break;
-                }
-                let a = if g.state.pending == Pending::Priority {
-                    Action::Pass
-                } else {
-                    g.legal_actions()
-                        .into_iter()
-                        .find(|a| matches!(a, Action::PutTrigger { .. }))
-                        .unwrap()
-                };
-                checked(&mut g, a);
-            }
-            assert!(matches!(g.state.pending, Pending::EffectOptional { .. }));
+            until_payment(&mut g);
+            assert_eq!(g.state.pending, Pending::ResolutionLife { player: p });
             g.move_object(skimmer, Zone::Exile);
-            checked(&mut g, Action::ChooseOptional { accept: pay });
+            checked(
+                &mut g,
+                if pay {
+                    Action::PayResolutionLife
+                } else {
+                    Action::DeclineResolutionLife
+                },
+            );
             settle(&mut g);
             assert_eq!(g.state.players[p.index()].life, life - i128::from(pay));
             assert_eq!(g.hand_count(p), hand - 1 + usize::from(pay));

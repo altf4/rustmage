@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(1),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
@@ -40,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(0),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::CopyTargetOntoSourceUntilEnd(&CopyExceptions::NONE),
                 Instruction::PreventDamageToSourceThisTurn,

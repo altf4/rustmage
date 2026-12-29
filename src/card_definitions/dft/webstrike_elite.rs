@@ -4,24 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::ManaValueExactly {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 48,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::ManaValueExactly {
+                base: &object(16 | 32),
                 amount: AmountValue::ChosenX,
                 value: None,
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[Instruction::Destroy],
     }],
     activated: &[ActivatedAbility {

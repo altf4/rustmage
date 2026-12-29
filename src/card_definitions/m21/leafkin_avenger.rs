@@ -29,10 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(64),
+                TargetRule::PLAYER,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[Instruction::Damage(AmountValue::SourcePower)],
             origin: ActivationOrigin::Battlefield,

@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 }),
+        targets: one(TargetRule::permanent(
+            16 | 32,
+            TargetRelation::DamagedPlayer,
+        )),
         program: &[Instruction::Destroy],
     }],
     ..CardRules::EMPTY

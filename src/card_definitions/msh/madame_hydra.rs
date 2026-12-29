@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Subtype("Villain"),
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5312), 1)],
     }],
     activated: &[],

@@ -457,7 +457,7 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
     };
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

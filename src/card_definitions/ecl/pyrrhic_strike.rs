@@ -1,34 +1,20 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const ARTIFACT_OR_ENCHANTMENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 48,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const CREATURE_AT_LEAST_THREE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
+const ARTIFACT_OR_ENCHANTMENT: TargetRule = object(16 | 32);
+const CREATURE_AT_LEAST_THREE: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
     min_mana: 3,
-    max_mana: u32::MAX,
-};
+    ..ObjectTarget::ANY
+});
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy target artifact or enchantment.",
-            targets: TargetPlan::Single(TargetSpec::one(ARTIFACT_OR_ENCHANTMENT)),
+            targets: one(ARTIFACT_OR_ENCHANTMENT),
             program: &[Instruction::Destroy],
         },
         SpellMode {
             text: "Destroy target creature with mana value 3 or greater.",
-            targets: TargetPlan::Single(TargetSpec::one(CREATURE_AT_LEAST_THREE)),
+            targets: one(CREATURE_AT_LEAST_THREE),
             program: &[Instruction::Destroy],
         },
         SpellMode {

@@ -56,7 +56,7 @@ const OBSERVER: CardRules = CardRules {
 const DOUBLE_TARGETS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
@@ -67,8 +67,8 @@ const DOUBLE_TARGETS: CardRules = CardRules {
 const REPEATED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::damage(2)],
     ),
@@ -76,7 +76,7 @@ const REPEATED_TARGET: CardRules = CardRules {
 };
 const CREATURE_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter::YOUR_CREATURE],
             exclude_source: false,

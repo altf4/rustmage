@@ -33,16 +33,7 @@ const SAGA: CardRules = CardRules {
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(32),
             predicate: &TargetPredicate::Subtype("Saga"),
         })),
         &[Instruction::put_counters(

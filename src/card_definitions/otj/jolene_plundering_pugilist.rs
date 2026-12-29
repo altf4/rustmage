@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power_min: Some(4),
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5302), 1)],
     }],
     activated: &[ActivatedAbility {
@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[Instruction::damage(1)],
         sorcery: false,
         once_per_turn: false,

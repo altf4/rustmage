@@ -79,17 +79,8 @@ const ANIMATE_CAVE: CardRules = CardRules {
 const BATTLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
             Instruction::IfTargetEnteredThisTurn { group: 0, skip: 1 },
@@ -123,7 +114,7 @@ const DESTROY_EXACT: CardRules = CardRules {
 };
 const GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::Damage(AmountValue::GreatestPermanentPower {
             filter: BattlefieldFilter {
                 relation: 0,

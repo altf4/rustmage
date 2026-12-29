@@ -52,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((None, 2)),
                 loyalty: None,
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::Tap,
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),

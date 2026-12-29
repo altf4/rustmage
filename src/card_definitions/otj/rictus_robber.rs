@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::CreatureDied,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5305), 1)],
     }],
     activated: &[],

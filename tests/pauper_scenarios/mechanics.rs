@@ -185,7 +185,7 @@ fn excluded_characteristics_check_the_live_creature() {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Nonsnow,
                 },
                 predicate: &TargetPredicate::WithoutColors(4),
@@ -227,8 +227,11 @@ fn stack_filters_distinguish_targeted_players_and_creatures() {
             ..CardRules::EMPTY
         }
     }
-    const CREATURE: CardRules = counter(TargetRule::SpellTargetsCreature);
-    const PLAYER: CardRules = counter(TargetRule::SpellTargetsPlayer);
+    const CREATURE: CardRules = counter(TargetRule::SpellTargetsPermanent {
+        controller: CastRelation::Any,
+        kinds: 1,
+    });
+    const PLAYER: CardRules = counter(TargetRule::SpellTargetsPlayer(CastRelation::Any));
     let _guard = fixture_rules::activate(&[
         (Card::from_name("Cancel").unwrap(), &CREATURE),
         (Card::from_name("Negate").unwrap(), &PLAYER),
@@ -267,7 +270,10 @@ fn stack_filters_distinguish_targeted_players_and_creatures() {
 fn controlled_creature_spell_filter_rechecks_the_bound_object() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::SpellTargetsControlledCreature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellTargetsPermanent {
+                controller: CastRelation::You,
+                kinds: 1,
+            })),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -295,7 +301,7 @@ fn controlled_creature_spell_filter_rechecks_the_bound_object() {
 fn attack_lock_leaves_blocking_alone_and_expires_at_cleanup() {
     const LOCK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::PreventTargetAttackThisTurn],
         ),
         ..CardRules::EMPTY

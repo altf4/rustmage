@@ -55,14 +55,14 @@ const TOUGHNESS_PARTICIPANT: CardRules = CardRules {
 };
 const ABILITY_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const DIRECT_SADDLE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::MarkSaddled(Subject::Targets)],
     ),
     ..CardRules::EMPTY

@@ -12,7 +12,7 @@ const P: Player = Player::P0;
 const GRACE: CardRules = CardRules {
     aura: Some(AuraSpec::YOUR_CREATURE),
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -170,9 +170,7 @@ const SPLENDOR: CardRules = CardRules {
             ],
         },
     ],
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     extras: &CardExtras {
         enchant_player: true,
         live_static_effects: &[BLANK_CREATURES],
@@ -259,7 +257,7 @@ fn other_horses_are_indestructible_even_if_they_are_not_creatures() {
     const KINDRED_AURA: CardRules = CardRules {
         aura: Some(AuraSpec::YOUR_CREATURE),
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-            TargetRule::creature_you_control(),
+            TargetRule::YOUR_CREATURE,
         ))),
         keywords: Keywords::CHANGELING,
         ..CardRules::EMPTY
@@ -530,16 +528,7 @@ fn grace_forgets_every_zeroed_hit_when_a_whole_event_shield_is_chosen() {
 fn grace_drops_the_original_seat_witness_after_a_printed_redirect() {
     const EFFECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
     const ANY_HOST: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AuraSpec::CREATURE),
         static_groups: &[StaticAbilityGroup {
             line: 0,

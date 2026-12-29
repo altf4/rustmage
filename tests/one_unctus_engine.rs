@@ -50,7 +50,7 @@ const UNC: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Blue),
             Instruction::AddCharacteristics {
@@ -73,16 +73,7 @@ const RETROFITTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::your_permanent(16),
             min: 0,
             max: 1,
         }),
@@ -94,7 +85,7 @@ const RETROFITTER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const TAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Tap]),
     ..CardRules::EMPTY
 };
 

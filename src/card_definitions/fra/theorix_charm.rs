@@ -3,10 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target noncreature spell unless its controller pays {2}.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+            targets: one(TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
                 excluded: 1,
-            })),
+            }),
             program: &[Instruction::CounterUnlessPay {
                 cost: ManaCost {
                     colored: [0, 0, 0, 0, 0, 0],
@@ -19,12 +20,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target creature gets -2/-2 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, -2, -2)],
         },
         SpellMode {
             text: "Mill three cards, then draw a card.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
                 Instruction::draw(1),

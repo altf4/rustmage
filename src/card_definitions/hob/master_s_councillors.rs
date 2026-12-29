@@ -46,9 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3))],
     }],
     static_groups: GROUPS,

@@ -31,13 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::DamagedPlayerObject {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-            },
-            predicate: &TargetPredicate::Permanent,
-        }),
+        targets: one(TargetRule::graveyard(
+            PERMANENT_KINDS,
+            TargetRelation::DamagedPlayer,
+        )),
         program: &[
             Instruction::May { skip: 1 },
             Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),

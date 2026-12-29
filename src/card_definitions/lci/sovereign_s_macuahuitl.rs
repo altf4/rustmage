@@ -2,7 +2,7 @@ const BONUS: Stats = Stats {
     power: 2,
     toughness: 0,
 };
-const CONTROLLED_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
+const CONTROLLED_CREATURE: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

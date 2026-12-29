@@ -26,7 +26,7 @@ const INSET: CardRules = CardRules {
 };
 const FORK_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -38,7 +38,7 @@ const FORK_RULES: CardRules = CardRules {
 const MIMIC: Card = Card::from_catalogue_id(3027); // Opt.
 const MIMIC_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

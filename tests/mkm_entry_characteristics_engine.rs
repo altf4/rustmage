@@ -7,16 +7,11 @@ use rustmage_core::{cards::*, engine::*};
 
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
             max_mana: 3,
-        })),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }))),
         &[
             Instruction::CaptureEntryResult,
             Instruction::ReturnToBattlefieldThenCounters(&[(CounterKind::Flying, 1)]),

@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
     }],
     activated: &[ActivatedAbility {
@@ -17,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::OtherThanSource,
         }),
         program: &[Instruction::FightSource],

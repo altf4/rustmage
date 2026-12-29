@@ -1,25 +1,13 @@
 // Typed behavior from the complete pinned Oracle and XMage sources.
 const OWN_CREATURE_OR_ENCHANTMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 33,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &object(1 | 32),
     predicate: &TargetPredicate::OwnedByController,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target creature or enchantment spell.",
-            targets: one(TargetRule::SpellKinds {
-                kinds: 33,
-                excluded: 0,
-            }),
+            targets: one(TargetRule::spell(1 | 32)),
             program: &[Instruction::Counter],
         },
         SpellMode {

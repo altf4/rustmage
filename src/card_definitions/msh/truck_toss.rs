@@ -20,10 +20,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     },
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::damage(4)],
-    ),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(4)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

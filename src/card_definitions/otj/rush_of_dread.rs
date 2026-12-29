@@ -1,7 +1,5 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
 const SACRIFICE: Instruction = Instruction::ChooseHalfRoundedUp {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Sacrifice,

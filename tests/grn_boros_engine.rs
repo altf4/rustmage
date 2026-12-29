@@ -274,16 +274,7 @@ fn extra_turn_callback_preserves_prevention_and_grants_to_the_resolved_creature_
     assert_eq!(game.outcome(), Some(Outcome::Winner(P.other())));
 }
 
-const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
 const BLOCK_PROHIBITION: CardRules = CardRules {
     effect: Effect::Spell(

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
+            rule: TargetRule::YOUR_CREATURE,
             min: 1,
             max: 3,
         }),

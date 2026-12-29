@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 },
-            min: 1,
-            max: 1,
-        }),
+        targets: one(TargetRule::permanent(
+            16 | 32,
+            TargetRelation::DamagedPlayer,
+        )),
         program: &[Instruction::May { skip: 1 }, Instruction::Destroy],
     }],
     ..CardRules::EMPTY

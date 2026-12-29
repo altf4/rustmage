@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::exile_and_play_through_next_turn(1)],
         },
         TriggeredAbility {
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Any,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::DOUBLE_STRIKE,

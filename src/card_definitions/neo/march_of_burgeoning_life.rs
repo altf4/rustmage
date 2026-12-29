@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueLessThanX {
-            base: &TargetRule::Creature,
+        one(TargetRule::ManaValueLessThanX {
+            base: &TargetRule::CREATURE,
             x: None,
-        })),
+        }),
         &[Instruction::SearchCreatureWithTargetName(
             SearchSpec::to_battlefield(SearchFilter::Creature, 1, true),
         )],

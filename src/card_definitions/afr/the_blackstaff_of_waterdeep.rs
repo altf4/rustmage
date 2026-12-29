@@ -10,19 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::Object(ObjectTarget {
                 kinds: 16,
-                relation: 0,
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::YOURS
+            }),
             predicate: &TargetPredicate::Nontoken,
-        })),
+        }),
         program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
         sorcery: true,
         once_per_turn: false,

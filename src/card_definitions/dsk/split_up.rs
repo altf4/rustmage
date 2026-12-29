@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy all tapped creatures.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
                 BattlefieldGroup::Matching(&[BattlefieldFilter {
                     tapped: Some(true),
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy all untapped creatures.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
                 BattlefieldGroup::Matching(&[BattlefieldFilter {
                     tapped: Some(false),

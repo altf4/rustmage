@@ -20,7 +20,7 @@ const FUROR_BONUS: Stats = Stats {
     toughness: 2,
 };
 const ENCHANTMENT_REQUIREMENT: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -257,7 +257,7 @@ const NONFLYING_RESTRICTION: CardRules = CardRules {
 };
 const GRANT_FLYING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,
@@ -267,7 +267,7 @@ const GRANT_FLYING: CardRules = CardRules {
 };
 const REMOVE_FLYING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,

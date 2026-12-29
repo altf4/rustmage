@@ -12,13 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Kinds(256),
-            },
+            TargetRule::PLAYER,
+            object(BATTLE_KIND),
         ])),
         program: &[Instruction::damage(2)],
         sorcery: false,

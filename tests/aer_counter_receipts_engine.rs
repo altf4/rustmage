@@ -33,19 +33,8 @@ const SKYSHIP: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            TargetRule::PLAYER,
+            TargetRule::permanent(0, TargetRelation::Any),
         ]))),
         program: &[Instruction::AddOneOfEachCounterKind],
     }],

@@ -38,7 +38,7 @@ const ETERNITY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::ToughnessAtMostX {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 x: None,
             },
             min: 0,

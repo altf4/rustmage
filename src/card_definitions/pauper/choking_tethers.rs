@@ -1,15 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 4,
-        }),
+        TargetPlan::up_to(4, TargetRule::CREATURE),
         &[Instruction::Tap],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::May { skip: 1 }, Instruction::Tap],
     }],
     activated: &[ActivatedAbility {

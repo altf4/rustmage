@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::Indestructible,

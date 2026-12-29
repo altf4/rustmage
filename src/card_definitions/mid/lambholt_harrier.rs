@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
         sorcery: false,
         once_per_turn: false,

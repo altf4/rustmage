@@ -15,20 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 12,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Object(ObjectTarget {
+                    kinds: 4 | 8,
                     max_mana: 3,
-                },
-                min: 0,
-                max: usize::MAX,
-            }),
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                }),
+            ),
             program: &[
                 Instruction::UpToTargets(AmountValue::ChosenX),
                 Instruction::PutCounters {

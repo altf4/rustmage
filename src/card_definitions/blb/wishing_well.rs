@@ -20,20 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+        targets: one(TargetRule::ManaValueExactly {
+            base: &TargetRule::in_your_graveyard(4 | 8),
             amount: AmountValue::SourceCounterQuantity(CounterKind::Coin),
             value: None,
-        })),
+        }),
         program: &[Instruction::CastTargetedGraveyardFree],
     }],
     ..CardRules::EMPTY

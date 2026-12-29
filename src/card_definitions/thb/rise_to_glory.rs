@@ -1,24 +1,6 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
 const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 32,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::in_your_graveyard(32),
     predicate: &TargetPredicate::Subtype("Aura"),
 });
 const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);

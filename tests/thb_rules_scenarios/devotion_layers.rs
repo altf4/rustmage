@@ -178,7 +178,7 @@ fn hybrid_symbols_and_altars_count_once_per_union_and_discount_only_generic_mana
 fn layer_four_survives_ability_loss_and_a_god_leaving_combat_does_not_rejoin_it() {
     const BLANK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY

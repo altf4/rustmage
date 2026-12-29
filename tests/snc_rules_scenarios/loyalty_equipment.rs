@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn equip_targets(kinds: u8) -> TargetPlan {
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))
+    TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(kinds as u16)))
 }
 
 const EQUIP: ActivatedAbility = ActivatedAbility {

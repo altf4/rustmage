@@ -1,14 +1,5 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = object(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -29,21 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Return your target creature card with mana value 4 or less tapped.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
+                targets: one(TargetRule::Object(ObjectTarget {
                     kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
                     max_mana: 4,
+                    ..ObjectTarget::YOUR_GRAVEYARD
                 })),
                 program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
             },
             SpellMode {
                 text: "Exile target Skeleton, Spirit, or Zombie.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+                targets: one(TargetRule::Union(&[
                     TargetRule::Filtered {
                         base: &PERMANENT,
                         predicate: &TargetPredicate::Subtype("Skeleton"),
@@ -56,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         base: &PERMANENT,
                         predicate: &TargetPredicate::Subtype("Zombie"),
                     },
-                ]))),
+                ])),
                 program: &[Instruction::Exile],
             },
         ])],

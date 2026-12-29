@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target creature you control gains double strike until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,

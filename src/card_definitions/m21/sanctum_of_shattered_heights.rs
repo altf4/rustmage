@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(object(1 | 64)),
+        targets: one(object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::Damage(SHRINES)],
         cycling: false,
         exhaust: false,

@@ -17,7 +17,7 @@ const PROTECTED: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const ABILITY: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost::ZERO,
     guard: ActivationGuard::Always,

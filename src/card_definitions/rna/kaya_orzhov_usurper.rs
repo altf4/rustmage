@@ -1,13 +1,4 @@
-const GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 
 const fn loyalty(
     amount: i32,
@@ -35,14 +26,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            TargetPlan::up_to(
+                2,
+                TargetRule::Grouped {
                     base: &GRAVE_CARD,
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
-                min: 0,
-                max: 2,
-            }),
+            ),
             &[
                 Instruction::ExileGraveTargets,
                 Instruction::IfExiledCreature { skip: 1 },
@@ -51,23 +41,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -1,
-            one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
+            one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 1,
-            }),
+                ..ObjectTarget::ANY
+            })),
             &[Instruction::Exile],
         ),
         loyalty(
             -5,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[
                 Instruction::RememberCount(AmountValue::TargetPlayerStat {
                     group: 0,

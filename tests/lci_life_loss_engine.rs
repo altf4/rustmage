@@ -16,9 +16,7 @@ const DOUBLE_LOSS: CardRules = CardRules {
 };
 const LOSS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::LoseLife(
             PlayerSet::Targeted,
             AmountValue::Fixed(2),

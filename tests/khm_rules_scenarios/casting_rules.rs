@@ -26,9 +26,7 @@ const PAID_OFFER: CardRules = CardRules {
 };
 const CREATURE_FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const CURSE_WITH_COST: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     extras: &CardExtras {
         enchant_player: true,
         additional_cost: Some(AdditionalCost {
@@ -454,7 +452,7 @@ const GRAVE_PERMISSION: CardRules = CardRules {
 };
 const RETURN_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY

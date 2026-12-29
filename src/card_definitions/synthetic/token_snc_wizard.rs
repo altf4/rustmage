@@ -13,7 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::SpellKinds {
+        targets: one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
             excluded: 1,
         }),

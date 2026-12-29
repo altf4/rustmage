@@ -107,16 +107,7 @@ fn a_chapter_gives_only_its_current_creature_group_the_exact_temporary_activatio
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
         program: &[Instruction::FightSource],
         ..activation(false, false, 1)
     };
@@ -147,7 +138,7 @@ fn a_chapter_gives_only_its_current_creature_group_the_exact_temporary_activatio
     };
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY
@@ -298,7 +289,7 @@ fn temporary_target_activation_keeps_the_donor_slot_and_uses_the_recipients_cont
                     mana_component: true,
                     ..ActivationCost::ZERO
                 },
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                 program: &[
                     Instruction::put_counters(Subject::Targets, CounterKind::Charge, 1),
                     Instruction::IfSubject {
@@ -512,7 +503,7 @@ fn acquired_target_discount_and_additional_tap_cost_share_one_projected_payment_
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             ..activation(false, true, 2)
         }],
         extras: &CardExtras {

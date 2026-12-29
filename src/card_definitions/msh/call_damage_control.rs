@@ -1,44 +1,8 @@
 // Complete typed modes: zero, four singles and six unordered pairs.
-const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 32,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(16));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
+const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(32));
+const LAND: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

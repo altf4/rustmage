@@ -5,7 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
-const SPELL_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Spell));
+const SPELL_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::SPELL));
 
 const COUNTER_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
@@ -86,7 +86,7 @@ const FIXED_DESTINATION_OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FILTERED_CREATURE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::WithoutName("Hill Giant"),
 });
 const REPEATED_TARGETS: CardRules = CardRules {
@@ -194,7 +194,7 @@ const CHOOSE_TARGET_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::CastChosenCreatureType,
             },
             min: 0,
@@ -295,7 +295,7 @@ fn cast_type_restricts_the_exact_x_targets_and_survives_spell_copying() {
 const SWITCH_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 2,
         }),
@@ -307,7 +307,7 @@ const SWITCH_RULES: CardRules = CardRules {
 };
 const POWER_GROWTH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::grow(Subject::Targets, 2, 0)],
     ),
     ..CardRules::EMPTY
@@ -380,9 +380,10 @@ const HIT_COUNTER_TRIGGER: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DamagedPlayerPermanent {
-            kinds: 1,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            1,
+            TargetRelation::DamagedPlayer,
+        ))),
         program: &[
             Instruction::ExileTargetCardsWithCounter(CounterKind::Hit),
             Instruction::LoseGameIfExiledCardsWithCounter {

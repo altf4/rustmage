@@ -83,16 +83,7 @@ fn mandatory_attachment_after_control_change(audit: &mut Audit) {
     const STEAL: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(16))),
             ..ability(&[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,

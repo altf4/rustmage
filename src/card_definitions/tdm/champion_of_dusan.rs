@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PutCountersMixed {
             subject: Subject::Targets,
             amounts: &[(CounterKind::PlusOne, 1), (CounterKind::Trample, 1)],

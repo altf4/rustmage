@@ -53,7 +53,7 @@ const COMBINED: CardRules = CardRules {
 const fn one_creature(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program,
         ),
         ..CardRules::EMPTY

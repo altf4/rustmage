@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,

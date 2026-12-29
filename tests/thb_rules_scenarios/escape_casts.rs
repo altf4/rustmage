@@ -520,16 +520,10 @@ fn granted_escape_and_delve_cannot_reuse_the_same_graveyard_cards() {
 
 const GRAVE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::ExileGraveTargets, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY

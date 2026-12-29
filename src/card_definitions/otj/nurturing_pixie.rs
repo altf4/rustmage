@@ -4,23 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::Object(ObjectTarget {
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::YOURS
+                }),
                 predicate: &TargetPredicate::WithoutSubtype("Faerie"),
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[
             Instruction::ReturnToHandOrSkip { skip: 1 },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[Instruction::Exile],
     ),
     triggers: &[],
@@ -21,16 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
+                rule: TargetRule::Object(ObjectTarget {
                     tapped: true,
-                    min_mana: 0,
-                    max_mana: 4294967295,
-                },
+                    ..ObjectTarget::ANY
+                }),
                 discount: ManaCost {
                     colored: [0, 0, 0, 0, 0, 0],
                     generic: 3,

@@ -64,7 +64,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::creature_you_control()),
+    targets: one(TargetRule::YOUR_CREATURE),
     program: &[Instruction::AttachSource],
     sorcery: true,
     once_per_turn: false,
@@ -450,7 +450,7 @@ const BASE_POWER: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 const UPKEEP_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec {
         kinds: 1,
         ..ENCHANT
@@ -491,7 +491,7 @@ const UPKEEP_AURA: CardRules = CardRules {
 };
 const SET_BASE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::SetBaseStatsPermanent {
             subject: Subject::Targets,
             power: Some(5),
@@ -581,7 +581,7 @@ const OBSERVE_TAP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const TAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Tap]),
     ..CardRules::EMPTY
 };
 
@@ -1071,7 +1071,7 @@ const MOVE_ATTACHMENT: CardRules = CardRules {
         },
         targets: TargetPlan::Groups(&[
             TargetSpec::one(ATTACHMENT_TARGET),
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         program: &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,

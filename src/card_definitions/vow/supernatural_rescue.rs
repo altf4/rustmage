@@ -1,22 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::creature_you_control())),
+    effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 2,
-        }),
+        targets: TargetPlan::up_to(2, TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::Tap],
     }],
     static_groups: &[StaticAbilityGroup {

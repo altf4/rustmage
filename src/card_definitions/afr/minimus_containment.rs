@@ -1,16 +1,7 @@
-const ANY_NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_NONLAND: TargetRule = TargetRule::NONLAND_PERMANENT;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(ANY_NONLAND))),
+    effect: Effect::Aura(one(ANY_NONLAND)),
     aura: Some(AuraSpec {
         kinds: 0,
         relation: -1,

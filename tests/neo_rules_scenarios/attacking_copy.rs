@@ -19,16 +19,7 @@ const NINJA: CardRules = CardRules {
             },
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::OTHER_CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
         program: &[Instruction::CreateTargetCopyTappedAttacking],

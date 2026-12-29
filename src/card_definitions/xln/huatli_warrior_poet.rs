@@ -45,11 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             0,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: usize::MAX,
-            }),
+            TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
             &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,

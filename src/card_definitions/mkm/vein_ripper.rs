@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Ward,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Sacrifice,
@@ -23,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: false,
                 subtype: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::gain_life(2),

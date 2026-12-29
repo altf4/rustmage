@@ -50,7 +50,7 @@ fn flame_burst_counts_only_firecats_still_in_either_graveyard() {
 fn farmhand_searches_then_counts_for_muscle_burst() {
     const MUSCLE_BURST: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Sum(&[

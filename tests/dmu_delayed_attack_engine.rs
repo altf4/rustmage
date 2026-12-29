@@ -13,16 +13,7 @@ const CALLBACK: CardRules = CardRules {
             loyalty: Some(-2),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
         program: &[Instruction::ScheduleAttackTriggerWithTargetThisTurn { ability: 0 }],
         cycling: false,
         exhaust: false,

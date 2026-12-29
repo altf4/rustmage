@@ -7,7 +7,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const fn ability(
     cost: ActivationCost,
     targets: TargetPlan,
@@ -215,7 +215,7 @@ fn colored_protection_targeting_checks_all_five_colors_for_both_controllers_befo
                     let source = put(&mut g, p, name, Zone::Hand);
                     assert_eq!(
                         g.cast_target_matches(
-                            TargetRule::Creature,
+                            TargetRule::CREATURE,
                             p,
                             g.object_ref(source),
                             Card::from_name(name).unwrap(),
@@ -327,7 +327,7 @@ fn ability_targeting_rechecks_current_source_color_and_uses_exact_departure_lki_
     let recipient = put(&mut g, Player::P1, "Hill Giant", Zone::Battlefield);
     paint(&mut g, source, 2 | 4); // any matching component of a multicolor source is enough
     assert!(!g.activation_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P0,
         g.object_ref(source),
         Target::Card(recipient)
@@ -790,7 +790,7 @@ fn delayed_attack_and_end_combat_packets_are_counterable_and_owned_raw_index_res
  {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -895,7 +895,7 @@ fn keyword_widening_retains_old_numeric_wire_values_and_records_hot_layout() {
 fn printed_decayed_and_keyword_counter_are_independent_counterable_attack_abilities() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY

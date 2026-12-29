@@ -105,7 +105,7 @@ const JUMP_START: CardRules = CardRules {
 
 const BOUNCE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY
@@ -430,7 +430,7 @@ fn added_spell_subtype_guides_cavern_mana_and_projects_into_entry_replacements()
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

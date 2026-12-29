@@ -54,7 +54,7 @@ fn token_redirection(audit: &mut Audit) {
 }
 
 fn printed_link_choice(audit: &mut Audit) {
-    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
     const fn ability(targets: TargetPlan, program: &'static [Instruction]) -> ActivatedAbility {
         ActivatedAbility {
             exhaust: false,
@@ -109,7 +109,7 @@ fn printed_link_choice(audit: &mut Audit) {
 fn destruction_power_through_devour(audit: &mut Audit) {
     const GIVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Opponent,
@@ -119,9 +119,7 @@ fn destruction_power_through_devour(audit: &mut Audit) {
     };
     const WIPE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[
                 Instruction::DestroyTargetPlayersCreaturesRememberPower(0),
                 Instruction::DamagePlayerByRememberedCreaturePower,

@@ -53,7 +53,10 @@ const DISCARD_NINJA: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::DamagedPlayerPermanent { kinds: 1 | 64 }),
+            targets: one(TargetRule::permanent(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::DamagedPlayer,
+            )),
             program: &[Instruction::Destroy],
         },
     ],

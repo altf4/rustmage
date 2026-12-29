@@ -5,22 +5,13 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPONENT_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const TAKEDOWN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Enchanted,
                 },
                 min: 0,
@@ -28,7 +19,7 @@ const TAKEDOWN: CardRules = CardRules {
             },
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,
@@ -225,7 +216,7 @@ fn aura_and_equipment_count_for_other_controlled_creatures_independent_of_attach
 
 const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Legendary,
     }))),
     aura: Some(AuraSpec::CREATURE),
@@ -237,16 +228,7 @@ const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
 };
 const REANIMATE_AURA: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(32))),
         &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
@@ -311,7 +293,7 @@ fn sacrificing_an_aura_preserves_its_bearer_and_uses_last_known_shared_types() {
         keywords: Keywords::FIRST_STRIKE,
     };
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {

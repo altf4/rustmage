@@ -11,7 +11,7 @@ const CONTROLLED_BIRDS: StatValue = StatValue::Count(CountFilter {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
             Instruction::If {
                 guard: StepGuard::Expression {

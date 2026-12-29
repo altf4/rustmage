@@ -1,15 +1,3 @@
-const fn own_nonland_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: true,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -32,20 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             once_per_turn: false,
             cycling: false,
             exhaust: false,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16 | 1,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, object(1 | 16)),
             program: &[
                 Instruction::Tap,
                 Instruction::PreventNextControllerUntap(Subject::Targets),
@@ -58,13 +33,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::ManaValueExactly {
-                base: &TargetRule::Union(&[
-                    own_nonland_graveyard(1 | 16 | 32 | 64),
-                    TargetRule::Filtered {
-                        base: &own_nonland_graveyard(0),
-                        predicate: &TargetPredicate::Kinds(256),
-                    },
-                ]),
+                base: &TargetRule::Object(ObjectTarget {
+                    kinds: PERMANENT_KINDS,
+                    nonland: true,
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                }),
                 amount: AmountValue::ChosenX,
                 value: None,
             }),

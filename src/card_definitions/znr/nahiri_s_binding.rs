@@ -6,7 +6,7 @@ const COMBAT: CombatRestriction = CombatRestriction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 64))),
+    effect: Effect::Aura(one(object(1 | PLANESWALKER_KIND))),
     aura: Some(AuraSpec {
         kinds: 1 | 64,
         relation: -1,

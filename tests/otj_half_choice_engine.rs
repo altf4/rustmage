@@ -5,9 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
 const ALL: SacrificeFilter = SacrificeFilter::ANY;
 const SPELL: CardRules = CardRules {
     effect: Effect::Spell(

@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 1, 1),
             Instruction::GrantKeywords {

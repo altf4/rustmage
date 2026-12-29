@@ -43,7 +43,7 @@ const CREATURE: CardRules = CardRules {
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

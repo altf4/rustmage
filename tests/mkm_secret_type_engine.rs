@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const ATTACKING_TOKEN: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Token,
     },
     predicate: &TargetPredicate::Attacking,

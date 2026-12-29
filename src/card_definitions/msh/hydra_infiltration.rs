@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::Discard(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(2),
@@ -14,9 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacksAlone,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 Instruction::gain_life(1),

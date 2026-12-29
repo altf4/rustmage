@@ -11,16 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Return another target nonland permanent to its owner's hand.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
+                targets: one(TargetRule::Object(ObjectTarget {
                     other: true,
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::ANY
+                })),
                 program: &[Instruction::ReturnToHand],
             },
             SpellMode {

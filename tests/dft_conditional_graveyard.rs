@@ -27,7 +27,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,

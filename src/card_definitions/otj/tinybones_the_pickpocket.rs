@@ -8,7 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerNonlandPermanentCard),
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: PERMANENT_KINDS,
+            relation: TargetRelation::DamagedPlayer,
+            nonland: true,
+            ..ObjectTarget::GRAVEYARD
+        })),
         program: &[Instruction::CastTargetedGraveyardPaid {
             spend_any_mana: true,
             exile_on_graveyard: false,

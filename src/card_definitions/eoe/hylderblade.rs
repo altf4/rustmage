@@ -1,13 +1,4 @@
-const EQUIP_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const EQUIP_TARGET: TargetPlan = one(TargetRule::YOUR_CREATURE);
 const BONUS: Stats = Stats {
     power: 3,
     toughness: 1,

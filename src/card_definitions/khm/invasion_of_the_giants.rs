@@ -30,10 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(64),
+                TargetRule::OPPONENT,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[Instruction::damage(2)],
         },

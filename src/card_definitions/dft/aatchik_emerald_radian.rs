@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5249),
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: false,
                 subtype: Some("Insect"),
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

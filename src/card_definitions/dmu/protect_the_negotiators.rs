@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfKicked { skip: 1 },
             Instruction::create_tokens(Card::from_catalogue_id(5318), 1),

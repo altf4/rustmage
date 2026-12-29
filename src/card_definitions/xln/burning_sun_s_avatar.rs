@@ -4,16 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::OPPONENT,
+                object(PLANESWALKER_KIND),
             ])),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         program: &[Instruction::DamageByGroup { first: 3, other: 3 }],
     }],

@@ -120,7 +120,7 @@ const PRODUCING_LAND: CardRules = CardRules {
 };
 const TARGETED_CREATURE: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         ..ability(
             ActivationCost {
                 generic: 2,
@@ -135,7 +135,7 @@ const TARGETED_CREATURE: CardRules = CardRules {
             0,
             TargetActivationReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::PowerAtMost(3),
                 },
                 generic: 1,

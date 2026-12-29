@@ -1,10 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-            kinds: 17,
-            excluded: 0,
-        })),
+        one(TargetRule::spell(1 | 16)),
         &[Instruction::CounterUnlessPay {
             cost: ManaCost {
                 colored: [0, 0, 0, 0, 0, 0],

@@ -27,7 +27,10 @@ const STORM: CardRules = CardRules {
         condition: TriggerCondition::Granted(
             &TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
         ),
-        targets: one(TargetRule::DefendingPermanent(16 | 32)),
+        targets: one(TargetRule::permanent(
+            16 | 32,
+            TargetRelation::DefendingPlayer,
+        )),
         program: &[Instruction::Destroy],
     }],
     ..CardRules::EMPTY

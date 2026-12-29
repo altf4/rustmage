@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::YourSpellKinds { kinds: 4 | 8 }),
+        targets: one(TargetRule::your_spell(4 | 8)),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

@@ -60,7 +60,7 @@ const PORTAL: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::ReturnTargetAndAttachedAurasToHand],
         sorcery: false,
         once_per_turn: false,

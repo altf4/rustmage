@@ -16,7 +16,7 @@ const TAP: ActivatedAbility = ActivatedAbility {
 };
 const ONE_POWER: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::PowerAtLeast(1),
     },
     predicate: &TargetPredicate::PowerAtMost(1),

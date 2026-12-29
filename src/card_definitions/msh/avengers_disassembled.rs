@@ -1,14 +1,5 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
-const LAND: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const LAND: TargetPlan = one(object(2));
 const SWEEP: Instruction =
     Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3));
 const SEARCH: Instruction = Instruction::SearchFor {

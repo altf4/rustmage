@@ -13,24 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Destroy target enchantment.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })),
+                targets: one(object(32)),
                 program: &[Instruction::Destroy],
             },
             SpellMode {
                 text: "Counter target creature spell.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-                    kinds: 1,
-                    excluded: 0,
-                })),
+                targets: one(TargetRule::spell(1)),
                 program: &[Instruction::Counter],
             },
         ])],

@@ -25,11 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(2),
-                min: 0,
-                max: 3,
-            }),
+            targets: TargetPlan::up_to(3, object(2)),
             program: &[Instruction::Untap],
             once_per_turn: false,
             sorcery: false,

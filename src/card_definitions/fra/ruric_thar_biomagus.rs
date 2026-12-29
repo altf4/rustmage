@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Source, 1, 1)],
         },
         TriggeredAbility {
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Source, 1, 1)],
         },
         TriggeredAbility {
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::Opponent,
                 spells_only: false,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },
     ],

@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target spell.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter],
         },
         SpellMode {
             text: "Surveil 2, then draw two cards.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::surveil(2), Instruction::draw(2)],
         },
     ]),

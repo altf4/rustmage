@@ -16,7 +16,7 @@ const HUNTER: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
             Instruction::RevealHandSourceCost,
             Instruction::put_counters(Subject::Targets, CounterKind::Prey, 1),

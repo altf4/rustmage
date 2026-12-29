@@ -17,13 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
-            min: 0,
-            max: 2,
-        }),
+        targets: TargetPlan::up_to(2, TargetRule::PLAYER),
         program: &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::sacrifice(PlayerSet::Targeted, CREATURE, 1),

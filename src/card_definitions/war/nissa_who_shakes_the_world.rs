@@ -24,23 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 2,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::your_permanent(2),
                     predicate: &TargetPredicate::WithoutKinds(1),
                 },
-                min: 0,
-                max: 1,
-            }),
+            ),
             &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::Untap,

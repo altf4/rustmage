@@ -29,7 +29,7 @@ const BACK: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CHANGE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::TransformTarget]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::TransformTarget]),
     ..CardRules::EMPTY
 };
 

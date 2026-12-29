@@ -1,4 +1,4 @@
-const CREATURE: TargetRule = TargetRule::creature_you_control();
+const CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 const STATS: Stats = Stats {
     power: 2,
     toughness: 1,
@@ -11,7 +11,7 @@ const fn equip(generic: u32, recipient: TargetRule) -> ActivatedAbility {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(recipient)),
+        targets: one(recipient),
         program: &[Instruction::AttachSource],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

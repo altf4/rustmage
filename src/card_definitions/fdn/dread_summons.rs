@@ -1,7 +1,7 @@
 // Count only the exact incarnations that actually entered graveyards in this mill event.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Each, MillAmount::ChosenX),
             Instruction::CreateTokens {

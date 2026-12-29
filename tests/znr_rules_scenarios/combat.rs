@@ -375,7 +375,7 @@ const ATTACK_OBSERVER: CardRules = CardRules {
 
 const ALL_BLOCKERS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RequireAllBlockersForTargets { group: 0 }],
     ),
     ..CardRules::EMPTY
@@ -384,7 +384,7 @@ const ALL_BLOCKERS: CardRules = CardRules {
 const BLOCKER_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockedThisTurn,
         }),
         &[Instruction::damage(4)],
@@ -407,7 +407,7 @@ const COWARD_RULE: CardRules = CardRules {
 
 const CHANGE_TO_COWARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Coward"],
@@ -669,7 +669,7 @@ fn optional_untargeted_unattachment_picks_one_equipment_regardless_of_its_contro
 
 const LOCK_UNTIL_NEXT_TURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::PreventTargetAttackAndBlockUntilNextTurn,
             Instruction::PreventTargetActivationsUntilNextTurn,

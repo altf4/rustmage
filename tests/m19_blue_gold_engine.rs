@@ -102,9 +102,7 @@ fn exact_source_observes_combat_and_noncombat_damage_only_to_its_opponent() {
 
 const MILL_AND_COUNT_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
             Instruction::Draw(
@@ -148,9 +146,7 @@ fn mill_graveyard_kind_count_ignores_cards_redirected_to_public_exile() {
 
 const EXILE_ABOVE_BOTTOM: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::ExileLibrariesExceptBottom(PlayerSet::Targeted)],
     ),
     ..CardRules::EMPTY
@@ -392,26 +388,8 @@ fn resolved_entry_exile_outlives_its_sacrifice_but_expires_at_cleanup() {
     assert_eq!(game.object_view(caller).zone, Zone::Battlefield);
 }
 
-const OWN_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const FOE_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_PERMANENT: TargetRule = TargetRule::your_permanent(0);
+const FOE_PERMANENT: TargetRule = TargetRule::opposing_permanent(0);
 const SACRIFICE_AND_REVEAL: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[TriggeredAbility {
@@ -615,7 +593,7 @@ fn hand_artifacts_enter_face_down_together_and_preserve_private_identities() {
 }
 
 const COPY_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),
@@ -639,7 +617,7 @@ const MOVE_COPY_AURA: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(object(32)),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,

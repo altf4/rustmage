@@ -10,9 +10,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
     sorcery: false,
 };
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),

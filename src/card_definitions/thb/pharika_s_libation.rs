@@ -1,6 +1,4 @@
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 
 const fn sacrifice(kinds: u8) -> Instruction {
     Instruction::sacrifice(

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, -5, -5),
                 Instruction::ExileIfDiesThisTurn,
@@ -11,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Creatures target player controls get -1/-1 until end of turn.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::grow_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Targeted,

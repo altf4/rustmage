@@ -1,7 +1,7 @@
 // Typed implementation from the pinned Oracle and XMage sources.
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Colors(1),
     },
     discount: generic(3),
@@ -9,7 +9,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::grow(Subject::Targets, -4, -4)],
     ),
     static_groups: &[StaticAbilityGroup {

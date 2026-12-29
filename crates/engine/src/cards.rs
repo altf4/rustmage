@@ -480,6 +480,66 @@ impl TargetGroupConstraint {
     }
 }
 
+/// Controller on the battlefield or owner in a graveyard. The last two
+/// relations use the player captured by the attack or damage event.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TargetRelation {
+    Any,
+    You,
+    Opponent,
+    DefendingPlayer,
+    DamagedPlayer,
+}
+
+/// Zero kinds accepts any card in the zone. Otherwise any listed type
+/// qualifies, including Battle. Individual predicates can narrow the result.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ObjectTarget {
+    pub zone: TargetZone,
+    pub kinds: u16,
+    pub relation: TargetRelation,
+    pub other: bool,
+    pub nonland: bool,
+    pub tapped: bool,
+    pub min_mana: u32,
+    pub max_mana: u32,
+}
+
+impl ObjectTarget {
+    pub const ANY: Self = Self {
+        zone: TargetZone::Battlefield,
+        kinds: 0,
+        relation: TargetRelation::Any,
+        other: false,
+        nonland: false,
+        tapped: false,
+        min_mana: 0,
+        max_mana: u32::MAX,
+    };
+    pub const YOURS: Self = Self {
+        relation: TargetRelation::You,
+        ..Self::ANY
+    };
+    pub const OPPONENTS: Self = Self {
+        relation: TargetRelation::Opponent,
+        ..Self::ANY
+    };
+    pub const GRAVEYARD: Self = Self {
+        zone: TargetZone::Graveyard,
+        ..Self::ANY
+    };
+    pub const YOUR_GRAVEYARD: Self = Self {
+        relation: TargetRelation::You,
+        ..Self::GRAVEYARD
+    };
+    pub const OPPOSING_GRAVEYARD: Self = Self {
+        relation: TargetRelation::Opponent,
+        ..Self::GRAVEYARD
+    };
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TargetRule {
@@ -549,50 +609,25 @@ pub enum TargetRule {
         excluded_subtype: &'static str,
         maximum: Option<i128>,
     },
-    Creature,
-    /// A creature controlled by the frozen defender of the attack event.
-    DefendingCreature,
-    /// Permanent of one of the indicated kinds controlled by the attack’s original defender.
-    DefendingPermanent(u16),
-    /// A card in the original defending player's graveyard.
-    DefendingGraveyardCard,
-    DamagedPlayerPermanent {
-        kinds: u8,
-    },
+    Object(ObjectTarget),
     /// A planeswalker the damaged player controls or a Battle that player protects.
     DamagedPlayerPlaneswalkerOrProtectedBattle,
-    /// Bind the controller or owner to the player from the captured damage event.
-    DamagedPlayerObject {
-        zone: TargetZone,
-        kinds: u8,
-    },
-    /// A nonland permanent card in the damaged player's graveyard.
-    DamagedPlayerNonlandPermanentCard,
-    CreatureOrVehicle {
-        relation: i8,
-    },
+    CreatureOrVehicle(CastRelation),
     Any,
-    Spell,
-    /// Any spell controlled by the choosing player, regardless of its card types.
-    YourSpell,
+    Spell {
+        controller: CastRelation,
+        kinds: u16,
+        excluded: u16,
+    },
     /// A spell on the stack under your control that was never cast.
     YourUncastSpell,
     /// A spell cast outside hand, or a spell copy placed directly on the stack.
     SpellNotCastFromHand,
     SingleTargetStackObject,
-    /// Any activated or triggered ability on the stack.
-    Ability,
-    ActivatedOrTriggeredAbility {
-        relation: i8,
-    },
-    /// Any stack ability controlled by the choosing player.
-    YourAbility,
-    /// Only a triggered ability, including a copy of a triggered ability.
-    TriggeredAbility {
-        relation: i8,
-    },
-    YourSpellKinds {
-        kinds: u8,
+    /// Inherent game rules are triggered abilities even when they have no source.
+    Ability {
+        controller: CastRelation,
+        triggered_only: bool,
     },
     /// An independent stack ability, qualified by its actual source or exact LKI.
     YourAbilityFromSourceKinds {
@@ -602,20 +637,13 @@ pub enum TargetRule {
     LegendarySpell,
     /// A spell that is a creature or legendary.
     CreatureOrLegendarySpell,
-    /// A spell with at least one player target equal to the choosing player.
-    SpellTargetsYou,
+    SpellTargetsPlayer(CastRelation),
+    SpellTargetsPermanent {
+        controller: CastRelation,
+        kinds: u16,
+    },
     /// A spell or ability targeting the chooser or a live creature they control.
     SpellOrAbilityTargetsYouOrControlledCreature,
-    SpellTargetsPlayer,
-    SpellTargetsCreature,
-    SpellTargetsControlledCreature,
-    SpellTargetsControlledArtifactOrCreature,
-    /// A spell with a live target binding to any permanent you control.
-    SpellTargetsControlledPermanent,
-    SpellKinds {
-        kinds: u16,
-        excluded: u16,
-    },
     /// Match a spell by a union of kinds and subtypes, with optional exclusions
     /// and a live target binding to a permanent controlled by the chooser.
     SpellTypes {
@@ -624,12 +652,6 @@ pub enum TargetRule {
         excluded_subtypes: &'static [&'static str],
         targets_controlled_permanent: bool,
     },
-    /// Match a live spell's current types and controller, including spell copies.
-    SpellKindsControlled {
-        kinds: u16,
-        excluded: u16,
-        relation: i8,
-    },
     SpellCharacteristics {
         colors: u8,
         min_mana: u64,
@@ -637,16 +659,6 @@ pub enum TargetRule {
     },
     Player {
         opponent_only: bool,
-    },
-    Object {
-        zone: TargetZone,
-        kinds: u8,
-        relation: i8,
-        other: bool,
-        nonland: bool,
-        tapped: bool,
-        min_mana: u32,
-        max_mana: u32,
     },
 }
 
@@ -670,29 +682,99 @@ impl TargetRule {
             }
         }
     }
-    pub const fn creature_you_control() -> Self {
-        Self::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
+
+    pub const PLAYER: Self = Self::Player {
+        opponent_only: false,
+    };
+    pub const OPPONENT: Self = Self::Player {
+        opponent_only: true,
+    };
+
+    pub const SPELL: Self = Self::spell(0);
+    pub const YOUR_SPELL: Self = Self::your_spell(0);
+    pub const ABILITY: Self = Self::Ability {
+        controller: CastRelation::Any,
+        triggered_only: false,
+    };
+    pub const YOUR_ABILITY: Self = Self::Ability {
+        controller: CastRelation::You,
+        triggered_only: false,
+    };
+
+    pub const fn spell(kinds: u16) -> Self {
+        Self::Spell {
+            kinds,
+            excluded: 0,
+            controller: CastRelation::Any,
         }
     }
-    pub const fn another_nonland_permanent_you_control() -> Self {
-        Self::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: true,
-            nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
+    pub const fn your_spell(kinds: u16) -> Self {
+        Self::Spell {
+            kinds,
+            excluded: 0,
+            controller: CastRelation::You,
         }
+    }
+
+    pub const CREATURE: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        ..ObjectTarget::ANY
+    });
+    pub const YOUR_CREATURE: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        ..ObjectTarget::YOURS
+    });
+    pub const OPPOSING_CREATURE: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        ..ObjectTarget::OPPONENTS
+    });
+    pub const DEFENDING_CREATURE: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        relation: TargetRelation::DefendingPlayer,
+        ..ObjectTarget::ANY
+    });
+    pub const OTHER_CREATURE: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        other: true,
+        ..ObjectTarget::ANY
+    });
+    pub const OTHER_CREATURE_YOU_CONTROL: Self = Self::Object(ObjectTarget {
+        kinds: 1,
+        other: true,
+        ..ObjectTarget::YOURS
+    });
+    pub const NONLAND_PERMANENT: Self = Self::Object(ObjectTarget {
+        nonland: true,
+        ..ObjectTarget::ANY
+    });
+    pub const OTHER_NONLAND_PERMANENT_YOU_CONTROL: Self = Self::Object(ObjectTarget {
+        other: true,
+        nonland: true,
+        ..ObjectTarget::YOURS
+    });
+
+    pub const fn permanent(kinds: u16, relation: TargetRelation) -> Self {
+        Self::Object(ObjectTarget {
+            kinds,
+            relation,
+            ..ObjectTarget::ANY
+        })
+    }
+    pub const fn your_permanent(kinds: u16) -> Self {
+        Self::permanent(kinds, TargetRelation::You)
+    }
+    pub const fn opposing_permanent(kinds: u16) -> Self {
+        Self::permanent(kinds, TargetRelation::Opponent)
+    }
+    pub const fn graveyard(kinds: u16, relation: TargetRelation) -> Self {
+        Self::Object(ObjectTarget {
+            kinds,
+            relation,
+            ..ObjectTarget::GRAVEYARD
+        })
+    }
+    pub const fn in_your_graveyard(kinds: u16) -> Self {
+        Self::graveyard(kinds, TargetRelation::You)
     }
 }
 
@@ -873,7 +955,6 @@ pub enum TargetPredicate {
     /// The source is still blocking this exact attacker.
     BlockedBySource,
     Nontoken,
-    Permanent,
     Historic,
     /// A live Equipment is attached to this exact battlefield object.
     Equipped,
@@ -1000,6 +1081,9 @@ impl TargetSpec {
             max: 1,
         }
     }
+    pub const fn up_to(max: usize, rule: TargetRule) -> Self {
+        Self { rule, min: 0, max }
+    }
     pub const NONE: Self = Self {
         rule: TargetRule::None,
         min: 0,
@@ -1082,6 +1166,9 @@ impl TargetPlan {
         }
     }
     pub const NONE: Self = Self::Single(TargetSpec::NONE);
+    pub const fn up_to(max: usize, rule: TargetRule) -> Self {
+        Self::Single(TargetSpec::up_to(max, rule))
+    }
     pub fn group(self, index: u16) -> Option<TargetSpec> {
         match self {
             Self::Single(spec) => (index == 0).then_some(spec),
@@ -15658,16 +15745,7 @@ impl ActivatedAbility {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
             program: &[Instruction::ReconfigureAttach],
             sorcery: true,
             once_per_turn: false,
@@ -16941,11 +17019,11 @@ impl Card {
         matches!(
             self.effect(),
             Effect::Aura(TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
+                rule: TargetRule::Object(ObjectTarget {
                     zone: TargetZone::Battlefield,
                     nonland: true,
                     ..
-                },
+                }),
                 ..
             }))
         )
@@ -17656,7 +17734,7 @@ impl Card {
             && composite_loyalty_fixture::target_discount()
         {
             return Some(TargetActivationReduction {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 generic: 1,
             });
         }
@@ -18223,16 +18301,7 @@ pub mod issue_93_copy_cost_fixture {
                 loyalty: Some(-1),
             },
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::OPPOSING_CREATURE,
                 min: 0,
                 max: 2,
             }),
@@ -18493,7 +18562,7 @@ pub mod composite_loyalty_fixture {
         ..ability(false, 0)
     }];
     const POSITIVE_MANA_TARGET_ABILITIES: &[ActivatedAbility] = &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         ..POSITIVE_MANA_ABILITIES[0]
     }];
 }

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedAttacks,
-        targets: one(TargetRule::DefendingCreature),
+        targets: one(TargetRule::DEFENDING_CREATURE),
         program: &[Instruction::Tap],
     }],
     activated: &[ActivatedAbility {
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
         sorcery: true,
         once_per_turn: false,

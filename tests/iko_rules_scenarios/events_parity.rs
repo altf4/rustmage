@@ -30,7 +30,7 @@ const DOUBLER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const VARIABLE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(1)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(1)]),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY
@@ -40,7 +40,7 @@ const VARIABLE: CardRules = CardRules {
 const PINGER: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     activated: &[ActivatedAbility {
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::damage(1)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
@@ -134,7 +134,7 @@ fn protection_applies_to_own_spells_blockers_zero_value_tokens_and_preventable_d
             assert_eq!(g.can_block_pair(source, id), !blocked);
             assert_eq!(
                 g.activation_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p.other(),
                     g.object_ref(source),
                     target

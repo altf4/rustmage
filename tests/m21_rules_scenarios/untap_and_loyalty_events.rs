@@ -13,7 +13,7 @@ const UNTAP_WATCHER: CardRules = CardRules {
 };
 
 const UNTAP_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Untap]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Untap]),
     ..CardRules::EMPTY
 };
 

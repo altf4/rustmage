@@ -11,9 +11,7 @@ const FOREIGN_ADVENTURE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     },
     predicate: &TargetPredicate::HasAdventure,
 });
-const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const GRAVEYARD_OWNER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const EXILE_GRAVEYARD: Instruction = Instruction::ExileGraveyard(PlayerSet::Targeted);
 
 // Each entry is a nonempty subset of the three printed modes in printed order.

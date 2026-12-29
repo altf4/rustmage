@@ -1,14 +1,5 @@
 const NONMANA_LAND: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &object(2),
     predicate: &TargetPredicate::HasNonmanaActivatedAbility,
 };
 
@@ -27,16 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Fight another player's creature",
-                    targets: one(TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1,
-                        relation: 1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    }),
+                    targets: one(TargetRule::OPPOSING_CREATURE),
                     program: &[Instruction::FightSource],
                 },
                 SpellMode {

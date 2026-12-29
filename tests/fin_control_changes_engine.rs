@@ -23,32 +23,14 @@ const TAKE_ARTIFACTS: CardRules = CardRules {
 };
 
 const EQUIPMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::permanent(16, TargetRelation::Any),
     predicate: &TargetPredicate::Subtype("Equipment"),
 };
 
 const WATCH_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(EQUIPMENT),
         ]),
         &[

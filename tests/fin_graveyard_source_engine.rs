@@ -4,20 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const YOUR_GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const YOUR_PERMANENT_CARD: TargetRule = TargetRule::Filtered {
-    base: &YOUR_GRAVEYARD,
-    predicate: &TargetPredicate::Permanent,
-};
+const YOUR_PERMANENT_CARD: TargetRule = TargetRule::in_your_graveyard(PERMANENT_KINDS);
 const ANOTHER_PERMANENT: TargetRule = TargetRule::Filtered {
     base: &YOUR_PERMANENT_CARD,
     predicate: &TargetPredicate::OtherThanPhysicalSource,

@@ -4,16 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE.union(Keywords::DEATHTOUCH),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
             max_mana: 4,
-        }),
+            ..ObjectTarget::GRAVEYARD
+        })),
         program: &[
             Instruction::CaptureEntryResult,
             Instruction::ReturnTargets(

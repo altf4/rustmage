@@ -36,10 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
-        })),
+        }),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::CANT_BE_BLOCKED,

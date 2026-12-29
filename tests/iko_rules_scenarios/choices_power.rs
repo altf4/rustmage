@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn recovery(min: u16, max: usize) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
         rule: TargetRule::Grouped {

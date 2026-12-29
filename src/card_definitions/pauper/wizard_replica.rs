@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Spell),
+        targets: one(TargetRule::SPELL),
         program: &[Instruction::CounterUnlessPay {
             cost: ManaCost {
                 colored: [0, 0, 0, 0, 0, 0],

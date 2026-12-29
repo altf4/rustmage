@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Subtype("Kithkin"),
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::May { skip: 1 },
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),

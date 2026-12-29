@@ -10,9 +10,7 @@ const RALLY: Instruction = Instruction::affect_group(
 );
 const TWO_TARGETS: TargetPlan = TargetPlan::Groups(&[
     TargetSpec::one(TargetRule::Any),
-    TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }),
+    TargetSpec::one(TargetRule::PLAYER),
 ]);
 const DAMAGE: Instruction = Instruction::damage(3);
 const LIFE: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3));

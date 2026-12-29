@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::damage(1)],
     }],
     activated: &[ActivatedAbility {
@@ -27,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::AddMana(ManaProduction::Choice {
             mask: 12,
             amount: 1,

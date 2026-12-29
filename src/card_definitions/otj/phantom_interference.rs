@@ -16,12 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Counter unless its controller pays {2}",
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[COUNTER],
         },
         SpellMode {
             text: "Create a Spirit and counter unless its controller pays {2}",
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[SPIRIT, COUNTER],
         },
     ]),

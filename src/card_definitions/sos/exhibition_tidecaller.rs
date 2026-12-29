@@ -11,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::IfManaSpent {
                 minimum: None,

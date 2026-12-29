@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: SacrificeFilter::ANY,
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
@@ -36,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::GrantKeywords {
                 subject: Subject::Source,

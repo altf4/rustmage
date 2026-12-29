@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(17))),
+    effect: Effect::Aura(one(object(1 | 16))),
     aura: Some(AuraSpec {
         kinds: 17,
         relation: -1,

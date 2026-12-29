@@ -36,7 +36,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        loyalty(-3, one(object(1 | 64)), &[Instruction::Destroy]),
+        loyalty(
+            -3,
+            one(object(1 | PLANESWALKER_KIND)),
+            &[Instruction::Destroy],
+        ),
         loyalty(
             -8,
             TargetPlan::NONE,

@@ -16,15 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Destroy target nonland permanent with mana value 2 or less.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 2,
+                ..ObjectTarget::ANY
             })),
             program: &[Instruction::Destroy],
         },

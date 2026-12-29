@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::connive(Subject::Targets, 1)],
     }],
     ..CardRules::EMPTY

@@ -248,7 +248,7 @@ fn each_newly_blocked_attacker_gets_one_optional_exact_play_permission() {
 
 const WATCH_DEATHS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::PowerDamage {
                 sources: &[0],

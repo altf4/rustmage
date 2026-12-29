@@ -480,7 +480,7 @@ const FONT: CardRules = CardRules {
             remove: Some((Some(CounterKind::Blood), 4)),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::Destroy],
         cycling: false,
         exhaust: false,
@@ -739,7 +739,7 @@ const LAND_WITH_ABILITIES: CardRules = CardRules {
         },
         ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             }),

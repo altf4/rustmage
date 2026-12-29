@@ -5,16 +5,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHARGE_EVENT: StatValue =
     StatValue::NamedCounterRemovedOrPermanentSentToGraveyard(CounterKind::Charge);
-const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    16,
+    TargetRelation::Any,
+)));
 const PAYOFF: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

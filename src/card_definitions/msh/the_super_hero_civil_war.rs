@@ -4,14 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                 },
-                min: 0,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::GainControlTargetsUntilSourceLeaves],
         },
         TriggeredAbility {
@@ -30,15 +29,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec {
-                    rule: TargetRule::Grouped {
-                        base: &TargetRule::Creature,
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::up_to(
+                    1,
+                    TargetRule::Grouped {
+                        base: &TargetRule::CREATURE,
                         constraint: TargetGroupConstraint::OtherThanGroup(0),
                     },
-                    min: 0,
-                    max: 1,
-                },
+                ),
             ]),
             program: &[Instruction::Fight {
                 source: 0,

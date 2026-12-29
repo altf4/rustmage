@@ -36,7 +36,7 @@ const AMASS: CardRules = CardRules {
 };
 const CHANGE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Bear"],

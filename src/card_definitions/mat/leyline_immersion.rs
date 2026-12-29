@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+    effect: Effect::Aura(one(TargetRule::Filtered {
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Legendary,
-    }))),
+    })),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),

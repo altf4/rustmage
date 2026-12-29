@@ -2,16 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-            tapped: false,
-        }),
+        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[Instruction::BottomLibrary],
     }],
     activated: &[ActivatedAbility {

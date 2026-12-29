@@ -43,7 +43,7 @@ const SELF_HIT: CardRules = rules(Effect::Creature(2, 2), &[SACRIFICE_DEALER]);
 const GEAR_BLOCK: CardRules = rules(Effect::Permanent, &[BLOCKED]);
 const SELF_BLOCK: CardRules = rules(Effect::Creature(2, 2), &[BLOCKED]);
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[SACRIFICE_DEALER, BLOCKED],
     ..CardRules::EMPTY

@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
                 Instruction::Exile,

@@ -5,9 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::RevealTargetHandMayDiscardNonland { skip_if_chosen: 2 },
             Instruction::ChooseObjects {

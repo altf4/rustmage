@@ -107,7 +107,7 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
     };
     const REBOUND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::gain_life(1)],
         ),
         keywords: Keywords::REBOUND,

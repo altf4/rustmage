@@ -1,6 +1,6 @@
 // Oracle preserves card types; pinned XMage LoseType.ALL incorrectly removes them.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {

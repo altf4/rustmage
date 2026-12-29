@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ReturnToHand, Instruction::surveil(2)],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 },
                 discount: ManaCost {

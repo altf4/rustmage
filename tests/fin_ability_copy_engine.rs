@@ -30,7 +30,7 @@ const MIMIC: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourAbility)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
         &[
             Instruction::ActivationXWithMinimum {
                 symbols: 2,
@@ -51,7 +51,7 @@ const TARGETED: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::ActivationX,
             Instruction::PutCounters {

@@ -1,13 +1,4 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(1));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -28,19 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicked_targets: Some(TargetPlan::Groups(&[
             CREATURE,
             TargetSpec::one(TargetRule::Grouped {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    predicate: &TargetPredicate::Permanent,
-                },
+                base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ])),

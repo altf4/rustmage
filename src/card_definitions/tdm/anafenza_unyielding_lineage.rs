@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..CreatureFilter::OTHER_YOURS
             },
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Endure {
             recipient: EndureRecipient::Source,
             amount: AmountValue::Fixed(2),

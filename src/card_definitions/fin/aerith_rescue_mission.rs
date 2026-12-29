@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Take 59 Flights of Stairs — Tap up to three target creatures. Put a stun counter on one of them.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 3,
-            }),
+            targets: TargetPlan::up_to(3, TargetRule::CREATURE),
             program: &[
                 Instruction::Tap,
                 Instruction::ChooseObjects {

@@ -11,7 +11,7 @@ const GRAVEYARD_CREATURES: StatValue = StatValue::Count(CountFilter {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::Grow {
                 subject: Subject::Targets,

@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: DepartureCounters::Any,
                 ..DepartureRule::ANY
             }),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::PutEventCountersOnTargets],
         },
     ],

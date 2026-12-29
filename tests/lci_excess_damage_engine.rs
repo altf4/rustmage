@@ -41,7 +41,7 @@ const SWEEP: CardRules = CardRules {
 };
 const POWER_HITS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
                 relation: 0,

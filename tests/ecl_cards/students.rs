@@ -127,7 +127,7 @@ fn ecl_student_tam_dynamic_own_color_hexproof_filters_opponent_sources_only() {
                 let source_colors = definition.colors();
                 assert_eq!(
                     g.cast_target_matches(
-                        TargetRule::Creature,
+                        TargetRule::CREATURE,
                         p.other(),
                         reference,
                         definition,
@@ -136,14 +136,14 @@ fn ecl_student_tam_dynamic_own_color_hexproof_filters_opponent_sources_only() {
                     colors & source_colors == 0
                 );
                 assert!(g.cast_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p,
                     reference,
                     definition,
                     Target::Card(bear)
                 ));
                 assert!(g.cast_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p.other(),
                     reference,
                     definition,

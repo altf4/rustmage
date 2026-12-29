@@ -6,16 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Repair",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
+                targets: one(TargetRule::Object(ObjectTarget {
                     min_mana: 4,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                })),
                 program: &[Instruction::ReturnToHand],
             },
             SpellMode {

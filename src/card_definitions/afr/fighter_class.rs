@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::ControlledCreatureAttacks,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::RequireSubjectCombat {
                 subject: Subject::Targets,
                 requirement: CombatRequirement::BlockEventAttacker,

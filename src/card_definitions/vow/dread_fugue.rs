@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        one(TargetRule::PLAYER),
         &[Instruction::RevealHandDiscardAtMost {
             excluded_kinds: 2,
             maximum: 2,
@@ -15,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 1, 0, 0, 0],
             },
             x_symbols: 0,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
         }),
         ..CardExtras::EMPTY

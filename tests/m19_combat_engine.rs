@@ -6,7 +6,7 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const EXACT_UNBLOCKABLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 2,
         }),
@@ -51,7 +51,7 @@ const SUBTYPE_EVASION: CardRules = CardRules {
 
 const EXACT_SUBTYPE_EVASION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::OnlyBlockedBySubtypeThisTurn {
             subject: Subject::Targets,
             subtype: "Spirit",
@@ -61,7 +61,7 @@ const EXACT_SUBTYPE_EVASION: CardRules = CardRules {
 };
 
 const ATTACHED_UNBLOCKABLE: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -431,16 +431,7 @@ const REFLEXIVE_ENTRY: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
         program: &[Instruction::EventObjectPowerDamage],
     }],
     ..CardRules::EMPTY
@@ -513,9 +504,7 @@ fn private_reflexive_entry_finishes_the_selection_and_damages_with_exact_lki() {
 
 const SLEEP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::TapPermanentsAndPreventPlayersNextUntap {
             players: PlayerSet::Targeted,
             kinds: 1,
@@ -634,7 +623,7 @@ const FLYING_OBSERVER: CardRules = CardRules {
 };
 
 const ATTACHED_BLOCKS: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedBlocks,
@@ -777,9 +766,7 @@ fn attachment_blocks_trigger_keeps_the_exact_blocker_after_the_aura_is_destroyed
 fn pauper_tap_creatures_follows_the_target_players_live_team() {
     const TAP: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Targeted,

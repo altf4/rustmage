@@ -44,7 +44,7 @@ const STOP_PHASE_IN: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Control,

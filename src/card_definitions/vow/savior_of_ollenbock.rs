@@ -4,32 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::TRAINING,
         TriggeredAbility {
             condition: TriggerCondition::SelfTrains,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Union(&[
-                    TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1,
-                        relation: -1,
-                        other: true,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Union(&[
+                    TargetRule::OTHER_CREATURE,
+                    TargetRule::graveyard(1, TargetRelation::Any),
                 ]),
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[Instruction::ExileAllTargetsLinkedToSource],
         },
         TriggeredAbility {

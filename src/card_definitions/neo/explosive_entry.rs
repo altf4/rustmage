@@ -1,16 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: object(16),
-                min: 0,
-                max: 1,
-            },
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::up_to(1, object(16)),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
             Instruction::Destroy,

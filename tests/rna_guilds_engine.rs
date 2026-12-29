@@ -32,7 +32,7 @@ const ADAPT_OVERRIDE_CREATURE: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantNextAdaptIgnoringCounters],
         sorcery: false,
         once_per_turn: false,
@@ -465,16 +465,7 @@ fn riot_mana_can_be_spent_normally_or_preserved_from_an_equal_color_payment() {
     settle(&mut game);
 }
 
-const OWN_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 
 const COUNTER_GUILDMAGE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -1150,7 +1141,7 @@ const SACRIFICE_OR_LIFE: AdditionalCost = AdditionalCost {
 };
 
 const SACRIFICE_OR_LIFE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Destroy]),
     extras: &CardExtras {
         additional_cost: Some(SACRIFICE_OR_LIFE),
         ..CardExtras::EMPTY
@@ -1254,9 +1245,7 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
 
 const TARGET_GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
@@ -1453,16 +1442,7 @@ fn controlled_creature_counter_trigger_remembers_actual_entry_and_batch_amounts(
 }
 
 const NONMANA_LAND: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::permanent(2, TargetRelation::Any),
     predicate: &TargetPredicate::HasNonmanaActivatedAbility,
 };
 
@@ -1481,16 +1461,7 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Fight another player's creature",
-                    targets: one(TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1,
-                        relation: 1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    }),
+                    targets: one(TargetRule::OPPOSING_CREATURE),
                     program: &[Instruction::FightSource],
                 },
                 SpellMode {
@@ -1943,9 +1914,7 @@ const SAMPLE_TARGET_EXILE: CardRules = CardRules {
             loyalty: Some(-5),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::RememberCount(AmountValue::TargetPlayerStat {
                 group: 0,

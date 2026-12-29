@@ -1,17 +1,5 @@
 const CITIZEN: Instruction = Instruction::create_tokens(Card::from_catalogue_id(11161), 1);
-const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
-    predicate: &TargetPredicate::Permanent,
-});
+const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(PERMANENT_KINDS));
 const PROLIFERATE: Instruction = Instruction::Proliferate(AmountValue::Fixed(1));
 const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 

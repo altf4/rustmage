@@ -1,7 +1,5 @@
 // Typed implementation from the pinned Oracle and XMage sources.
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

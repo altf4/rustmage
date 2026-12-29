@@ -20,16 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: one(TargetRule::your_permanent(1 | PLANESWALKER_KIND)),
         program: &[
             Instruction::Exile,
             Instruction::SelectLibrary(LibrarySelectionEffect {

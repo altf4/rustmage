@@ -51,7 +51,7 @@ fn a_created_token_watches_the_paid_exile_group_and_returns_surviving_cards_to_t
     let vehicle = Card::from_name("Broadcast Rambler").unwrap();
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY

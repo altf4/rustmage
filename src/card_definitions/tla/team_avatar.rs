@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         sorcery: false,
         once_per_turn: false,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Damage(CREATURE_COUNT)],
     }],
     ..CardRules::EMPTY

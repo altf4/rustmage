@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CrewedSourceThisTurn,
-        })),
+        }),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::IfSubjectSubtypeAny {

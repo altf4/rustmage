@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 4 | 8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::in_your_graveyard(4 | 8)),
         program: &[Instruction::May { skip: 1 }, Instruction::TopLibrary],
     }],
     ..CardRules::EMPTY

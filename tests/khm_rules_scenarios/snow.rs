@@ -13,7 +13,7 @@ const SNOW_FOREST: CardRules = CardRules {
 
 const RETAINED_SNOW_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::damage(4),
             Instruction::AddRetainedManaScaled {
@@ -159,9 +159,7 @@ const SNOW_BOUNCER: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::PreventKindsUntapInTargetPlayersNextStep(
             1 | 16,
         )],

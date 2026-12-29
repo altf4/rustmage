@@ -17,10 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControlledCreature,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OtherThanEventObject {
-                base: &TargetRule::creature_you_control(),
+            targets: one(TargetRule::OtherThanEventObject {
+                base: &TargetRule::YOUR_CREATURE,
                 excluded: None,
-            })),
+            }),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

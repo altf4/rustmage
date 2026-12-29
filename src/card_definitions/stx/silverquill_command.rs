@@ -1,20 +1,11 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const GRAVEYARD: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const GRAVEYARD: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 2,
-});
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
+    ..ObjectTarget::YOUR_GRAVEYARD
+}));
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
 const GROW: Instruction = Instruction::grow(Subject::Targets, 3, 3);
 const FLY: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,

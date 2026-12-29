@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Discard any number, then draw that many.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::DiscardThenDraw {
                 players: PlayerSet::Targeted,
                 count: DiscardCount::Any,
@@ -14,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Deal graveyard instant and sorcery count damage.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
                 CountFilter {
                     zone: CountZone::Graveyard,
@@ -40,19 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 65,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(object(1 | PLANESWALKER_KIND)),
             ]),
             program: &[
                 Instruction::DiscardThenDraw {

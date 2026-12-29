@@ -4,11 +4,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         loyalty: Some(2),
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec {
-        rule: object(1 | 16),
-        min: 0,
-        max: 1,
-    }),
+    targets: TargetPlan::up_to(1, object(1 | 16)),
     program: &[Instruction::Untap],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,

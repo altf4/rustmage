@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+        TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
+                kinds: 1 | PLANESWALKER_KIND,
                 max_mana: 3,
-            },
-            min: 0,
-            max: 1,
-        }),
+                ..ObjectTarget::OPPONENTS
+            }),
+        ),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,

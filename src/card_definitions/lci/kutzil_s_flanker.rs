@@ -21,9 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Exile target player's graveyard.",
-                targets: one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                targets: one(TargetRule::PLAYER),
                 program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
             },
         ])],

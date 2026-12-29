@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

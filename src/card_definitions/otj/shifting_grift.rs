@@ -1,4 +1,4 @@
-const fn two_permanents(kinds: u8) -> TargetSpec {
+const fn two_permanents(kinds: u16) -> TargetSpec {
     TargetSpec {
         rule: object(kinds),
         min: 2,

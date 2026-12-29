@@ -22,7 +22,7 @@ const TURTLE: CardRules = CardRules {
 };
 const TWO_HITS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DamageWithController {
             damage: 2,
             controller_damage: AmountValue::Fixed(3),
@@ -33,7 +33,7 @@ const TWO_HITS: CardRules = CardRules {
 };
 const UNPREVENTABLE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageCannotBePreventedThisTurn,
             Instruction::damage(2),
@@ -43,7 +43,7 @@ const UNPREVENTABLE: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

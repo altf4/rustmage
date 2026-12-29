@@ -1,29 +1,14 @@
-const PERMANENT: TargetSpec = TargetSpec::one(object(1 | 64));
-const SPELL: TargetSpec = TargetSpec::one(TargetRule::SpellKinds {
-    kinds: 16 | 32,
-    excluded: 0,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const GRAVEYARD: TargetSpec = TargetSpec {
-    min: 0,
-    max: 3,
-    rule: TargetRule::Grouped {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+const PERMANENT: TargetSpec = TargetSpec::one(object(1 | PLANESWALKER_KIND));
+const SPELL: TargetSpec = TargetSpec::one(TargetRule::spell(16 | 32));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const GRAVEYARD: TargetSpec = TargetSpec::up_to(
+    3,
+    TargetRule::Grouped {
+        base: &TargetRule::graveyard(0, TargetRelation::Any),
         constraint: TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(1),
     },
-};
+);
 const SECOND: Instruction = Instruction::SelectGroup(1);
 const COUNTERS: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2);
 const SHUFFLE: Instruction = Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {

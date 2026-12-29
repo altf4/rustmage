@@ -20,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power_min: None,
                 guard: StepGuard::Always,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
-            })),
+            }),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {

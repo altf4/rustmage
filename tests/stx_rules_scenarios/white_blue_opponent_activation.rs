@@ -2,16 +2,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const NONLAND: TargetRule = TargetRule::NONLAND_PERMANENT;
 const COMBAT: CombatRestriction = CombatRestriction {
     subject: Subject::Attached,
     attack: true,

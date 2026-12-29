@@ -11,20 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Shuffle up to four cards of mana value at least three from your graveyard into your library",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
+                targets: TargetPlan::up_to(
+                    4,
+                    TargetRule::Object(ObjectTarget {
                         min_mana: 3,
-                        max_mana: u32::MAX,
-                    },
-                    min: 0,
-                    max: 4,
-                }),
+                        ..ObjectTarget::YOUR_GRAVEYARD
+                    }),
+                ),
                 program: &[Instruction::ShuffleGraveyardTargetsIntoControllerLibrary {
                     cards_group: 0,
                 }],

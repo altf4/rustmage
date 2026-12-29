@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const TOKEN: Card = Card::from_catalogue_id(5328);
 const SHIELD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::PreventNextTargetCombatDamageToPlayersForTokens(TOKEN)],
     ),
     ..CardRules::EMPTY

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             own_turn: false,
         }),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
     }],
     ..CardRules::EMPTY

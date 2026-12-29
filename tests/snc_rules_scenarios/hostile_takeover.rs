@@ -7,13 +7,13 @@ const TAKEOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             },
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,

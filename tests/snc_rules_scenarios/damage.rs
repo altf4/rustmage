@@ -12,7 +12,7 @@ const CONDITIONAL_DAMAGE: AmountValue = AmountValue::Sum(&[
 ]);
 const DAMAGE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberCount(CONDITIONAL_DAMAGE),
             Instruction::Damage(AmountValue::RememberedCount),

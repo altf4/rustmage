@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: None,
                 },
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::ChangeTargetCreatureForm(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Bird"]),

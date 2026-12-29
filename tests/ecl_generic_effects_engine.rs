@@ -29,7 +29,7 @@ fn drain(g: &mut Game) {
             && g.state.pending_triggers.is_empty()
     });
 }
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
 #[test]
 fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger() {
@@ -216,9 +216,7 @@ fn chosen_type_return_is_simultaneous_and_filters_owner_and_creature() {
 }
 const DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Targeted,
@@ -596,16 +594,7 @@ fn delayed_death_targets_once_when_placed_on_the_stack() {
     const TARGETED: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

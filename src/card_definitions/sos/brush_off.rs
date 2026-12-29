@@ -1,8 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-        &[Instruction::Counter],
-    ),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     triggers: &[],
     activated: &[],
     enters: Counters {
@@ -19,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
             TargetSpellReduction {
-                rule: TargetRule::SpellKinds {
-                    kinds: 12,
-                    excluded: 0,
-                },
+                rule: TargetRule::spell(4 | 8),
                 discount: ManaCost {
                     colored: [0, 1, 0, 0, 0, 0],
                     generic: 1,

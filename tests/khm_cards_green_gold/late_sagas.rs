@@ -347,6 +347,31 @@ fn three_seasons_mills_returns_only_own_snow_permanents_and_shuffles_by_owner() 
     for id in [snow, second, three] {
         assert_eq!(g.object_view(id).zone, Zone::Graveyard);
     }
+    {
+        // Exercise the type mask independently of which types have been
+        // printed on snow cards so far.
+        use rustmage_core::cards::authored::{CardExtras, CardRules};
+        const SNOW_BATTLE: CardRules = CardRules {
+            effect: Effect::Permanent,
+            extras: &CardExtras {
+                snow: true,
+                ..CardExtras::EMPTY
+            },
+            ..CardRules::EMPTY
+        };
+        let siege = Card::from_name("@fixture/siege-front").unwrap();
+        let _rules = fixture_rules::activate(&[(siege, &SNOW_BATTLE)]);
+        let mut branch = g.clone();
+        let battle = spawn(&mut branch, p, siege, Zone::Graveyard);
+        chapter(&mut branch, s);
+        assert!(
+            branch.legal_actions().contains(&select(battle)),
+            "a snow Battle is a permanent card"
+        );
+        choose_target(&mut branch, Target::Card(battle));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(battle).zone, Zone::Hand);
+    }
     chapter(&mut g, s);
     for id in [other, ordinary] {
         reject(&mut g, select(id));

@@ -31,16 +31,10 @@ const SAGA: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                nonland: false,
-                other: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            ))),
             program: &[Instruction::Damage(AmountValue::ReflexiveTargetLimit)],
         },
     ],

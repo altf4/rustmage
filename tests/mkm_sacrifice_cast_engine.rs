@@ -280,7 +280,7 @@ fn other_creature_exclusion_is_qualified_by_the_attackers_exact_incarnation() {
 
 const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfKicked { skip: 2 },
             Instruction::grow(Subject::Targets, -3, -3),
@@ -307,7 +307,7 @@ const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
 
 const COPY_KICKED_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourSpell),
+        one(TargetRule::YOUR_SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -496,9 +496,7 @@ fn sacrificed_mana_value_is_owned_by_damage_and_life_instructions_after_the_sour
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
                 Instruction::Damage(MANA_VALUE),
                 Instruction::GainLife(PlayerSet::Controller, MANA_VALUE),

@@ -10,16 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Remove an opposing artifact or enchantment and incubate",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16 | 32,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::opposing_permanent(16 | 32),
                 predicate: &TargetPredicate::Nontoken,
             }),
             program: &[Instruction::Destroy, INCUBATE_TWO],

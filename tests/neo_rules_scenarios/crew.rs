@@ -51,7 +51,7 @@ const PILOT: CardRules = CardRules {
 };
 
 const ARREST: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -62,7 +62,7 @@ const ARREST: CardRules = CardRules {
 };
 
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 

@@ -23,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 2, 0, 0])),
                 Instruction::damage(2),
@@ -33,14 +31,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -3,
-            one(object(1 | PLANESWALKER_KIND as u8)),
+            one(object(1 | PLANESWALKER_KIND)),
             &[Instruction::damage(3)],
         ),
         loyalty(
             -7,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::DamageTargetAndPermanents {
                 target_group: 0,
                 player_group: 0,

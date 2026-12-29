@@ -678,7 +678,7 @@ fn scaled_token_entry_counters_use_the_committed_value_after_the_spell_is_counte
 fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
     const CREATE_FROM_TARGET: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::Destroy,
                 Instruction::CreateTokensEnteringWithCounters {
@@ -754,7 +754,7 @@ fn scaled_token_entry_counters_retain_printed_and_granted_self_leave_amounts() {
     };
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
         ),
         triggers: &[TriggeredAbility {

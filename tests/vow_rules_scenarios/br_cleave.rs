@@ -3,7 +3,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const ANY: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const CLEAVABLE: CardRules = CardRules {
     effect: Effect::Spell(CREATURE, &[Instruction::damage(1)]),
     extras: &CardExtras {
@@ -22,7 +22,7 @@ const CLEAVABLE: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -197,9 +197,7 @@ fn cleave_spends_a_specific_once_per_turn_library_top_permission_on_commit() {
 
 #[test]
 fn revealed_hand_is_public_but_only_eligible_nonlands_are_mandatory_discard_choices() {
-    const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: true,
-    }));
+    const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
     const FUGUE: CardRules = CardRules {
         effect: Effect::Spell(
             PLAYER,

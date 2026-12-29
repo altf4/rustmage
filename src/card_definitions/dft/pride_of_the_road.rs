@@ -20,9 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: 0,
-        })),
+        targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::DOUBLE_STRIKE,

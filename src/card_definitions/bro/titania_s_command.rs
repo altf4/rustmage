@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile a graveyard and gain life, then Search for lands",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
@@ -13,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Exile a graveyard and gain life, then Create Bears",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
@@ -24,9 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Exile a graveyard and gain life, then Put counters on creatures",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::ExileGraveyardRememberCount(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),

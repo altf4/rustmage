@@ -7,34 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Target creature you control gets +2/+0 until end of turn.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::grow(Subject::Targets, 2, 0)],
             },
             SpellMode {
                 text: "Target creature you control gains menace and haste until end of turn.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE.union(Keywords::MENACE),

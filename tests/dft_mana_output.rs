@@ -807,7 +807,7 @@ fn granted_dynamic_mana_uses_the_actual_power_after_manual_counter_removal() {
     }];
     const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GRANTOR: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AURA),
         static_groups: GROUPS,
         ..CardRules::EMPTY

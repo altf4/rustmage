@@ -609,7 +609,7 @@ impl Game {
             return Vec::new();
         }
         if let Some((spec, base)) = ceiling
-            && *base == TargetRule::Creature
+            && *base == TargetRule::CREATURE
             && spec.min == 1
             && spec.max == 1
             && matches!(spec.rule, TargetRule::PowerAtMostX { x: None, .. })

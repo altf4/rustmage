@@ -23,7 +23,7 @@ const GRANT: ActivatedAbility = ActivatedAbility {
     cycling: false,
 };
 const EQUIP: ActivatedAbility = ActivatedAbility {
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
     program: &[Instruction::AttachSource],
     sorcery: true,
     ..GRANT
@@ -323,7 +323,7 @@ fn independent_spell_grants_work_after_their_sources_leave_with_no_printed_damag
     const EXTERNAL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(
-                TargetRule::another_nonland_permanent_you_control(),
+                TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL,
             )),
             &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
         ),

@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Untap selected player creatures",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Targeted,
@@ -17,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Double strike",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,
@@ -26,10 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Untap selected player creatures + Double strike",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::affect_group(

@@ -308,10 +308,7 @@ fn discover_followup_uses_the_physical_hit_value_and_cannot_fund_its_cast() {
 }
 
 const COUNTER_DISCOVER: CardRules = spell(
-    TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-        kinds: 1 | 16,
-        excluded: 0,
-    })),
+    TargetPlan::Single(TargetSpec::one(TargetRule::spell(1 | 16))),
     &[Instruction::CounterTargetThenDiscover],
 );
 const UNCOUNTERABLE: CardRules = CardRules {
@@ -367,7 +364,7 @@ fn counter_then_discover_uses_the_chosen_x_even_if_the_spell_cannot_be_countered
 }
 
 const SHUFFLE_DISCOVER: CardRules = spell(
-    TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+    TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
     &[Instruction::ShuffleTargetThenDiscover],
 );
 

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_sacrifice(
                     SacrificeFilter {
@@ -25,9 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 own_turn: false,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(1),

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             discard: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 3, 1),
             Instruction::ChangeTargetCreatureForm(AnimationSpec {

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {

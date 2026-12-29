@@ -6,22 +6,8 @@ const CREATURE: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const DISTRIBUTE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                predicate: &TargetPredicate::Permanent,
-            }),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
             Instruction::ReturnTargets(ReturnSpec::OWNER),

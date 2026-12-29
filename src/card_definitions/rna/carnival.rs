@@ -1,7 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | PLANESWALKER_KIND as u8)),
+        one(object(1 | PLANESWALKER_KIND)),
         &[Instruction::DamageTargetAndController {
             damage: 1,
             controller_damage: 1,

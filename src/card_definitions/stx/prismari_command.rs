@@ -1,6 +1,4 @@
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const RECIPIENT: TargetSpec = TargetSpec::one(TargetRule::Any);
 const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
 const DAMAGE: Instruction = Instruction::damage(2);

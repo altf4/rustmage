@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::MayPayMana {
                     cost: ManaCost {
@@ -26,9 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nontoken: false,
                 subtype: Some("Vampire"),
             },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::MayPayMana {
                     cost: ManaCost {

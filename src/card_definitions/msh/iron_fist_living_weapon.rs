@@ -38,15 +38,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
+        targets: one(TargetRule::Union(&[
+            TargetRule::PLAYER,
             TargetRule::Filtered {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             },
-        ]))),
+        ])),
         program: &[Instruction::Damage(AmountValue::SourcePower)],
         sorcery: false,
         once_per_turn: false,

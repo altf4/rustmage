@@ -10,7 +10,7 @@ fn cast_creature_type(audit: &mut Audit) {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::CastChosenCreatureType,
                 },
                 min: 0,

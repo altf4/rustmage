@@ -6,18 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::ModalOnce(&[
             SpellMode {
                 text: "This enchantment deals 4 damage to any target and you gain 4 life.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+                targets: one(TargetRule::Any),
                 program: &[Instruction::damage(4), Instruction::gain_life(4)],
             },
             SpellMode {
                 text: "Target opponent discards two cards.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                targets: one(TargetRule::OPPONENT),
                 program: &[Instruction::Discard(
                     PlayerSet::Targeted,
                     AmountValue::Fixed(2),
@@ -25,12 +23,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Draw two cards.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::draw(2)],
             },
             SpellMode {
                 text: "You lose the game.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::LoseGame(PlayerSet::Controller)],
             },
         ])],

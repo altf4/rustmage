@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::Destroy],
         },
         TriggeredAbility {
@@ -17,13 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::PLAYER),
             program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
         },
     ],

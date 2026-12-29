@@ -6,17 +6,8 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const INSECT: Card = Card::from_catalogue_id(5249);
-const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::permanent(0, TargetRelation::Any));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const PLUS_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(PERMANENT),

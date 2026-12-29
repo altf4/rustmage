@@ -163,12 +163,12 @@ const OTHER_GRAVE: CardRules = CardRules {
             program: &[Instruction::Modal(&[
                 SpellMode {
                     text: "Remove counters.",
-                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                     program: &[Instruction::RemoveTargetCountersEqualToReflexiveValue],
                 },
                 SpellMode {
                     text: "Give a creature -X/-X.",
-                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                     program: &[Instruction::Grow {
                         subject: Subject::Targets,
                         amount: AmountValue::ReflexiveTargetLimit,

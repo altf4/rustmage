@@ -1,15 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: true,
-            min_mana: 0,
-            max_mana: u32::MAX,
-            tapped: false,
-        }),
+        one(TargetRule::NONLAND_PERMANENT),
         &[
             Instruction::ReturnToHand,
             Instruction::IfKicked { skip: 2 },
@@ -23,27 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 0, 0],
         }),
         kicked_targets: Some(TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                min_mana: 0,
-                max_mana: u32::MAX,
-                tapped: false,
-            }),
+            TargetSpec::one(TargetRule::NONLAND_PERMANENT),
             TargetSpec::one(TargetRule::Grouped {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                    tapped: false,
-                },
+                base: &TargetRule::NONLAND_PERMANENT,
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ])),

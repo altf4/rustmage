@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Attacked,
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::CreatureOrVehicle { relation: 0 },
+            base: &TargetRule::CreatureOrVehicle(CastRelation::You),
             predicate: &TargetPredicate::OtherThanSource,
         }),
         program: &[Instruction::put_counters(

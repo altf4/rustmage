@@ -10,7 +10,7 @@ const COPY: Instruction = Instruction::CreateCopyToken {
     subject: Subject::Targets,
     amount: 1,
 };
-const PERMANENT: TargetPlan = one(object(TargetZone::Battlefield, 0, -1));
+const PERMANENT: TargetPlan = one(TargetRule::permanent(0, TargetRelation::Any));
 const ORDINARY: CardRules = CardRules {
     effect: Effect::Spell(PERMANENT, &[COPY]),
     ..CardRules::EMPTY
@@ -43,7 +43,7 @@ const ENHANCED: CardRules = CardRules {
             guard: StepGuard::SourceCreature,
         }),
         targets: TargetPlan::Single(TargetSpec {
-            rule: object(TargetZone::Battlefield, 1, 1),
+            rule: TargetRule::OPPOSING_CREATURE,
             min: 0,
             max: 1,
         }),
@@ -167,7 +167,7 @@ fn an_enhanced_aura_needs_an_attachment_but_has_no_fight_on_entry() {
 const SMALL: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &object(TargetZone::Graveyard, 1, 0),
+            base: &TargetRule::in_your_graveyard(1),
             predicate: &TargetPredicate::Colors(1 | 4 | 8),
         }),
         &[

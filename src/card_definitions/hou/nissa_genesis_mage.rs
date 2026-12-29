@@ -14,25 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::Creature,
-                    min: 0,
-                    max: 2,
-                },
-                TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 2,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    min: 0,
-                    max: 2,
-                },
+                TargetSpec::up_to(2, TargetRule::CREATURE),
+                TargetSpec::up_to(2, object(2)),
             ]),
             program: &[Instruction::UntapAllTargets],
             cycling: false,
@@ -47,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 5, 5)],
             cycling: false,
             exhaust: false,

@@ -2,29 +2,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Tap target creature.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Creature,
-                    min: 1,
-                    max: 1,
-                }),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Tap],
             },
             SpellMode {
                 text: "Untap target creature.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Creature,
-                    min: 1,
-                    max: 1,
-                }),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Untap],
             },
             SpellMode {
                 text: "Draw a card, then discard a card.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::draw(1), Instruction::discard(1)],
             },
         ])],

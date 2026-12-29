@@ -4,16 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
-const CREATURE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE_CARD: TargetRule = TargetRule::in_your_graveyard(1);
 const GRAVEYARD_ACTIVATION: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Graveyard,
     cost: ActivationCost {

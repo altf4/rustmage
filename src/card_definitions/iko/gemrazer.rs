@@ -15,16 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16 | 32,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::opposing_permanent(16 | 32)),
         program: &[Instruction::Destroy],
     }],
     ..CardRules::EMPTY

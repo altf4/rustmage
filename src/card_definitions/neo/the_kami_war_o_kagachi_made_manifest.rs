@@ -3,34 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+                ..ObjectTarget::OPPONENTS
+            })),
             program: &[Instruction::Exile],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Object(ObjectTarget {
                     other: true,
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+                    ..ObjectTarget::ANY
+                }),
+            ),
             program: &[
                 Instruction::ReturnToHand,
                 Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),

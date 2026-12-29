@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::PowerAtMostX {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 x: None,
             }),
             program: &[Instruction::Destroy],

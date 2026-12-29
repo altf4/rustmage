@@ -1,25 +1,7 @@
-const YOUR_CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const OPPOSING_CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const YOUR_CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const OPPOSING_CREATURE: TargetSpec = TargetSpec::one(TargetRule::OPPOSING_CREATURE);
 const YOUR_SAGA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(0),
     predicate: &TargetPredicate::Subtype("Saga"),
 });
 

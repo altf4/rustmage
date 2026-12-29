@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: 1 | PLANESWALKER_KIND,
             max_mana: 3,
-        }),
+            ..ObjectTarget::ANY
+        })),
         &[Instruction::Destroy],
     ),
     ..CardRules::EMPTY

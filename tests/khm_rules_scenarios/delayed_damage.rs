@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const DELAYED_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,

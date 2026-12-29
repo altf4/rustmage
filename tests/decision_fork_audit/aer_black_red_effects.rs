@@ -5,16 +5,10 @@ use super::*;
 fn aer_exact_name_replays_a_private_library_search_and_public_reveal() {
     const SALVAGE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }))),
             &[Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName],
         ),
         ..CardRules::EMPTY

@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(48)), &[Instruction::Exile]),
+    effect: Effect::Spell(one(object(16 | 32)), &[Instruction::Exile]),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,

@@ -36,7 +36,7 @@ const GOD: CardRules = CardRules {
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const RED: Mana = [0, 0, 0, 1, 0, 0];
 const LEGEND: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -55,7 +55,7 @@ const LEGEND: CardRules = CardRules {
 };
 const CONTROL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

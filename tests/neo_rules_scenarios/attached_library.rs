@@ -21,16 +21,7 @@ const CHIP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16 | 64,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::permanent(1 | 16 | 64, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 16 | 64,
         relation: -1,

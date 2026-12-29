@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::RollDice(DiceRollSpec::D20),
                 Instruction::CreateTargetCopyTappedAttackingWithTrigger {

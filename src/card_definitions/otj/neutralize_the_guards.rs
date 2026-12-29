@@ -1,9 +1,7 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::grow_group(
                 BattlefieldGroup::ControlledBy {

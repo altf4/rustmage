@@ -1,7 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const ORIGINAL: TargetPlan = one(TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::creature_you_control(),
+        base: &TargetRule::YOUR_CREATURE,
         predicate: &TargetPredicate::Nontoken,
     },
     predicate: &TargetPredicate::NoOtherControlledSameName { tokens_only: true },

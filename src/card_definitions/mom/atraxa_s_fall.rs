@@ -2,15 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Union(&[
-                object(16 | 32),
-                TargetRule::Filtered {
-                    base: &object(0),
-                    predicate: &TargetPredicate::Kinds(256),
-                },
-            ]),
+            object(16 | 32 | BATTLE_KIND),
             TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             },
         ])),

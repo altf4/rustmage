@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         cycling: false,
         exhaust: false,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 2, 1),
             Instruction::GrantKeywords {

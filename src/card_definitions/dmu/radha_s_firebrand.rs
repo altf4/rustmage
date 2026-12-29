@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::DefendingCreature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::DEFENDING_CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
-        })),
+        }),
         program: &[Instruction::PreventTargetsBlockingThisTurn],
     }],
     activated: &[ActivatedAbility {

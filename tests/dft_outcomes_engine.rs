@@ -51,7 +51,7 @@ const REWARD: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 1,
             max: 2,
         }),
@@ -76,9 +76,9 @@ const GRAVE_COUNT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter 
 }));
 const FEAST: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle(
+            CastRelation::Any,
+        ))),
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
             Instruction::DestroyTargetsAtMostManaValue(GRAVE_COUNT),

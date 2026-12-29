@@ -57,7 +57,7 @@ const NINJUTSU_OBSERVER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 
@@ -403,7 +403,7 @@ fn an_opponents_copy_cannot_take_the_revealed_creature_from_its_owners_hand() {
     let copy = Card::from_name("Opt").unwrap();
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Ability),
+            one(TargetRule::ABILITY),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

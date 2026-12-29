@@ -1,7 +1,7 @@
 // Complete pinned Oracle and XMage obligations; branch before the counter attempt.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfTargetSpellManaValueAtMost {
                 maximum: 2,

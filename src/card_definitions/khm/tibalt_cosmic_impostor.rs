@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(17)),
+            targets: one(object(1 | 16)),
             program: &[
                 Instruction::ExileTargetsRemember,
                 Instruction::GrantRememberedExilesToEntryEmblem,

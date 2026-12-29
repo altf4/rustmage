@@ -27,23 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 exile_self: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 16,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::in_your_graveyard(16),
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(10),
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
             sorcery: true,
             once_per_turn: false,

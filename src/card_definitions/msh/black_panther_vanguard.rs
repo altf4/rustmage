@@ -8,16 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: Some("Hero"),
             include_source: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Create a 1/1 white Soldier creature token.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::create_tokens(Card(5318), 1)],
             },
             SpellMode {
                 text: "Creatures you control get +1/+1 until end of turn.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::grow_group(
                     BattlefieldGroup::YOUR_CREATURES,
                     1,

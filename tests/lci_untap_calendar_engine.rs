@@ -83,7 +83,7 @@ const UPKEEP: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY
@@ -376,16 +376,7 @@ fn proliferating_to_the_threshold_captures_the_actual_counter_event() {
 
 #[test]
 fn a_state_ability_is_captured_before_a_later_instruction_destroys_its_source() {
-    const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    });
+    const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::permanent(16, TargetRelation::Any));
     const COPY_AND_DESTROY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[ARTIFACT, ARTIFACT]),

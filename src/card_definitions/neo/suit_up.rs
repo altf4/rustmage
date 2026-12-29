@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::CreatureOrVehicle { relation: -1 }),
+        one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,

@@ -3,20 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
                 tapped: true,
-                min_mana: 0,
-                max_mana: 4294967295,
-            },
-            min: 0,
-            max: 1,
-        }),
+                ..ObjectTarget::ANY
+            }),
+        ),
         program: &[Instruction::ReturnToHand],
     }],
     activated: &[],

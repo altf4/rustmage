@@ -1,8 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
-        &[Instruction::draw(4)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(4)]),
     triggers: &[],
     activated: &[],
     enters: Counters {

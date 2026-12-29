@@ -243,7 +243,7 @@ const BIND_ABILITY: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::RequireTargetBlockSource],
     sorcery: false,
     once_per_turn: false,
@@ -437,7 +437,7 @@ const BY_GRAVEYARD: &TargetPredicate = &TargetPredicate::ManaValueAtMostControll
 const COUNT_TO_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Spell,
+            base: &TargetRule::SPELL,
             predicate: BY_GRAVEYARD,
         }),
         &[Instruction::Counter],
@@ -447,7 +447,7 @@ const COUNT_TO_COUNTER: CardRules = CardRules {
 const COUNT_TO_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: BY_GRAVEYARD,
         }),
         &[Instruction::Destroy],
@@ -535,9 +535,7 @@ fn permanent_value_checks_the_current_controller_at_both_times() {
 
 const KEEP_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ExileNonlandFromRevealedHandOrGraveyard,
             Instruction::GrantExiledResultAnyColorCastWhileExiled,
@@ -629,7 +627,7 @@ const ROLL_ON_ENTRY: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourAbility),
+        one(TargetRule::YOUR_ABILITY),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY
@@ -689,7 +687,7 @@ const RANDOM_WITH_TARGET: CardRules = CardRules {
         program: &[Instruction::ModalRandom(&[
             SpellMode {
                 text: "Counter a spell",
-                targets: one(TargetRule::Spell),
+                targets: one(TargetRule::SPELL),
                 program: &[Instruction::Counter],
             },
             random_mode("One", &[Instruction::gain_life(1)]),

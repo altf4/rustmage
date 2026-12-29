@@ -7,7 +7,10 @@ const REDUCTION: SpellReduction = SpellReduction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(65)), &[Instruction::damage(6)]),
+    effect: Effect::Spell(
+        one(object(1 | PLANESWALKER_KIND)),
+        &[Instruction::damage(6)],
+    ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

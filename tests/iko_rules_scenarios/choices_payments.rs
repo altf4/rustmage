@@ -28,7 +28,7 @@ const PAY_TO_BLINK: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(object(TargetZone::Battlefield, 1 | 16, 0)),
+            targets: one(TargetRule::your_permanent(1 | 16)),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -90,7 +90,7 @@ fn paying_creates_a_separate_targeted_blink_and_returns_a_borrowed_card_to_its_o
 
 const PUT_BACK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::damage(3),
             Instruction::ChooseObjects {
@@ -255,7 +255,7 @@ const ENTER_COPY: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
-        targets: one(TargetRule::YourSpellKinds { kinds: 4 | 8 }),
+        targets: one(TargetRule::your_spell(4 | 8)),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

@@ -1,7 +1,7 @@
 // Recovery chooses from the whole graveyard after milling; it does not target.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
             Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
             Instruction::CollectGraveyard,

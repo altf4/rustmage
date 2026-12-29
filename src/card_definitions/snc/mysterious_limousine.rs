@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::OtherThanSource,
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[
             Instruction::ExileUntilSourceLeavesRememberPrior,
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,

@@ -268,16 +268,7 @@ impl Game {
         }
         if spec.min == 1
             && spec.max == 1
-            && matches!(
-                base,
-                TargetRule::Object { .. }
-                    | TargetRule::Creature
-                    | TargetRule::Spell
-                    | TargetRule::YourSpell
-                    | TargetRule::YourSpellKinds { .. }
-                    | TargetRule::SpellKinds { .. }
-                    | TargetRule::SpellKindsControlled { .. }
-            )
+            && matches!(base, TargetRule::Object(_) | TargetRule::Spell { .. })
             && matches!(
                 definition.program.first(),
                 Some(Instruction::ActivationX | Instruction::ActivationXWithMinimum { .. })

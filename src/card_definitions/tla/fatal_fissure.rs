@@ -1,7 +1,7 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::DiesOnce,
             ability: 0,
@@ -9,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::your_permanent(2)),
         program: &[
             Instruction::AnimateEarthbendTargets,
             Instruction::RegisterEarthbendReturn,

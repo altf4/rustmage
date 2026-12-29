@@ -94,7 +94,7 @@ const SHIP: CardRules = CardRules {
 };
 const REMOVE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
@@ -211,7 +211,7 @@ fn station_uses_one_legal_tap_cost_and_owns_independent_choices() {
 const GIVE_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),

@@ -56,21 +56,12 @@ const MILL_BOTH: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const fn graveyard_card(relation: i8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
 const EXILE_GRAVEYARD_CARD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(graveyard_card(-1))),
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::Exile],
     ),
     ..CardRules::EMPTY
@@ -79,18 +70,9 @@ const EXILE_GRAVEYARD_CARD: CardRules = CardRules {
 const SHUFFLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::opposing_permanent(16 | 32)),
             TargetSpec {
-                rule: graveyard_card(0),
+                rule: TargetRule::in_your_graveyard(0),
                 min: 0,
                 max: 4,
             },
@@ -393,7 +375,7 @@ fn keyword_grant_survives_the_source_and_cleanup_but_ends_on_blink() {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::GrantKeywordsForIncarnation {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

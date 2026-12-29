@@ -6,32 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Elf you control. Return one or two target permanent cards from your graveyard to your hand.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 }),
                 TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::Permanent,
-                    },
+                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
                     min: 1,
                     max: 2,
                 },
@@ -50,28 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Elf you control. Destroy target creature or enchantment.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 33,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(object(1 | 32)),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -87,21 +48,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Elf you control. Creatures target player controls get +3/+3 until end of turn. Untap them.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elf"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -131,32 +81,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Return one or two target permanent cards from your graveyard to your hand. Destroy target creature or enchantment.",
             targets: TargetPlan::Groups(&[
                 TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::Permanent,
-                    },
+                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
                     min: 1,
                     max: 2,
                 },
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 33,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(object(1 | 32)),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -169,25 +98,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Return one or two target permanent cards from your graveyard to your hand. Creatures target player controls get +3/+3 until end of turn. Untap them.",
             targets: TargetPlan::Groups(&[
                 TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::Permanent,
-                    },
+                    rule: TargetRule::in_your_graveyard(PERMANENT_KINDS),
                     min: 1,
                     max: 2,
                 },
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -213,19 +128,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature or enchantment. Creatures target player controls get +3/+3 until end of turn. Untap them.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 33,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(object(1 | 32)),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),

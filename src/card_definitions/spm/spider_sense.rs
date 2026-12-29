@@ -2,11 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::SpellKinds {
-                kinds: 12,
-                excluded: 0,
+            TargetRule::spell(4 | 8),
+            TargetRule::Ability {
+                controller: CastRelation::Any,
+                triggered_only: true,
             },
-            TargetRule::TriggeredAbility { relation: -1 },
         ])),
         &[Instruction::Counter],
     ),

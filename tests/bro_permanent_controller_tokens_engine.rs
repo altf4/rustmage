@@ -73,7 +73,7 @@ fn life_and_damage_follow_the_departed_creatures_last_controller() {
     const fn removal(effect: &'static [Instruction]) -> CardRules {
         CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                 effect,
             ),
             ..CardRules::EMPTY
@@ -186,7 +186,7 @@ fn targeted_damage_reads_nested_target_power() {
         AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::TargetCreaturePower]);
     const RULES: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Damage(POWER)],
         ),
         ..CardRules::EMPTY

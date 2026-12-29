@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const PHASE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }),

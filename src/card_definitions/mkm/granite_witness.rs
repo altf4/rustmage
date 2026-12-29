@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::May { skip: 1 }, Instruction::TapOrUntap],
     }],
     extras: &CardExtras {

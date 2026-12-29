@@ -18,7 +18,7 @@ const MEASURE: CardRules = CardRules {
 };
 const BORGIFY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Borg"],
@@ -28,7 +28,7 @@ const BORGIFY: CardRules = CardRules {
 };
 const REPLACE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::SetCreatureTypes {
             subject: Subject::Targets,
             types: &["Gorn"],
@@ -38,7 +38,7 @@ const REPLACE_TYPES: CardRules = CardRules {
 };
 const TAKE_CONTROL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,

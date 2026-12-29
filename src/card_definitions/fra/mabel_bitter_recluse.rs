@@ -4,16 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: -1,
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: 1 | PLANESWALKER_KIND,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         program: &[Instruction::RemoveUpToTargetCounters(3)],
     }],
     ..CardRules::EMPTY

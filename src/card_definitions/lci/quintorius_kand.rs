@@ -52,20 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: loyalty(-6),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: usize::MAX,
-            }),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
             program: &[
                 Instruction::ExileTargetsPlay { next_turn: false },
                 Instruction::AddManaScaled {

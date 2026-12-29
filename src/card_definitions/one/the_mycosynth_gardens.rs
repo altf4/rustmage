@@ -14,16 +14,7 @@ const TAP: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     once_per_turn: false,
 };
-const CONTROLLED_ARTIFACT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CONTROLLED_ARTIFACT: TargetRule = TargetRule::your_permanent(16);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,

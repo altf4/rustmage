@@ -22,7 +22,7 @@ const SPELLS_OWNED: StatValue = StatValue::CountUnion(&[
 ]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::Damage(AmountValue::Stat(SPELLS_OWNED))],
     ),
     extras: &CardExtras {

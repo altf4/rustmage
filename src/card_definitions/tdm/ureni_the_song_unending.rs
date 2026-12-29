@@ -4,20 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(
+            usize::MAX,
+            TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
+        ),
         program: &[Instruction::DamageDivided {
             total: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,

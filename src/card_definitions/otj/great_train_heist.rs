@@ -18,9 +18,7 @@ const BOOST: Instruction = Instruction::affect_group(
         keywords: Keywords::FIRST_STRIKE,
     },
 );
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 const DAMAGE_CALLBACK: Instruction =
     Instruction::ScheduleTargetPlayerCombatDamageTrigger { ability: 0 };
 

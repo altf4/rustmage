@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GRAY_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::CreateCopyWithExceptionsAndTemporaryKeywordsAndDelayedSacrifice {
                 exceptions: CopyExceptions {
@@ -22,7 +22,7 @@ const GRAY_COPY: CardRules = CardRules {
 };
 const PLAIN_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 1,

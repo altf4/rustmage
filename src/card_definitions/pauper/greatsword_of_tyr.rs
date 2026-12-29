@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DefendingCreature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::DEFENDING_CREATURE),
         program: &[
             Instruction::put_counters(Subject::Attached, CounterKind::PlusOne, 1),
             Instruction::Tap,
@@ -21,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
         sorcery: true,
         cycling: false,

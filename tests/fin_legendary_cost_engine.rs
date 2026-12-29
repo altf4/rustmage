@@ -10,8 +10,9 @@ const FEE: Mana = [0, 1, 0, 0, 0, 2];
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Ability,
-            TargetRule::SpellKinds {
+            TargetRule::ABILITY,
+            TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
                 excluded: 1,
             },
@@ -36,7 +37,7 @@ const COUNTER: CardRules = CardRules {
 };
 
 const LEGENDARY_MANA_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -226,7 +227,7 @@ const COUNTER_PAYMENT_ATTACKER: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::damage(3)],
         },
     ],

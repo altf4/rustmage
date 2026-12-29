@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
             Instruction::gain_life(2),

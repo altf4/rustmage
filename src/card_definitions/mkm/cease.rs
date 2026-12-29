@@ -1,28 +1,16 @@
-const GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Grouped {
+            TargetSpec::up_to(
+                2,
+                TargetRule::Grouped {
                     base: &GRAVE_CARD,
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
-                min: 0,
-                max: 2,
-            },
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            ),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
             Instruction::Exile,

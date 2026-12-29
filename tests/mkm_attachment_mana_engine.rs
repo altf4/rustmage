@@ -15,16 +15,7 @@ const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 const COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::permanent(2, TargetRelation::Any))),
     aura: Some(AuraSpec::LAND),
     static_groups: &[StaticAbilityGroup {
         line: 0,

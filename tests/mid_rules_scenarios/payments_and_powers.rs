@@ -133,16 +133,11 @@ const PAID_PHASING: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
+                rule: TargetRule::Object(ObjectTarget {
                     kinds: 1 | 16 | 32,
-                    relation: -1,
                     other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::ANY
+                }),
                 min: 0,
                 max: usize::MAX,
             }),

@@ -53,16 +53,10 @@ const EDIT_PERMANENT: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     once_per_turn: false,
     cost: ActivationCost::ZERO,
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    ))),
     program: &[],
 };
 const HELPER: CardRules = CardRules {

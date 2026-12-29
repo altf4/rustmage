@@ -5,16 +5,14 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const GOBLIN: Card = Card::test_index(5299);
 const ALL_COLORS: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_BLUE)
     .union(Keywords::PROTECTION_BLACK)
     .union(Keywords::PROTECTION_RED)
     .union(Keywords::PROTECTION_GREEN);
-const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const fn spell(targets: TargetPlan, program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(targets, program),
@@ -93,7 +91,7 @@ const CRIB: CardRules = spell(
     ],
 );
 const COUNTER_DRAW: CardRules = spell(
-    TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+    TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
     &[
         Instruction::Counter,
         Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
@@ -504,16 +502,7 @@ fn combat_callback_survives_its_source_and_uses_actual_dealer_controller() {
 
 #[test]
 fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
-    const GRAVE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
     const RECOVER: CardRules = CardRules {
         effect: Effect::Modal(&[
             SpellMode {
@@ -537,7 +526,7 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
         ..CardRules::EMPTY
     };
     const FORK: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -619,7 +608,7 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
 #[test]
 fn a_copy_retaining_a_departed_target_does_not_trigger_the_returned_creatures_ward() {
     const FORK: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -705,16 +694,7 @@ fn death_with_a_counter_returns_untapped_to_its_owner_without_abilities() {
 #[test]
 fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
     const PUT: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 2,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(0))),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Charge,
@@ -755,16 +735,7 @@ fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
 
 #[test]
 fn bounded_entry_type_choice_is_retained_after_the_activation_sacrifices_its_source() {
-    const GRAVE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
     const PENNANT: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {

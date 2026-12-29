@@ -8,16 +8,7 @@ const ONE: ManaCost = ManaCost {
     generic: 1,
     ..ManaCost::ZERO
 };
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
 const BOOK: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -283,16 +274,7 @@ fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link()
     );
 }
 
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = TargetRule::permanent(1 | 16, TargetRelation::Any);
 pub(super) const POLYMORPH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
@@ -623,16 +605,7 @@ const CAST_DISCOUNT: SpellReduction = SpellReduction {
         factor: 1,
     },
 };
-const OWN_SPELLS: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_SPELLS: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const GRAVE_COST: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

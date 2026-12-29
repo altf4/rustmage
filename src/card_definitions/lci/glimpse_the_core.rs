@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Search your library for a basic Forest card, put that card onto the battlefield tapped, then shuffle.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Forest")]),
                 1,
@@ -12,19 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Return target Cave card from your graveyard to the battlefield tapped.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Cave"),
-            })),
+            }),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
         },
     ]),

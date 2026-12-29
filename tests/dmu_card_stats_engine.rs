@@ -7,7 +7,7 @@ use rustmage_core::engine::*;
 
 const REDUCTION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::Counter],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -73,16 +73,7 @@ const DIVISION: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: usize::MAX,
         }),
@@ -130,16 +121,7 @@ fn departure_counter_distribution_keeps_announcement_shares_when_targets_leave()
 
 const REANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
             Instruction::ReturnTargets(ReturnSpec::OWNER),

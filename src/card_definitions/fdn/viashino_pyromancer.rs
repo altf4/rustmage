@@ -3,21 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 4294967295,
-            },
-        ]))),
+        targets: one(TargetRule::Union(&[
+            TargetRule::PLAYER,
+            object(PLANESWALKER_KIND),
+        ])),
         program: &[Instruction::damage(2)],
     }],
     activated: &[],

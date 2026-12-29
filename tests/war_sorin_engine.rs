@@ -34,9 +34,7 @@ const SORIN: CardRules = CardRules {
             loyalty: Some(2),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::damage(1)],
         sorcery: true,
         once_per_turn: false,

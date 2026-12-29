@@ -32,16 +32,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: false,
         exhaust: false,
         cycling: false,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 3,
-            relation: 0,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::YOURS
+        })),
         program: &[Instruction::Untap],
     }],
     ..CardRules::EMPTY

@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const TRICKERY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CounterTargetThenMillAndCastDifferentName],
     ),
     ..CardRules::EMPTY
@@ -14,7 +14,7 @@ const TRICKERY: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

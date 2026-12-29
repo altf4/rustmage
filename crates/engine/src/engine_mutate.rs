@@ -7,7 +7,7 @@ use crate::cards::{TargetPredicate, TargetRule};
 
 pub(super) const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::WithoutSubtype("Human"),
     },
     predicate: &TargetPredicate::SameOwnerAsSource,

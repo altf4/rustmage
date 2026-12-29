@@ -20,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::AttackingAlone,
-        })),
+        }),
         program: &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::gain_life(1),

@@ -7,10 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const BLUFF: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKindsControlled {
+        one(TargetRule::Spell {
+            controller: CastRelation::Opponent,
             kinds: 0,
             excluded: 1,
-            relation: 1,
         }),
         &[
             Instruction::MayTargetSpellControllerExile,

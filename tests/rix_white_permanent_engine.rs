@@ -143,7 +143,7 @@ const HOOK: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::AttachSource],
         sorcery: true,
         ..ACTIVATION
@@ -384,16 +384,7 @@ fn battlefield_library_cost_moves_the_borrowed_source_before_the_extra_turn_abil
     assert_eq!(schedule.pending[0].player, player);
 }
 
-const BISHOP_EXILE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const BISHOP_EXILE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE));
 const LINKED_POWER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
@@ -405,16 +396,7 @@ const LINKED_POWER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::permanent(0, TargetRelation::Any),
                 predicate: &TargetPredicate::Subtype("Vampire"),
             })),
             program: &[Instruction::ModifyTargetsByLinkedExiledPower(0)],

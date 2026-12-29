@@ -29,7 +29,7 @@ const ASPIRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const CONTROLLED: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
+const CONTROLLED: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
 const BASE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
@@ -51,7 +51,7 @@ const BOTH: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::Tap],
             ..BASE
         },

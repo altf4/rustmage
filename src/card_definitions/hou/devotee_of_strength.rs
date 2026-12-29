@@ -11,16 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: false,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::grow(Subject::Targets, 2, 2)],
         cycling: false,
         exhaust: false,

@@ -459,7 +459,7 @@ fn required_upkeep_exile_cannot_pay_with_a_noncreature_or_an_opponents_card() {
 
 const DESTRUCTION_LIFE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DestroyTargetGainLifeEqualToughness],
     ),
     ..CardRules::EMPTY
@@ -528,16 +528,11 @@ const ARTIFACT_CREATURE_ANIMATOR: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             kinds: 16,
-            relation: 0,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+            ..ObjectTarget::YOURS
+        }))),
         program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
         sorcery: false,
         once_per_turn: false,

@@ -1,16 +1,7 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 const EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,
-    targets: one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }),
+    targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
     program: &[
         Instruction::May { skip: 5 },
         Instruction::ExileTargetsRemember,

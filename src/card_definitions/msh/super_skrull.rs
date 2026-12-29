@@ -49,15 +49,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         activated(
             [0, 0, 0, 1, 0, 0],
             4,
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::damage(4)],
         ),
         activated(
             [0, 1, 0, 0, 0, 0],
             5,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::Draw(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(4),

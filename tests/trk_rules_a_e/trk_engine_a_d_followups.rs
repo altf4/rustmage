@@ -14,7 +14,7 @@ const DESTROY_NONARTIFACT_CREATURES: CardRules = CardRules {
 };
 const FORMIDABLE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::IfAmountAtLeast {

@@ -52,7 +52,7 @@ const DEFENDER_OBSERVER: CardRules = CardRules {
 
 const REPLACE_ATTACKER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::Destroy,
             Instruction::CreateTokensAttacking {
@@ -426,7 +426,7 @@ fn battle_attack_resolution_checks_live_defender_without_losing_attacking_target
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             })),
             program: &[
@@ -440,19 +440,10 @@ fn battle_attack_resolution_checks_live_defender_without_losing_attacking_target
     };
     const REMOVE_BATTLE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                predicate: &TargetPredicate::Kinds(BATTLE_KIND),
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                BATTLE_KIND,
+                TargetRelation::Any,
+            ))),
             &[Instruction::Destroy],
         ),
         ..CardRules::EMPTY
@@ -522,7 +513,7 @@ fn printed_and_granted_combat_damage_to_player_or_battle_keep_exact_events() {
     };
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
         ),
         triggers: &[TriggeredAbility {
@@ -1324,7 +1315,7 @@ const BACKUP_DONOR: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Backup,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantBackupAbilities(BackupGrants {
@@ -1435,7 +1426,7 @@ const BACKUP_OBSERVER: CardRules = CardRules {
 fn backup_copy_preserves_source_and_frozen_grants_when_retargeted() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -1888,7 +1879,7 @@ fn artifact_and_color_blocker_filters_are_separate_and_only_regeneration_is_bypa
     };
     const REGEN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Regenerate(Subject::Targets)],
         ),
         ..CardRules::EMPTY

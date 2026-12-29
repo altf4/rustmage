@@ -20,7 +20,7 @@ const PINGER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,

@@ -1,23 +1,17 @@
 // Complete Oracle and pinned WesleyCrusherStarfleetCadet.java reviewed. The
 // six nonrepeating pairs enumerate exactly two of the four printed choices.
-const COUNTER: TargetRule = TargetRule::SpellKinds {
+const COUNTER: TargetRule = TargetRule::Spell {
+    controller: CastRelation::Any,
     kinds: 0,
     excluded: 1,
 };
-const SMALL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
+const SMALL: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 2,
-};
-const CREATURE: TargetRule = TargetRule::Creature;
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+    ..ObjectTarget::ANY
+});
+const CREATURE: TargetRule = TargetRule::CREATURE;
+const PLAYER: TargetRule = TargetRule::PLAYER;
 const UNLESS_TWO: Instruction = Instruction::CounterUnlessPay {
     cost: generic(2),
     subject: CounterSubject::Targets,

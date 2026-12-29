@@ -47,9 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::DiscardedCardManaValue),

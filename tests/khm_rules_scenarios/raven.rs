@@ -27,7 +27,7 @@ const DOUBLE_FLIER: CardRules = CardRules {
 };
 const GRANT_FLIGHT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,

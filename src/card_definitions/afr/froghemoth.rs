@@ -8,14 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DamagedPlayerObject {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-            },
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(
+            usize::MAX,
+            TargetRule::graveyard(0, TargetRelation::DamagedPlayer),
+        ),
         program: &[
             Instruction::UpToTargets(AmountValue::DamageEventAmount),
             Instruction::ExileTargetsRemember,

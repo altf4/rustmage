@@ -107,7 +107,7 @@ fn private_hand_artifact_deployment(audit: &mut Audit) {
 
 fn creature_blueprint_chosen_as_aura_enters(audit: &mut Audit) {
     const COPY_AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AuraSpec::YOUR_CREATURE),
         extras: &CardExtras {
             entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),

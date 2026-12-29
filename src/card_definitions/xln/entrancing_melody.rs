@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Creature,
+        one(TargetRule::ManaValueExactly {
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             value: None,
-        })),
+        }),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,

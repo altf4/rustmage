@@ -43,7 +43,10 @@ const PREVENT_PLAYER: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::TriggeredAbility { relation: -1 }),
+        one(TargetRule::Ability {
+            controller: CastRelation::Any,
+            triggered_only: true,
+        }),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

@@ -2,16 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Galian Beast — {0} — 3/2.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantUntilEndTurn { ability: 0 },
                 Instruction::SetBaseStats {
@@ -23,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Death Gigas — {1} — 5/2.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantUntilEndTurn { ability: 0 },
                 Instruction::SetBaseStats {
@@ -44,16 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Hellmasker — {3} — 7/2.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantUntilEndTurn { ability: 0 },
                 Instruction::SetBaseStats {
@@ -66,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::ReturnGrantedSource {
             counter: None,
             role: None,

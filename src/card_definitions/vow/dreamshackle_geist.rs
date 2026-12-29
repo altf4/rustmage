@@ -16,12 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Tap target creature.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Tap],
             },
             SpellMode {
                 text: "Target creature does not untap during its controller’s next untap step.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
             },
         ])],

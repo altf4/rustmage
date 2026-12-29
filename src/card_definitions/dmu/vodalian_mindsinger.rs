@@ -16,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
-        })),
+        }),
         program: &[Instruction::GainControlTargetsWhileSourceControlled],
     }],
     ..CardRules::EMPTY

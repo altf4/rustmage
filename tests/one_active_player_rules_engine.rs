@@ -21,19 +21,11 @@ const CONDUIT: CardRules = CardRules {
         once_per_turn: false,
         origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Permanent,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
+            kinds: PERMANENT_KINDS,
+            nonland: true,
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }))),
         program: &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::OtherSpellsCastThisTurn,

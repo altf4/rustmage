@@ -3,9 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: 1,
-        })),
+        targets: one(TargetRule::CreatureOrVehicle(CastRelation::Opponent)),
         program: &[
             Instruction::ReturnToHand,
             Instruction::DecreaseLeadingSpeed {

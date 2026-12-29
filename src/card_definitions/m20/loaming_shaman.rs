@@ -3,26 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            TargetSpec {
-                min: 0,
-                max: usize::MAX,
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            TargetSpec::one(TargetRule::PLAYER),
+            TargetSpec::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::graveyard(0, TargetRelation::Any),
                     constraint: TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(0),
                 },
-            },
+            ),
         ]),
         program: &[Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
             player_group: 0,

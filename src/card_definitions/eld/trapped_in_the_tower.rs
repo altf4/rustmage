@@ -6,7 +6,7 @@ const LOCK: CombatRestriction = CombatRestriction {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
     })),
     aura: Some(AuraSpec::CREATURE),

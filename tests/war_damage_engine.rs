@@ -153,16 +153,7 @@ fn self_prevention_only_applies_during_its_current_controllers_turn() {
 
 const DOVIN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(0))),
         &[Instruction::PreventDamageFromAndToTargetsUntilNextTurn],
     ),
     ..CardRules::EMPTY

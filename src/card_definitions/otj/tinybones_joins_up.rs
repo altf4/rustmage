@@ -1,10 +1,4 @@
-const PLAYERS: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Player {
-        opponent_only: false,
-    },
-    min: 0,
-    max: usize::MAX,
-});
+const PLAYERS: TargetPlan = TargetPlan::up_to(usize::MAX, TargetRule::PLAYER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

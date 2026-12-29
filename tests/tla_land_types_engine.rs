@@ -42,16 +42,7 @@ const ALL_BASIC_TYPES: CardRules = CardRules {
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(2)),
         &[
             Instruction::AnimateEarthbendTargets,
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
@@ -71,16 +62,7 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(2),
                 min: 0,
                 max: 1,
             }),

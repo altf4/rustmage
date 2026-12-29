@@ -157,7 +157,7 @@ const TARGET_ABILITY: CardRules = CardRules {
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

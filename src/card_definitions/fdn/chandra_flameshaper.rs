@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             1,
-            TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            one(TargetRule::YOUR_CREATURE),
             &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Targets,
                 amount: 1,
@@ -53,20 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -4,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 65,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 8,
-            }),
+            TargetPlan::up_to(8, object(1 | PLANESWALKER_KIND)),
             &[Instruction::DamageDivided {
                 total: AmountValue::Fixed(8),
                 remember_creatures: false,

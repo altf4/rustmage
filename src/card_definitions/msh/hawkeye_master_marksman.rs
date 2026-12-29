@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Net",
-                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Creature)]),
+                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
                         program: &[
                             Instruction::SelectGroup(0),
                             Instruction::GrantKeywords {
@@ -34,18 +34,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Explosive",
-                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                            opponent_only: false,
-                        })]),
+                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::PLAYER)]),
                         program: &[Instruction::SelectGroup(0), Instruction::damage(2)],
                     },
                     SpellMode {
                         text: "Net + Explosive",
                         targets: TargetPlan::Groups(&[
-                            TargetSpec::one(TargetRule::Creature),
-                            TargetSpec::one(TargetRule::Player {
-                                opponent_only: false,
-                            }),
+                            TargetSpec::one(TargetRule::CREATURE),
+                            TargetSpec::one(TargetRule::PLAYER),
                         ]),
                         program: &[
                             Instruction::SelectGroup(0),
@@ -64,7 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Net + Boomerang",
-                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Creature)]),
+                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
                         program: &[
                             Instruction::SelectGroup(0),
                             Instruction::GrantKeywords {
@@ -77,9 +73,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Explosive + Boomerang",
-                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::Player {
-                            opponent_only: false,
-                        })]),
+                        targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::PLAYER)]),
                         program: &[
                             Instruction::SelectGroup(0),
                             Instruction::damage(2),
@@ -90,10 +84,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     SpellMode {
                         text: "Net + Explosive + Boomerang",
                         targets: TargetPlan::Groups(&[
-                            TargetSpec::one(TargetRule::Creature),
-                            TargetSpec::one(TargetRule::Player {
-                                opponent_only: false,
-                            }),
+                            TargetSpec::one(TargetRule::CREATURE),
+                            TargetSpec::one(TargetRule::PLAYER),
                         ]),
                         program: &[
                             Instruction::SelectGroup(0),

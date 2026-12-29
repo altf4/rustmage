@@ -5,23 +5,13 @@ const fn loyalty(amount: i32) -> ActivationCost {
         ..ActivationCost::ZERO
     }
 }
-const COLORED_PERMANENT: TargetSpec = TargetSpec {
-    rule: TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+const COLORED_PERMANENT: TargetSpec = TargetSpec::up_to(
+    1,
+    TargetRule::Filtered {
+        base: &object(0),
         predicate: &TargetPredicate::Colors(1 | 2 | 4 | 8 | 16),
     },
-    min: 0,
-    max: 1,
-};
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {

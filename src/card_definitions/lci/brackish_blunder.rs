@@ -2,7 +2,7 @@ const MAP: Card = Card::from_catalogue_id(5284);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::RememberTargetTapped,
             Instruction::ReturnToHand,

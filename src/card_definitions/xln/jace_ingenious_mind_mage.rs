@@ -41,11 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-9),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 3,
-            }),
+            targets: TargetPlan::up_to(3, TargetRule::CREATURE),
             program: &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,

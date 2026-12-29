@@ -1,9 +1,9 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
-const CREATURE: TargetSpec = TargetSpec::one(object(1));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const ENCHANTMENT: TargetSpec = TargetSpec::one(object(32));
 const LAND: TargetSpec = TargetSpec::one(object(2));
-const WALKER: TargetSpec = TargetSpec::one(object(PLANESWALKER_KIND as u8));
+const WALKER: TargetSpec = TargetSpec::one(object(PLANESWALKER_KIND));
 // Each combination runs its selected destruction instructions in printed order.
 const fn modes(label: &'static str, targets: &'static [TargetSpec]) -> SpellMode {
     const PROGRAMS: [&[Instruction]; 5] = [

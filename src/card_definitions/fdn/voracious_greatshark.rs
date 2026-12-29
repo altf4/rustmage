@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-            kinds: 17,
-            excluded: 0,
-        })),
+        targets: one(TargetRule::spell(1 | 16)),
         program: &[Instruction::Counter],
     }],
     activated: &[],

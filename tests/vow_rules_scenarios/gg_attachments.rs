@@ -11,16 +11,7 @@ const GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     )],
 }];
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::permanent(1 | 2, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 2,
         relation: -1,
@@ -77,7 +68,7 @@ const EQUIPMENT: CardRules = CardRules {
 };
 const TREASURE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::MakeTargetsTreasure],
     ),
     ..CardRules::EMPTY

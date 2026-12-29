@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Interfere",
-            targets: one(TargetRule::Spell),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::CounterUnlessPay {
                 cost: generic(3),
                 subject: CounterSubject::Targets,
@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Observe",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
                 Instruction::Tap,
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),

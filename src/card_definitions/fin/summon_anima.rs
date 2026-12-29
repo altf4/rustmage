@@ -3,22 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1), Instruction::lose_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1), Instruction::lose_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::draw(1), Instruction::lose_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[
                 Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::CREATURE, 1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),

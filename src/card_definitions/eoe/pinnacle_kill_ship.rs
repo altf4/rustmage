@@ -49,11 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[STATION],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[Instruction::damage(10)],
     }],
     ..CardRules::EMPTY

@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::creature_you_control())),
+    effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                min_mana: 0,
-                max_mana: u32::MAX,
-                tapped: false,
-            }),
+                ..ObjectTarget::OPPONENTS
+            })),
             program: &[Instruction::ExileUntilSourceLeaves],
         },
         TriggeredAbility {

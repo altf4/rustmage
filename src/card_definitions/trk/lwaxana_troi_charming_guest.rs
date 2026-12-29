@@ -1,14 +1,5 @@
 // Oracle and official Star Trek release notes; pinned XMage class is absent.
-const OWN_OTHER_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: true,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_OTHER_CREATURE: TargetRule = TargetRule::OTHER_CREATURE_YOU_CONTROL;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

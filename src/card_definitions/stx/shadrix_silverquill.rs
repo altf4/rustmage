@@ -1,6 +1,4 @@
-const ANY_PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+const ANY_PLAYER: TargetRule = TargetRule::PLAYER;
 const PLAYERS: TargetPlan = TargetPlan::Groups(&[
     TargetSpec::one(ANY_PLAYER),
     TargetSpec::one(TargetRule::Grouped {

@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const OWN_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_PERMANENT: TargetRule = TargetRule::your_permanent(0);
 const FORM: AnimationSpec = AnimationSpec {
     artifact: true,
     creature_types: AnimationCreatureTypes::Unchanged,
@@ -98,7 +89,7 @@ const ENTRY_BRANCH: CardRules = CardRules {
 };
 const ATTACHED_BRANCH: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {

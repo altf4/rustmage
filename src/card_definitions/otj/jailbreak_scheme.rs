@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter and evasion",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
@@ -15,14 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Owner chooses library end",
-            targets: one(object(17)),
+            targets: one(object(1 | 16)),
             program: &[Instruction::OwnerLibrary],
         },
         SpellMode {
             text: "Counter and evasion + Owner chooses library end",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(object(17)),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(object(1 | 16)),
             ]),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

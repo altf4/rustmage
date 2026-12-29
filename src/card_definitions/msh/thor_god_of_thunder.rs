@@ -1,25 +1,7 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const GRAVE_EQUIPMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::in_your_graveyard(0),
     predicate: &TargetPredicate::Subtype("Equipment"),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -28,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-                GRAVE_SPELL,
-                GRAVE_EQUIPMENT,
-            ]))),
+            targets: one(TargetRule::Union(&[GRAVE_SPELL, GRAVE_EQUIPMENT])),
             program: &[Instruction::ExileTargetsPlay { next_turn: true }],
         },
         TriggeredAbility {
@@ -40,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            targets: one(TargetRule::Any),
             program: &[Instruction::Damage(AmountValue::CastSpellManaValue)],
         },
     ],

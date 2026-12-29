@@ -2,16 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            rule: TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            },
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             min: 1,
             max: 2,
         }),

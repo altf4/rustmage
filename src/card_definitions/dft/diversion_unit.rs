@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-            kinds: 12,
-            excluded: 0,
-        })),
+        targets: one(TargetRule::spell(4 | 8)),
         program: &[Instruction::CounterUnlessPay {
             cost: ManaCost {
                 colored: [0, 0, 0, 0, 0, 0],

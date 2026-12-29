@@ -57,7 +57,7 @@ const LAND: CardRules = CardRules {
 const fn creature_spell(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program,
         ),
         ..CardRules::EMPTY

@@ -26,7 +26,7 @@ const EQUIPMENT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     triggers: &[OBSERVE_ATTACHMENT],
     aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY

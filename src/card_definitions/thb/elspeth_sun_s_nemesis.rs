@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             -1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 2,
-            }),
+            TargetPlan::up_to(2, TargetRule::YOUR_CREATURE),
             &[Instruction::grow(Subject::Targets, 2, 1)],
         ),
         loyalty(

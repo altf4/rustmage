@@ -13,7 +13,7 @@ const BONUS: Stats = Stats {
     toughness: 1,
 };
 const GRANTED: Keywords = Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE);
-const BEARER: TargetPlan = one(TargetRule::creature_you_control());
+const BEARER: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

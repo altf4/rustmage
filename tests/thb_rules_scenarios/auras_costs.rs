@@ -262,16 +262,9 @@ fn opposing_noncreature_tax_survives_cleanup_and_expires_at_the_resolving_player
 fn returned_permanents_allow_either_counter_after_successful_entry_only() {
     const BRING_BACK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(
+                1 | PLANESWALKER_KIND,
+            ))),
             &[
                 Instruction::CaptureEntryResult,
                 Instruction::ReturnTargets(ReturnSpec::OWNER),

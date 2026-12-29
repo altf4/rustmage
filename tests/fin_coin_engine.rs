@@ -16,9 +16,7 @@ const FIRST_FLIPS: CardRules = CardRules {
 const fn skip_turns(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program,
         ),
         ..CardRules::EMPTY

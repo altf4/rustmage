@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-7),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            targets: one(TargetRule::Any),
             program: &[Instruction::damage(13), Instruction::gain_life(13)],
             sorcery: true,
             once_per_turn: false,

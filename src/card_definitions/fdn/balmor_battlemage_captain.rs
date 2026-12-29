@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::affect_group(
             BattlefieldGroup::YOUR_CREATURES,
             BattlefieldGroupEffect::Modify {

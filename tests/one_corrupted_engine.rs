@@ -82,7 +82,7 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[
     },
 ];
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     static_groups: AURA_GROUPS,
     aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
@@ -124,7 +124,7 @@ const DISCOUNT: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[
             Instruction::IfTargetControllerPoisonAtLeast {
                 minimum: 3,
@@ -137,7 +137,7 @@ const COUNTER: CardRules = CardRules {
 };
 const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::IfTargetControllerPoisonAtLeast {
                 minimum: 3,

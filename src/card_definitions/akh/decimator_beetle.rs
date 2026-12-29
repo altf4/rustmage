@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::MinusOne,
@@ -14,12 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec {
-                    rule: TargetRule::DefendingCreature,
-                    min: 0,
-                    max: 1,
-                },
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::up_to(1, TargetRule::DEFENDING_CREATURE),
             ]),
             program: &[
                 Instruction::RemoveCountersOfKind {

@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const WATCHER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -351,7 +351,7 @@ fn a_death_observer_can_use_the_pre_death_controller_even_for_a_token() {
 fn copying_the_death_trigger_keeps_the_captured_payer_and_changes_the_recipient() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

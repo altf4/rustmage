@@ -142,7 +142,7 @@ fn selected_units_from_one_treasure_follow_the_cast_and_exact_entry() {
 fn copied_permanent_keeps_chosen_x_and_only_the_original_receives_treasure_counters() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -205,8 +205,8 @@ fn paid_growth_applies_to_the_first_creature_before_it_deals_damage() {
     const SPOILS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             &[
                 Instruction::Grow {
@@ -271,7 +271,7 @@ fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
     };
     const COPY_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

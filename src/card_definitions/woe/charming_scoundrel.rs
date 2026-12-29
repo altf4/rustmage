@@ -2,30 +2,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Discard a card, then draw a card.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::discard(1), Instruction::draw(1)],
             },
             SpellMode {
                 text: "Create a Treasure token.",
-                targets: TargetPlan::Single(TargetSpec::NONE),
+                targets: TargetPlan::NONE,
                 program: &[Instruction::create_tokens(Card(5302), 1)],
             },
             SpellMode {
                 text: "Create a Wicked Role token attached to target creature you control.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::CreateRole {
                     token: Card(5248),
                     subject: Subject::Targets,

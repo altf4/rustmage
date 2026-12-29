@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::MayPutHandLand {
                 tapped: false,
                 skip: 0,
@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: None,
                 loyalty: None,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::SetResolvedBaseStats {
                 subject: Subject::Source,
                 power: Some(ResolvedStatValue::Stat(StatValue::Count(CountFilter {

@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[loyalty(
         -3,
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::Exile],
     )],
     static_groups: &[StaticAbilityGroup {

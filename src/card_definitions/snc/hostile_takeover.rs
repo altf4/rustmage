@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            TargetSpec::up_to(1, TargetRule::CREATURE),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[
             Instruction::SetBaseStats {

@@ -24,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: TAP,
-            targets: one(TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Kinds(256),
-            }),
+            targets: one(object(BATTLE_KIND)),
             program: &[
                 Instruction::IfLiveTarget {
                     predicate: LiveTargetPredicate::BattleProtectedByOpponent,

@@ -1,17 +1,8 @@
-const LAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const LAND: TargetRule = object(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(LAND)),
+        one(LAND),
         &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 3,

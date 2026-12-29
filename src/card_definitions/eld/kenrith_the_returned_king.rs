@@ -22,9 +22,7 @@ const fn ability(
     }
 }
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
@@ -41,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ability(
             1,
             [0, 0, 0, 0, 1, 0],
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
@@ -69,16 +67,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ability(
             4,
             [0, 0, 1, 0, 0, 0],
-            one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            one(TargetRule::graveyard(1, TargetRelation::Any)),
             &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         ),
     ],

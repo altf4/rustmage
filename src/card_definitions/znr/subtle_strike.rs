@@ -1,4 +1,4 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const SHRINK: Instruction = Instruction::grow(Subject::Targets, -1, -1);
 const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 

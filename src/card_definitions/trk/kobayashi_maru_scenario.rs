@@ -11,20 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ModalOnce(&[
             SpellMode {
                 text: "Hail — Return up to one target creature an opponent controls with mana value 3 or less to its owner's hand.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
+                targets: TargetPlan::up_to(
+                    1,
+                    TargetRule::Object(ObjectTarget {
                         kinds: 1,
-                        relation: 1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
                         max_mana: 3,
-                    },
-                    min: 0,
-                    max: 1,
-                }),
+                        ..ObjectTarget::OPPONENTS
+                    }),
+                ),
                 program: &[Instruction::ReturnToHand],
             },
             SpellMode {

@@ -20,16 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            relation: 0,
-            kinds: 1,
-            min_mana: 0,
-            max_mana: u32::MAX,
-            other: false,
-            nonland: false,
-            tapped: false,
-        }),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::Deathtouch,

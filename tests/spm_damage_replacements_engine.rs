@@ -30,7 +30,7 @@ const UNPREVENTABLE: CardRules = CardRules {
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const REDIRECTING_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
     aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[
@@ -234,7 +234,7 @@ fn unpreventable_damage_never_creates_the_prevention_reflexive() {
 
 const DAMAGE_GROUP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
                 subtype: Some("Bear"),
@@ -354,16 +354,10 @@ fn redirection_uses_exact_aura_recipients_and_dynamic_stats_count_attachments_on
 
 const ANIMATABLE: u8 = 2 | 64;
 const ANIMATING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: ANIMATABLE,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        ANIMATABLE as u16,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
         relation: -1,
@@ -386,16 +380,10 @@ const ANIMATING_AURA: CardRules = CardRules {
 
 const DESTROY_THEN_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            32,
+            TargetRelation::Any,
+        ))),
         &[
             Instruction::Destroy,
             Instruction::damage_players(PlayerSet::Opponent, 2),
@@ -448,22 +436,13 @@ fn redirection_uses_the_attached_planeswalker_until_attachment_state_based_actio
     }
 }
 
-const ENEMY: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ENEMY: TargetRule = TargetRule::OPPOSING_CREATURE;
 
 const TEAM_UP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::creature_you_control(),
+                rule: TargetRule::YOUR_CREATURE,
                 min: 1,
                 max: 2,
             },
@@ -521,7 +500,7 @@ fn both_group_members_deal_updated_power_damage_and_stale_members_are_ignored() 
 const FIGHT_EXCESS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(ENEMY),
         ]),
         &[
@@ -540,16 +519,11 @@ const FIGHT_EXCESS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            rule: TargetRule::Object(ObjectTarget {
                 kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            },
+                ..ObjectTarget::ANY
+            }),
             min: 0,
             max: 1,
         }),

@@ -59,16 +59,10 @@ fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_remov
         }],
         ..CardRules::EMPTY
     };
-    const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    )));
     const PROBE: CardRules = CardRules {
         effect: Effect::Spell(PERMANENT, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY

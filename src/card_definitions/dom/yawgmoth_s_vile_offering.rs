@@ -3,20 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Groups(&[
             TargetSpec {
                 min: 0,
-                ..TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    relation: -1,
-                    kinds: 1 | PLANESWALKER_KIND as u8,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                })
+                ..TargetSpec::one(TargetRule::graveyard(
+                    1 | PLANESWALKER_KIND,
+                    TargetRelation::Any,
+                ))
             },
             TargetSpec {
                 min: 0,
-                ..TargetSpec::one(object(1 | PLANESWALKER_KIND as u8))
+                ..TargetSpec::one(object(1 | PLANESWALKER_KIND))
             },
         ]),
         &[

@@ -1,4 +1,4 @@
-const DAMAGE: TargetRule = object(1 | 64);
+const DAMAGE: TargetRule = object(1 | PLANESWALKER_KIND);
 const EQUIPMENT: TargetRule = TargetRule::Filtered {
     base: &object(0),
     predicate: &TargetPredicate::Subtype("Equipment"),

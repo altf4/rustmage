@@ -27,9 +27,7 @@ const SEED: CardRules = spell(&[
 
 const ADD_EACH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::AddOneOfEachCounterKind],
     ),
     ..CardRules::EMPTY

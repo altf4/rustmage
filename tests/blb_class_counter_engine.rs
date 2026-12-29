@@ -75,7 +75,7 @@ const CLASS_LEVEL_FIELDS: ActivatedAbility = ActivatedAbility {
 };
 const MIXED_PLACEMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PutCountersMixed {
             subject: Subject::Targets,
             amounts: &[

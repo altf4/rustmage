@@ -1,24 +1,15 @@
 const TARGETS: [TargetRule; 4] = [
-    TargetRule::Player {
-        opponent_only: false,
-    },
+    TargetRule::PLAYER,
     TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
+        base: &TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
             max_mana: 2,
-        },
+            ..ObjectTarget::ANY
+        }),
         predicate: &TargetPredicate::WithoutKinds(1),
     },
-    TargetRule::Creature,
-    TargetRule::Player {
-        opponent_only: true,
-    },
+    TargetRule::CREATURE,
+    TargetRule::OPPONENT,
 ];
 const MILL: Instruction = Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3));
 const RECOVER: Instruction = Instruction::ChooseObjects {

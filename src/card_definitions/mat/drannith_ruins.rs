@@ -1,6 +1,6 @@
 const NEW_NON_HUMAN: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::WithoutSubtype("Human"),
     },
     predicate: &TargetPredicate::EnteredBattlefieldThisTurn,
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(NEW_NON_HUMAN)),
+            targets: one(NEW_NON_HUMAN),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

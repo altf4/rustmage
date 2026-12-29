@@ -67,7 +67,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(object(1 | 64)),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Damage(AmountValue::Sum(&[
                 EQUIPMENT, EQUIPMENT,
             ]))],

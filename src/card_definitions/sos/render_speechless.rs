@@ -2,14 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::OPPONENT),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
             Instruction::RevealHandDiscard { excluded_kinds: 2 },

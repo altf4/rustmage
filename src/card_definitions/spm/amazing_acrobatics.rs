@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target spell.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter],
         },
         SpellMode {
             text: "Tap one or two target creatures.",
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 1,
                 max: 2,
             }),
@@ -18,9 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Spell),
+                TargetSpec::one(TargetRule::SPELL),
                 TargetSpec {
-                    rule: TargetRule::Creature,
+                    rule: TargetRule::CREATURE,
                     min: 1,
                     max: 2,
                 },

@@ -12,14 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Target creature becomes prepared.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Prepare {
                     subject: Subject::Targets,
                 }],
             },
             SpellMode {
                 text: "Target creature becomes unprepared.",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::Unprepare {
                     subject: Subject::Targets,
                 }],

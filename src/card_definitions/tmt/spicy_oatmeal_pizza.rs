@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 1,
-            max: 1,
-        }),
+        targets: one(TargetRule::Any),
         program: &[Instruction::DamageTargetAndController {
             damage: 4,
             controller_damage: 3,

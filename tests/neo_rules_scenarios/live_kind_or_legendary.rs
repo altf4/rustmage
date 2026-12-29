@@ -4,7 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHECK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsOrLegendary(32),

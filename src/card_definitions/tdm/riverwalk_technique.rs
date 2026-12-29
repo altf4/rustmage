@@ -3,24 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "The owner of target nonland permanent puts it on their choice of the top or bottom of their library.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::OwnerLibrary],
         },
         SpellMode {
             text: "Counter target noncreature spell.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+            targets: one(TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
                 excluded: 1,
-            })),
+            }),
             program: &[Instruction::Counter],
         },
     ]),

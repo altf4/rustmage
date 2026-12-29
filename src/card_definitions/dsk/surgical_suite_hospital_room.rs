@@ -3,16 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            targets: one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            })),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },
         TriggeredAbility {
@@ -22,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             }),
             program: &[Instruction::put_counters(

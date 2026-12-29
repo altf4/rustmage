@@ -41,7 +41,7 @@ const ENTER_WITH_COUNTERS: CardRules = CardRules {
 const ADD_TO_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),

@@ -21,9 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3))],
             sorcery: false,
             exhaust: false,
@@ -38,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             sorcery: true,
             exhaust: false,

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..TAP
         },
         ActivatedAbility {
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ChooseTargetColorsUntilEndTurn],
             ..TAP
         },

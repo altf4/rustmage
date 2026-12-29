@@ -6,21 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Merfolk you control. Creatures target player controls gain lifelink until end of turn.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Merfolk"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -42,21 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Merfolk you control. Target player draws a card.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Merfolk"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -72,19 +50,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Merfolk you control. Tap target creature. Put a stun counter on it.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Merfolk"),
                 }),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -100,12 +69,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures target player controls gain lifelink until end of turn. Target player draws a card.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -123,10 +88,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Creatures target player controls gain lifelink until end of turn. Tap target creature. Put a stun counter on it.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -145,10 +108,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target player draws a card. Tap target creature. Put a stun counter on it.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),

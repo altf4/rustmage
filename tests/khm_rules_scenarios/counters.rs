@@ -41,7 +41,7 @@ const INCREMENT: CardRules = CardRules {
 const MIXED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
@@ -265,7 +265,7 @@ const SWEEP: CardRules = CardRules {
 };
 const EXTRA_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
@@ -364,7 +364,7 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
     let opt = identity("Opt");
     const BLINK: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -374,7 +374,7 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
     };
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::RemoveAllCountersFrom(Subject::Targets)],
         ),
         ..CardRules::EMPTY
@@ -412,26 +412,8 @@ const ELVES: CountFilter = CountFilter {
     other: false,
     cards_only: false,
 };
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    kinds: 1,
-    relation: 1,
-    zone: TargetZone::Battlefield,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const STRIKER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {

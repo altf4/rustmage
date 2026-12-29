@@ -12,7 +12,7 @@ const GRAVEYARD_CARDS: CountFilter = CountFilter {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
             Instruction::surveil(2),
             Instruction::CounterUnlessPayCosts {

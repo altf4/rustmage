@@ -5,27 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Rewrite the Past",
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Union(&[
-                    TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    TargetRule::in_your_graveyard(1),
                     TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &TargetRule::in_your_graveyard(0),
                         predicate: &TargetPredicate::Subtype("Spacecraft"),
                     },
                 ]),
@@ -36,9 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Repair the Timeline",
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::RevealTargetHandExileNonland],
         },
     ]),

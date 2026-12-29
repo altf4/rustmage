@@ -82,7 +82,7 @@ struct Layers {
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
-    stack_target_creatures: linear::IdMap<bool>,
+    stack_target_types: linear::IdMap<(u16, u16)>,
     creature_type_rows: Option<ExactRecipientRows>,
     loyalty_creature_timestamps: Option<Rc<[u64]>>,
     face_down: Option<linear::IdIndex>,
@@ -189,7 +189,7 @@ pub(super) fn during_visit<T>(
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
-            stack_target_creatures: linear::IdMap::default(),
+            stack_target_types: linear::IdMap::default(),
             creature_type_rows: None,
             loyalty_creature_timestamps: None,
             face_down: None,
@@ -580,25 +580,36 @@ pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
     timestamps
 }
 
-/// Cache the final creature bit only in the exact immutable world. An
-/// overlay can alter whether an animation applies despite sharing its rows.
-pub(super) fn stack_target_creature<W: CharacteristicWorld + ?Sized>(
+/// Many spells can target one permanent. Within an immutable visit read
+/// each object's type history at most twice. Creature-only tests need no
+/// artifact or land layers. A later full evaluation subsumes that result.
+pub(super) fn stack_target_matches<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    kinds: u16,
 ) -> bool {
-    let key = linear::identity(Some(world.reference(id)));
-    if let Some(creature) = current(world, |layers| {
-        layers.stack_target_creatures.get(key).copied()
-    })
-    .flatten()
-    {
-        return creature;
+    if kinds == 0 {
+        return true;
     }
-    let creature = characteristic_layers::creature_kind(world, id);
+    let key = linear::identity(Some(world.reference(id)));
+    if let Some((known, types)) =
+        current(world, |layers| layers.stack_target_types.get(key).copied()).flatten()
+        && kinds & !known == 0
+    {
+        return types & kinds != 0;
+    }
+    let (known, types) = if kinds == 1 {
+        (
+            1,
+            u16::from(characteristic_layers::creature_kind(world, id)),
+        )
+    } else {
+        (u16::MAX, world.kinds(id))
+    };
     current(world, |layers| {
-        *layers.stack_target_creatures.entry(key) = creature;
+        *layers.stack_target_types.entry(key) = (known, types);
     });
-    creature
+    types & kinds != 0
 }
 
 pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(

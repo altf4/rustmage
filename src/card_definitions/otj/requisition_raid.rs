@@ -26,9 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Counters on selected player creatures",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::put_group_counters(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Targeted,
@@ -42,9 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy artifact + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(object(16)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::Destroy,
@@ -63,9 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy enchantment + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(object(32)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::Destroy,
@@ -85,9 +79,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(object(16)),
                 TargetSpec::one(object(32)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::Destroy,

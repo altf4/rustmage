@@ -29,10 +29,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::OPPONENT,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[Instruction::damage(1)],
         },

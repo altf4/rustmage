@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::CreatureDamaged {
             relation: CastRelation::You,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,

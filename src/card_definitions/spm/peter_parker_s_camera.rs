@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::Film), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::YourAbility),
+        targets: one(TargetRule::YOUR_ABILITY),
         program: &[Instruction::CopyTargetAbility { group: 0 }],
     }],
     extras: &CardExtras {

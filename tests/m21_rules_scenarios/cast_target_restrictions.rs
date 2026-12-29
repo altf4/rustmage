@@ -4,7 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::TappedAsCastTarget,
     })),
     aura: Some(AuraSpec::CREATURE),
@@ -18,7 +18,7 @@ const AURA: CardRules = CardRules {
 
 const RETARGET: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::ChangeSingleStackTarget],
     ),
     ..CardRules::EMPTY
@@ -26,7 +26,7 @@ const RETARGET: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

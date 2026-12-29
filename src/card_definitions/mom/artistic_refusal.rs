@@ -1,4 +1,4 @@
-const COUNTER_TARGET: TargetPlan = one(TargetRule::Spell);
+const COUNTER_TARGET: TargetPlan = one(TargetRule::SPELL);
 const DRAW_DISCARD: &[Instruction] = &[Instruction::draw(2), Instruction::discard(1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

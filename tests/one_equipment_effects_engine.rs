@@ -13,16 +13,7 @@ const BONUS: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 const EQUIPMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(16),
     predicate: &TargetPredicate::Subtype("Equipment"),
 };
 const ATTACH_ON_ENTRY: CardRules = CardRules {
@@ -54,7 +45,7 @@ const ATTACH_ON_ENTRY: CardRules = CardRules {
 };
 const PROTECT_EQUIPPED: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantControlledEquippedCreatures(
             Keywords::INDESTRUCTIBLE,
         )],
@@ -63,7 +54,7 @@ const PROTECT_EQUIPPED: CardRules = CardRules {
 };
 const DESTROY_EQUIPPED: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::MayIfTargetIsEquipped { group: 0, skip: 1 },
             Instruction::DestroyAllEquipmentAttachedToTarget { group: 0 },

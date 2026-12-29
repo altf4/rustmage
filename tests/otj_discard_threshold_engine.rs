@@ -8,9 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: true,
-            },
+            rule: TargetRule::OPPONENT,
             min: 0,
             max: 1,
         }),

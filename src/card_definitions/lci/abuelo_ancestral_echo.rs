@@ -25,16 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 1 | 16,
-            relation: 0,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::YOURS
+        })),
         program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
         sorcery: false,
         once_per_turn: false,

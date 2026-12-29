@@ -1,16 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 17,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        one(TargetRule::your_permanent(1 | 16)),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),

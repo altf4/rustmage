@@ -89,7 +89,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: loyalty(-2),
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::Tap,
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),

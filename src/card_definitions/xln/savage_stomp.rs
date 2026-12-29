@@ -1,7 +1,7 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::creature_you_control(),
+        base: &TargetRule::YOUR_CREATURE,
         predicate: &TargetPredicate::Subtype("Dinosaur"),
     },
     discount: ManaCost {
@@ -13,17 +13,8 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
             Instruction::SelectGroup(0),

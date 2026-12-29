@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 1 | 256,
-            excluded: 0,
-        }),
+        one(TargetRule::spell(1 | BATTLE_KIND)),
         &[
             Instruction::CounterUnlessPay {
                 cost: ManaCost {

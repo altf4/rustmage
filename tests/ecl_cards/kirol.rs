@@ -293,6 +293,31 @@ fn ecl_kirol_preserves_cast_event_parameters_after_trigger_source_departs() {
     }
 }
 #[test]
+fn ecl_kirol_copies_the_controllers_speed_trigger_without_a_source() {
+    for p in [Player::P0, Player::P1] {
+        let mut g = setup(p);
+        let id = paid(&mut g, p, 2);
+        let bear = named(&mut g, p, "Bear Cub", Zone::Battlefield);
+        g.state.players[p.index()].mana = [8; 6];
+        let driver = named(&mut g, p, "Gas Guzzler", Zone::Hand);
+        cast(&mut g, driver, None, &[]);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].speed, 1);
+        let shock = named(&mut g, p, "Shock", Zone::Hand);
+        cast(&mut g, shock, None, &[Target::Player(p.other())]);
+        checked(&mut g, Action::Pass);
+        checked(&mut g, Action::Pass);
+        let trigger = g.state.stack.last().unwrap();
+        assert_eq!(trigger.source_less_rule, Some(SourceLessRule::Speed));
+        let trigger = trigger.id;
+        activate(&mut g, id, trigger, [id, bear]);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].speed, 3);
+        assert_eq!(g.state.players[p.other().index()].speed, 0);
+    }
+}
+
+#[test]
 fn ecl_kirol_copies_intrinsic_and_delayed_sacrifice_trigger_packets() {
     for p in [Player::P0, Player::P1] {
         for intrinsic in [false, true] {

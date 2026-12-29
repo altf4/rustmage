@@ -6,9 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOrSubtypeAny(&[
             "Elf", "Faerie",
         ])),
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ExileTargetLibraryLinked(2)],
     }],
     static_groups: &[StaticAbilityGroup {

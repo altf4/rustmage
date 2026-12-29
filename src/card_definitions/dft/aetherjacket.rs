@@ -14,15 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: one(TargetRule::Object(ObjectTarget {
             kinds: 16,
-            relation: -1,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
+            ..ObjectTarget::ANY
         })),
         program: &[Instruction::Destroy],
         sorcery: true,

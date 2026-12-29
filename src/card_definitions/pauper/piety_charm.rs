@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target Soldier creature gets +2/+2 until end of turn.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Subtype("Soldier"),
             }),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],

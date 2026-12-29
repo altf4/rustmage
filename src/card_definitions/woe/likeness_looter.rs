@@ -22,20 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            targets: one(TargetRule::ManaValueExactly {
+                base: &TargetRule::in_your_graveyard(1),
                 amount: AmountValue::ChosenX,
                 value: None,
-            })),
+            }),
             program: &[
                 Instruction::ActivationX,
                 Instruction::CopySourceFromGraveyardRetainingActivation {

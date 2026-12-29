@@ -20,15 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
+        targets: one(TargetRule::Object(ObjectTarget {
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
+            ..ObjectTarget::YOURS
         })),
         program: &[Instruction::ReturnToHand],
         sorcery: false,

@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 exclude_source_kinds: 65,
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::damage(1), Instruction::gain_life(1)],
         },
         TriggeredAbility {

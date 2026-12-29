@@ -1,13 +1,4 @@
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
@@ -25,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(OPPOSING_CREATURE),
             ]),
             program: &[

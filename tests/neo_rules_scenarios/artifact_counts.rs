@@ -17,16 +17,7 @@ const fn permanents(kind: u16) -> StatValue {
 const CHECK_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(16 | 32, TargetRelation::Any),
             min: 0,
             max: 1,
         }),

@@ -61,11 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(0),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Any,
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::Any),
             program: &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,

@@ -18,7 +18,7 @@ const CADET: CardRules = CardRules {
 };
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

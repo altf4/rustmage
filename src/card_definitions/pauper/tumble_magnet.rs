@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(object(17)),
+        targets: one(object(1 | 16)),
         program: &[Instruction::Tap],
         sorcery: false,
         cycling: false,

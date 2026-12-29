@@ -14,10 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LifeGainedFromWhiteInstantSorcery,
         targets: one(TargetRule::Union(&[
-            TargetRule::Creature,
-            TargetRule::Player {
-                opponent_only: false,
-            },
+            TargetRule::CREATURE,
+            TargetRule::PLAYER,
         ])),
         program: &[Instruction::damage(3)],
     }],

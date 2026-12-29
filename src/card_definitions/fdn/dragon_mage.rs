@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
+        targets: TargetPlan::NONE,
         program: &[
             Instruction::DiscardHand(PlayerSet::Each),
             Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(7)),

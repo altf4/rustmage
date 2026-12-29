@@ -26,16 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::damage(10)],
             cycling: false,
             exhaust: false,
@@ -49,16 +40,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-4),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::graveyard(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            )),
             program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
             cycling: false,
             exhaust: false,
@@ -72,9 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-12),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::ExileLibrariesExceptBottom(PlayerSet::Targeted)],
             cycling: false,
             exhaust: false,

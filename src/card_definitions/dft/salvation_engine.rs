@@ -20,20 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            min: 0,
-            max: 1,
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(16)),
         program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
     }],
     activated: &[ActivatedAbility {

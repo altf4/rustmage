@@ -67,16 +67,10 @@ fn opposite_kind_taxes_fund_creature_and_artifact_spells_on_their_casters_turn()
 
 const ANIMATE_AT_MANA_VALUE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::AnimateTargetsWithManaValueBaseUntilNextTurn],
     ),
     ..CardRules::EMPTY

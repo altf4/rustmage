@@ -4,10 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 12,
-            excluded: 0,
-        }),
+        one(TargetRule::spell(4 | 8)),
         &[Instruction::CounterSpellThenSearchItsController],
     ),
     ..CardRules::EMPTY

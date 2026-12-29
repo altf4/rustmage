@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         origin: ActivationOrigin::Graveyard,
         guard: ActivationGuard::Always,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::PutCountersMixed {
             subject: Subject::Targets,
             amounts: &[(CounterKind::PlusOne, 2), (CounterKind::Reach, 1)],

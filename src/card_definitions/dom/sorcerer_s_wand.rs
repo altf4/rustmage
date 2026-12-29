@@ -15,10 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(64),
+                TargetRule::PLAYER,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[
                 Instruction::RememberCount(AmountValue::Fixed(1)),
@@ -42,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

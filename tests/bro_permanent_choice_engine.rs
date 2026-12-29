@@ -25,9 +25,7 @@ const KEEP_LANDS: CardRules = CardRules {
 };
 const BOUNCE_SHUFFLE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHand,

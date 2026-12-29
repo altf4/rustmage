@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power_min: None,
             guard: StepGuard::Always,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::DeclaredAttackerCount),

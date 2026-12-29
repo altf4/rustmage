@@ -1,6 +1,6 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::damage(7)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(7)]),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,
@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::May { skip: 1 }, Instruction::damage(2)],
     }],
     ..CardRules::EMPTY

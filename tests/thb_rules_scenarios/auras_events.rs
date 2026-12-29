@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const CONDITIONAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfLiveTarget {
@@ -25,7 +25,7 @@ const CONDITIONAL: CardRules = CardRules {
 const RESTRICTED: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::EnchantedOrEnchantment,
         }),
         &[Instruction::gain_life(3)],
@@ -61,7 +61,7 @@ const MOVE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(object(32)),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,

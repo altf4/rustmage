@@ -1,24 +1,14 @@
-const CREATURE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE_CARD: TargetRule = TargetRule::graveyard(1, TargetRelation::Any);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Grouped {
+        TargetPlan::up_to(
+            2,
+            TargetRule::Grouped {
                 base: &CREATURE_CARD,
                 constraint: TargetGroupConstraint::SameGraveyard,
             },
-            min: 0,
-            max: 2,
-        }),
+        ),
         &[
             Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
                 permanent_haste: false,

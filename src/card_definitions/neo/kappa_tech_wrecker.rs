@@ -25,7 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 }),
+            targets: one(TargetRule::permanent(
+                16 | 32,
+                TargetRelation::DamagedPlayer,
+            )),
             program: &[Instruction::Exile],
         },
     ],

@@ -1,16 +1,5 @@
-const RETURN: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const DISCARD: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
+const RETURN: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
+const DISCARD: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
 const LOOK: Instruction = Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
     LibraryLook::Fixed(3),
     LibrarySelectionSpec {

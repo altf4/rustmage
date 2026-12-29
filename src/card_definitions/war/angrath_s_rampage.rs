@@ -2,9 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player sacrifices an artifact.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter::ARTIFACT,
@@ -13,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target player sacrifices a creature.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter::CREATURE,
@@ -24,9 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Target player sacrifices a planeswalker.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::sacrifice(
                 PlayerSet::Targeted,
                 SacrificeFilter {

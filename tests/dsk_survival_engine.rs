@@ -39,7 +39,7 @@ const EXTRA_PHASES: CardRules = CardRules {
 
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::Untap],
     ),
     ..CardRules::EMPTY
@@ -47,7 +47,7 @@ const UNTAP: CardRules = CardRules {
 
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -58,7 +58,7 @@ const BLINK: CardRules = CardRules {
 
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 0,
-            max: 3,
-        }),
+        TargetPlan::up_to(3, TargetRule::Any),
         &[Instruction::DamageAllTargetsScaled(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {

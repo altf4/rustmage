@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::ActivationPlayerCounterCost(PlayerCounterCost {
                 kind: PlayerCounterKind::Energy,

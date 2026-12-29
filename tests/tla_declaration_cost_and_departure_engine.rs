@@ -36,7 +36,7 @@ const DEATH: CardRules = CardRules {
 const TARGET_EMPTY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::NoCounters,
         }),
         &[Instruction::Destroy],

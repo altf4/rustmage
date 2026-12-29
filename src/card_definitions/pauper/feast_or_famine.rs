@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy target nonartifact, nonblack creature. It can't be regenerated.",
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutColors(4),
                 },
                 predicate: &TargetPredicate::WithoutKinds(16),

@@ -72,16 +72,7 @@ fn costs(audit: &mut Audit) {
 fn additive_land_type(audit: &mut Audit) {
     const LAND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             &[AddTargetBasicLandTypeUntilCleanup],
         ),
         ..CardRules::EMPTY
@@ -121,16 +112,7 @@ fn types(audit: &mut Audit) {
     ]);
     const LAND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             &[SetTargetBasicLandTypeUntilCleanup],
         ),
         ..CardRules::EMPTY
@@ -164,7 +146,7 @@ fn connive(audit: &mut Audit) {
     const CHOOSE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 2,
                 max: 2,
             }),
@@ -198,7 +180,7 @@ fn connive(audit: &mut Audit) {
 fn color_set(audit: &mut Audit) {
     const COLORS: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[ChooseTargetColorsUntilEndTurn],
         ),
         ..CardRules::EMPTY
@@ -218,9 +200,7 @@ fn color_set(audit: &mut Audit) {
 fn controlled_players_own_discard(audit: &mut Audit) {
     const CONTROL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[ControlTargetPlayerNextTurn],
         ),
         ..CardRules::EMPTY

@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -1,
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[
                 Instruction::Tap,
                 Instruction::PreventNextControllerUntap(Subject::Targets),
@@ -41,9 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -9,
-            one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            one(TargetRule::OPPONENT),
             &[
                 Instruction::affect_group(
                     BattlefieldGroup::ControlledBy {

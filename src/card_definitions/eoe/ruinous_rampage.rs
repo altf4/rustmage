@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Ruinous Rampage deals 3 damage to each opponent.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
         },
         SpellMode {
             text: "Exile all artifacts with mana value 3 or less.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(
                 BattlefieldGroup::Matching(&[BattlefieldFilter {
                     max_mana: 3,

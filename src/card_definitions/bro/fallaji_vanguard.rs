@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FIRST_STRIKE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureEntersYou,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
     ..CardRules::EMPTY

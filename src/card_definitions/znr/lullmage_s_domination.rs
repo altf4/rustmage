@@ -1,6 +1,6 @@
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::ControllerGraveyardCardsAtLeast(8),
     },
     discount: generic(3),
@@ -9,7 +9,7 @@ const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             value: None,
         }),

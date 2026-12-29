@@ -23,16 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
+                    base: &TargetRule::Object(ObjectTarget {
                         nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                        ..ObjectTarget::GRAVEYARD
+                    }),
                     predicate: &TargetPredicate::WithoutKinds(1),
                 },
                 predicate: &TargetPredicate::ManaValueLessThanSourcePower,

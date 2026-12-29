@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Player {
-                opponent_only: false,
-            },
+            base: &TargetRule::PLAYER,
             predicate: &TargetPredicate::PlayerCombatDamagedBySource,
         }),
         program: &[Instruction::ProhibitNoncreatureCastingUntilNextTurn(

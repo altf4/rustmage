@@ -1,14 +1,5 @@
-const COPY_TARGET: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::Spell);
+const COPY_TARGET: TargetSpec = TargetSpec::one(TargetRule::your_permanent(1 | 16));
+const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::SPELL);
 const COPY: Instruction = Instruction::CreateCopyToken {
     subject: Subject::Targets,
     amount: 1,

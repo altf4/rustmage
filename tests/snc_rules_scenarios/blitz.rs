@@ -48,8 +48,9 @@ const BLITZ_FROM_GRAVEYARD: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
-            relation: -1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability {
+            controller: CastRelation::Any,
+            triggered_only: true,
         })),
         &[Instruction::Counter],
     ),

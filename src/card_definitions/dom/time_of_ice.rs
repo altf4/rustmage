@@ -3,16 +3,7 @@ const LOCK: &[Instruction] = &[
     Instruction::Tap,
     Instruction::PreventTargetControllerUntapWhileSourceControlled,
 ];
-const OPPOSING_CREATURE: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const OPPOSING_CREATURE: TargetPlan = one(TargetRule::OPPOSING_CREATURE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

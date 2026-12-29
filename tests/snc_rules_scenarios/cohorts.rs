@@ -133,7 +133,7 @@ fn multicolored_creature_controllers_draw_once_before_the_shared_destruction() {
 }
 
 const SOLO_EVASION: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,

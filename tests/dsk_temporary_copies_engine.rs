@@ -21,7 +21,7 @@ const COPY_ABILITY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
         // The preexisting Food subtype lets this exercise the engine independently.

@@ -6,7 +6,7 @@ const BONUS: EquipmentSpec = EquipmentSpec {
     keywords: Keywords::PROTECTION_BLACK.union(Keywords::PROTECTION_RED),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::CREATURE, 1),
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),

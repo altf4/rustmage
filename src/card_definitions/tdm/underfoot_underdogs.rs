@@ -17,10 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
-        })),
+        }),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::CANT_BE_BLOCKED,

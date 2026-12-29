@@ -7,16 +7,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const CREATURES_OR_LANDS: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    rule: TargetRule::permanent(1 | 2, TargetRelation::Any),
     min: 1,
     max: 3,
 });

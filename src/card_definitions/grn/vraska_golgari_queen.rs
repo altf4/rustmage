@@ -37,16 +37,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            }),
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::Destroy],
             sorcery: true,
             cycling: false,

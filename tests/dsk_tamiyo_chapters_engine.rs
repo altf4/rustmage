@@ -11,16 +11,7 @@ const MILL_CHAPTER: &[Instruction] = &[
 ];
 
 const fn own_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+    TargetRule::in_your_graveyard(kinds as u16)
 }
 
 const CHAPTERS: CardRules = CardRules {

@@ -1,21 +1,13 @@
 // Saddled attacks may choose zero, one or two Mounts/Vehicles of either controller.
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = object(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Union(&[
+        targets: TargetPlan::up_to(
+            2,
+            TargetRule::Union(&[
                 TargetRule::Filtered {
                     base: &PERMANENT,
                     predicate: &TargetPredicate::Subtype("Mount"),
@@ -25,9 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Subtype("Vehicle"),
                 },
             ]),
-            min: 0,
-            max: 2,
-        }),
+        ),
         program: &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,

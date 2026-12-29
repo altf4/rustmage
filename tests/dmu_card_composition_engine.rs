@@ -14,7 +14,7 @@ const NO_BONUS: EquipmentSpec = EquipmentSpec {
 };
 const LEGENDARY_ATTACHMENT: StatValue = StatValue::AttachedPermanentIsLegendary;
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
@@ -97,16 +97,11 @@ const MODAL: CardRules = CardRules {
             SpellMode {
                 text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
                 targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1 | 64,
-                        relation: -1,
+                    rule: TargetRule::Object(ObjectTarget {
+                        kinds: 1 | PLANESWALKER_KIND,
                         other: true,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                        ..ObjectTarget::ANY
+                    }),
                     min: 0,
                     max: 1,
                 }),

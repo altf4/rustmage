@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Target creature you control gains deathtouch until end of turn.",
-                targets: one(TargetRule::creature_you_control()),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::DEATHTOUCH,

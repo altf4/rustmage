@@ -363,7 +363,7 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
 fn counter_then_mill_uses_the_stack_controller_even_if_the_spell_is_uncounterable() {
     const COLLAPSE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[
                 Instruction::Counter,
                 Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(3)),
@@ -626,7 +626,7 @@ fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals(
 fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() {
     const FLAMES: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::damage(4),
                 Instruction::If {
@@ -686,16 +686,10 @@ fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() 
 fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
     const REANIMATE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                1,
+                TargetRelation::Opponent,
+            ))),
             &[
                 Instruction::ReturnGraveyardTargetsWithTemporaryStatsHasteAndDelayedSacrifice(
                     Stats {
@@ -735,7 +729,7 @@ fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
 fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures() {
     const VOLLEY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::Destroy,
                 Instruction::AffectBattlefieldGroup {

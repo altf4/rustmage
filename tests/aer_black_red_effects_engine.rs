@@ -15,9 +15,7 @@ const ARTIFACT_RETURN: CardRules = CardRules {
             destinations: &[Zone::Graveyard],
             ..DepartureRule::ANY
         }),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
             Instruction::MayForPlayer {
                 player: PlayerSet::Targeted,
@@ -150,16 +148,10 @@ fn artifact_return_does_not_trigger_from_a_replaced_graveyard_destination() {
 
 const SALVAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }))),
         &[Instruction::ExileGraveTargetAndSearchOwnLibraryForSameName],
     ),
     ..CardRules::EMPTY
@@ -373,16 +365,7 @@ const TRAWLER: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(16),
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
         })),
         program: &[Instruction::ReturnToHand],

@@ -68,7 +68,7 @@ fn disturb_is_a_removable_object_ability_and_search_uses_its_library_face() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasDisturb,
             }),
             &[Instruction::Exile],

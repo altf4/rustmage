@@ -1,15 +1,6 @@
-const fn optional_graveyard_card(kinds: u8) -> TargetSpec {
+const fn optional_graveyard_card(kinds: u16) -> TargetSpec {
     TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        rule: TargetRule::in_your_graveyard(kinds),
         min: 0,
         max: 1,
     }

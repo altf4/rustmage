@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::SharedCreatureType,
                 },
                 min: 2,

@@ -1,7 +1,7 @@
 // The delayed ability follows this exact target's graveyard departure under your control.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::grow(Subject::Targets, 1, -1),
             Instruction::DelayTargetEvent {

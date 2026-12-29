@@ -15,33 +15,15 @@ const fn loyalty(n: i32) -> ActivationCost {
         loyalty: Some(n),
     }
 }
-const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPONENT_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Token,
-        })),
+        }),
         program: &[Instruction::CopyChosenExiledTriggerCreature],
     }],
     activated: &[
@@ -83,12 +65,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             cost: loyalty(-2),
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec {
-                    rule: OPPONENT_CREATURE,
-                    min: 0,
-                    max: 1,
-                },
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::up_to(1, OPPONENT_CREATURE),
             ]),
             program: &[Instruction::ExileAllTargets],
             sorcery: true,

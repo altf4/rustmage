@@ -28,7 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((None, 1)),
             loyalty: None,
         },
-        targets: one(TargetRule::SpellKinds {
+        targets: one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
             excluded: 1,
         }),

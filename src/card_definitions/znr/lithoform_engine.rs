@@ -26,12 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         copy_activation(
             2,
-            TargetRule::YourAbility,
+            TargetRule::YOUR_ABILITY,
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         copy_activation(
             3,
-            TargetRule::YourSpellKinds { kinds: 4 | 8 },
+            TargetRule::your_spell(4 | 8),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: true,
@@ -40,11 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         copy_activation(
             4,
-            TargetRule::SpellKindsControlled {
-                kinds: 1 | 16 | 32 | 64 | 256,
-                excluded: 0,
-                relation: 0,
-            },
+            TargetRule::your_spell(PERMANENT_KINDS & !2),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

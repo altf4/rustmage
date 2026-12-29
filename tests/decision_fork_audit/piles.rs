@@ -6,9 +6,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     const fn target(program: &'static [Instruction]) -> CardRules {
         CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 program,
             ),
             ..CardRules::EMPTY

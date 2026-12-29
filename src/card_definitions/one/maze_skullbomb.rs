@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 0, 0, 0, 1, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::GrantKeywords {

@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Source,

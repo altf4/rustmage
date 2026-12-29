@@ -13,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::ChooseCardName { nonland: false },
             Instruction::ExileTargetNamedCardsAndReplaceHand { maximum: 4 },

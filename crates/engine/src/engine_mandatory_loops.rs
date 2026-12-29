@@ -18,10 +18,10 @@ fn pure_exiler(card: Card) -> bool {
         && matches!(
             triggers[0].targets,
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
+                rule: TargetRule::Object(ObjectTarget {
                     zone: TargetZone::Battlefield,
                     ..
-                },
+                }),
                 min: 1,
                 max: 1
             }) | TargetPlan::Single(TargetSpec {

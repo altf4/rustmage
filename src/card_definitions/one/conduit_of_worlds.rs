@@ -1,14 +1,3 @@
-const GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -27,10 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         once_per_turn: false,
         origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        targets: one(TargetRule::Filtered {
-            base: &GRAVEYARD,
-            predicate: &TargetPredicate::Permanent,
-        }),
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: PERMANENT_KINDS,
+            nonland: true,
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         program: &[
             Instruction::If {
                 guard: StepGuard::Expression {

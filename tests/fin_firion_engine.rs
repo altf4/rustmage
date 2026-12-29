@@ -25,7 +25,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
     program: &[Instruction::AttachSource],
     sorcery: true,
     once_per_turn: false,
@@ -45,16 +45,10 @@ const EQUIPMENT: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,

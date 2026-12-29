@@ -12,19 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::ManaValueAtMost {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    predicate: &TargetPredicate::Permanent,
-                },
+                base: &TargetRule::Object(ObjectTarget {
+                    kinds: PERMANENT_KINDS,
+                    nonland: true,
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                }),
                 predicate: &TargetPredicate::WithoutKinds(1),
             },
             amount: AmountValue::ManaSpent,

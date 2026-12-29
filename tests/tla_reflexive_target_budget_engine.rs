@@ -22,10 +22,7 @@ const REANIMATOR: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::DamagedPlayerObject {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                    },
+                    base: &TargetRule::graveyard(1, TargetRelation::DamagedPlayer),
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
                 min: 0,
@@ -69,7 +66,7 @@ const COLORED_MODES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Destroy",
-                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                         program: &[Instruction::Destroy],
                     },
                     SpellMode {
@@ -79,7 +76,7 @@ const COLORED_MODES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Destroy and gain life",
-                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                         program: &[Instruction::Destroy, Instruction::gain_life(1)],
                     },
                 ],

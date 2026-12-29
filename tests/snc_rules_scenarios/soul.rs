@@ -12,16 +12,11 @@ const SOUL: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec {
             min: 0,
             max: 3,
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
+            rule: TargetRule::Object(ObjectTarget {
                 other: true,
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::ANY
+            }),
         }),
         program: &[
             Instruction::DestroyTargetsRememberControllers,

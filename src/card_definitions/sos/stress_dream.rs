@@ -1,11 +1,7 @@
 // Complete typed Oracle behavior; see paired source provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        TargetPlan::up_to(1, TargetRule::CREATURE),
         &[
             Instruction::damage(5),
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(

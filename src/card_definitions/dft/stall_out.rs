@@ -1,9 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[
             Instruction::Tap,
             Instruction::put_counters(Subject::Targets, CounterKind::Stun, 3),

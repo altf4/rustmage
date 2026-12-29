@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::CreateCopyWithExceptionsAndTemporaryKeywordsAndDelayedSacrifice {
                 exceptions: CopyExceptions {

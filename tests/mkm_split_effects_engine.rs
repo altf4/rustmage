@@ -113,16 +113,7 @@ fn optional_untargeted_turn_up_can_reveal_an_underlying_instant() {
     assert_eq!(seen(&declined), None);
 }
 
-const CREATURE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE_CARD: TargetRule = TargetRule::graveyard(1, TargetRelation::Any);
 const RETURN_WITH_DELAY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
@@ -199,16 +190,7 @@ const RETURN_EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(16),
             predicate: &TargetPredicate::Subtype("Equipment"),
         })),
         program: &[Instruction::ReturnGraveyardEquipmentAttachedToSource],

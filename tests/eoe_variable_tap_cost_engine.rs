@@ -15,7 +15,7 @@ const STARFORGE: ActivatedAbility = ActivatedAbility {
         }),
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::Grow {
         subject: Subject::Targets,
         amount: AmountValue::ChosenX,

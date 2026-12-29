@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::damage(1),
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),

@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec {
-                rule: TargetRule::Filtered {
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Filtered {
                     base: &object(0),
                     predicate: &TargetPredicate::Subtype("Merfolk"),
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),

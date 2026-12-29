@@ -59,7 +59,7 @@ const GRANTS: CardRules = CardRules {
 const TREASURE: Card = Card::from_catalogue_id(5302);
 const EXCESS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageForExcess(AmountValue::ChosenX),
             Instruction::CreateTokens {
@@ -89,9 +89,7 @@ const FOREIGN_GRANT: CardRules = CardRules {
             relation: CastRelation::You,
             guard: StepGuard::Always,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Targeted,

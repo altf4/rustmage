@@ -6,16 +6,12 @@ use rustmage_core::{cards::*, engine::*};
 const COHORT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            rule: TargetRule::Object(ObjectTarget {
                 kinds: 4 | 8,
-                relation: 0,
-                other: false,
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            },
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             min: 0,
             max: 3,
         }),

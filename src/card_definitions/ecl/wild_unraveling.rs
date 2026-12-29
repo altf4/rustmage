@@ -1,6 +1,6 @@
 // Direct typed behavior; complete Oracle body and pinned XMage sources reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::BlightCost(2),

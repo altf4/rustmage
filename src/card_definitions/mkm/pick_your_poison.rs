@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Each opponent sacrifices an artifact of their choice.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter::ARTIFACT,
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Each opponent sacrifices an enchantment of their choice.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Each opponent sacrifices a creature with flying of their choice.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {

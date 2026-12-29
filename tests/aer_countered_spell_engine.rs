@@ -93,7 +93,7 @@ fn an_activated_counter_triggers_but_countering_an_ability_does_not() {
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             cost: ActivationCost::ZERO,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             program: &[Instruction::Counter],
             sorcery: false,
             cycling: false,

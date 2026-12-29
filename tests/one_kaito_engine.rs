@@ -15,7 +15,7 @@ const LOCK: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     sorcery: true,
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 1,
     }),

@@ -22,16 +22,7 @@ const COPY: CardRules = CardRules {
 const MIRROR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::permanent(0, TargetRelation::Any),
             predicate: &TargetPredicate::WithoutSubtype("Aura"),
         })),
         &[Instruction::CopyControlledNonlandsFromTarget],
@@ -137,7 +128,10 @@ fn triggered_only_stack_rule_includes_delayed_triggers_and_excludes_activated_ab
     let mut g = scenario(Player::P0);
     let source = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
     let mut packet = g.activation_item(Player::P0, source, 0);
-    let rule = TargetRule::TriggeredAbility { relation: 0 };
+    let rule = TargetRule::Ability {
+        controller: CastRelation::You,
+        triggered_only: true,
+    };
     assert!(!g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
     packet.kind = StackKind::DelayedReturn;
     assert!(g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
@@ -147,7 +141,7 @@ fn triggered_only_stack_rule_includes_delayed_triggers_and_excludes_activated_ab
 fn granted_persist_uses_predeath_counters_owner_and_exact_graveyard_incarnation() {
     const PERSIST: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantUntilEndTurn { ability: 0 }],
         ),
         triggers: &[TriggeredAbility {
@@ -229,7 +223,7 @@ fn push_trigger(g: &mut Game) {
 fn unbounded_counter_removal_accepts_wide_named_raw_allocations_and_restores() {
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveAnyTargetCounters],
         ),
         ..CardRules::EMPTY
@@ -868,7 +862,7 @@ fn blight_copy_freezes_pre_cost_recipe_and_creates_intrinsic_sacrifice_without_h
 #[test]
 fn grouped_blink_returns_one_tapped_batch_and_damage_shield_lasts_to_next_actual_turn() {
     const GROUPS: &[TargetSpec] = &[TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 2,
     }];

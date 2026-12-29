@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0,
             )],
         ),
-        loyalty(-3, one(TargetRule::Creature), &[Instruction::Destroy]),
+        loyalty(-3, one(TargetRule::CREATURE), &[Instruction::Destroy]),
         loyalty(
             -10,
             TargetPlan::NONE,

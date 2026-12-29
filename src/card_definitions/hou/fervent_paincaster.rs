@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::PLAYER,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[Instruction::damage(1)],
             once_per_turn: false,
@@ -27,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::ExertCost, Instruction::damage(1)],
             once_per_turn: false,
             sorcery: false,

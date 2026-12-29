@@ -138,16 +138,11 @@ fn the_three_spell_budget_only_counts_casts_of_face_up_enemy_cards() {
 
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
-            other: false,
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::YOURS
+        })),
         &[Instruction::ReturnToHandThenOwnerExilesCard],
     ),
     ..CardRules::EMPTY
@@ -188,9 +183,7 @@ fn a_stolen_permanent_returns_before_its_owner_privately_chooses() {
 
 const TAKE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::GainControlOfTargetPlayersCreatures],
     ),
     ..CardRules::EMPTY

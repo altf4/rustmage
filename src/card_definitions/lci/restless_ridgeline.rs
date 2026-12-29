@@ -4,19 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::OTHER_CREATURE,
             predicate: &TargetPredicate::Attacking,
-        })),
+        }),
         program: &[
             Instruction::grow(Subject::Targets, 2, 0),
             Instruction::Untap,

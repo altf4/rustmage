@@ -245,9 +245,7 @@ fn life_loss_fallback_cannot_be_chosen_over_a_legal_sacrifice() {
 }
 
 const TRESPASSER: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureEntersUnderEnchantedPlayer,
         targets: TargetPlan::NONE,
@@ -295,7 +293,7 @@ fn aura_drains_once_per_creature_entering_under_its_enchanted_player() {
 
 const OPTIONAL_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::May { skip: 1 },
             Instruction::PutCounters {

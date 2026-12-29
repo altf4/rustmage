@@ -13,9 +13,7 @@ const DRAIN: TriggeredAbility = TriggeredAbility {
         nontoken: false,
         subtype: None,
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: true,
-    })),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
     program: &[
         Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
         Instruction::gain_life(1),
@@ -82,14 +80,14 @@ const EMBLEM_RULES: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::CopyTargetAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

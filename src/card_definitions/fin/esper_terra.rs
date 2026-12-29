@@ -1,15 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const COPY_TARGET: TargetPlan = one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 32,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(32),
     predicate: &TargetPredicate::Nonlegendary,
 });
 const COPY_ENCHANTMENT: &[Instruction] = &[Instruction::CreateHastyCopyWithSagaLore { maximum: 3 }];

@@ -38,7 +38,7 @@ const GLACIAL: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::damage(3)],
     }],
     extras: &CardExtras {
@@ -525,7 +525,7 @@ fn glacial_redirected_discard_still_triggers_but_prevented_discard_does_not() {
 fn harmonized_glacial_is_exiled_before_its_counterable_reflexive_target_is_chosen() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -791,16 +791,7 @@ const URENI: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
             min: 0,
             max: usize::MAX,
         }),
@@ -1263,7 +1254,7 @@ fn illegal_or_blinked_division_target_loses_only_its_share_and_planeswalker_is_a
 fn copied_scaled_trigger_retains_original_total_and_per_target_shares() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

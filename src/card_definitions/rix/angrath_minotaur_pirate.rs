@@ -24,10 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             sorcery: true,
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(64),
+                TargetRule::OPPONENT,
+                object(PLANESWALKER_KIND),
             ])),
             program: &[Instruction::DamageTargetAndPermanents {
                 target_group: 0,
@@ -46,16 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             sorcery: true,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Pirate"),
             }),
             program: &[Instruction::ReturnToHand],
@@ -67,9 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             sorcery: true,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
                 Instruction::DestroyTargetPlayersCreaturesRememberPower(0),
                 Instruction::DamagePlayerByRememberedCreaturePower,

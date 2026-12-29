@@ -15,15 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode {
             text: "Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 17,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: 1 | 16,
                 max_mana: 2,
+                ..ObjectTarget::YOUR_GRAVEYARD
             })),
             program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
         },

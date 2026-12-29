@@ -11,7 +11,7 @@ const FAERIE_TOKEN: &str = "@token/81ae8bdd201bb6ba3b04171d";
 
 const SHRINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::Grow {
                 subject: Subject::Targets,

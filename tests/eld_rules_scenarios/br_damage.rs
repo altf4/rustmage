@@ -243,7 +243,7 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
     };
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Spell),
+            one(TargetRule::SPELL),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

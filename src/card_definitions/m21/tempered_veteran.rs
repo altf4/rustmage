@@ -2,7 +2,7 @@ const ACTIVATE: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
     cost: ActivationCost::ZERO,
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::put_counters(
         Subject::Targets,
         CounterKind::PlusOne,
@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasCounter(CounterKind::PlusOne),
             }),
             ..ACTIVATE

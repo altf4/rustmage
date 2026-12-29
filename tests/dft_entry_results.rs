@@ -5,26 +5,12 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ARTIFACT_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const CREATURE_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const ARTIFACT_GRAVE: TargetRule = TargetRule::in_your_graveyard(16);
+const CREATURE_GRAVE: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 4,
-};
+    ..ObjectTarget::GRAVEYARD
+});
 const VEHICLE_FORM: AnimationSpec = AnimationSpec {
     artifact: true,
     creature_types: AnimationCreatureTypes::Unchanged,
@@ -390,16 +376,7 @@ fn delayed_sacrifice_cannot_sacrifice_an_opponent_controlled_result() {
 fn failed_entry_witness_never_binds_a_later_successful_attempt_of_same_card() {
     const RETRY_AURA: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(32))),
             &[
                 Instruction::CaptureEntryResult,
                 Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),

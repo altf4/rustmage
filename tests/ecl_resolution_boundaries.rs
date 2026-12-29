@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 macro_rules! form_aura {
     ($form:expr) => {
         CardRules {
-            effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+            effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
             aura: Some(AuraSpec::CREATURE),
             static_groups: &[StaticAbilityGroup {
                 line: 0,
@@ -31,8 +31,8 @@ const COLORLESS: CardRules = form_aura!(PermanentForm::PreserveWithColors);
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Spell,
-            TargetRule::Creature,
+            TargetRule::SPELL,
+            TargetRule::CREATURE,
         ]))),
         &[Instruction::OwnerLibrary],
     ),
@@ -283,7 +283,7 @@ fn owner_library_moves_uncounterable_spells_and_copies_with_exact_owned_choices(
 fn explore_reveals_and_moves_the_card_even_when_placement_is_prohibited() {
     const EXPLORE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Explore(Subject::Targets)],
         ),
         ..CardRules::EMPTY

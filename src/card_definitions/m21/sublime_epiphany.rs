@@ -1,19 +1,8 @@
-const SPELL: TargetSpec = TargetSpec::one(TargetRule::Spell);
-const ABILITY: TargetSpec = TargetSpec::one(TargetRule::Ability);
-const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const SPELL: TargetSpec = TargetSpec::one(TargetRule::SPELL);
+const ABILITY: TargetSpec = TargetSpec::one(TargetRule::ABILITY);
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const COUNTER: Instruction = Instruction::Counter;
 const BOUNCE: Instruction = Instruction::ReturnToHand;
 const COPY: Instruction = Instruction::CreateCopyTokenFromTargetWithLki;

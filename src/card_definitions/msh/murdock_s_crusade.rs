@@ -4,42 +4,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target creature with toughness 4 or greater.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtLeast(4),
             }),
             program: &[Instruction::Exile],
         },
         SpellMode {
             text: "Exile target enchantment with mana value 4 or greater.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            targets: one(TargetRule::Object(ObjectTarget {
                 kinds: 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
                 min_mana: 4,
-                max_mana: u32::MAX,
-            }),
+                ..ObjectTarget::ANY
+            })),
             program: &[Instruction::Exile],
         },
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::ToughnessAtLeast(4),
                 }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
                     kinds: 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
                     min_mana: 4,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::ANY
+                })),
             ]),
             program: &[
                 Instruction::Exile,

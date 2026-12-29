@@ -907,7 +907,7 @@ fn illusion_spinners_untapped_hexproof_exact_incarnation_and_ability_removal() {
     );
     g.state.priority = Player::P1;
     assert!(!g.cast_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P1,
         g.object_ref(enemy_spell),
         g.state.objects[enemy_spell as usize].card,
@@ -916,7 +916,7 @@ fn illusion_spinners_untapped_hexproof_exact_incarnation_and_ability_removal() {
     g.tap_objects(&[source]);
     assert!(!g.keywords(source).contains(Keywords::HEXPROOF));
     assert!(g.cast_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P1,
         g.object_ref(enemy_spell),
         g.state.objects[enemy_spell as usize].card,

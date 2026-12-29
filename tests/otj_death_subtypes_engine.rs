@@ -20,7 +20,7 @@ const DRAIN: CardRules = CardRules {
 };
 const OUTLAW_TYPE_CHANGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Assassin", "Rogue"],
@@ -32,9 +32,7 @@ const LEGENDARY_DEATH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledLegendaryCreatureDies,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::Damage(AmountValue::DeathEventPower)],
     }],
     ..CardRules::EMPTY

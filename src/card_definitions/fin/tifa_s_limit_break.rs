@@ -2,17 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Somersault — {0} — Target creature gets +2/+2 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
         SpellMode {
             text: "Meteor Strikes — {2} — Double target creature's power and toughness until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::MultiplyTargetStats { factor: 2 }],
         },
         SpellMode {
             text: "Final Heaven — {6}{G} — Triple target creature's power and toughness until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::MultiplyTargetStats { factor: 3 }],
         },
     ]),

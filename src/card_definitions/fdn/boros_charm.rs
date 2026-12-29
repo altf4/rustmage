@@ -3,33 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Boros Charm deals 4 damage to target player or planeswalker.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 64,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: 4294967295,
-                },
-            ]))),
+            targets: one(TargetRule::Union(&[
+                TargetRule::PLAYER,
+                object(PLANESWALKER_KIND),
+            ])),
             program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Permanents you control gain indestructible until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::NONE),
+            targets: TargetPlan::NONE,
             program: &[Instruction::GrantPermanentsThisTurn(
                 Keywords::INDESTRUCTIBLE,
             )],
         },
         SpellMode {
             text: "Target creature gains double strike until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,

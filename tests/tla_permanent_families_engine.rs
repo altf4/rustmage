@@ -29,7 +29,7 @@ const TUNNEL: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Grouped {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 constraint: TargetGroupConstraint::SharedCreatureType,
             },
             min: 2,
@@ -87,7 +87,7 @@ const BOOMERANG: CardRules = CardRules {
             mana_component: true,
             ..TAP.cost
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap, Instruction::ReturnAttachmentGrantorToHand],
         ..TAP
     }],

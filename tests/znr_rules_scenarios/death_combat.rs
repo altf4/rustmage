@@ -330,16 +330,10 @@ fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                PLANESWALKER_KIND,
+                TargetRelation::Any,
+            ))),
             program: &[Instruction::damage(1)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

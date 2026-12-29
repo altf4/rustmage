@@ -28,14 +28,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutSubtype("Spacecraft"),
                 },
-                min: 0,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::ReturnToHand],
         },
         TriggeredAbility {

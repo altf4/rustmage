@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+        targets: one(TargetRule::ManaValueAtMost {
+            base: &TargetRule::CREATURE,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 cards_only: false,
             })),
             maximum: None,
-        })),
+        }),
         program: &[
             Instruction::GainControlUntilEndTurn,
             Instruction::Untap,

@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::AnyOf(&[CastFilter::Creature, CastFilter::Planeswalker]),
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::AddPoison(PlayerSet::Targeted, 2)],
     }],
     ..CardRules::EMPTY

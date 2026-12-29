@@ -23,7 +23,7 @@ const INTRINSIC: CardRules = CardRules {
 };
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
     ),
     triggers: &[TriggeredAbility {

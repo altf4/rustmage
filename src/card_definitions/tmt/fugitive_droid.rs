@@ -33,7 +33,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: None,
             loyalty: None,
         },
-        targets: one(TargetRule::SpellTargetsControlledArtifactOrCreature),
+        targets: one(TargetRule::SpellTargetsPermanent {
+            controller: CastRelation::You,
+            kinds: 1 | 16,
+        }),
         program: &[Instruction::Counter],
         sorcery: false,
         once_per_turn: false,

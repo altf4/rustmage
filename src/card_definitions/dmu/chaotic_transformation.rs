@@ -1,15 +1,6 @@
-const fn permanent(kinds: u8) -> TargetSpec {
+const fn permanent(kinds: u16) -> TargetSpec {
     TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        rule: object(kinds),
         min: 0,
         max: 1,
     }

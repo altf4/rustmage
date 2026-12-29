@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(1, one(TargetRule::Any), &[Instruction::damage(2)]),
         loyalty(
             -2,
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::DamageWithController {
                 damage: 4,
                 controller_damage: AmountValue::Fixed(2),
@@ -33,9 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(
             -8,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Targeted,

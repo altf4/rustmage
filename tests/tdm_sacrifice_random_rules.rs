@@ -10,16 +10,7 @@ const SAC: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeManaValue { value: None },
     filter: SacrificeFilter::OTHER_CREATURE,
 };
-const GY_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GY_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const SIDISI: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {
@@ -49,7 +40,7 @@ const SIDISI: CardRules = CardRules {
 const NAHIRI_SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),
@@ -1109,7 +1100,7 @@ fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
 fn nonmana_x_copy_retargets_using_the_captured_value_without_paying_a_second_sacrifice() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::CopyTargetAbility { group: 0 }],
         ),
         ..CardRules::EMPTY

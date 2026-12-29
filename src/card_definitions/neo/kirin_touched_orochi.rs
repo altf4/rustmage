@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::Modal(&[
                 SpellMode {
                     text: "Exile target creature card from a graveyard.",
-                    targets: one(TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    }),
+                    targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
                     program: &[
                         Instruction::ExileTargetsRemember,
                         Instruction::IfRememberedExileMatches {
@@ -30,16 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Exile target noncreature card from a graveyard.",
                     targets: one(TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Graveyard,
-                            kinds: 0,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                        base: &TargetRule::graveyard(0, TargetRelation::Any),
                         predicate: &TargetPredicate::WithoutKinds(1),
                     }),
                     program: &[
@@ -60,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,

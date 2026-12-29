@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             remove: Some((Some(CounterKind::Charge), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::DestroyTargetsRememberControllers,
             Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(11893)),

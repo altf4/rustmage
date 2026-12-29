@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: None,
             include_source: true,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantKeywords {

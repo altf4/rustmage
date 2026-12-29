@@ -4,9 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealHandDiscardAtLeast { minimum: 3 }],
     ),
     ..CardRules::EMPTY
@@ -36,7 +34,7 @@ const LOOK: CardRules = CardRules {
 
 const CHANGE_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Bear"],

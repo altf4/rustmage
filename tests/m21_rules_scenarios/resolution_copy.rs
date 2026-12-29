@@ -4,17 +4,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const BOUNCE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const BOUNCE: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
 const SPELL: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

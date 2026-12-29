@@ -9,9 +9,7 @@ const CREATURES: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

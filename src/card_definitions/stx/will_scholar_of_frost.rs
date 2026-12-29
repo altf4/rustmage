@@ -43,11 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::SetTargetCreatureBaseUntilNextTurn {
                 power: 0,
                 toughness: 2,
@@ -56,11 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
         loyalty(
             -7,
-            TargetPlan::Single(TargetSpec {
-                rule: object(0),
-                min: 0,
-                max: 5,
-            }),
+            TargetPlan::up_to(5, object(0)),
             &[
                 Instruction::ExileTargetsRememberControllers,
                 Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(8983)),

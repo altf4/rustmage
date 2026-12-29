@@ -4,9 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
             min: 0,
-            ..TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })
+            ..TargetSpec::one(TargetRule::PLAYER)
         }),
         program: &[Instruction::SetPlayersLifeToHalfStarting {
             players: PlayerSet::Targeted,

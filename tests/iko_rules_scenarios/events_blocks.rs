@@ -7,10 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const REQUIRE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,
@@ -55,7 +55,7 @@ const SAC: CardRules = CardRules {
 };
 const BLOCKING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::Blocking,

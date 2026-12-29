@@ -1,24 +1,6 @@
 // Oracle and pinned XMage reviewed. The modes have distinct graveyard ownership rules.
-const ANY_GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const OWN_GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
+const OWN_GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

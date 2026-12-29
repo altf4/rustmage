@@ -1,20 +1,7 @@
 // Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
         &[
             Instruction::ReturnToHand,
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),

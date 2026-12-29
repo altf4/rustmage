@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Modal(&[
             SpellMode {
                 text: "Target creature you control gains flying until end of turn.",
-                targets: one(TargetRule::creature_you_control()),
+                targets: one(TargetRule::YOUR_CREATURE),
                 program: &[Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,
@@ -16,16 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             SpellMode {
                 text: "Airbend another target nonland permanent you control.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: true,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                targets: one(TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL),
                 program: &[Instruction::AirbendTargets],
             },
         ])],

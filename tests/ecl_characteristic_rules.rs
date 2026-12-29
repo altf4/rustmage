@@ -231,7 +231,7 @@ fn temporary_toughness_assignment_uses_even_lower_toughness_and_can_be_removed()
     };
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::COMBAT_DAMAGE_BY_TOUGHNESS,
@@ -241,7 +241,7 @@ fn temporary_toughness_assignment_uses_even_lower_toughness_and_can_be_removed()
     };
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY
@@ -337,7 +337,7 @@ fn combined_entry_and_tap_trigger_has_one_identity_and_requires_an_actual_tap() 
     assert_eq!(g.state.players[0].life, life + 2);
 }
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const PROTECTED: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     keywords: Keywords::PROTECTION_OPPONENTS,
@@ -589,7 +589,7 @@ fn own_color_hexproof_uses_live_color_intersection_including_colorless_and_frien
             for (spell, allowed) in [(green, green_allowed), (red, red_allowed)] {
                 assert_eq!(
                     g.cast_target_matches(
-                        TargetRule::Creature,
+                        TargetRule::CREATURE,
                         p,
                         g.object_ref(spell),
                         g.state.objects[spell as usize].card,

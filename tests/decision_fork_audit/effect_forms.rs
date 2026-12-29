@@ -125,16 +125,7 @@ fn order_graveyard_targets(audit: &mut Audit) {
     const ORDER: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    relation: 0,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::in_your_graveyard(1),
                 min: 0,
                 max: usize::MAX,
             }),
@@ -168,9 +159,7 @@ fn order_graveyard_targets(audit: &mut Audit) {
 fn move_adventure_and_damage_ally(audit: &mut Audit) {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[
                 RevealTargetHandExileNonland,
                 MayPutTargetPlayersExiledAdventureInGraveyard,
@@ -254,9 +243,7 @@ fn private_discards(audit: &mut Audit) {
     }]);
     const PAYMENT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[TargetSacrificeDiscardOrLoseLife(3)],
         ),
         ..CardRules::EMPTY
@@ -576,16 +563,7 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    relation: 0,
-                    kinds: PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(PLANESWALKER_KIND),
                 min: 0,
                 max: usize::MAX,
             }),
@@ -664,9 +642,7 @@ fn simultaneous_survivors(audit: &mut Audit) {
 fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
     const SACRIFICE: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[
                 SacrificeGreatestPowerFor(PlayerSet::Targeted),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
@@ -701,16 +677,7 @@ fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::in_your_graveyard(0),
                 min: 0,
                 max: 4,
             }),
@@ -825,16 +792,7 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
 
 fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
     const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1 | PLANESWALKER_KIND as u8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND),
         predicate: &TargetPredicate::NotPutInGraveyardThisCombat,
     }));
     const DONOR: CardRules = CardRules {

@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 1,
         }),
@@ -33,7 +33,7 @@ const RELIC: CardRules = CardRules {
 };
 const CHANGE_TRIBE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Cleric"],

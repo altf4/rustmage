@@ -83,16 +83,7 @@ const LOOK: CardRules = CardRules {
 const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::HasKicker,
         }),
         &[Instruction::ReturnToHand],
@@ -387,7 +378,7 @@ fn first_kick_is_consumed_before_a_provider_enters_and_becomes_available_next_tu
 const fn targeted_mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
     SpellMode {
         text,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program,
     }
 }
@@ -526,16 +517,7 @@ const VARIABLE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::permanent(16, TargetRelation::Any),
             amount: AmountValue::ChosenX,
             maximum: None,
         }),

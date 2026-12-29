@@ -16,7 +16,7 @@ const ATTACK: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
             program: &[
                 Instruction::RollDice(DiceRollSpec::D20),
                 Instruction::CreateTargetCopyTappedAttackingWithTrigger {
@@ -42,7 +42,7 @@ const ATTACK: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateCopyToken {
             subject: Subject::Targets,
             amount: 1,
@@ -758,7 +758,7 @@ const NEXT_COPY: CardRules = CardRules {
 fn paid_loyalty_copy_keeps_final_targets_and_x_after_countering_the_original() {
     const COUNTER_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
