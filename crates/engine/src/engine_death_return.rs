@@ -2,21 +2,19 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ZoneChange {
+    pub(super) fn is_death(&self) -> bool {
+        self.moved && self.before.zone == Zone::Battlefield && self.destination == Zone::Graveyard
+    }
+
     pub(super) fn is_creature_death(&self) -> bool {
-        self.moved
-            && self.before.zone == Zone::Battlefield
-            && self.destination == Zone::Graveyard
-            && self.before.is_creature()
+        self.is_death() && self.before.is_creature()
     }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn conditional_self_death_triggers(&mut self, event: &ZoneChange) {
-        if !event.moved
-            || event.before.zone != Zone::Battlefield
-            || event.destination != Zone::Graveyard
-        {
+        if !event.is_death() {
             return;
         }
         // CR 603.10a: the departure's frozen layer-six result contains the

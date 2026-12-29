@@ -176,6 +176,33 @@ fn casualties_of_war_distinguishes_returning_the_aura_and_its_host() {
     }
 }
 
+fn destroy_opponent_controlled_forest(name: &str) -> Game {
+    let (mut g, land, wind, aura) = enchanted_forest(name);
+    // Only the Forest changes control. P still owns it and controls the Aura.
+    g.record_fixed_control_batch([(g.object_ref(land), Q)]);
+    assert_eq!(g.object_view(land).controller, Q);
+    assert_eq!(g.object_view(aura).controller, P);
+    announce_casualties(&mut g, 12, &[wind, land]);
+    settle(&mut g);
+    assert_eq!(g.object_view(land).zone, Zone::Graveyard);
+    g
+}
+
+#[test]
+fn fate_foretold_draws_for_the_last_controller_even_if_the_land_stopped_being_a_creature() {
+    let g = destroy_opponent_controlled_forest("Fate Foretold");
+    // The Aura's controller drew on entry. The land's controller draws on death.
+    assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert_eq!(g.state.players[Q.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn impending_doom_damages_the_last_controller_after_the_land_loses_its_creature_type() {
+    let g = destroy_opponent_controlled_forest("Impending Doom");
+    assert_eq!(g.state.players[P.index()].life, 20);
+    assert_eq!(g.state.players[Q.index()].life, 17);
+}
+
 #[test]
 fn casualties_of_war_resolves_the_other_modes_when_one_target_leaves() {
     let mut game = scenario(P);

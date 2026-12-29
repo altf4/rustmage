@@ -2344,8 +2344,10 @@ impl Game {
         {
             packet.capture_event_return(event, ability.program);
         }
-        let death = event.before.zone == Zone::Battlefield && event.destination == Zone::Graveyard;
-        if event.is_creature_death()
+        // An Aura can still refer to its host after the host loses its
+        // creature type. Use the last controller for any qualifying death.
+        let death = event.is_death();
+        if death
             && ability.program.iter().any(|instruction| {
                 matches!(
                     instruction,
