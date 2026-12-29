@@ -1831,10 +1831,11 @@ impl<'g> FundingState<'g> {
                             {
                                 keywords = keywords.union(grant);
                             }
-                            StaticAbilityFragment::AttachmentTurnChoiceKeywords { own_turn, other_turn }
-                                if self.attached(self.reference(source.id), target.id) =>
+                            StaticAbilityFragment::AttachmentConditionalBonus { condition,bonus }
+                                if bonus.keywords!=Keywords::NONE && self.attached(self.reference(source.id), target.id)
+                                && self.stat_value(condition,source)!=0 =>
                             {
-                                keywords = keywords.union(if source.object.controller == self.active { own_turn } else { other_turn });
+                                keywords = keywords.union(bonus.keywords);
                             }
                             StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
                                 let same = target.id == source.id
@@ -4097,7 +4098,6 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                         | StaticAbilityFragment::Changeling
                         | StaticAbilityFragment::AttachmentStats(_)
-                        | StaticAbilityFragment::AttachmentStatsBySourceStat { .. }
                         | StaticAbilityFragment::AttachmentKeywords(_)
                         | StaticAbilityFragment::NoMaximumHandSize
                         | StaticAbilityFragment::AttachmentTrigger(_)

@@ -1,11 +1,5 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControlledTransformedPermanents,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier =
+    ScalingModifier::source(StatValue::ControlledTransformedPermanents, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(OPPOSING_CREATURE)),
     aura: Some(AuraSpec {
         kinds: 1,
-        relation: 1,
+        relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

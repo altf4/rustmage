@@ -4,14 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::your_permanent(2)),
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
                 subtype: Some("Forest"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(2)
             }))),
             Instruction::AnimateEarthbendTargets,
             Instruction::PutCounters {

@@ -68,16 +68,7 @@ const REDUCED_FUNDER: CardRules = CardRules {
     ..COUNTER_DISCOUNT
 };
 
-const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 const LAND_DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {

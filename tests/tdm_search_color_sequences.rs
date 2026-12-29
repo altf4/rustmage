@@ -767,16 +767,7 @@ const CALL: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const LAND_AMOUNT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-}));
+const LAND_AMOUNT: AmountValue = AmountValue::Stat(StatValue::CONTROLLER_LANDS);
 const URENI: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     triggers: &[TriggeredAbility {
@@ -896,16 +887,7 @@ fn one_multicolor_dragon_receives_one_simultaneous_five_counter_batch_without_wi
             TriggeredAbility {
                 condition: TriggerCondition::CounterBatchPlacedByYou {
                     kind: CounterKind::PlusOne,
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                 },
                 targets: TargetPlan::NONE,
                 program: &[Instruction::gain_life(4)],

@@ -1,11 +1,8 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControlsCommanderOfKinds(65),
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-}];
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::ControlsCommanderOfKinds(65),
+    2,
+    0,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::CANT_BE_BLOCKED,

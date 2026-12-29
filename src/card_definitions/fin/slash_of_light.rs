@@ -3,25 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
+            StatValue::Count(CountFilter::controlled(1)),
             StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
-            StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Equipment"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
         ])))],
     ),

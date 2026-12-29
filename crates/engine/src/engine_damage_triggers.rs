@@ -165,11 +165,9 @@ impl Game {
                 let facts = dealer.facts;
                 facts.battlefield
                     && facts.is_creature()
-                    && match filter.relation {
-                        0 => dealer.controller == source.controller,
-                        1 => dealer.controller != source.controller,
-                        _ => true,
-                    }
+                    && filter
+                        .relation
+                        .matches(source.controller, dealer.controller)
                     && (!filter.other || dealer.reference != source.reference)
                     && filter
                         .subtype

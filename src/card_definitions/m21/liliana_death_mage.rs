@@ -47,16 +47,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Multiple {
-                    value: &AmountValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 1,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    })),
+                    value: &AmountValue::Stat(StatValue::Count(CountFilter::graveyard(
+                        CastRelation::Opponent,
+                        1,
+                    ))),
                     factor: 2,
                 },
             )],

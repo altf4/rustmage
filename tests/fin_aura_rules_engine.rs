@@ -39,7 +39,7 @@ const SANCTUM: CardRules = CardRules {
     effect: Effect::Aura(aura_targets(1 | 16)),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     triggers: &[TAP_ATTACHMENT],
     static_groups: &[StaticAbilityGroup {

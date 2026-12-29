@@ -1,13 +1,4 @@
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
 const AFFINITY: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::AnyOf(&[CastFilter::Creature, CastFilter::Planeswalker]),

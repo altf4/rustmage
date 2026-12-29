@@ -1,14 +1,5 @@
 // Directly authored from pinned Oracle and XMage sources; admission awaits rules tests.
-const ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const ARTIFACTS: CountFilter = CountFilter::controlled(16);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::HASTE,

@@ -1,14 +1,5 @@
 // Complete Oracle and official Star Trek release-note behavior; no pinned XMage class exists.
-const ARTIFACT_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1 | 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const ARTIFACT_CREATURES: CountFilter = CountFilter::controlled(1 | 16);
 const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,

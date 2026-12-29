@@ -3,14 +3,7 @@ const MAX_SPEED: StatValue = StatValue::AtLeast {
     value: &StatValue::ControllerSpeed,
     minimum: 4,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: MAX_SPEED,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(MAX_SPEED, 1, 1);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,

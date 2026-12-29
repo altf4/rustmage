@@ -4,13 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsByRecipientStat {
-                value: StatValue::SourceTotalCounters,
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            }],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::from_recipient(StatValue::SourceTotalCounters, 1, 1),
+            )],
         },
         StaticAbilityGroup {
             line: 1,

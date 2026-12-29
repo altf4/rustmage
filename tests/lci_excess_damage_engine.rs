@@ -44,7 +44,7 @@ const POWER_HITS: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                relation: 0,
+                relation: CastRelation::You,
                 subtype: Some("Bear"),
                 ..ALL_CREATURES
             }],

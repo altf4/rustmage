@@ -213,11 +213,7 @@ impl Game {
                 continue;
             };
             let source = self.object_view(grant.recipient.card);
-            let related = match relation {
-                CastRelation::You => source.controller == caster,
-                CastRelation::Opponent => source.controller != caster,
-                CastRelation::Any => true,
-            };
+            let related = relation.matches(source.controller, caster);
             if !related
                 || !ability.condition.matches_play_origin(origin)
                 || !source.grant_available(

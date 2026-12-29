@@ -36,16 +36,7 @@ impl Game {
 }
 
 #[cfg(feature = "test-support")]
-const CONTROLLED_ARTIFACT_COUNT: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_ARTIFACT_COUNT: CountFilter = CountFilter::controlled(16);
 
 #[cfg(feature = "test-support")]
 fn record_count_walk(filter: CountFilter, rows: usize) {
@@ -243,11 +234,7 @@ impl Game {
             o.owner
         };
         o.zone == zone
-            && match filter.relation {
-                0 => related_player == owner,
-                1 => related_player != owner,
-                _ => true,
-            }
+            && filter.relation.matches(owner, related_player)
             && (!filter.other
                 || ObjectRef {
                     card: id,
@@ -1057,11 +1044,6 @@ impl Game {
                     && object.owner == owner
                     && self.is_adventurer_card(id, object)
             })),
-            StatValue::GraveyardCards => objects()
-                .filter(|(_, card)| {
-                    card.zone == Zone::Graveyard && card.owner == owner && card.is_card()
-                })
-                .count() as i128,
             StatValue::LargestGraveyard => {
                 let mut counts = [0i128; 2];
                 for (_, card) in objects() {

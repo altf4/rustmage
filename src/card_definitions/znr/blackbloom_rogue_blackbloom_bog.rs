@@ -1,24 +1,13 @@
-const OPPONENT_GRAVEYARD: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 1,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
-const THRESHOLD_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const OPPONENT_GRAVEYARD: StatValue =
+    StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0));
+const THRESHOLD_BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &OPPONENT_GRAVEYARD,
         minimum: 8,
     },
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-};
+    3,
+    0,
+);
 
 const THRESHOLD_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

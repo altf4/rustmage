@@ -1,15 +1,6 @@
 // XMage has no class at the pinned revision. The pinned Oracle and official
 // release rules require every revealed permanent to enter tapped.
-const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const LAND_NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

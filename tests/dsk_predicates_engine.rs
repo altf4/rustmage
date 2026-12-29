@@ -36,14 +36,7 @@ const TAP_ONE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const HAND_SCALING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControllerHandSize,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const HAND_SCALING: ScalingModifier = ScalingModifier::source(StatValue::ControllerHandSize, 1, 1);
 const HAND_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

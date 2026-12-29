@@ -123,7 +123,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             let mut fragments = card.static_fragments();
             let nonempty = fragments.clone().next().is_some();
             let source_only = nonempty && fragments.clone().all(|fragment| {
-                matches!(fragment, StaticAbilityFragment::ScalingModifier(modifier) if modifier.subject == Subject::Source)
+                matches!(fragment, StaticAbilityFragment::ScalingModifier(modifier) if modifier.subject == crate::cards::ScalingSubject::Source)
             });
             // A CDA already supplied this object's layer-seven base stats.
             let cda_only = nonempty
@@ -727,19 +727,28 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 }
                 for fragment in group.fragments {
                     if let StaticAbilityFragment::ScalingModifier(modifier) = *fragment {
-                        let applies = match modifier.subject {
-                            Subject::Source => source == id,
-                            Subject::Attached => {
-                                !self.is_creature(source)
-                                    && object.attached_to == Some(self.object_ref(id))
-                            }
-                            Subject::Targets | Subject::Entering => {
-                                unreachable!("event or targeted scaling static modifier")
+                        use crate::cards::ScalingSubject;
+                        let basis = match modifier.subject {
+                            ScalingSubject::Source => (source == id).then_some(source),
+                            ScalingSubject::AttachedCreature if !self.is_creature(id) => None,
+                            ScalingSubject::Attached
+                            | ScalingSubject::AttachedCreature
+                            | ScalingSubject::AttachedFromRecipient => {
+                                self.attached(reference, id).then_some(
+                                    if modifier.subject == ScalingSubject::AttachedFromRecipient {
+                                        id
+                                    } else {
+                                        source
+                                    },
+                                )
                             }
                         };
-                        if applies {
-                            let value =
-                                self.stat_value(modifier.value, reference, object.controller);
+                        if let Some(basis) = basis {
+                            let value = self.stat_value(
+                                modifier.value,
+                                self.reference(basis),
+                                self.object(basis).controller,
+                            );
                             stats += Stats {
                                 power: modifier
                                     .stats
@@ -913,21 +922,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 .capacity("toughness exhausted"),
                         };
                     }
-                    if let StaticAbilityFragment::SourceGraveyardBonus {
-                        kind,
-                        minimum,
-                        stats: bonus,
-                    } = *fragment
-                        && source == id
-                        && activations::graveyard_cards_at_least(
-                            self,
-                            object.controller,
-                            kind,
-                            minimum,
-                        )
-                    {
-                        stats += bonus;
-                    }
                 }
             }
         }
@@ -954,39 +948,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(evaluation) = evaluation {
             stats += evaluation.equipped_creature_bonus(id);
         }
-        let scale = |value: Stats, count: i128| Stats {
-            power: value
-                .power
-                .checked_mul(count)
-                .capacity("attachment power bonus exhausted"),
-            toughness: value
-                .toughness
-                .checked_mul(count)
-                .capacity("attachment toughness bonus exhausted"),
-        };
-        let scale_by_attachments = |value: Stats| {
-            let recipient = self.reference(id);
-            let count = self
-                .attachment_sources()
-                .iter()
-                .copied()
-                .filter(|&attachment| {
-                    self.attachment_link(self.reference(attachment), recipient)
-                        && (self.is_aura(attachment) || self.is_equipment(attachment))
-                })
-                .count() as i128;
-            scale(value, count)
-        };
-        let scale_for = |provider, value, factor| {
-            scale(
-                factor,
-                self.stat_value(
-                    value,
-                    self.reference(provider),
-                    self.object(provider).controller,
-                ),
-            )
-        };
         for &source in self.attachment_sources() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield {
@@ -1014,39 +975,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                                 stats += bonus.stats;
                                 keywords = keywords.union(bonus.keywords);
                             }
-                            StaticAbilityFragment::AttachmentStatsPerAttachment(value) => {
-                                stats += scale_by_attachments(value);
-                            }
-                            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                                value,
-                                factor,
-                            } if self.kinds(id) & 1 != 0 => {
-                                stats += scale_for(source, value, factor);
-                            }
-                            StaticAbilityFragment::AttachmentStatsByRecipientStat {
-                                value,
-                                factor,
-                            } => {
-                                stats += scale_for(id, value, factor);
-                            }
-                            StaticAbilityFragment::AttachmentTurnStats(value)
-                                if object.controller == self.state.active =>
-                            {
-                                stats += value
-                            }
                             StaticAbilityFragment::AttachmentKeywords(value) => {
                                 keywords = keywords.union(value)
-                            }
-                            StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-                                own_turn,
-                                other_turn,
-                            } => {
-                                keywords =
-                                    keywords.union(if object.controller == self.state.active {
-                                        own_turn
-                                    } else {
-                                        other_turn
-                                    });
                             }
                             _ => (),
                         }
@@ -1435,16 +1365,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 };
                 let value = match row.kind {
                     SelfGrantedAbilityKind::ControllerHandPower => StatValue::ControllerHandSize,
-                    SelfGrantedAbilityKind::ControllerLandStats => StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
+                    SelfGrantedAbilityKind::ControllerLandStats => {
+                        StatValue::Count(CountFilter::controlled(2))
+                    }
                     _ => continue,
                 };
                 let amount = self.stat_value(value, object, self.object(id).controller);
@@ -1554,16 +1477,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             LiveStatValue::Fixed(value) => value,
             LiveStatValue::ControllerLife => self.life(self.object(source.card).controller),
             LiveStatValue::ControllerCreatureCount => self.source_stat_value(
-                StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                StatValue::Count(CountFilter::controlled(1)),
                 source,
                 self.object(source.card).controller,
             ),

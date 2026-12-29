@@ -13,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::ConditionalWard {
                 condition: StatValue::HasEnduringStory,
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 17,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::controlled(17),
                 ability: 0,
             }],
         },

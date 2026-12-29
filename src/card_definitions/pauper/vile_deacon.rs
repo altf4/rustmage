@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Cleric"),
-                other: false,
-                basic: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Any, 0)
             })),
             power: 1,
             toughness: 1,

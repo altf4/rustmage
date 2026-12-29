@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(PERMANENT_KINDS))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[
         StaticAbilityGroup {

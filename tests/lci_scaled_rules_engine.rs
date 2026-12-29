@@ -6,14 +6,8 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROLLED_CAVES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Cave"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const GRAVE_CAVES: CountFilter = CountFilter {
     zone: CountZone::Graveyard,
@@ -117,7 +111,7 @@ const GREATEST_POWER: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::Damage(AmountValue::GreatestPermanentPower {
             filter: BattlefieldFilter {
-                relation: 0,
+                relation: CastRelation::You,
                 subtype: Some("Dinosaur"),
                 ..ANY_PERMANENT
             },

@@ -2,16 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 12,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(12)),
         factor: 1,
     },
     turn: CostTurn::Any,

@@ -1,11 +1,5 @@
-const ARTIFACT: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControlsEachPermanentType(16),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const ARTIFACT: ScalingModifier =
+    ScalingModifier::source(StatValue::ControlsEachPermanentType(16), 1, 1);
 const ENCHANTMENT: ScalingModifier = ScalingModifier {
     value: StatValue::ControlsEachPermanentType(32),
     ..ARTIFACT

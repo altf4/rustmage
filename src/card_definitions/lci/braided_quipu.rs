@@ -1,14 +1,5 @@
 // Authored from pinned Oracle and XMage sources.
-const ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const ARTIFACTS: CountFilter = CountFilter::controlled(16);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {

@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Any),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
                 CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Elemental"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 },
             )))],
         },
@@ -27,16 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::If {
                     guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
+                        value: StatValue::CONTROLLER_LANDS,
                         minimum: Some(8),
                         maximum: None,
                     },

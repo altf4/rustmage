@@ -5,14 +5,8 @@ const MAULING_DISCOUNT: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Expression {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 1,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
             basic: true,
-            other: false,
-            cards_only: false,
+            ..CountFilter::battlefield(CastRelation::Opponent, 2)
         }),
         minimum: None,
         maximum: Some(0),

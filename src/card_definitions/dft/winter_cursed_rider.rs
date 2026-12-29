@@ -4,16 +4,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Ability,
     fragments: &[StaticAbilityFragment::ConditionalWard {
         condition: StatValue::Fixed(1),
-        filter: CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 16,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        },
+        filter: CountFilter::controlled(16),
         ability: 1,
     }],
 }];

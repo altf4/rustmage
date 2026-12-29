@@ -1,36 +1,19 @@
 const QUALIFIES: StatValue = StatValue::AtLeast {
     value: &StatValue::CountUnion(&[
         CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Wolf"),
-            basic: false,
             other: true,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         },
         CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Werewolf"),
-            basic: false,
             other: true,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         },
     ]),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: QUALIFIES,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(QUALIFIES, 1, 0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

@@ -46,7 +46,7 @@ const GRANTS: CardRules = CardRules {
             },
             Instruction::grant_group(
                 BattlefieldGroup::Creatures(&[CreatureFilter {
-                    relation: 1,
+                    relation: CastRelation::Opponent,
                     ..CONTROLLED
                 }]),
                 Keywords::MAX_ONE_BLOCKER,
@@ -90,14 +90,8 @@ const FOREIGN_GRANT: CardRules = CardRules {
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Mercenary"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
             },
             Instruction::GrantExiledResultFlexibleCast,

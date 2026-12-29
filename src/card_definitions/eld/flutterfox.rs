@@ -4,16 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
-            KeywordGrant::source(Keywords::FLYING).when(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16 | 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            KeywordGrant::source(Keywords::FLYING)
+                .when(StatValue::Count(CountFilter::controlled(16 | 32))),
         )],
     }],
     ..CardRules::EMPTY

@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
-            LibraryLook::Amount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
+            LibraryLook::Amount(AmountValue::Stat(StatValue::CONTROLLER_LANDS)),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(3),

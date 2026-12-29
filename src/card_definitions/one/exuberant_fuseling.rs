@@ -1,11 +1,5 @@
-const OIL_GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceCounters(CounterKind::Oil),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const OIL_GROWTH: ScalingModifier =
+    ScalingModifier::source(StatValue::SourceCounters(CounterKind::Oil), 1, 0);
 const OIL: &[Instruction] = &[Instruction::put_counters(
     Subject::Source,
     CounterKind::Oil,

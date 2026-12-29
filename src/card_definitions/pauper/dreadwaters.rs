@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[Instruction::Mill(
             PlayerSet::Targeted,
-            MillAmount::Amount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
+            MillAmount::Amount(AmountValue::Stat(StatValue::CONTROLLER_LANDS)),
         )],
     ),
     ..CardRules::EMPTY

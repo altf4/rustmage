@@ -2,14 +2,7 @@ const THRESHOLD: StatValue = StatValue::AtLeast {
     value: &StatValue::CardsDrawnThisTurn,
     minimum: 2,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(THRESHOLD, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

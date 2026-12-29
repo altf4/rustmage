@@ -46,16 +46,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CounterBatchPlacedByYou {
             kind: CounterKind::PlusOne,
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::controlled(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

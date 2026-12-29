@@ -3,16 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::DistinctNames(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::DistinctNames(CountFilter::controlled(2)),
         factor: 1,
     },
     turn: CostTurn::Any,

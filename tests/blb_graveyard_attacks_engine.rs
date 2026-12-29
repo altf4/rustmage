@@ -14,7 +14,7 @@ const GRAVEYARD_ATTACKER: CardRules = CardRules {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
-                    value: StatValue::GraveyardCards,
+                    value: StatValue::GRAVEYARD_CARDS,
                     minimum: Some(7),
                     maximum: None,
                 },

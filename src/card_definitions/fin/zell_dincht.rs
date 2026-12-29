@@ -1,21 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const LAND_POWER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const LAND_POWER: ScalingModifier = ScalingModifier::source(StatValue::CONTROLLER_LANDS, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),

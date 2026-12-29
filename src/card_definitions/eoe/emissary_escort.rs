@@ -1,20 +1,11 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::GreatestManaValue(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::GreatestManaValue(CountFilter {
         other: true,
-        cards_only: false,
+        ..CountFilter::controlled(16)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

@@ -31,14 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CreatureFilter::YOURS
                 }],
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Skeleton"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
                 stats: Stats {
                     power: 1,

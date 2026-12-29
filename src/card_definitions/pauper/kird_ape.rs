@@ -1,23 +1,14 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Forest"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 2,
-    },
-}];
+    1,
+    2,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

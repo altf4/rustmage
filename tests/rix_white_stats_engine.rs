@@ -179,16 +179,7 @@ fn signed_power_choice_shares_one_stat_provider_index_across_a_wide_menu() {
 }
 
 const LAND_NAMES: StatExpr = StatExpr {
-    value: StatValue::DistinctNames(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::DistinctNames(CountFilter::controlled(2)),
     multiplier: 1,
     offset: 0,
 };

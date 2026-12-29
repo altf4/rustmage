@@ -1,15 +1,6 @@
 // A single union predicate counts each controlled artifact creature once.
 const COUNT: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16 | 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::Count(CountFilter::controlled(16 | 1)),
     multiplier: 1,
     offset: 0,
 };

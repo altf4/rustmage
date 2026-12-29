@@ -1,23 +1,11 @@
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::CardTypes(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            other: false,
-            basic: false,
-            cards_only: true,
-        }),
+const BOOST: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
         minimum: 4,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::FLYING,

@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5318),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
                 cards_only: true,
+                ..CountFilter::controlled(1)
             })),
             tapped: false,
         }],

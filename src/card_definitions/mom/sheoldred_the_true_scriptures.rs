@@ -17,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 1,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+            value: StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
             minimum: 8,
         },
         origin: ActivationOrigin::Battlefield,

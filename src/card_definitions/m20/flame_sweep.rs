@@ -3,7 +3,7 @@ const NONFLYING: BattlefieldFilter = BattlefieldFilter {
     ..BattlefieldFilter::CREATURE
 };
 const OPPOSING: BattlefieldFilter = BattlefieldFilter {
-    relation: 1,
+    relation: CastRelation::Opponent,
     without: Keywords::NONE,
     ..NONFLYING
 };

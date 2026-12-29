@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::may(1),
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::IfAmountAtLeast {
-                    value: AmountValue::Stat(StatValue::GraveyardCards),
+                    value: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
                     minimum: 20,
                     skip: 1,
                 },

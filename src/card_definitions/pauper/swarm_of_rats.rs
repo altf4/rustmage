@@ -1,14 +1,8 @@
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Rat"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         multiplier: 1,
         offset: 0,

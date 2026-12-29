@@ -1,14 +1,5 @@
 const CREATURES: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: StatValue::Count(CountFilter::in_your_graveyard(1)),
     multiplier: 1,
     offset: 0,
 };

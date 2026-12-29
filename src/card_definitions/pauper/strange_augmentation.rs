@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::AtLeast {
-                    value: &StatValue::CardTypes(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+                    value: &StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
                     minimum: 4,
                 },
                 bonus: EquipmentSpec {

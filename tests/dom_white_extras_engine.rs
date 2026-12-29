@@ -45,16 +45,7 @@ const MASS_EXILE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const NAMED_ARTIFACTS: StatValue = StatValue::NamedCount {
-    filter: CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    filter: CountFilter::controlled(16),
     name: "Arcane Signet",
 };
 const NAMED_MANA: ActivatedAbility = ActivatedAbility {

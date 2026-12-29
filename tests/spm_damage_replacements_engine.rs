@@ -37,10 +37,9 @@ const REDIRECTING_AURA: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsPerAttachment(Stats {
-                power: 2,
-                toughness: 2,
-            })],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::from_recipient(StatValue::SourceAuraOrEquipmentCount, 2, 2),
+            )],
         },
         StaticAbilityGroup {
             line: 2,
@@ -360,7 +359,7 @@ const ANIMATING_AURA: CardRules = CardRules {
     )))),
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

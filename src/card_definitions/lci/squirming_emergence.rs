@@ -1,13 +1,6 @@
-const GRAVEYARD_PERMANENTS: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 1 | 2 | 16 | 32 | 64 | 256,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-}));
+const GRAVEYARD_PERMANENTS: AmountValue = AmountValue::Stat(StatValue::Count(
+    CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256),
+));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

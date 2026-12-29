@@ -122,16 +122,7 @@ const PRIVATE_LOOK: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const DISTINCT_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const DISTINCT_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 const PRAXIS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,

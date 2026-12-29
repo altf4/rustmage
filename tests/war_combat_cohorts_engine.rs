@@ -21,14 +21,8 @@ const TRIUMPH: CardRules = CardRules {
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CountAllKinds(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 64,
-                    exclude: 0,
                     subtype: Some("Ajani"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(64)
                 })),
                 minimum: 1,
                 skip: 2,

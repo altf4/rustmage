@@ -1,14 +1,8 @@
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 0,
             exclude: 1 | 2,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
+            ..CountFilter::in_your_graveyard(0)
         }),
         multiplier: 1,
         offset: 0,
@@ -17,14 +11,8 @@ const POWER: DynamicStats = DynamicStats {
 };
 
 const LESSONS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Lesson"),
-    basic: false,
-    other: false,
-    cards_only: true,
+    ..CountFilter::in_your_graveyard(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

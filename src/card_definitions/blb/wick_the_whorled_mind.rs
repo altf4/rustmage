@@ -4,14 +4,8 @@ const SNAIL: SacrificeFilter = SacrificeFilter {
 };
 const SNAIL_PRESENT: StepGuard = StepGuard::Expression {
     value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Snail"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
     minimum: Some(1),
     maximum: None,

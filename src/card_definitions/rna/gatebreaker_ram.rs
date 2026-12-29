@@ -1,21 +1,8 @@
 const GATES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Gate"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: GATES,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(GATES, 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

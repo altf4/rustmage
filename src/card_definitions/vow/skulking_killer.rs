@@ -5,16 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
+                    CastRelation::Opponent,
+                    1,
+                ))),
                 minimum: 2,
                 skip: 1,
             },

@@ -2,14 +2,7 @@ const FOUR_OIL: StatValue = StatValue::AtLeast {
     value: &StatValue::SourceCounters(CounterKind::Oil),
     minimum: 4,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: FOUR_OIL,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(FOUR_OIL, 2, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),

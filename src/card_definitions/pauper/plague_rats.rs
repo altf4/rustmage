@@ -1,16 +1,7 @@
 const BOTH: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::NamedCount {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::battlefield(CastRelation::Any, 1),
             name: "Plague Rats",
         },
         multiplier: 1,
@@ -18,16 +9,7 @@ const BOTH: DynamicStats = DynamicStats {
     }),
     toughness: Some(StatExpr {
         value: StatValue::NamedCount {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::battlefield(CastRelation::Any, 1),
             name: "Plague Rats",
         },
         multiplier: 1,

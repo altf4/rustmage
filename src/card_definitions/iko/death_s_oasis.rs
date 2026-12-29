@@ -25,16 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(
             PlayerSet::Controller,
-            AmountValue::Stat(StatValue::GreatestManaValue(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            AmountValue::Stat(StatValue::GreatestManaValue(CountFilter::controlled(1))),
         )],
         sorcery: false,
         once_per_turn: false,

@@ -4,16 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::DrainLifeScaled(AmountValue::Stat(
-            StatValue::Colors(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
+            StatValue::Colors(CountFilter::controlled(0)),
         ))],
     }],
     activated: &[],

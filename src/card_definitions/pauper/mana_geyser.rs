@@ -3,16 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::AddManaScaled {
             color: ChoiceColor::Red,
-            amount: AmountValue::Stat(StatValue::TappedCount(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 1,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
+                CastRelation::Opponent,
+                2,
+            ))),
         }],
     ),
     ..CardRules::EMPTY

@@ -362,16 +362,7 @@ fn spell_count_includes_named_graveyard_abilities_without_renaming_cards() {
     put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     let ordinary = StatValue::NamedCount {
         name: "Divination",
-        filter: CountFilter {
-            zone: CountZone::Graveyard,
-            relation: -1,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            other: false,
-            basic: false,
-            cards_only: true,
-        },
+        filter: CountFilter::graveyard(CastRelation::Any, 0),
     };
     let source = g.object_ref(spell);
     assert_eq!(g.stat_value(ordinary, source, p), 2);

@@ -23,16 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::TappedCount(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
+                    CastRelation::Opponent,
+                    1,
+                ))),
             )],
         },
     ],

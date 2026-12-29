@@ -3,16 +3,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn permanents(kind: u16) -> StatValue {
-    StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    })
+    StatValue::Count(CountFilter::controlled(kind))
 }
 const CHECK_BOTH: CardRules = CardRules {
     effect: Effect::Spell(

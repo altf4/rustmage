@@ -63,16 +63,7 @@ const INVESTIGATE: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensRepeated {
             token: CLUE,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
         }],
     ),
     ..CardRules::EMPTY

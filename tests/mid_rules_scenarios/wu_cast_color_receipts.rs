@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PERMANENT_COLORS: StatValue = StatValue::Colors(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const PERMANENT_COLORS: StatValue = StatValue::Colors(CountFilter::controlled(0));
 
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -206,14 +197,7 @@ fn death_damage_recounts_granted_colors_on_all_controlled_permanents_at_resoluti
 
 #[test]
 fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_cleanup() {
-    const POWER_FROM_COLORS: ScalingModifier = ScalingModifier {
-        subject: Subject::Source,
-        value: PERMANENT_COLORS,
-        stats: Stats {
-            power: 1,
-            toughness: 0,
-        },
-    };
+    const POWER_FROM_COLORS: ScalingModifier = ScalingModifier::source(PERMANENT_COLORS, 1, 0);
     const ENTRANT: CardRules = CardRules {
         effect: Effect::Creature(0, 3),
         static_groups: &[StaticAbilityGroup {

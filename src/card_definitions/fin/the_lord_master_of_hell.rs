@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
                 exclude: 1 | 2,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
+                ..CountFilter::in_your_graveyard(0)
             })),
         )],
     }],

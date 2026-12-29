@@ -1,20 +1,8 @@
-const SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1 | 2 | 16 | 32 | 64 | 256,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
-    stats: Stats {
-        power: -1,
-        toughness: 0,
-    },
-};
+const SCALE: ScalingModifier = ScalingModifier::attached(
+    StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+    -1,
+    0,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Modify,

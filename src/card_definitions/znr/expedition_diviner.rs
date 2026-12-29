@@ -1,12 +1,7 @@
 const WIZARD: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Wizard"),
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 const DEATH_GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

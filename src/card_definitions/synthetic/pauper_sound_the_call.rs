@@ -1,23 +1,11 @@
-const GROWTH: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::NamedCount {
-        filter: CountFilter {
-            zone: CountZone::Graveyard,
-            relation: -1,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        },
+const GROWTH: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::NamedCount {
+        filter: CountFilter::graveyard(CastRelation::Any, 0),
         name: "Sound the Call",
     },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-}];
+    1,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

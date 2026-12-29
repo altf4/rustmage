@@ -526,13 +526,7 @@ impl Game {
                 };
                 for player in [self.state.active, self.state.active.other()] {
                     let count = counts[player.index()];
-                    if count == 0
-                        || !match relation {
-                            CastRelation::You => source.controller == player,
-                            CastRelation::Opponent => source.controller != player,
-                            CastRelation::Any => true,
-                        }
-                    {
+                    if count == 0 || !relation.matches(source.controller, player) {
                         continue;
                     }
                     let cycling = cycled.is_some_and(|reference| {

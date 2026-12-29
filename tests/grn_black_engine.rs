@@ -2,16 +2,7 @@
 use crate::support::*;
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
-const CREATURES_IN_OWN_GRAVEYARD: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const CREATURES_IN_OWN_GRAVEYARD: StatValue = StatValue::Count(CountFilter::in_your_graveyard(1));
 
 const COLOR_AND_MANA_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(

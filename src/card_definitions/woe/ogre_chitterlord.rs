@@ -1,14 +1,8 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 // A kindred Rat can receive the power modifier before it becomes a creature.
 const RATS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Rat"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

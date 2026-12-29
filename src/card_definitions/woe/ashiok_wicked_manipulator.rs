@@ -60,16 +60,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
-                amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter::exile(
+                    CastRelation::You,
+                    0,
+                ))),
             }],
             sorcery: true,
             once_per_turn: false,

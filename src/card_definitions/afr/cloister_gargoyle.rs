@@ -1,14 +1,11 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::DungeonsCompleted(None),
         minimum: 1,
     },
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-};
+    3,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     triggers: &[TriggeredAbility {

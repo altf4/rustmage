@@ -26,25 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::CountUnion(&[
+                            CountFilter::in_your_graveyard(1),
                             CountFilter {
-                                zone: CountZone::Graveyard,
-                                relation: 0,
-                                kind: 1,
-                                exclude: 0,
-                                subtype: None,
-                                basic: false,
-                                other: false,
-                                cards_only: true,
-                            },
-                            CountFilter {
-                                zone: CountZone::Graveyard,
-                                relation: 0,
-                                kind: 0,
-                                exclude: 0,
                                 subtype: Some("Lesson"),
-                                basic: false,
-                                other: false,
-                                cards_only: true,
+                                ..CountFilter::in_your_graveyard(0)
                             },
                         ]),
                         minimum: Some(1),

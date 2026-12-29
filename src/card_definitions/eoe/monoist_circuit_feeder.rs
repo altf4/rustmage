@@ -8,16 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         program: &[
-            Instruction::RememberCount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
+            Instruction::RememberCount(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(16),
+            ))),
             Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::RememberedCount,

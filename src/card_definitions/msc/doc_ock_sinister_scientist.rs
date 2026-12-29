@@ -20,16 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: Some(8),
                 own_turn: false,
                 condition: Some(StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 8,
                 }),
             })],
@@ -40,14 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::AtLeast {
                     value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Villain"),
-                        basic: false,
                         other: true,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
                     minimum: 1,
                 }),

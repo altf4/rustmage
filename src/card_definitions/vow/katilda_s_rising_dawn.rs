@@ -7,34 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING.union(Keywords::LIFELINK)),
             StaticAbilityFragment::AttachmentProtectionFromSubtype("Vampire"),
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: StatValue::CountUnion(&[
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::CountUnion(&[
                     CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Spirit"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     },
-                    CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 32,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    CountFilter::controlled(32),
                 ]),
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            },
+                1,
+                1,
+            )),
         ],
     }],
     extras: &CardExtras {

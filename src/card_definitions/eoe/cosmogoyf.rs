@@ -16,30 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
                 multiplier: 1,
                 offset: 0,
             }),
             toughness: Some(StatExpr {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
                 multiplier: 1,
                 offset: 1,
             }),

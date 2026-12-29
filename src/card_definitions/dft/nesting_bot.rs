@@ -1,15 +1,12 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BOOST: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::ControllerSpeed,
         minimum: 4,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[

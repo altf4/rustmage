@@ -1,15 +1,6 @@
 const POWER: StatExpr = StatExpr {
     value: StatValue::Sum(&[
-        StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 4 | 8,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        StatValue::Count(CountFilter::in_your_graveyard(4 | 8)),
         StatValue::OwnedExileCardsWithFlashback,
     ]),
     multiplier: 1,

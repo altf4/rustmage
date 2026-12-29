@@ -3,16 +3,7 @@ const VIVID: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Colors(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Colors(CountFilter::controlled(0)),
         factor: 1,
     },
     turn: CostTurn::Any,

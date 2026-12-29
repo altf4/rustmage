@@ -1384,15 +1384,7 @@ impl Game {
                                         condition,
                                         TriggerCondition::CreatureDiesWithMaximumStat { .. }
                                     ) && event.before.power <= i128::from(maximum)))
-                                && match relation {
-                                    CastRelation::You => {
-                                        source.controller == event.before.controller
-                                    }
-                                    CastRelation::Opponent => {
-                                        source.controller != event.before.controller
-                                    }
-                                    CastRelation::Any => true,
-                                }
+                                && relation.matches(source.controller, event.before.controller)
                         }
                         _ => false,
                     };
@@ -3135,13 +3127,7 @@ impl Game {
                             }
                             CastTarget::Creature(relation) => {
                                 self.is_creature(id)
-                                    && match relation {
-                                        CastRelation::You => object.controller == source.controller,
-                                        CastRelation::Opponent => {
-                                            object.controller != source.controller
-                                        }
-                                        CastRelation::Any => true,
-                                    }
+                                    && relation.matches(object.controller, source.controller)
                             }
                         }
                     })
@@ -21014,17 +21000,7 @@ impl Game {
                         .into_iter()
                         .filter(|&id| {
                             self.on_battlefield(id)
-                                && match relation {
-                                    CastRelation::You => {
-                                        self.state.objects[id as usize].controller
-                                            == item.controller
-                                    }
-                                    CastRelation::Opponent => {
-                                        self.state.objects[id as usize].controller
-                                            != item.controller
-                                    }
-                                    CastRelation::Any => true,
-                                }
+                                && relation.matches(self.state.objects[id as usize].controller, item.controller)
                         })
                         .map(|id| (self.object_ref(id), Counters::of(kind, u64::from(amount))))
                         .collect();

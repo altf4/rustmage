@@ -14,17 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::AtLeast {
-                value: &StatValue::NonlandEntriesThisTurn,
-                minimum: 2,
-            },
-            stats: Stats {
-                power: 0,
-                toughness: 2,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(
+                StatValue::AtLeast {
+                    value: &StatValue::NonlandEntriesThisTurn,
+                    minimum: 2,
+                },
+                0,
+                2,
+            ),
+        )],
     }],
     ..CardRules::EMPTY
 };

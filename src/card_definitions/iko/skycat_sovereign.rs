@@ -1,11 +1,8 @@
-const FLIERS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const FLIERS: ScalingModifier = ScalingModifier::source(
+    StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
+    1,
+    1,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,

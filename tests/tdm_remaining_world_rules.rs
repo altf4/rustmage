@@ -2545,14 +2545,8 @@ fn source_world_completion_counter_batch_and_single_recipient_conditions_preserv
         event_trigger(TriggerCondition::CounterBatchPlacedByYou {
             kind: CounterKind::PlusOne,
             filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
                 other: true,
-                cards_only: false,
+                ..CountFilter::controlled(1)
             },
         }),
         event_trigger(TriggerCondition::OtherCreatureCounterPlacedByYou {

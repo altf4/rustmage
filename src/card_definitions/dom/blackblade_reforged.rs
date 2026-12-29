@@ -3,13 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::CONTROLLER_LANDS,
-            factor: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(StatValue::CONTROLLER_LANDS, 1, 1),
+        )],
     }],
     activated: &[
         ActivatedAbility {

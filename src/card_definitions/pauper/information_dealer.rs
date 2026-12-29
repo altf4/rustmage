@@ -17,14 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::Keep,
             },
             look: LibraryLook::Amount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Wizard"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Any, 0)
             }))),
             destination: LibraryPickDestination::Top,
             public: false,

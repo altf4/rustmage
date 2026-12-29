@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::your_permanent(1 | PLANESWALKER_KIND))),
     aura: Some(AuraSpec {
         kinds: 1 | PLANESWALKER_KIND as u8,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

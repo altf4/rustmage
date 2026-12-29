@@ -17,14 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::create_tokens(Card(5302), 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Treasure"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     })),
                     minimum: 3,
                     skip: 1,

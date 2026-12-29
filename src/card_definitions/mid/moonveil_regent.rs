@@ -19,16 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Colors(
-                CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                CountFilter::controlled(0),
             )))],
         },
     ],

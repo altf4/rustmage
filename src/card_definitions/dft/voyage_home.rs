@@ -3,16 +3,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 16,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Count(CountFilter::controlled(16)),
         factor: 1,
     },
     turn: CostTurn::Any,

@@ -1,6 +1,6 @@
 const ENCHANT: AuraSpec = AuraSpec {
     kinds: 1 | 16,
-    relation: 0,
+    relation: CastRelation::You,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,

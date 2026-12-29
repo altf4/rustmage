@@ -26,14 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             players: PlayerSet::Controller,
             token: Card(5249),
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
                 cards_only: false,
+                ..CountFilter::in_your_graveyard(1)
             })),
             tapped: false,
         }],

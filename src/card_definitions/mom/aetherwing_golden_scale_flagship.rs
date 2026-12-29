@@ -11,16 +11,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
 };
 
 const VALUE: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::Count(CountFilter::controlled(16)),
     multiplier: 1,
     offset: 0,
 };

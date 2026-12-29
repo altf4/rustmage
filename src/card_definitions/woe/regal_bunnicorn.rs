@@ -17,28 +17,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
                     exclude: 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
                 multiplier: 1,
                 offset: 0,
             }),
             toughness: Some(StatExpr {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
                     exclude: 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
                 multiplier: 1,
                 offset: 0,

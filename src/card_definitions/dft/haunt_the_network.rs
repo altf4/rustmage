@@ -4,16 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::create_tokens(Card(5266), 2),
-            Instruction::LoseOpponentGainSame(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
+            Instruction::LoseOpponentGainSame(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(16),
+            ))),
         ],
     ),
     ..CardRules::EMPTY

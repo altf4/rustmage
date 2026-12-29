@@ -1,12 +1,6 @@
 const EQUIPMENT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Equipment"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 }));
 const LOYALTY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,

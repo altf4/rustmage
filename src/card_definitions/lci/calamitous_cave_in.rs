@@ -1,12 +1,6 @@
 const CONTROLLED_CAVES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Cave"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const GRAVEYARD_CAVES: CountFilter = CountFilter {
     zone: CountZone::Graveyard,

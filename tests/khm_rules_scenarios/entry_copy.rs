@@ -37,7 +37,7 @@ const ORDINARY_COPY: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                relation: -1,
+                relation: CastRelation::Any,
                 ..CONTROLLED
             }],
             optional: true,

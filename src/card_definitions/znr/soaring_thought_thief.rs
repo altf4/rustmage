@@ -1,13 +1,5 @@
-const OPPONENT_GRAVEYARD: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 1,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const OPPONENT_GRAVEYARD: StatValue =
+    StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0));
 const INTRINSIC: Keywords = Keywords::FLASH.union(Keywords::FLYING);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

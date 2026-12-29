@@ -14,14 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::ControllerHandSize,
-            stats: Stats {
-                power: -1,
-                toughness: -1,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(StatValue::ControllerHandSize, -1, -1),
+        )],
     }],
     extras: &CardExtras {
         plot_cost: Some(ManaCost {

@@ -220,11 +220,7 @@ impl Game {
                 let applies = match ability.condition.event() {
                     TriggerCondition::CardDrawn { relation, ordinal } => {
                         ordinal.is_none_or(|n| n == event.ordinal)
-                            && match relation {
-                                CastRelation::You => source.controller == player,
-                                CastRelation::Opponent => source.controller != player,
-                                CastRelation::Any => true,
-                            }
+                            && relation.matches(source.controller, player)
                     }
                     TriggerCondition::FirstCardDrawnInOwnDrawStep => {
                         first_in_own_draw_step && source.controller == player

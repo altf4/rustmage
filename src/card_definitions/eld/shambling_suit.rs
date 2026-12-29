@@ -1,16 +1,7 @@
 // The filter matches either type once, including an artifact enchantment.
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 16 | 32,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Count(CountFilter::controlled(16 | 32)),
         multiplier: 1,
         offset: 0,
     }),

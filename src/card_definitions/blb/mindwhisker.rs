@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[CreatureFilter::OPPONENTS],
             value: StatValue::AtLeast {
-                value: &StatValue::GraveyardCards,
+                value: &StatValue::GRAVEYARD_CARDS,
                 minimum: 7,
             },
             stats: Stats {

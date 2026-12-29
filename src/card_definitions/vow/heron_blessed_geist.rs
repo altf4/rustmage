@@ -11,16 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
+            value: StatValue::Count(CountFilter::controlled(32)),
             minimum: 1,
         },
         sorcery: true,

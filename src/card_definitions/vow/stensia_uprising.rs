@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::create_tokens(Card::from_catalogue_id(7804), 1),
                 Instruction::If {
                     guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
+                        value: StatValue::Count(CountFilter::controlled(0)),
                         minimum: Some(13),
                         maximum: Some(13),
                     },

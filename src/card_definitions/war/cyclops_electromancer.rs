@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 4 | 8,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            },
+            CountFilter::in_your_graveyard(4 | 8),
         )))],
     }],
     ..CardRules::EMPTY

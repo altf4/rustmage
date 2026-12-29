@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
                 minimum: None,
                 maximum: Some(0),
             },

@@ -3,14 +3,7 @@ const MAX_SPEED: StatValue = StatValue::AtLeast {
     value: &StatValue::ControllerSpeed,
     minimum: 4,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: MAX_SPEED,
-    stats: Stats {
-        power: 0,
-        toughness: 1,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(MAX_SPEED, 0, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,

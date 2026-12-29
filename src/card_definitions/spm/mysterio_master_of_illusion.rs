@@ -7,14 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::CreateTokensWithSourceDeparture {
                 token: Card(5545),
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Villain"),
-                    basic: false,
-                    other: false,
                     cards_only: true,
+                    ..CountFilter::controlled(0)
                 })),
                 ability: 1,
             }],

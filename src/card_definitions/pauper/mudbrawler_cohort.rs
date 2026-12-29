@@ -1,23 +1,14 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasColor {
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::HasColor {
         filter: CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
             other: true,
-            cards_only: false,
+            ..CountFilter::controlled(1)
         },
         color: ChoiceColor::Red,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-}];
+    1,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::HASTE,

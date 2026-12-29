@@ -16,23 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                subject: Subject::Attached,
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 32,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            }),
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::Count(CountFilter::controlled(32)),
+                1,
+                1,
+            )),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
         ],
     }],

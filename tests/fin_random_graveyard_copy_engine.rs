@@ -22,7 +22,7 @@ const HELLRAISER_REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::AtLeast {
-            value: &StatValue::GraveyardCards,
+            value: &StatValue::GRAVEYARD_CARDS,
             minimum: 9,
         },
         factor: 3,

@@ -1,24 +1,8 @@
 const THRESHOLD: StatValue = StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 1,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: &StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
     minimum: 8,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(THRESHOLD, 1, 0);
 const THRESHOLD_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

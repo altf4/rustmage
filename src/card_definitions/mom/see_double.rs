@@ -35,16 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cast_mode_requirements: &[(
             2,
             StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 1,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: &StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
                 minimum: 8,
             },
         )],

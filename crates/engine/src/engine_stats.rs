@@ -835,7 +835,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
                             | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
-                            | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
                             | crate::cards::StaticAbilityFragment::CounterRule(..)
                             | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }

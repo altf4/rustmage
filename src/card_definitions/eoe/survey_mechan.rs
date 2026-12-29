@@ -1,13 +1,4 @@
-const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::FLYING.union(Keywords::HEXPROOF),

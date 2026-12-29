@@ -243,14 +243,8 @@ fn filtered_ward_qualifies_legendary_lands_and_other_kindred_permanents() {
     }
 }
 
-const TRANSFORMED_SCALING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControlledTransformedPermanents,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const TRANSFORMED_SCALING: ScalingModifier =
+    ScalingModifier::source(StatValue::ControlledTransformedPermanents, 1, 0);
 const TRANSFORMED_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

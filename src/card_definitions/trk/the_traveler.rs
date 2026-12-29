@@ -1,16 +1,7 @@
 // Oracle and pinned XMage reviewed. This is a characteristic-defining ability.
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::DistinctNames(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::DistinctNames(CountFilter::controlled(2)),
         multiplier: 1,
         offset: 0,
     }),

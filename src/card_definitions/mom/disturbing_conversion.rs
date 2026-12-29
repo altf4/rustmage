@@ -1,13 +1,9 @@
 const AURA_STATS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::AttachmentStatsByRecipientStat {
-        value: StatValue::GraveyardCards,
-        factor: Stats {
-            power: -1,
-            toughness: 0,
-        },
-    }],
+    fragments: &[StaticAbilityFragment::ScalingModifier(
+        ScalingModifier::from_recipient(StatValue::GRAVEYARD_CARDS, -1, 0),
+    )],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfKicked { skip: 1 },
             Instruction::create_tokens(Card::from_catalogue_id(5318), 1),
             Instruction::CounterUnlessPay {
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
                 subject: CounterSubject::Targets,
                 exile: false,
                 unpaid_skip: 0,

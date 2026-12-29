@@ -174,7 +174,7 @@ fn departed_or_ability_removed_grant_cannot_pay_creature_spell() {
         effect: Effect::Permanent,
         aura: Some(AuraSpec {
             kinds: 0,
-            relation: -1,
+            relation: CastRelation::Any,
         }),
         static_groups: &[StaticAbilityGroup {
             line: 0,

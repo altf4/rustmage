@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::HASTE).when(StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     color: ChoiceColor::Red,
                 }),
             )],
@@ -25,16 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::WITHER).when(StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     color: ChoiceColor::Green,
                 }),
             )],

@@ -28,9 +28,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-            own_turn: COMBAT_KEYWORDS,
-            other_turn: Keywords::NONE,
+        fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+            condition: StatValue::ControllerTurn,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: COMBAT_KEYWORDS,
+            },
         }],
     }],
     ..CardRules::EMPTY

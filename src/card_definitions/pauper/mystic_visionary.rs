@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::FLYING).when(StatValue::AtLeast {
-                value: &StatValue::GraveyardCards,
+                value: &StatValue::GRAVEYARD_CARDS,
                 minimum: 7,
             }),
         )],

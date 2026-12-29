@@ -27,13 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::SourceCounters(CounterKind::PlusOne),
-            factor: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(
+                StatValue::SourceCounters(CounterKind::PlusOne),
+                1,
+                1,
+            ),
+        )],
     }],
     ..CardRules::EMPTY
 };

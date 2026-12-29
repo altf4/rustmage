@@ -1,11 +1,4 @@
-const HAND_PENALTY: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OpponentHandSize,
-    stats: Stats {
-        power: -1,
-        toughness: -1,
-    },
-};
+const HAND_PENALTY: ScalingModifier = ScalingModifier::source(StatValue::OpponentHandSize, -1, -1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

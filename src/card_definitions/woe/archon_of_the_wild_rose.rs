@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0,
                 LiveStaticEffect {
                     recipients: LiveStatRecipients::Creatures {
-                        relation: 0,
+                        relation: CastRelation::You,
                         other: true,
                         enchanted_by_controller: true,
                     },
@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0,
                 LiveStaticEffect {
                     recipients: LiveStatRecipients::Creatures {
-                        relation: 0,
+                        relation: CastRelation::You,
                         other: true,
                         enchanted_by_controller: true,
                     },
@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         live_static_effects: &[LiveStaticEffect {
             recipients: LiveStatRecipients::Creatures {
-                relation: 0,
+                relation: CastRelation::You,
                 other: true,
                 enchanted_by_controller: true,
             },

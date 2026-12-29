@@ -4,16 +4,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Expression {
         value: StatValue::HasColor {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 1,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::battlefield(CastRelation::Opponent, 0),
             color: ChoiceColor::Green,
         },
         minimum: Some(1),

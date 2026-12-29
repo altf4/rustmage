@@ -1,14 +1,5 @@
 // Direct typed rules from pinned Oracle and XMage sources; gated pending integration.
-const OWN_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const OWN_CREATURES: CountFilter = CountFilter::controlled(1);
 const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,

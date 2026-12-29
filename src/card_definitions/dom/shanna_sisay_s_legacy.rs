@@ -1,21 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const SCALING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const SCALING: ScalingModifier =
+    ScalingModifier::source(StatValue::Count(CountFilter::controlled(1)), 1, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: &[

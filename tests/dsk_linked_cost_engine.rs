@@ -286,14 +286,7 @@ const THRESHOLD: StatValue = StatValue::AtLeast {
     value: &StatValue::LinkedExileCardCount,
     minimum: 3,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(THRESHOLD, 3, 3);
 const EXILE_COUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {

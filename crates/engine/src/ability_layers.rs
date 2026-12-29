@@ -1125,28 +1125,10 @@ pub enum StaticAbilityFragment {
     /// Replace creature subtypes while tapped, at this ability's existing timestamp.
     SourceTappedCreatureTypes(&'static [&'static str]),
     SourceControllerTurnCreatureTypes(&'static [&'static str]),
-    SourceGraveyardBonus {
-        kind: u16,
-        minimum: u16,
-        stats: Stats,
-    },
     AttachedSubtype(&'static str),
     AttachedLegendary,
     AttachedSnow,
     AttachmentStats(Stats),
-    /// For each Aura or Equipment attached to the same recipient.
-    AttachmentStatsPerAttachment(Stats),
-    /// Sample the stat using the exact attachment recipient and its controller.
-    AttachmentStatsByRecipientStat {
-        value: StatValue,
-        factor: Stats,
-    },
-    /// Apply to an attached creature, using the attachment and its own controller.
-    AttachmentStatsBySourceStat {
-        value: StatValue,
-        factor: Stats,
-    },
-    AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
     /// Evaluate the earlier-layer condition for the attachment and its controller.
     AttachmentConditionalBonus {
@@ -1168,11 +1150,6 @@ pub enum StaticAbilityFragment {
     AttachedForbiddenBlocker(&'static [TargetPredicate]),
     /// A rule imposed by the attachment, retained if the bearer loses abilities.
     AttachmentRule(Keywords),
-    /// Choose the grant by the attachment controller's turn.
-    AttachmentTurnChoiceKeywords {
-        own_turn: Keywords,
-        other_turn: Keywords,
-    },
     /// Stable index into the granting definition's immutable trigger array.
     AttachmentTrigger(u16),
     /// Grant the indexed trigger to the attached permanent while this condition holds.

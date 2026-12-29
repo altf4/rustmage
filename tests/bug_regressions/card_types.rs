@@ -122,6 +122,25 @@ fn equivalent_live_keyword_grants_match_across_sets() {
 }
 
 #[test]
+fn public_filters_keep_numeric_player_relations() {
+    for (filter, code) in [
+        (BattlefieldFilter::ANY, -1),
+        (BattlefieldFilter::YOURS, 0),
+        (BattlefieldFilter::OPPONENTS, 1),
+    ] {
+        let recipients = LiveStatRecipients::Creatures {
+            relation: filter.relation,
+            other: false,
+            enchanted_by_controller: false,
+        };
+        let public = serde_json::to_value(filter).unwrap();
+        let live = serde_json::to_value(recipients).unwrap();
+        assert_eq!(public["relation"], code);
+        assert_eq!(live["Creatures"]["relation"], code);
+    }
+}
+
+#[test]
 fn mana_followups_accept_only_predictable_amounts() {
     let mana = Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0]));
     for (fixed, calculated, expected) in [

@@ -39,16 +39,7 @@ const LAND_SOURCE: CardRules = CardRules {
             },
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+                    value: StatValue::Count(CountFilter::in_your_graveyard(2)),
                     minimum: Some(4),
                     maximum: None,
                 },

@@ -1,12 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ATTACK_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceAttacking,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const ATTACK_BONUS: ScalingModifier = ScalingModifier::source(StatValue::SourceAttacking, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

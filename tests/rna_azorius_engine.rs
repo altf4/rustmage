@@ -1700,14 +1700,8 @@ fn matching_nonland_exile_uses_the_live_target_name_controller_and_exact_source(
     }
 }
 
-const EXILED_SIZE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ReturnLinkedExileCardCount,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const EXILED_SIZE: ScalingModifier =
+    ScalingModifier::source(StatValue::ReturnLinkedExileCardCount, 2, 2);
 
 const EXILE_OWN_SUBSET: CardRules = CardRules {
     effect: Effect::Creature(4, 5),

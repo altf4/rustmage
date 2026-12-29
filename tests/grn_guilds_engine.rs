@@ -241,16 +241,8 @@ fn creature_owners_receive_current_creatures_from_both_sides_with_a_new_timestam
     assert_eq!(game.object_view(artifact).controller, opponent);
 }
 
-const GRAVEYARD_CREATURES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-}));
+const GRAVEYARD_CREATURES: AmountValue =
+    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1)));
 
 const GREEN_PERMANENT_LOOK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

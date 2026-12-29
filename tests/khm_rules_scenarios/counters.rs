@@ -402,14 +402,8 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
 }
 
 const ELVES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Elf"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;

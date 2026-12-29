@@ -13,29 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::Sum(&[
                     StatValue::HasColor {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(0),
                         color: ChoiceColor::Red,
                     },
                     StatValue::HasColor {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(0),
                         color: ChoiceColor::White,
                     },
                 ]),

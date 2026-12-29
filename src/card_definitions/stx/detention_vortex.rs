@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::NONLAND_PERMANENT)),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: GROUPS,
     activated: &[ActivatedAbility {

@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(PLANESWALKER_KIND),
         ])),
         &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            CountFilter::controlled(1),
         )))],
     ),
     ..CardRules::EMPTY

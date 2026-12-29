@@ -1,20 +1,11 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: -1,
-        kind: 0,
-        exclude: 0,
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::Count(CountFilter {
         subtype: Some("Aura"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::battlefield(CastRelation::Any, 0)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-}];
+    1,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[

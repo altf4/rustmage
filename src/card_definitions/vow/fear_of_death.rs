@@ -9,13 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::GraveyardCards,
-            factor: Stats {
-                power: -1,
-                toughness: 0,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(StatValue::GRAVEYARD_CARDS, -1, 0),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -6,13 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[
             StaticAbilityFragment::attachment_stats(-2, -2),
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: StatValue::AttachedPermanentOfKinds(32),
-                factor: Stats {
-                    power: 4,
-                    toughness: 4,
-                },
-            },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::AttachedPermanentOfKinds(32),
+                4,
+                4,
+            )),
         ],
     }],
     ..CardRules::EMPTY

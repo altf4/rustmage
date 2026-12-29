@@ -1,15 +1,6 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 const LAND_COUNT: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::CONTROLLER_LANDS,
     multiplier: 1,
     offset: 0,
 };

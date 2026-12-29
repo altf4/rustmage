@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::MENACE).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 64,
-                    exclude: 0,
                     subtype: Some("Tezzeret"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(64)
                 }),
                 minimum: 1,
             }),

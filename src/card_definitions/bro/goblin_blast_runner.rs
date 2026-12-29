@@ -2,14 +2,7 @@ const SACRIFICED: StatValue = StatValue::AtLeast {
     value: &StatValue::PermanentsSacrificedThisTurn,
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: SACRIFICED,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(SACRIFICED, 2, 0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     static_groups: &[StaticAbilityGroup {

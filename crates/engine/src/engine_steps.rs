@@ -30,7 +30,7 @@ impl EntrySubtypeCounts {
                 StatValue::Count(
                     filter @ CountFilter {
                         zone: CountZone::Battlefield,
-                        relation: 0,
+                        relation: crate::cards::CastRelation::You,
                         kind: 0,
                         exclude: 0,
                         subtype: Some(subtype),
@@ -299,11 +299,7 @@ impl Game {
             TriggerStep::EndCombat => step == Step::EndCombat,
             TriggerStep::End => step == Step::End,
         };
-        let related = match relation {
-            CastRelation::You => controller == self.state.active,
-            CastRelation::Opponent => controller != self.state.active,
-            CastRelation::Any => true,
-        };
+        let related = relation.matches(controller, self.state.active);
         matches_step && related
     }
 

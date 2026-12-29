@@ -211,16 +211,7 @@ fn damage_batch_commits_all_actual_counter_placements_together() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::CounterBatchPlacedByYou {
                 kind: CounterKind::MinusOne,
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::battlefield(CastRelation::Any, 1),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],

@@ -11,16 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 16,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    })),
+                    value: ResolvedStatValue::Stat(StatValue::Count(
+                        CountFilter::in_your_graveyard(16),
+                    )),
                     minimum: 1,
                     skip: 2,
                 },

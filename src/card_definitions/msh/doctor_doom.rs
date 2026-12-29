@@ -6,25 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::INDESTRUCTIBLE).when(StatValue::Sum(&[
-                StatValue::CountAllKinds(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 17,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                StatValue::CountAllKinds(CountFilter::controlled(17)),
                 StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Plan"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
             ])),
         )],

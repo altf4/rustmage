@@ -5,14 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::StaticRuleGrant(
             KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 1,
-                kind: 2,
-                exclude: 0,
                 subtype: Some("Island"),
-                other: false,
-                basic: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Opponent, 2)
             })),
         )],
     }],

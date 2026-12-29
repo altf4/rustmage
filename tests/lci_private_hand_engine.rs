@@ -31,14 +31,9 @@ const REVEAL: CardRules = CardRules {
             Instruction::Skip(2),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Dinosaur"),
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 minimum: 1,
                 skip: 1,

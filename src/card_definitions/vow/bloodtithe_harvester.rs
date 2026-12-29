@@ -21,14 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::Stat(StatValue::Tokens(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Blood"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             })),
             power: -2,
             toughness: -2,

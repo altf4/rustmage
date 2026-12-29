@@ -1,24 +1,11 @@
 const DOMRI: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 64,
-        exclude: 0,
         subtype: Some("Domri"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(64)
     }),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: DOMRI,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(DOMRI, 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),

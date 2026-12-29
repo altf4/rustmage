@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: PLANESWALKER_KIND,
-                    exclude: 0,
                     subtype: Some("Ajani"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(PLANESWALKER_KIND)
                 }),
                 minimum: Some(1),
                 maximum: None,

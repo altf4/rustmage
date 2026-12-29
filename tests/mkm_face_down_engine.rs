@@ -244,16 +244,9 @@ const MIXED_DISGUISE: CardRules = CardRules {
                     generic: 4,
                 },
             ],
-            modifier: DisguiseCostModifier::GenericReduction(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 12,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            modifier: DisguiseCostModifier::GenericReduction(StatValue::Count(
+                CountFilter::in_your_graveyard(12),
+            )),
         }),
         ..CardExtras::EMPTY
     },
@@ -465,14 +458,8 @@ fn paying_copied_disguise_on_a_cloaked_instant_reveals_it_without_turning_it_up(
 }
 
 const OTHER_CREATURES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 });
 const WARDEN: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

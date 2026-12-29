@@ -8,14 +8,8 @@ use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
 const ARTIFICERS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Artificer"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const ARTIFICER_BONUS: CardRules = CardRules {
@@ -88,7 +82,7 @@ const COUNTER_LEGENDS: CardRules = CardRules {
         program: &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1,
-                relation: 0,
+                relation: CastRelation::You,
                 ..ALL_PERMANENTS
             }]),
             predicates: &[TargetPredicate::Legendary],

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(0))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

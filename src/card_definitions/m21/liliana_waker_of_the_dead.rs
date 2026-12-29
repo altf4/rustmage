@@ -33,16 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
                 power: -1,
                 toughness: -1,
             }],

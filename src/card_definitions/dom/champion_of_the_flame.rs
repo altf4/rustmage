@@ -1,11 +1,4 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceAuraOrEquipmentCount,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(StatValue::SourceAuraOrEquipmentCount, 2, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::TRAMPLE,

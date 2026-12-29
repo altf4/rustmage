@@ -1766,7 +1766,7 @@ const TRANSFORM_CHOICE: authored::CardRules = authored::CardRules {
         &[
             Instruction::ChoosePermanentToTransform(TransformationFilter {
                 permanents: BattlefieldFilter {
-                    relation: 0,
+                    relation: CastRelation::You,
                     ..ALL_NONLAND_PERMANENTS
                 },
                 tokens_only: false,
@@ -2106,7 +2106,7 @@ const TRANSFORM_ATTEMPT: authored::CardRules = authored::CardRules {
         &[
             Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
                 permanents: BattlefieldFilter {
-                    relation: 0,
+                    relation: CastRelation::You,
                     subtype: Some("Incubator"),
                     ..ALL_NONLAND_PERMANENTS
                 },

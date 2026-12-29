@@ -1,20 +1,11 @@
-const ALLY_COLORS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Colors(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const ALLY_COLORS: ScalingModifier = ScalingModifier::source(
+    StatValue::Colors(CountFilter {
         subtype: Some("Ally"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),

@@ -14,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Deal graveyard instant and sorcery count damage.",
             targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 12,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                },
+                CountFilter::in_your_graveyard(12),
             )))],
         },
         SpellMode {
@@ -39,16 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     bonus: 0,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 12,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }))),
+                Instruction::Damage(AmountValue::Stat(StatValue::Count(
+                    CountFilter::in_your_graveyard(12),
+                ))),
             ],
         },
     ]),

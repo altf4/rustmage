@@ -1,20 +1,11 @@
-const FORESTS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
+const FORESTS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter {
         subtype: Some("Forest"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(2)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),

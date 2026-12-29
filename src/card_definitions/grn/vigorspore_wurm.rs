@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1))),
                 power: 1,
                 toughness: 1,
             },

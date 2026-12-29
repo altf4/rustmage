@@ -8,24 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::CountUnion(&[
                     CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
                         subtype: Some("Desert"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(2)
                     },
                     CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
                         subtype: Some("Desert"),
-                        basic: false,
-                        other: false,
-                        cards_only: true,
+                        ..CountFilter::in_your_graveyard(2)
                     },
                 ])),
             )],
@@ -33,38 +21,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                subject: Subject::Source,
-                value: StatValue::AtLeast {
-                    value: &StatValue::CountUnion(&[
-                        CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: Some("Desert"),
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
-                        CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: Some("Desert"),
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        },
-                    ]),
-                    minimum: 1,
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
-                },
-            })],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::source(
+                    StatValue::AtLeast {
+                        value: &StatValue::CountUnion(&[
+                            CountFilter {
+                                subtype: Some("Desert"),
+                                ..CountFilter::controlled(2)
+                            },
+                            CountFilter {
+                                subtype: Some("Desert"),
+                                ..CountFilter::in_your_graveyard(2)
+                            },
+                        ]),
+                        minimum: 1,
+                    },
+                    1,
+                    0,
+                ),
+            )],
         },
     ],
     ..CardRules::EMPTY

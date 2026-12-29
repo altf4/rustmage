@@ -54,16 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[
                 Instruction::RememberCount(AmountValue::TargetPlayerStat {
                     group: 0,
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Exile,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+                    value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
                 }),
                 Instruction::Damage(AmountValue::MovedCount),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),

@@ -1,12 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceEquipmentCount,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(StatValue::SourceEquipmentCount, 2, 0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::VIGILANCE.union(Keywords::MENACE),

@@ -20,14 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YouCreateTokenWithSubtype("Blood"),
                 guard: StepGuard::Expression {
                     value: StatValue::Tokens(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Blood"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
                     minimum: Some(5),
                     maximum: None,

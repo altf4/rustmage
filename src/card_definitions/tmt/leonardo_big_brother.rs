@@ -4,23 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: true,
-                cards_only: false,
-            }),
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(
+                StatValue::Count(CountFilter {
+                    other: true,
+                    ..CountFilter::controlled(1)
+                }),
+                1,
+                0,
+            ),
+        )],
     }],
     extras: &CardExtras {
         sneak_costs: &[ManaCost {

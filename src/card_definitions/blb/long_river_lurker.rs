@@ -8,14 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ConditionalWard {
             condition: StatValue::Fixed(1),
             filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Frog"),
-                basic: false,
                 other: true,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
             ability: 1,
         }],

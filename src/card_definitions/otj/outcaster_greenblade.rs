@@ -21,23 +21,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Desert"),
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(
+                StatValue::Count(CountFilter {
+                    subtype: Some("Desert"),
+                    ..CountFilter::controlled(0)
+                }),
+                1,
+                1,
+            ),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -1,15 +1,8 @@
 const THRESHOLD: StatValue = StatValue::AtLeast {
-    value: &StatValue::GraveyardCards,
+    value: &StatValue::GRAVEYARD_CARDS,
     minimum: 7,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(THRESHOLD, 1, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {

@@ -239,7 +239,7 @@ const FAILED_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(PERMANENT))),
     aura: Some(AuraSpec {
         kinds: 64,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     ..CardRules::EMPTY
 };

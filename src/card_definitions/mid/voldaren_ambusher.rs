@@ -8,14 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
             CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Vampire"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
         )))],
     }],

@@ -20,16 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(
             KeywordGrant::source(Keywords::FLYING).when(StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 371,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
                 minimum: 4,
             }),
         )],

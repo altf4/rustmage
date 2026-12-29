@@ -2,14 +2,8 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_POWER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::GreatestCreatureCardPowerInGraveyard,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const GRAVE_POWER: ScalingModifier =
+    ScalingModifier::source(StatValue::GreatestCreatureCardPowerInGraveyard, 1, 0);
 const GRAVE_SCALER: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
     static_groups: &[StaticAbilityGroup {
@@ -19,14 +13,8 @@ const GRAVE_SCALER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const TAPPED_POWER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Not(&StatValue::SourceUntapped),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const TAPPED_POWER: ScalingModifier =
+    ScalingModifier::source(StatValue::Not(&StatValue::SourceUntapped), 1, 0);
 const POWER_MANA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

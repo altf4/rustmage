@@ -1,11 +1,5 @@
-const SOUL_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::SourceCounters(CounterKind::Soul),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const SOUL_BONUS: ScalingModifier =
+    ScalingModifier::attached_creature(StatValue::SourceCounters(CounterKind::Soul), 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

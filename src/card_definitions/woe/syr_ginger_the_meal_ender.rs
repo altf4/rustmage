@@ -10,16 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     .union(Keywords::HEXPROOF)
                     .union(Keywords::HASTE),
             )
-            .when(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 1,
-                kind: 64,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            .when(StatValue::Count(CountFilter::battlefield(
+                CastRelation::Opponent,
+                64,
+            ))),
         )],
     }],
     triggers: &[TriggeredAbility {

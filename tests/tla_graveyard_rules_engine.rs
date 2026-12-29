@@ -15,14 +15,8 @@ const SERPENT: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
                     exclude: 1 | 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
+                    ..CountFilter::in_your_graveyard(0)
                 }),
                 factor: 1,
             },

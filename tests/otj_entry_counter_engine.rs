@@ -8,16 +8,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CONTROLLED_LANDS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_LANDS: CountFilter = CountFilter::controlled(2);
 const GUARDED_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     extras: &CardExtras {

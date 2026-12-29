@@ -1,28 +1,16 @@
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: -1,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Illusion"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::battlefield(CastRelation::Any, 0)
         }),
         multiplier: 1,
         offset: 0,
     }),
     toughness: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: -1,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Illusion"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::battlefield(CastRelation::Any, 0)
         }),
         multiplier: 1,
         offset: 0,

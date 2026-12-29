@@ -376,7 +376,7 @@ const TOUCH: CardRules = CardRules {
     )))),
     aura: Some(AuraSpec {
         kinds: 16,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

@@ -9,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
         ),
         program: &[Instruction::DamageDivided {
-            total: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            total: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
             remember_creatures: false,
         }],
     }],

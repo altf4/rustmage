@@ -1,24 +1,12 @@
 // Direct typed behavior from the pinned Oracle and complete XMage sources.
 const ELVES: AmountValue = AmountValue::Stat(StatValue::Sum(&[
     StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Elf"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
     StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Elf"),
-        basic: false,
-        other: false,
-        cards_only: true,
+        ..CountFilter::in_your_graveyard(0)
     }),
 ]));
 pub(in crate::cards) const RULES: CardRules = CardRules {

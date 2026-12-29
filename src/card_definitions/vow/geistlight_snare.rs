@@ -6,14 +6,8 @@ const REDUCTIONS: &[SpellReduction] = &[
         turn: CostTurn::Any,
         guard: StepGuard::Expression {
             value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Spirit"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             minimum: Some(1),
             maximum: None,
@@ -25,16 +19,7 @@ const REDUCTIONS: &[SpellReduction] = &[
         amount: SpellReductionAmount::Fixed(1),
         turn: CostTurn::Any,
         guard: StepGuard::Expression {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
+            value: StatValue::Count(CountFilter::controlled(32)),
             minimum: Some(1),
             maximum: None,
         },

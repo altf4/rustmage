@@ -1,13 +1,8 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const OTHER_LIZARDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Lizard"),
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),

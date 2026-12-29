@@ -4,14 +4,8 @@ const COMBAT: CombatRestriction = CombatRestriction {
     block: true,
     unless: Some(StepGuard::Expression {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
             other: true,
-            cards_only: false,
+            ..CountFilter::controlled(1)
         }),
         minimum: Some(3),
         maximum: None,

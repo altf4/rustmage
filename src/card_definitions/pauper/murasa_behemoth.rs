@@ -1,23 +1,11 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::Count(CountFilter::in_your_graveyard(2)),
         minimum: 1,
     },
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-}];
+    3,
+    3,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::TRAMPLE,

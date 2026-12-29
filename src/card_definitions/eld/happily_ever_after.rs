@@ -1,13 +1,4 @@
-const CONTROLLED: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED: CountFilter = CountFilter::controlled(0);
 const GOALS: StatValue = StatValue::Sum(&[
     StatValue::AtLeast {
         value: &StatValue::Colors(CONTROLLED),

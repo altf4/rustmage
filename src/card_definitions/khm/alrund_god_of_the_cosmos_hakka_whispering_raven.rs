@@ -1,14 +1,11 @@
-const SIZE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Sum(&[
+const SIZE: ScalingModifier = ScalingModifier::source(
+    StatValue::Sum(&[
         StatValue::ControllerHandSize,
         StatValue::ControllerForetoldCards,
     ]),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

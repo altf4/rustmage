@@ -13,14 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ExileTopPlay {
                 player: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
                     exclude: 2,
-                    subtype: None,
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 next_turn: false,
             }],

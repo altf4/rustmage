@@ -6,16 +6,7 @@ const GRAVEYARD_BONUS: EquipmentSpec = EquipmentSpec {
     keywords: Keywords::NONE,
 };
 const THRESHOLD: StatValue = StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 1,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: &StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
     minimum: 8,
 };
 const ATTACHMENT: &[StaticAbilityGroup] = &[StaticAbilityGroup {

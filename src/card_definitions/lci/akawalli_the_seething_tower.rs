@@ -16,38 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 371,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
+                StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+                    StatValue::AtLeast {
+                        value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
                         minimum: 4,
                     },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 2,
-                    },
-                }),
+                    2,
+                    2,
+                )),
                 StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::TRAMPLE).when(
                     StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 371,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
+                        value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
                         minimum: 4,
                     },
                 )),
@@ -57,38 +36,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Modify,
             fragments: &[
-                StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                    subject: Subject::Source,
-                    value: StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 371,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
+                StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+                    StatValue::AtLeast {
+                        value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
                         minimum: 8,
                     },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 2,
-                    },
-                }),
+                    2,
+                    2,
+                )),
                 StaticAbilityFragment::StaticRuleGrant(
                     KeywordGrant::source(Keywords::MAX_ONE_BLOCKER).when(StatValue::AtLeast {
-                        value: &StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 371,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
+                        value: &StatValue::Count(CountFilter::in_your_graveyard(371)),
                         minimum: 8,
                     }),
                 ),

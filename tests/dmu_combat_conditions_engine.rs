@@ -233,7 +233,7 @@ fn each_tap_group_uses_effective_color_and_the_targeted_players_current_lands() 
                 },
                 Instruction::AffectBattlefieldGroup {
                     group: BattlefieldGroup::Creatures(&[CreatureFilter {
-                        relation: -1,
+                        relation: CastRelation::Any,
                         other: false,
                         attacking: false,
                         ..OTHERS_ATTACKING

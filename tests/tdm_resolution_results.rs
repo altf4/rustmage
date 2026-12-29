@@ -12,16 +12,7 @@ const OWN_NONLAND: TargetRule = TargetRule::Object(ObjectTarget {
     nonland: true,
     ..ObjectTarget::YOURS
 });
-const LANDS: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-}));
+const LANDS: AmountValue = AmountValue::Stat(StatValue::CONTROLLER_LANDS);
 const AINOK: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {

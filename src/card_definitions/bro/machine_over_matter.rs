@@ -12,16 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: SpellReductionAmount::Fixed(1),
             turn: CostTurn::Any,
             guard: StepGuard::Expression {
-                value: StatValue::CountAllKinds(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 17,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::CountAllKinds(CountFilter::controlled(17)),
                 minimum: Some(1),
                 maximum: None,
             },

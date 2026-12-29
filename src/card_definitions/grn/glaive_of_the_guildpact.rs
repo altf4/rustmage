@@ -1,12 +1,6 @@
 const CONTROLLED_GATES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Gate"),
-    other: false,
-    basic: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 const ABILITY: ActivatedAbility = ActivatedAbility {
@@ -39,13 +33,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE.union(Keywords::MENACE)),
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: CONTROLLED_GATES,
-                factor: Stats {
-                    power: 1,
-                    toughness: 0,
-                },
-            },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                CONTROLLED_GATES,
+                1,
+                0,
+            )),
         ],
     }],
     ..CardRules::EMPTY

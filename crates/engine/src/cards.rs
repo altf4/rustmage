@@ -4377,7 +4377,7 @@ pub type ControlledPermanentCounterClause = (ControlledPermanentFilter, CounterK
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct BattlefieldFilter {
     pub kinds: u16,
-    pub relation: i8,
+    pub relation: CastRelation,
     pub nonland: bool,
     pub tapped: Option<bool>,
     pub without: Keywords,
@@ -4389,7 +4389,7 @@ pub struct BattlefieldFilter {
 impl BattlefieldFilter {
     pub const ANY: Self = Self {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
         nonland: false,
         tapped: None,
         without: Keywords::NONE,
@@ -4397,11 +4397,11 @@ impl BattlefieldFilter {
         max_mana: u32::MAX,
     };
     pub const YOURS: Self = Self {
-        relation: 0,
+        relation: CastRelation::You,
         ..Self::ANY
     };
     pub const OPPONENTS: Self = Self {
-        relation: 1,
+        relation: CastRelation::Opponent,
         ..Self::ANY
     };
     pub const NONLAND: Self = Self {
@@ -4413,11 +4413,11 @@ impl BattlefieldFilter {
         ..Self::ANY
     };
     pub const YOUR_CREATURE: Self = Self {
-        relation: 0,
+        relation: CastRelation::You,
         ..Self::CREATURE
     };
     pub const OPPOSING_CREATURE: Self = Self {
-        relation: 1,
+        relation: CastRelation::Opponent,
         ..Self::CREATURE
     };
     pub const ARTIFACT: Self = Self {
@@ -11070,7 +11070,7 @@ impl Instruction {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum LiveStatRecipients {
     Creatures {
-        relation: i8,
+        relation: CastRelation,
         other: bool,
         enchanted_by_controller: bool,
     },
@@ -11185,7 +11185,7 @@ pub enum CountZone {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CountFilter {
     pub zone: CountZone,
-    pub relation: i8,
+    pub relation: CastRelation,
     pub kind: u16,
     pub exclude: u16,
     pub subtype: Option<&'static str>,
@@ -11193,6 +11193,45 @@ pub struct CountFilter {
     pub other: bool,
     pub cards_only: bool,
 }
+impl CountFilter {
+    /// A zero mask includes all kinds. Permanent counts include tokens.
+    pub const fn battlefield(relation: CastRelation, kind: u16) -> Self {
+        Self {
+            zone: CountZone::Battlefield,
+            relation,
+            kind,
+            exclude: 0,
+            subtype: None,
+            basic: false,
+            other: false,
+            cards_only: false,
+        }
+    }
+
+    pub const fn controlled(kind: u16) -> Self {
+        Self::battlefield(CastRelation::You, kind)
+    }
+
+    pub const fn graveyard(relation: CastRelation, kind: u16) -> Self {
+        Self {
+            zone: CountZone::Graveyard,
+            cards_only: true,
+            ..Self::battlefield(relation, kind)
+        }
+    }
+
+    pub const fn in_your_graveyard(kind: u16) -> Self {
+        Self::graveyard(CastRelation::You, kind)
+    }
+
+    pub const fn exile(relation: CastRelation, kind: u16) -> Self {
+        Self {
+            zone: CountZone::Exile,
+            ..Self::graveyard(relation, kind)
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AmountValue {
@@ -11693,8 +11732,6 @@ pub enum StatValue {
     /// Whether the controller owns a face-up adventurer card in exile.
     OwnExiledAdventurerCard,
     OwnedExileCardsWithFlashback,
-    /// Physical cards currently in your graveyard.
-    GraveyardCards,
     /// Number of physical cards in the largest graveyard.
     LargestGraveyard,
     /// Physical cards in your graveyard that are instants, sorceries, or adventurers.
@@ -11932,6 +11969,9 @@ pub enum StatValue {
     Sum(&'static [StatValue]),
 }
 impl StatValue {
+    /// Physical cards currently in your graveyard.
+    pub const GRAVEYARD_CARDS: Self = Self::Count(CountFilter::in_your_graveyard(0));
+
     pub const ATTACKING_ALONE: Self = Self::AtLeast {
         value: &Self::Sum(&[
             Self::SourceAttacking,
@@ -11941,27 +11981,10 @@ impl StatValue {
     };
 
     /// Current lands controlled by the evaluating player, including tokens.
-    pub const CONTROLLER_LANDS: Self = Self::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    });
+    pub const CONTROLLER_LANDS: Self = Self::Count(CountFilter::controlled(2));
     /// Distinct card types among physical cards in the evaluating controller's graveyard.
-    pub const CONTROLLER_GRAVEYARD_CARD_TYPES: Self = Self::CardTypes(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    });
+    pub const CONTROLLER_GRAVEYARD_CARD_TYPES: Self =
+        Self::CardTypes(CountFilter::in_your_graveyard(0));
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11996,17 +12019,60 @@ pub struct DynamicStats {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScalingSubject {
+    Source,
+    /// The attached permanent, even when it isn't a creature.
+    Attached,
+    /// The attached permanent only while it is a creature.
+    AttachedCreature,
+    /// Read the value using the recipient and its controller.
+    AttachedFromRecipient,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ScalingModifier {
-    pub subject: Subject,
+    pub subject: ScalingSubject,
     pub value: StatValue,
     pub stats: Stats,
+}
+
+impl ScalingModifier {
+    pub const fn source(value: StatValue, power: i128, toughness: i128) -> Self {
+        Self {
+            subject: ScalingSubject::Source,
+            value,
+            stats: Stats { power, toughness },
+        }
+    }
+    pub const fn attached(value: StatValue, power: i128, toughness: i128) -> Self {
+        Self {
+            subject: ScalingSubject::Attached,
+            value,
+            stats: Stats { power, toughness },
+        }
+    }
+    pub const fn attached_creature(value: StatValue, power: i128, toughness: i128) -> Self {
+        Self {
+            subject: ScalingSubject::AttachedCreature,
+            value,
+            stats: Stats { power, toughness },
+        }
+    }
+    pub const fn from_recipient(value: StatValue, power: i128, toughness: i128) -> Self {
+        Self {
+            subject: ScalingSubject::AttachedFromRecipient,
+            value,
+            stats: Stats { power, toughness },
+        }
+    }
 }
 
 /// Predicates depend only on earlier-layer characteristics and combat membership.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CreatureFilter {
-    pub relation: i8,
+    pub relation: CastRelation,
     pub other: bool,
     pub subtype: Option<&'static str>,
     pub keyword: Keywords,
@@ -12028,7 +12094,7 @@ impl CreatureFilter {
     }
 
     pub const ANY: Self = Self {
-        relation: -1,
+        relation: CastRelation::Any,
         other: false,
         subtype: None,
         keyword: Keywords::NONE,
@@ -12037,7 +12103,7 @@ impl CreatureFilter {
         required_kinds: 0,
     };
     pub const YOURS: Self = Self {
-        relation: 0,
+        relation: CastRelation::You,
         ..Self::ANY
     };
     pub const OTHER_YOURS: Self = Self {
@@ -12045,7 +12111,7 @@ impl CreatureFilter {
         ..Self::YOURS
     };
     pub const OPPONENTS: Self = Self {
-        relation: 1,
+        relation: CastRelation::Opponent,
         ..Self::ANY
     };
 
@@ -12077,11 +12143,8 @@ impl CreatureFilter {
         same: bool,
         attacking: impl FnOnce() -> bool,
     ) -> bool {
-        (match self.relation {
-            0 => yours,
-            1 => !yours,
-            _ => true,
-        }) && (!self.other || !same)
+        self.relation.matches_controller(yours)
+            && (!self.other || !same)
             && self.tokens.is_none_or(|tokens| token == tokens)
             && (kinds & self.required_kinds == self.required_kinds)
             && (!self.attacking || attacking())
@@ -12284,21 +12347,21 @@ pub struct AuraSpec {
     /// Enchant object-kind union, evaluated using live characteristics.
     /// With zero, use the subtype restriction alone when supplied, or allow any permanent.
     pub kinds: u8,
-    pub relation: i8,
+    pub relation: CastRelation,
 }
 
 impl AuraSpec {
     pub const CREATURE: Self = Self {
         kinds: 1,
-        relation: -1,
+        relation: CastRelation::Any,
     };
     pub const YOUR_CREATURE: Self = Self {
         kinds: 1,
-        relation: 0,
+        relation: CastRelation::You,
     };
     pub const LAND: Self = Self {
         kinds: 2,
-        relation: -1,
+        relation: CastRelation::Any,
     };
 }
 
@@ -13925,20 +13988,35 @@ pub struct SpellReduction {
     pub guard: StepGuard,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(into = "i8")]
 pub enum CastRelation {
     You,
     Opponent,
     Any,
 }
 
+// Preserve numeric relations in public battlefield and live-stat filters.
+impl From<CastRelation> for i8 {
+    fn from(relation: CastRelation) -> Self {
+        match relation {
+            CastRelation::You => 0,
+            CastRelation::Opponent => 1,
+            CastRelation::Any => -1,
+        }
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastRelation {
     #[doc(hidden)]
     pub fn matches(self, controller: Player, actor: Player) -> bool {
+        self.matches_controller(controller == actor)
+    }
+    pub fn matches_controller(self, same: bool) -> bool {
         match self {
-            Self::You => controller == actor,
-            Self::Opponent => controller != actor,
+            Self::You => same,
+            Self::Opponent => !same,
             Self::Any => true,
         }
     }

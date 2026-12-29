@@ -1,13 +1,5 @@
-const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 1,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const GRAVEYARD_SIZE: StatValue =
+    StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0));
 const THRESHOLD: StatValue = StatValue::AtLeast {
     value: &GRAVEYARD_SIZE,
     minimum: 8,

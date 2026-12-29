@@ -3,7 +3,7 @@ const LIMIT: CombatRestriction = CombatRestriction {
     attack: true,
     block: false,
     unless: Some(StepGuard::Expression {
-        value: StatValue::GraveyardCards,
+        value: StatValue::GRAVEYARD_CARDS,
         minimum: Some(7),
         maximum: None,
     }),

@@ -2,26 +2,17 @@
 use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OwnTurnCountAtLeast {
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::OwnTurnCountAtLeast {
         filter: CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
             subtype: Some("Mountain"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(2)
         },
         minimum: 4,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

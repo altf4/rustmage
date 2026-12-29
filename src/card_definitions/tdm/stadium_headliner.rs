@@ -30,16 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-            CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            CountFilter::controlled(1),
         )))],
         sorcery: false,
         once_per_turn: false,

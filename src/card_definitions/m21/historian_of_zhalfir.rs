@@ -1,13 +1,7 @@
 const TEFERI: StepGuard = StepGuard::Expression {
     value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 64,
-        exclude: 0,
         subtype: Some("Teferi"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(64)
     }),
     minimum: Some(1),
     maximum: None,

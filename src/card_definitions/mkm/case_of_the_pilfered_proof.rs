@@ -21,14 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Detective"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
                     minimum: Some(3),
                     maximum: None,

@@ -16,7 +16,7 @@ const OPPOSING_ARTIFACTS: CardRules = CardRules {
         &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 16,
-                relation: 1,
+                relation: CastRelation::Opponent,
                 ..BOTH_KINDS
             }]),
             predicates: &[],

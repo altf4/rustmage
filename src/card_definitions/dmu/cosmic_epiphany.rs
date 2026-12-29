@@ -3,16 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::Draw(
             PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 4 | 8,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(4 | 8))),
         )],
     ),
     ..CardRules::EMPTY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::When {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::Expression {
-                value: StatValue::GraveyardCards,
+                value: StatValue::GRAVEYARD_CARDS,
                 minimum: Some(7),
                 maximum: None,
             },

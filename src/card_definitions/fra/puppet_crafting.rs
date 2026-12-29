@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]))),
     aura: Some(AuraSpec {
         kinds: 16 | 32,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

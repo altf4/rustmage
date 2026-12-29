@@ -1,22 +1,8 @@
 // Direct typed behavior; complete Oracle and pinned executable sources reviewed.
 const ABOVE: StatValue = StatValue::ControllerLifeAboveStarting { minimum: 1 };
 const TEN_ABOVE: StatValue = StatValue::ControllerLifeAboveStarting { minimum: 10 };
-const FIRST_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: ABOVE,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
-const SECOND_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: TEN_ABOVE,
-    stats: Stats {
-        power: 5,
-        toughness: 5,
-    },
-};
+const FIRST_BONUS: ScalingModifier = ScalingModifier::source(ABOVE, 1, 1);
+const SECOND_BONUS: ScalingModifier = ScalingModifier::source(TEN_ABOVE, 5, 5);
 const MENACE: KeywordGrant = KeywordGrant::source(Keywords::MENACE).when(ABOVE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

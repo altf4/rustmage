@@ -4,30 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(16))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 32,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(32))),
                 minimum: 1,
                 skip: 1,
             },

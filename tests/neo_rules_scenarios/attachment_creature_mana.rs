@@ -19,7 +19,7 @@ const ENCHANT: CardRules = CardRules {
     )))),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: GROUPS,
     ..CardRules::EMPTY

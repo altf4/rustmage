@@ -609,11 +609,7 @@ impl Game {
                     spells_only,
                 } => {
                     (!spells_only || item.kind == StackKind::Spell)
-                        && match relation {
-                            CastRelation::You => source.controller == item.controller,
-                            CastRelation::Opponent => source.controller != item.controller,
-                            CastRelation::Any => true,
-                        }
+                        && relation.matches(source.controller, item.controller)
                 }
                 _ => false,
             };

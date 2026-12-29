@@ -1,13 +1,4 @@
-const LANDS_IN_GRAVEYARD: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const LANDS_IN_GRAVEYARD: CountFilter = CountFilter::in_your_graveyard(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),

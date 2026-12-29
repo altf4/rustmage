@@ -1,12 +1,5 @@
 // Complete printed obligations from pinned Oracle and XMage sources.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasEnduringStory,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(StatValue::HasEnduringStory, 1, 0);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

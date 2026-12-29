@@ -1,7 +1,7 @@
 // Layer-four subtype addition preserves other types; the live base effect uses layer seven.
 const BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },

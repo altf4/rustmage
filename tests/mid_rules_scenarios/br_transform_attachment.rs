@@ -21,7 +21,7 @@ const BACK: CardRules = CardRules {
     effect: Effect::Aura(one(OTHER)),
     aura: Some(AuraSpec {
         kinds: 1 | 64,
-        relation: 1,
+        relation: CastRelation::Opponent,
     }),
     ..CardRules::EMPTY
 };

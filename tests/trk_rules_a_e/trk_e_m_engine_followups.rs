@@ -63,16 +63,7 @@ const MIRROR_COHORT: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const DISTINCT_LANDS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const DISTINCT_LANDS: CountFilter = CountFilter::controlled(2);
 const CHEKOV_EXILE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {

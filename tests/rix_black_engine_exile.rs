@@ -27,7 +27,7 @@ const DEATH_EXILE: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(OPPONENT_CREATURE))),
     aura: Some(AuraSpec {
         kinds: 1,
-        relation: 1,
+        relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

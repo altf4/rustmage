@@ -6,24 +6,12 @@ const DISCOUNT: SpellReduction = SpellReduction {
     guard: StepGuard::Expression {
         value: StatValue::CountUnion(&[
             CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Wolf"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
             CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Werewolf"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
         ]),
         minimum: Some(1),

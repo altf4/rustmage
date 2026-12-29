@@ -1,23 +1,14 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 64,
-            exclude: 0,
             subtype: Some("Teferi"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(64)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 4,
-        toughness: 0,
-    },
-};
+    4,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 6),
     static_groups: &[StaticAbilityGroup {

@@ -136,7 +136,7 @@ const BLANK: CardRules = CardRules {
     )))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

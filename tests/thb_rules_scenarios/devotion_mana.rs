@@ -58,14 +58,7 @@ const GOLD: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const UNTAPPED: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceUntapped,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const UNTAPPED: ScalingModifier = ScalingModifier::source(StatValue::SourceUntapped, 2, 0);
 const PLANT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {

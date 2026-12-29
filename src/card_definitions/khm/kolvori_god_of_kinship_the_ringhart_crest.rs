@@ -2,14 +2,7 @@ const THREE: StatValue = StatValue::AtLeast {
     value: &StatValue::LegendaryCreaturesYouControl,
     minimum: 3,
 };
-const GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THREE,
-    stats: Stats {
-        power: 4,
-        toughness: 2,
-    },
-};
+const GROWTH: ScalingModifier = ScalingModifier::source(THREE, 4, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: &[StaticAbilityGroup {

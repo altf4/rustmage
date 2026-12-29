@@ -1,25 +1,9 @@
 // Direct typed behavior; complete Oracle and pinned executable sources reviewed.
 const CONDITION: StatValue = StatValue::HasColor {
-    filter: CountFilter {
-        zone: CountZone::Battlefield,
-        relation: -1,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    filter: CountFilter::battlefield(CastRelation::Any, 0),
     color: ChoiceColor::Black,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: CONDITION,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(CONDITION, 1, 0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FIRST_STRIKE,

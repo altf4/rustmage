@@ -7,16 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Multiple {
                     factor: 2,
                     value: &AmountValue::Stat(StatValue::NamedCount {
-                        filter: CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: -1,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        },
+                        filter: CountFilter::graveyard(CastRelation::Any, 0),
                         name: "Rune Snag",
                     }),
                 },

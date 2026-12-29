@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::Colors(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::Stat(StatValue::Colors(CountFilter::controlled(0))),
             power: 1,
             toughness: 1,
         }],

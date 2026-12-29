@@ -1,14 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ARTIFACTS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(16));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {

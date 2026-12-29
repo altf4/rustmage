@@ -5,17 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                subject: Subject::Source,
-                value: StatValue::AtLeast {
-                    value: &StatValue::DistinctCreatureCounterKinds,
-                    minimum: 3,
-                },
-                stats: Stats {
-                    power: 2,
-                    toughness: 4,
-                },
-            })],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::source(
+                    StatValue::AtLeast {
+                        value: &StatValue::DistinctCreatureCounterKinds,
+                        minimum: 3,
+                    },
+                    2,
+                    4,
+                ),
+            )],
         },
         StaticAbilityGroup {
             line: 1,

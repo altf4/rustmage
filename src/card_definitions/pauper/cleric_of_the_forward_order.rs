@@ -7,16 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PlayerSet::Controller,
             AmountValue::Multiple {
                 value: &AmountValue::Stat(StatValue::NamedCount {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     name: "Cleric of the Forward Order",
                 }),
                 factor: 2,

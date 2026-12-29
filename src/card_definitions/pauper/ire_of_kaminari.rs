@@ -3,14 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
             CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Arcane"),
-                basic: false,
-                other: false,
-                cards_only: true,
+                ..CountFilter::in_your_graveyard(0)
             },
         )))],
     ),

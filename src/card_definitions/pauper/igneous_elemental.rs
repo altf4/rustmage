@@ -4,16 +4,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
     guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
-            other: false,
-            basic: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(2)),
         minimum: Some(1),
         maximum: None,
     },

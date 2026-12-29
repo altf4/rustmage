@@ -1,11 +1,5 @@
-const TOUGHNESS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Not(&StatValue::ControllerTurn),
-    stats: Stats {
-        power: 0,
-        toughness: 2,
-    },
-};
+const TOUGHNESS: ScalingModifier =
+    ScalingModifier::source(StatValue::Not(&StatValue::ControllerTurn), 0, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

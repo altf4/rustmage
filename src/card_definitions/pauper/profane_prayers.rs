@@ -3,26 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[
             Instruction::Damage(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Cleric"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Any, 0)
             }))),
             Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Cleric"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::battlefield(CastRelation::Any, 0)
                 })),
             ),
         ],

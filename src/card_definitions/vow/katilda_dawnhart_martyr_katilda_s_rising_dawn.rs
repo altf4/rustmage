@@ -1,24 +1,9 @@
 const POPULATION: StatValue = StatValue::CountUnion(&[
     CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Spirit"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     },
-    CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 32,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    CountFilter::controlled(32),
 ]);
 const EXPR: StatExpr = StatExpr {
     value: POPULATION,

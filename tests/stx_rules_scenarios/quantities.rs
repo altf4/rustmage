@@ -26,7 +26,7 @@ const MAKE: CardRules = CardRules {
             },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Book,
-                amount: AmountValue::Stat(StatValue::GraveyardCards),
+                amount: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
             },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Study,

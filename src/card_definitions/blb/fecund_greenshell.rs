@@ -1,14 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const LANDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const LANDS: StatValue = StatValue::CONTROLLER_LANDS;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     keywords: Keywords::REACH,

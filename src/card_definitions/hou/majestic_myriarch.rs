@@ -1,15 +1,6 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 const CREATURE_COUNT: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::Count(CountFilter::controlled(1)),
     multiplier: 2,
     offset: 0,
 };

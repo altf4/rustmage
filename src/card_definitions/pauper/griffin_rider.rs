@@ -1,23 +1,14 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
             subtype: Some("Griffin"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(1)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-}];
+    3,
+    3,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {
@@ -28,14 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FLYING).when(
                 StatValue::AtLeast {
                     value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
                         subtype: Some("Griffin"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(1)
                     }),
                     minimum: 1,
                 },

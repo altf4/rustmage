@@ -9,16 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5302),
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 1,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
+                    CastRelation::Opponent,
+                    16,
+                ))),
                 tapped: true,
             }],
         },

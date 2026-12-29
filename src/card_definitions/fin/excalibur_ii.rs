@@ -1,11 +1,5 @@
-const CHARGE_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::SourceCounters(CounterKind::Charge),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const CHARGE_BONUS: ScalingModifier =
+    ScalingModifier::attached_creature(StatValue::SourceCounters(CounterKind::Charge), 1, 1);
 const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,

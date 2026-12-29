@@ -19,16 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Expression {
-                value: StatValue::GreatestManaValue(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::GreatestManaValue(CountFilter::controlled(0)),
                 minimum: Some(4),
                 maximum: None,
             },

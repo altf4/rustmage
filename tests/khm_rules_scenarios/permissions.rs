@@ -331,14 +331,8 @@ fn a_short_all_land_library_is_private_and_every_card_can_remain_uncast() {
 
 const GREATEST_OTHER: AmountValue = AmountValue::Sum(&[
     AmountValue::Stat(StatValue::GreatestManaValue(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
         other: true,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     })),
     AmountValue::Fixed(1),
 ]);

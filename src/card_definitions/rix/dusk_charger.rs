@@ -1,11 +1,4 @@
-const BLESSING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasCitysBlessing,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const BLESSING: ScalingModifier = ScalingModifier::source(StatValue::HasCitysBlessing, 2, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

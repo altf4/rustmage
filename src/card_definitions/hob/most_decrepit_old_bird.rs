@@ -14,26 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                minimum: 7,
-            },
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(
+                StatValue::AtLeast {
+                    value: &StatValue::GRAVEYARD_CARDS,
+                    minimum: 7,
+                },
+                1,
+                1,
+            ),
+        )],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Most Decrepit Old Bird // Speak Secrets"),

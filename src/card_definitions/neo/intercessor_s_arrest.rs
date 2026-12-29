@@ -1,6 +1,6 @@
 const AURA: AuraSpec = AuraSpec {
     kinds: 0,
-    relation: -1,
+    relation: CastRelation::Any,
 };
 const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Attached,

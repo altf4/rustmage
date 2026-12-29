@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
             guard: StepGuard::Expression {
-                value: StatValue::CardTypes(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: true,
-                }),
+                value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
                 minimum: Some(4),
                 maximum: None,
             },

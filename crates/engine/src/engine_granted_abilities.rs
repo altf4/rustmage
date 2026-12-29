@@ -440,13 +440,7 @@ impl Game {
                         TriggerCondition::InstantSorceryCastOrCopied(relation) => relation,
                         _ => continue,
                     };
-                    if !condition.is_granted()
-                        || match relation {
-                            CastRelation::You => provider.controller != caster,
-                            CastRelation::Opponent => provider.controller == caster,
-                            CastRelation::Any => false,
-                        }
-                    {
+                    if !condition.is_granted() || !relation.matches(provider.controller, caster) {
                         continue;
                     }
 

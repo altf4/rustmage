@@ -80,10 +80,11 @@ const SCALE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
+        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+            subject: ScalingSubject::AttachedCreature,
             value: StatValue::ControlledCreaturesOrVehicles,
-            factor: BOTH,
-        }],
+            stats: BOTH,
+        })],
     }],
     ..CardRules::EMPTY
 };
@@ -91,10 +92,11 @@ const COUNTERS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
+        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+            subject: ScalingSubject::AttachedCreature,
             value: StatValue::SourceCounters(CounterKind::PlusOne),
-            factor: BOTH,
-        }],
+            stats: BOTH,
+        })],
     }],
     ..SCALE
 };

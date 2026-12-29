@@ -1,14 +1,5 @@
 // Oracle and pinned XMage reviewed.
-const NAMES: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const NAMES: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,

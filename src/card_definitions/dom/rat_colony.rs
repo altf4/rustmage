@@ -1,20 +1,12 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter {
         subtype: Some("Rat"),
-        basic: false,
         other: true,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     deck_limit: None,

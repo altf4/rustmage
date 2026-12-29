@@ -48,14 +48,7 @@ const COUNTS_THEN_DRAWS: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const COUNT_GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasCitysBlessing,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const COUNT_GROWTH: ScalingModifier = ScalingModifier::source(StatValue::HasCitysBlessing, 2, 2);
 const GROWING_ASCENDER: CardRules = CardRules {
     static_groups: &[
         ASCEND,

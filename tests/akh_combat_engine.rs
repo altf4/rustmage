@@ -547,14 +547,8 @@ const fn own_combat_restriction(guard: StepGuard, block: bool) -> CombatRestrict
 }
 
 const OWN_OTHER_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 };
 
 const BONTU_RESTRICTION: CombatRestriction = own_combat_restriction(

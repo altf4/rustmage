@@ -13,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::draw(1),
             Instruction::PutHandPermanent {
-                maximum: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                maximum: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
                 tapped: true,
             },
         ],

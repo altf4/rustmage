@@ -11,14 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Aura"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }))),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),

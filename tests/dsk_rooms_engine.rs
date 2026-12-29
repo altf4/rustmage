@@ -312,7 +312,7 @@ const DEPARTURE: CardRules = CardRules {
 
 const CREATURE_COUNT_BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },

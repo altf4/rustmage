@@ -1,24 +1,6 @@
 const SPELLS_OWNED: StatValue = StatValue::CountUnion(&[
-    CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 4 | 8,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    },
-    CountFilter {
-        zone: CountZone::Exile,
-        relation: 0,
-        kind: 4 | 8,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    },
+    CountFilter::in_your_graveyard(4 | 8),
+    CountFilter::exile(CastRelation::You, 4 | 8),
 ]);
 const fn loyalty(
     amount: i32,

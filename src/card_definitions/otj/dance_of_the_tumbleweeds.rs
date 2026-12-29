@@ -5,16 +5,7 @@ const SEARCH: Instruction = Instruction::search(SearchSpec::to_battlefield(
 ));
 const ELEMENTAL: Instruction = Instruction::CreateSizedToken {
     token: Card::from_catalogue_id(5614),
-    size: AmountValue::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    })),
+    size: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

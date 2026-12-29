@@ -13,7 +13,7 @@ const VEHICLES: BattlefieldFilter = BattlefieldFilter {
 };
 const OWN_NONLAND: BattlefieldFilter = BattlefieldFilter {
     kinds: 0,
-    relation: 0,
+    relation: CastRelation::You,
     nonland: true,
     ..CREATURES
 };

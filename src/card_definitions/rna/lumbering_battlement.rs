@@ -1,11 +1,4 @@
-const SIZE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ReturnLinkedExileCardCount,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const SIZE: ScalingModifier = ScalingModifier::source(StatValue::ReturnLinkedExileCardCount, 2, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),

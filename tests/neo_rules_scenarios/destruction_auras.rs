@@ -7,7 +7,7 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::your_permanent(2))),
     aura: Some(AuraSpec {
         kinds: 2,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     static_groups: &[
         StaticAbilityGroup {

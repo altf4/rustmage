@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::Expression {
-                value: StatValue::Tokens(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::Tokens(CountFilter::controlled(0)),
                 minimum: Some(1),
                 maximum: None,
             },

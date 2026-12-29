@@ -1,27 +1,11 @@
 const LAND_OR_ENTRY: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
-        StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1 | 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        StatValue::CountAllKinds(CountFilter::controlled(1 | 2)),
         StatValue::LandsEnteredThisTurn,
     ]),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: LAND_OR_ENTRY,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(LAND_OR_ENTRY, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),

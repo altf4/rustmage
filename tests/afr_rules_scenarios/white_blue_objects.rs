@@ -399,7 +399,7 @@ pub(super) const TREASURE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(ANY_NONLAND))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

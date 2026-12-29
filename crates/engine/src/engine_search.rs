@@ -974,11 +974,7 @@ impl Game {
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if let TriggerCondition::LibrarySearched { relation } = ability.condition.event()
-                    && match relation {
-                        CastRelation::You => source.controller == player,
-                        CastRelation::Opponent => source.controller != player,
-                        CastRelation::Any => true,
-                    }
+                    && relation.matches(source.controller, player)
                 {
                     self.queue_trigger_from(&source, index, grant.map(Box::new));
                 }

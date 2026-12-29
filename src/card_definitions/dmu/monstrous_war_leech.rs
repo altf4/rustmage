@@ -1,14 +1,5 @@
 const GREATEST: StatExpr = StatExpr {
-    value: StatValue::GreatestManaValue(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: StatValue::GreatestManaValue(CountFilter::in_your_graveyard(0)),
     multiplier: 1,
     offset: 0,
 };

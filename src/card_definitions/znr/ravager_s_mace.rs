@@ -1,11 +1,4 @@
-const PARTY: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::PartySize,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const PARTY: ScalingModifier = ScalingModifier::attached_creature(StatValue::PartySize, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

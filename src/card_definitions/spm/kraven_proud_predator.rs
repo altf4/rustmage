@@ -16,16 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
-                value: StatValue::GreatestManaValue(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::GreatestManaValue(CountFilter::controlled(0)),
                 multiplier: 1,
                 offset: 0,
             }),

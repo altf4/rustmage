@@ -14,16 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::TargetStatsScaledUntilNextTurn {
-                amount: AmountValue::Stat(StatValue::DistinctManaValues(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::DistinctManaValues(
+                    CountFilter::in_your_graveyard(0),
+                )),
                 power: -1,
                 toughness: 0,
             }],

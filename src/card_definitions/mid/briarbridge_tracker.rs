@@ -1,23 +1,11 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::Tokens(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::Tokens(CountFilter::controlled(0)),
         minimum: 1,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+    2,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::VIGILANCE,

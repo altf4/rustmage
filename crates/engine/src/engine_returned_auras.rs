@@ -147,7 +147,10 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
         && (matches!(spec, Spec::ControlledCreature { .. })
             || (!definition.enchants_player()
                 && definition.aura().is_none_or(|printed| {
-                    printed.relation != 1 && ability_world::aura_kind_matches(world, definition, id)
+                    printed
+                        .relation
+                        .matches(controller, world.object(id).controller)
+                        && ability_world::aura_kind_matches(world, definition, id)
                 })))
 }
 pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {

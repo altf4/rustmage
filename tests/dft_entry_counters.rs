@@ -265,7 +265,7 @@ fn entry_counter_bonus_uses_current_control_and_disabled_providers_are_inert() {
         effect: Effect::Aura(TargetPlan::NONE),
         aura: Some(AuraSpec {
             kinds: 0,
-            relation: -1,
+            relation: CastRelation::Any,
         }),
         static_groups: &[StaticAbilityGroup {
             line: 0,

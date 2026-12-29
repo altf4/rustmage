@@ -19,16 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::your_permanent(2)),
         program: &[Instruction::AnimateTargetsScaledKeepingColors {
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            size: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(32))),
             keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
         }],
         sorcery: false,

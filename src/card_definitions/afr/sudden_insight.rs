@@ -4,14 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::DistinctManaValues(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
                 exclude: 2,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
+                ..CountFilter::in_your_graveyard(0)
             })),
         )],
     ),

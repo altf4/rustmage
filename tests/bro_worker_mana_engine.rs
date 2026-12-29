@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(1);
 const PAIR: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
         StatValue::AtLeast {

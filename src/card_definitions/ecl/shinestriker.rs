@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(
             PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Colors(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            AmountValue::Stat(StatValue::Colors(CountFilter::controlled(0))),
         )],
     }],
     activated: &[],

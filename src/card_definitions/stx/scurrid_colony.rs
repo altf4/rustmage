@@ -1,14 +1,11 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::CONTROLLER_LANDS,
         minimum: 8,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+    2,
+    2,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

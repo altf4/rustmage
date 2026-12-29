@@ -1,15 +1,6 @@
 // Pinned Oracle and complete XMage class: the Aura preserves card types while
 // replacing creature subtypes. Threshold is checked at trigger and resolution.
-const OWN_GRAVEYARD_CARDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const OWN_GRAVEYARD_CARDS: StatValue = StatValue::GRAVEYARD_CARDS;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),

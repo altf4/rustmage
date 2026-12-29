@@ -1,11 +1,5 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherNamedCreatures("Seven Dwarves"),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BONUS: ScalingModifier =
+    ScalingModifier::source(StatValue::OtherNamedCreatures("Seven Dwarves"), 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

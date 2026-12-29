@@ -84,14 +84,11 @@ const LORD: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const SCALE: ScalingModifier = ScalingModifier::source(
+    StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
+    1,
+    1,
+);
 const FLYER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,

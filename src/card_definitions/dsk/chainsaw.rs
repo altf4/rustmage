@@ -1,11 +1,5 @@
-const REV_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::SourceCounters(CounterKind::Rev),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const REV_BONUS: ScalingModifier =
+    ScalingModifier::attached_creature(StatValue::SourceCounters(CounterKind::Rev), 1, 0);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

@@ -1,7 +1,7 @@
 const fn controlled_subtype(subtype: &'static str) -> CountFilter {
     CountFilter {
         zone: CountZone::Battlefield,
-        relation: 0,
+        relation: CastRelation::You,
         kind: 0,
         exclude: 0,
         subtype: Some(subtype),

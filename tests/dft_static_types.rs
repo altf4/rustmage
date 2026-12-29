@@ -255,7 +255,7 @@ const CHOSEN_VEHICLE: CardRules = CardRules {
 };
 const OOZE_BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },
@@ -306,7 +306,7 @@ const BLANK_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::NONE),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

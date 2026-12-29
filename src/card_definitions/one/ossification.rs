@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     })),
     aura: Some(AuraSpec {
         kinds: 2,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     extras: &CardExtras {
         enchant_basic: true,

@@ -2,14 +2,8 @@ const DYNAMIC: DynamicStats = DynamicStats {
     power: None,
     toughness: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: -1,
-            kind: 2,
-            exclude: 0,
             subtype: Some("Forest"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::battlefield(CastRelation::Any, 2)
         }),
         multiplier: 1,
         offset: 0,

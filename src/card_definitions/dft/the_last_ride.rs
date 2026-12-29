@@ -1,12 +1,5 @@
 // Complete Oracle and pinned XMage: live controller life scales both stats.
-const MODIFIER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControllerLife,
-    stats: Stats {
-        power: -1,
-        toughness: -1,
-    },
-};
+const MODIFIER: ScalingModifier = ScalingModifier::source(StatValue::ControllerLife, -1, -1);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,

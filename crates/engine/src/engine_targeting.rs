@@ -3497,11 +3497,7 @@ impl Game {
                 let TriggerCondition::FaceDilemma(relation) = ability.condition.event() else {
                     continue;
                 };
-                let related = match relation {
-                    CastRelation::You => source.controller == player,
-                    CastRelation::Opponent => source.controller != player,
-                    CastRelation::Any => true,
-                };
+                let related = relation.matches(source.controller, player);
                 if related && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                     self.state.pending_trigger_mut().event_player = Some(player);
                 }

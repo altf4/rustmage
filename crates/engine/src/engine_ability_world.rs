@@ -2825,11 +2825,8 @@ pub(super) trait CharacteristicWorld {
                 other,
                 enchanted_by_controller,
             } => {
-                (match relation {
-                    0 => target.controller == provider.controller,
-                    1 => target.controller != provider.controller,
-                    _ => true,
-                }) && (!other || self.reference(id) != source)
+                relation.matches(provider.controller, target.controller)
+                    && (!other || self.reference(id) != source)
                     && (!enchanted_by_controller
                         || self.attachment_sources().iter().any(|&a| {
                             let aura = self.object(a);
@@ -3137,11 +3134,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
             )
             .any()
         && aura_kind_matches(world, aura, recipient)
-        && match spec.relation {
-            0 => same_controller,
-            1 => !same_controller,
-            _ => true,
-        }
+        && spec.relation.matches_controller(same_controller)
 }
 
 /// Evaluate the printed Aura restriction in either live or projected worlds.

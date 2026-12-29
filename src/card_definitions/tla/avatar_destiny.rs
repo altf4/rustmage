@@ -1,21 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Attached,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BONUS: ScalingModifier =
+    ScalingModifier::attached_creature(StatValue::Count(CountFilter::in_your_graveyard(1)), 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),

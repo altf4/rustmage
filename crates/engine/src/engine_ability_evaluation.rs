@@ -2261,7 +2261,6 @@ pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<Layer
             scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
             ..
         }
-        | AttachmentTurnChoiceKeywords { .. }
         | AttachedLinkedExileKeywords(_)
         | AttachmentTrigger(..)
         | AttachmentConditionalTrigger { .. }
@@ -2594,19 +2593,6 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 return None;
             }
             value
-        }
-        StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-            own_turn,
-            other_turn,
-        } => {
-            if !world.attached(source, id) {
-                return None;
-            }
-            if provider.controller == world.game().state.active {
-                own_turn
-            } else {
-                other_turn
-            }
         }
         StaticAbilityFragment::AttachmentMana { .. } | StaticAbilityFragment::TapMana { .. } => {
             let (production, sacrifice) = match *fragment {

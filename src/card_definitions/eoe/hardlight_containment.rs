@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::NONE,
     aura: Some(AuraSpec {
         kinds: 16,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 2,

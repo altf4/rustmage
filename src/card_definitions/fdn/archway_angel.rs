@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PlayerSet::Controller,
             AmountValue::Multiple {
                 value: &AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Gate"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 factor: 2,
             },

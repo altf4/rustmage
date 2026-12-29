@@ -29,16 +29,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::AttachmentTurnStats(Stats {
-                power: 2,
-                toughness: 0,
-            }),
-            StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-                own_turn: Keywords::FIRST_STRIKE,
-                other_turn: Keywords::NONE,
+        fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+            condition: StatValue::ControllerTurn,
+            bonus: EquipmentSpec {
+                stats: Stats {
+                    power: 2,
+                    toughness: 0,
+                },
+                keywords: Keywords::FIRST_STRIKE,
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };

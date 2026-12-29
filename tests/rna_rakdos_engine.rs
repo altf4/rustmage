@@ -1771,16 +1771,7 @@ const LIBRARY_POWER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: -1,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter::graveyard(CastRelation::Any, 1));
 const SIGNED_LIBRARY_STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: GRAVEYARD_SIZE,

@@ -19,14 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Attached,
-            value: StatValue::SourceCounters(CounterKind::Charge),
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(
+                StatValue::SourceCounters(CounterKind::Charge),
+                1,
+                1,
+            ),
+        )],
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

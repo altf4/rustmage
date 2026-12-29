@@ -307,12 +307,7 @@ impl Game {
                 before.is_creature() && before.owner == source.controller
             }
             ReturnDeathFilter::Creature(relation) => {
-                before.is_creature()
-                    && match relation {
-                        CastRelation::You => source.controller == before.controller,
-                        CastRelation::Opponent => source.controller != before.controller,
-                        CastRelation::Any => true,
-                    }
+                before.is_creature() && relation.matches(source.controller, before.controller)
             }
             ReturnDeathFilter::SourceRevival => {
                 before.is_creature()

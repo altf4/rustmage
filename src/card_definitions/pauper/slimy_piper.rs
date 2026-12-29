@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::If {
                 guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    }),
+                    value: StatValue::Count(CountFilter::controlled(1)),
                     minimum: Some(4),
                     maximum: None,
                 },

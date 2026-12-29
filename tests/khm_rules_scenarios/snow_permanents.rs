@@ -22,14 +22,8 @@ const ATTACKER: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const OTHER_SNOW: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherControlledSnow(0),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const OTHER_SNOW: ScalingModifier =
+    ScalingModifier::source(StatValue::OtherControlledSnow(0), 1, 0);
 const SPIRIT: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     static_groups: &[StaticAbilityGroup {

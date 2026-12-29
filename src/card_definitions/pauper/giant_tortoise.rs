@@ -1,11 +1,4 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceUntapped,
-    stats: Stats {
-        power: 0,
-        toughness: 3,
-    },
-}];
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(StatValue::SourceUntapped, 0, 3)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

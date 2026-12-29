@@ -28,16 +28,7 @@ const GRANT: CardRules = CardRules {
         program: &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
             StatValue::Fixed(1),
             StatValue::NamedCount {
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::controlled(0),
                 name: "Food Fight",
             },
         ])))],

@@ -3,14 +3,7 @@ const CONDITION: StatValue = StatValue::AtLeast {
     value: &StatValue::LinkedExileCardTypes,
     minimum: 4,
 };
-const MODIFIER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: CONDITION,
-    stats: Stats {
-        power: 4,
-        toughness: 4,
-    },
-};
+const MODIFIER: ScalingModifier = ScalingModifier::source(CONDITION, 4, 4);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

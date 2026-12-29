@@ -1117,7 +1117,7 @@ pub(super) fn filter_matches_in_world<W: ability_world::CharacteristicWorld + ?S
     let object = world.object(id);
     object.zone == Zone::Battlefield
         && (filter.kinds == 0 || world.kinds(id) & filter.kinds != 0)
-        && (filter.relation == -1 || (object.controller == actor) == (filter.relation == 0))
+        && filter.relation.matches(actor, object.controller)
         && (!filter.nonland || world.kinds(id) & 2 == 0)
         && filter.tapped.is_none_or(|tapped| object.tapped == tapped)
         && (filter.without == Keywords::NONE

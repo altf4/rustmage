@@ -1,20 +1,5 @@
-const COLORS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Colors(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const COLORS: ScalingModifier =
+    ScalingModifier::source(StatValue::Colors(CountFilter::controlled(0)), 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),

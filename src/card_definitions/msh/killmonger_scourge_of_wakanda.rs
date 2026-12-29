@@ -1,24 +1,12 @@
 // Complete typed behavior from full pinned Oracle and XMage sources.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::Count(CountFilter::in_your_graveyard(1)),
         minimum: 2,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 1,
-    },
-};
+    2,
+    1,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,

@@ -5,14 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: PLANESWALKER_KIND,
-                    exclude: 0,
                     subtype: Some("Chandra"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(PLANESWALKER_KIND)
                 })),
                 minimum: 1,
                 skip: 2,

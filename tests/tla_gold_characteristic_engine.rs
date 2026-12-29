@@ -8,14 +8,8 @@ use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
 const ALLIES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Ally"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const VIGILANCE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -144,14 +138,7 @@ const COUNTER_OBSERVER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const COLOR_SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Colors(ALLIES),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const COLOR_SCALE: ScalingModifier = ScalingModifier::source(StatValue::Colors(ALLIES), 1, 0);
 const ALLY_COLORS: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     static_groups: &[StaticAbilityGroup {

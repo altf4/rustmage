@@ -1,11 +1,4 @@
-const OWN_TURN_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControllerTurn,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const OWN_TURN_BONUS: ScalingModifier = ScalingModifier::source(StatValue::ControllerTurn, 2, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

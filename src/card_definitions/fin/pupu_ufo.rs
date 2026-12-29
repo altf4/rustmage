@@ -52,14 +52,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::SetResolvedBaseStats {
                 subject: Subject::Source,
                 power: Some(ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Town"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }))),
                 toughness: None,
             }],

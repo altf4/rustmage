@@ -9,7 +9,7 @@ const RESTRICTION: CardRules = CardRules {
     ))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

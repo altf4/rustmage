@@ -2,14 +2,7 @@ const TWO_DRAWS: StatValue = StatValue::AtLeast {
     value: &StatValue::CardsDrawnThisTurn,
     minimum: 2,
 };
-const TOUGHNESS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: TWO_DRAWS,
-    stats: Stats {
-        power: 0,
-        toughness: 2,
-    },
-};
+const TOUGHNESS: ScalingModifier = ScalingModifier::source(TWO_DRAWS, 0, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

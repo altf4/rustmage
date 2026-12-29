@@ -19,14 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [0, 1, 0, 0, 0, 0],
             },
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Giant"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             exile_on_graveyard: true,
         }),

@@ -5,16 +5,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
     guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 1,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Count(CountFilter::battlefield(CastRelation::Opponent, 1)),
         minimum: Some(3),
         maximum: None,
     },

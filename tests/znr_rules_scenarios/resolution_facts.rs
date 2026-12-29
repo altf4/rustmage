@@ -87,14 +87,9 @@ const CONDITIONAL_DRAW: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Wizard"),
-                basic: false,
                 other: true,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             ability: 0,
         }],

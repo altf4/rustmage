@@ -14,16 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Exile,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+            value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
             minimum: 1,
         },
         sorcery: false,

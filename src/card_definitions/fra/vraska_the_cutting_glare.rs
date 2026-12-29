@@ -1,15 +1,6 @@
 // Authored from pinned Oracle and complete XMage source; awaiting rules tests.
 const SIX_LANDS: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::CONTROLLER_LANDS,
     minimum: Some(6),
     maximum: None,
 };

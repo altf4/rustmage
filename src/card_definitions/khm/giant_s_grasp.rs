@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     })),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

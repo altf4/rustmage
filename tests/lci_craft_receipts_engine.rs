@@ -409,16 +409,7 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
 fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     const SOULS_STATS: DynamicStats = DynamicStats {
         power: Some(StatExpr {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1 | 2 | 16 | 32 | 64 | 256,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+            value: StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
             multiplier: 1,
             offset: 0,
         }),

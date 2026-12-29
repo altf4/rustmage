@@ -1,22 +1,13 @@
 // Pinned XMage: live controlled Treasure count and one trigger each turn for
 // any other creature's actual death.
-const TREASURE_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
+const TREASURE_BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter {
         subtype: Some("Treasure"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(16)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

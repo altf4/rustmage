@@ -15,17 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                subject: Subject::Source,
-                value: StatValue::AtLeast {
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+                StatValue::AtLeast {
                     value: &StatValue::NonlandEntriesThisTurn,
                     minimum: 2,
                 },
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
-                },
-            }),
+                1,
+                0,
+            )),
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::LIFELINK).when(
                 StatValue::AtLeast {
                     value: &StatValue::NonlandEntriesThisTurn,

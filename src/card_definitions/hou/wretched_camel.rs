@@ -1,24 +1,12 @@
 const DESERTS: StepGuard = StepGuard::Expression {
     value: StatValue::CountUnion(&[
         CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Desert"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         },
         CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Desert"),
-            basic: false,
-            other: false,
-            cards_only: true,
+            ..CountFilter::in_your_graveyard(0)
         },
     ]),
     minimum: Some(1),

@@ -7,16 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 1,
-                        kind: 16,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
+                    value: &StatValue::Count(CountFilter::battlefield(CastRelation::Opponent, 16)),
                     minimum: 1,
                 }),
             ]),

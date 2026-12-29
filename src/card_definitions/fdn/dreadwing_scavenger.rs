@@ -19,38 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(ScalingModifier {
-                subject: Subject::Source,
-                value: StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+                StatValue::AtLeast {
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 7,
                 },
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            }),
+                1,
+                1,
+            )),
             StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::DEATHTOUCH).when(
                 StatValue::AtLeast {
-                    value: &StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 7,
                 },
             )),

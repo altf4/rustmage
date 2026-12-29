@@ -6,24 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             AmountValue::Fixed(2),
             AmountValue::Stat(StatValue::CountUnion(&[
                 CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Mount"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 },
                 CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Vehicle"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 },
             ])),
         ]))],

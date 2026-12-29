@@ -1,20 +1,5 @@
-const GRAVEYARD: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const GRAVEYARD: ScalingModifier =
+    ScalingModifier::source(StatValue::Count(CountFilter::in_your_graveyard(1)), 1, 1);
 const BLACK: Mana = [0, 0, 1, 0, 0, 0];
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 

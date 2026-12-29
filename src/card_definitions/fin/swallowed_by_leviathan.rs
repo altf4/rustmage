@@ -1,14 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const GRAVEYARD_CARDS: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const GRAVEYARD_CARDS: CountFilter = CountFilter::in_your_graveyard(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

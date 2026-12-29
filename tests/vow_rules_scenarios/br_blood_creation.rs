@@ -4,14 +4,8 @@ use rustmage_core::{cards::*, engine::*};
 
 const BLOOD: Card = Card::from_catalogue_id(5346);
 const COUNT: StatValue = StatValue::Tokens(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Blood"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,

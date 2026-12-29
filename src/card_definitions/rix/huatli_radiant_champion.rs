@@ -10,16 +10,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     exhaust: false,
 };
-const CREATURES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const CREATURES: StatValue = StatValue::Count(CountFilter::controlled(1));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {

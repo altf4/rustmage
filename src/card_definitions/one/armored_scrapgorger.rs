@@ -1,14 +1,11 @@
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BOOST: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::SourceCounters(CounterKind::Oil),
         minimum: 3,
     },
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-};
+    3,
+    0,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),

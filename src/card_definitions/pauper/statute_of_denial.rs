@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Counter,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     color: ChoiceColor::Blue,
                 }),
                 minimum: 1,

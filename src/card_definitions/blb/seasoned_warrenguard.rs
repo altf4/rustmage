@@ -1,13 +1,4 @@
-const CONTROLLED_TOKEN: StatValue = StatValue::Tokens(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const CONTROLLED_TOKEN: StatValue = StatValue::Tokens(CountFilter::controlled(0));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),

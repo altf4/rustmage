@@ -1,24 +1,11 @@
 const JACE: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 64,
-        exclude: 0,
         subtype: Some("Jace"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(64)
     }),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: JACE,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(JACE, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),

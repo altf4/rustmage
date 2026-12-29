@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(32))),
     aura: Some(AuraSpec {
         kinds: 32,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {

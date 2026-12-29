@@ -1,21 +1,12 @@
 // Current Mountain scaling and first qualifying declaration; full sources pinned.
-const MOUNTAIN_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const MOUNTAIN_BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter {
         subtype: Some("Mountain"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+    2,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
     static_groups: &[StaticAbilityGroup {

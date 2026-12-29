@@ -4,14 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::StatAtLeast {
             value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 64,
-                exclude: 0,
                 subtype: Some("Oko"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(64)
             }),
             minimum: 1,
         },

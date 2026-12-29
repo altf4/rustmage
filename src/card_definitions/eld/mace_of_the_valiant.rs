@@ -4,13 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: StatValue::SourceCounters(CounterKind::Charge),
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::SourceCounters(CounterKind::Charge),
+                1,
+                1,
+            )),
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     }],

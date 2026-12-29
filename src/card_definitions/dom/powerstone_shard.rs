@@ -1,14 +1,5 @@
 const SHARDS: StatValue = StatValue::NamedCount {
-    filter: CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    filter: CountFilter::controlled(16),
     name: "Powerstone Shard",
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

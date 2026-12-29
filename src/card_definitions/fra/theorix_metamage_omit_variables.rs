@@ -1,15 +1,6 @@
 // Direct typed rules from pinned Oracle and XMage; gated pending tests.
 const THRESHOLD: StatValue = StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: &StatValue::GRAVEYARD_CARDS,
     minimum: 7,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,14 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceGraveyardBonus {
-                kind: 0,
-                minimum: 7,
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+                StatValue::AtLeast {
+                    value: &StatValue::GRAVEYARD_CARDS,
+                    minimum: 7,
                 },
-            },
+                1,
+                0,
+            )),
             StaticAbilityFragment::KeywordGrant(
                 KeywordGrant::source(Keywords::FLYING).when(THRESHOLD),
             ),

@@ -6,31 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::SetResolvedBaseStats {
             subject: Subject::Targets,
             power: Some(ResolvedStatValue::Threshold {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::CONTROLLER_LANDS,
                 minimum: 6,
                 yes: 6,
                 no: 3,
             }),
             toughness: Some(ResolvedStatValue::Threshold {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::CONTROLLER_LANDS,
                 minimum: 6,
                 yes: 6,
                 no: 3,

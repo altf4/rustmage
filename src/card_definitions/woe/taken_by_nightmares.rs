@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::EXILE,
             Instruction::If {
                 guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 32,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
+                    value: StatValue::Count(CountFilter::controlled(32)),
                     minimum: Some(1),
                     maximum: None,
                 },

@@ -9,14 +9,8 @@ const BASE: BaseStatSetter = BaseStatSetter {
     }),
 };
 const WHALE_PERMANENTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Whale"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const WHALE_COUNT: AmountValue = AmountValue::Sum(&[
     AmountValue::Stat(StatValue::TappedCount(WHALE_PERMANENTS)),

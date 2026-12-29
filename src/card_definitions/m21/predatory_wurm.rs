@@ -1,23 +1,14 @@
-const GARRUK_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const GARRUK_BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 64,
-            exclude: 0,
             subtype: Some("Garruk"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(64)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+    2,
+    2,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

@@ -13,14 +13,8 @@ const MILL_AND_EXILE: &[Instruction] = &[
     Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
 ];
 const ZOMBIES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Zombie"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 }));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

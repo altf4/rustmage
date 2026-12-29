@@ -11,16 +11,7 @@ const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5302),
-            amount: AmountValue::DamagedPlayerStat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::DamagedPlayerStat(StatValue::Count(CountFilter::controlled(16))),
             tapped: false,
         }],
     }],

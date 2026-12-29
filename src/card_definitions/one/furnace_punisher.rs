@@ -1,12 +1,6 @@
 const BASIC_LANDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
     basic: true,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(2)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

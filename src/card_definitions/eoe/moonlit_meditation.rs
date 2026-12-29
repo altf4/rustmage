@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::your_permanent(1 | 16))),
     aura: Some(AuraSpec {
         kinds: 17,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

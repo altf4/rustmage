@@ -1,14 +1,10 @@
 const HUMANS: EntryCounterRule = EntryCounterRule {
     guard: StepGuard::Always,
     amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Human"),
-        basic: false,
         other: true,
         cards_only: true,
+        ..CountFilter::controlled(0)
     })),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {

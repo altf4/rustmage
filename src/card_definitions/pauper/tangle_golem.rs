@@ -5,14 +5,8 @@ const AFFINITY: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
             subtype: Some("Forest"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(2)
         }),
         factor: 1,
     },

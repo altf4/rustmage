@@ -5,14 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::If {
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 64,
-                        exclude: 0,
                         subtype: Some("Nissa"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(64)
                     }),
                     minimum: Some(1),
                     maximum: None,

@@ -7,7 +7,7 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::permanent(1 | 16, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

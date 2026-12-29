@@ -57,14 +57,8 @@ const COUNT: CardRules = CardRules {
             kind: CounterKind::PlusOne,
             counters: AmountValue::Stat(StatValue::DistinctManaValuesWithCounter {
                 filter: CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
                     exclude: 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
+                    ..CountFilter::exile(CastRelation::You, 0)
                 },
                 counter: MARK,
             }),

@@ -1,13 +1,8 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 const SQUIRRELS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Squirrel"),
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const FOOD: CountFilter = CountFilter {
     subtype: Some("Food"),

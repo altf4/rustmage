@@ -1,21 +1,12 @@
 // Whole Oracle: additive other-artifact power and frozen entry intervening-if.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
+const BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::Count(CountFilter {
         other: true,
-        cards_only: false,
+        ..CountFilter::controlled(16)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),

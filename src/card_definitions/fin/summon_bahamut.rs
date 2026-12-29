@@ -25,14 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::TotalManaValue(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
             )],
         },

@@ -15,7 +15,7 @@ const FLYING_BONUS: EquipmentSpec = EquipmentSpec {
 };
 const ENCHANT: AuraSpec = AuraSpec {
     kinds: 0,
-    relation: -1,
+    relation: CastRelation::Any,
 };
 const fn aura(groups: &'static [StaticAbilityGroup]) -> CardRules {
     CardRules {
@@ -849,14 +849,8 @@ fn a_tap_trigger_rechecks_live_attachments_and_uses_the_departing_incarnations_l
 
 const fn count_controlled(subtype: &'static str) -> AmountValue {
     AmountValue::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some(subtype),
-        other: false,
-        basic: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }))
 }
 const EQUIP_ENTRANTS: CardRules = CardRules {

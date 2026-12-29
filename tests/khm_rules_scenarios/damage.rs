@@ -79,7 +79,7 @@ const GROUP: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                relation: 0,
+                relation: CastRelation::You,
                 ..ALL_CREATURES
             }],
             exclude_source: false,

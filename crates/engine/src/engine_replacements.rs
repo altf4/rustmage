@@ -2017,11 +2017,7 @@ impl Game {
                 let ReplacementSpec::Proliferate { relation, .. } = spec else {
                     continue;
                 };
-                let related = match relation {
-                    CastRelation::You => batch.player == object.controller,
-                    CastRelation::Opponent => batch.player != object.controller,
-                    CastRelation::Any => true,
-                };
+                let related = relation.matches(object.controller, batch.player);
                 let ability = u16::try_from(index).capacity("replacement index");
                 if related
                     && !applied((reference, ability))
@@ -2119,16 +2115,8 @@ fn player_counter_rule_matches(
     if kind != actual_kind {
         return false;
     }
-    let matches = |r| match r {
-        CastRelation::You => player == controller,
-        CastRelation::Opponent => player != controller,
-        CastRelation::Any => true,
-    };
-    let placer_matches = placed_relation.is_none_or(|r| match r {
-        CastRelation::You => placed_by == controller,
-        CastRelation::Opponent => placed_by != controller,
-        CastRelation::Any => true,
-    });
+    let matches = |r: CastRelation| r.matches(controller, player);
+    let placer_matches = placed_relation.is_none_or(|r| r.matches(controller, placed_by));
     matches(relation) && placer_matches && (!effects_only || effect)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2167,11 +2155,7 @@ impl Game {
             source.zone == Zone::Battlefield && source.card.static_fragments().any(|fragment| {
                     let crate::cards::StaticAbilityFragment::PlayerCounterProhibition { kind: k, relation } = fragment else { return false; };
                     if *k != kind { return false; }
-                    let related = match relation {
-                        CastRelation::You => player == source.controller,
-                        CastRelation::Opponent => player != source.controller,
-                        CastRelation::Any => true,
-                    };
+                    let related = relation.matches(source.controller, player);
                     related && ability_world::CharacteristicWorld::fragment_available(&world, id,
                         |f| matches!(f, crate::cards::StaticAbilityFragment::PlayerCounterProhibition { kind: candidate, relation: r } if candidate == k && r == relation))
                 })

@@ -1,11 +1,5 @@
-const GRAVE_POWER: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::GreatestCreatureCardPowerInGraveyard,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const GRAVE_POWER: ScalingModifier =
+    ScalingModifier::source(StatValue::GreatestCreatureCardPowerInGraveyard, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),

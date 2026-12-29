@@ -426,14 +426,8 @@ const GRAVE_SPELL: CardRules = CardRules {
         guarded_graveyard_alternative: Some(GuardedGraveyardAlternative {
             mana: BLUE,
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Giant"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             exile_on_graveyard: true,
         }),

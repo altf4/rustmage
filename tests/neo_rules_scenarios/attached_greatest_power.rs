@@ -25,7 +25,7 @@ const WISDOM: CardRules = CardRules {
     )))),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {

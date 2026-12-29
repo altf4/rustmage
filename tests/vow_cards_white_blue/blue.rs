@@ -106,16 +106,24 @@ fn cradle_flash_protects_its_bearer_and_fear_of_death_counts_its_controllers_gra
     settle(&mut g);
     assert_eq!(stats(&g, own), (3, 3));
     assert!(g.object_view(own).keywords.contains(Keywords::HEXPROOF));
-    let mut g = scenario(p);
-    let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
-    let fear = put(&mut g, p, "Fear of Death", Zone::Hand);
-    cast(&mut g, fear, Some(Target::Card(enemy)));
-    settle(&mut g);
-    assert_eq!(stats(&g, enemy), (1, 3));
-    let extra = put(&mut g, p, "Island", Zone::Graveyard);
-    assert_eq!(stats(&g, enemy), (0, 3));
-    g.move_object(extra, Zone::Hand);
-    assert_eq!(stats(&g, enemy), (1, 3));
+    for (name, after_entry, owner) in [
+        ("Fear of Death", 1, p),
+        ("Spontaneous Mutation", 3, p),
+        ("Disturbing Conversion", 1, p.other()),
+    ] {
+        let mut g = scenario(p);
+        let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let aura = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(enemy)));
+        settle(&mut g);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+        put(&mut g, owner.other(), "Mountain", Zone::Graveyard);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+        let extra = put(&mut g, owner, "Island", Zone::Graveyard);
+        assert_eq!(stats(&g, enemy), (after_entry - 1, 3), "{name}");
+        g.move_object(extra, Zone::Hand);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+    }
 }
 
 #[test]

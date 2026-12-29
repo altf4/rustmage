@@ -1,6 +1,6 @@
 const AURA: AuraSpec = AuraSpec {
     kinds: 1 | 16,
-    relation: -1,
+    relation: CastRelation::Any,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(object(1 | 16))),
@@ -8,13 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::ControlledCreaturesOrVehicles,
-            factor: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(StatValue::ControlledCreaturesOrVehicles, 1, 1),
+        )],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -1,12 +1,6 @@
 const OTHER_ENCHANTMENTS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 32,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(32)
 });
 const PROTECTION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

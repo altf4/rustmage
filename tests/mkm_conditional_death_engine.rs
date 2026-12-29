@@ -109,16 +109,7 @@ fn conditional_persist_keeps_its_predeparture_grant_and_uses_the_old_counter_cou
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     color: ChoiceColor::Red,
                 },
                 ability: 0,

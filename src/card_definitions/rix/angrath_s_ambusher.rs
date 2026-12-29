@@ -1,23 +1,14 @@
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BOOST: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: PLANESWALKER_KIND,
-            exclude: 0,
             subtype: Some("Angrath"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(PLANESWALKER_KIND)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+    2,
+    0,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

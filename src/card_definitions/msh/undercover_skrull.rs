@@ -7,14 +7,14 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             kind: 1,
             minimum: 2,
         },
-        StaticAbilityFragment::SourceGraveyardBonus {
-            kind: 1,
-            minimum: 2,
-            stats: Stats {
-                power: 2,
-                toughness: 2,
+        StaticAbilityFragment::ScalingModifier(ScalingModifier::source(
+            StatValue::AtLeast {
+                value: &StatValue::Count(CountFilter::in_your_graveyard(1)),
+                minimum: 2,
             },
-        },
+            2,
+            2,
+        )),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

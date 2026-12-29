@@ -27,14 +27,7 @@ const TAP_ABILITY: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[],
 };
-const UNTAPPED_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceUntapped,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const UNTAPPED_BONUS: ScalingModifier = ScalingModifier::source(StatValue::SourceUntapped, 2, 0);
 const AUDIENCE: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[ActivatedAbility {
@@ -111,28 +104,12 @@ const LAND_COUNTERS: CardRules = CardRules {
 };
 const LAND_CREATURE_OR_ENTRY: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
-        StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 3,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        StatValue::CountAllKinds(CountFilter::controlled(3)),
         StatValue::LandsEnteredThisTurn,
     ]),
     minimum: 1,
 };
-const WRESTLER_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: LAND_CREATURE_OR_ENTRY,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const WRESTLER_BONUS: ScalingModifier = ScalingModifier::source(LAND_CREATURE_OR_ENTRY, 1, 0);
 const WRESTLERS: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     static_groups: &[StaticAbilityGroup {

@@ -2,14 +2,7 @@ const LINKED_THRESHOLD: StatValue = StatValue::AtLeast {
     value: &StatValue::LinkedExileCardCount,
     minimum: 3,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: LINKED_THRESHOLD,
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(LINKED_THRESHOLD, 3, 3);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

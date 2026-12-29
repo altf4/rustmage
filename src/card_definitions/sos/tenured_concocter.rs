@@ -21,14 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
-            subject: Subject::Source,
-            value: StatValue::LifeGainOccurredThisTurn,
-            stats: Stats {
-                power: 2,
-                toughness: 0,
-            },
-        })],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(StatValue::LifeGainOccurredThisTurn, 2, 0),
+        )],
     }],
     ..CardRules::EMPTY
 };

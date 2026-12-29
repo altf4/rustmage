@@ -87,11 +87,7 @@ impl Game {
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if let TriggerCondition::Proliferated(relation) = ability.condition.event() {
-                    let matches = match relation {
-                        CastRelation::You => source.controller == player,
-                        CastRelation::Opponent => source.controller != player,
-                        CastRelation::Any => true,
-                    };
+                    let matches = relation.matches(source.controller, player);
                     if matches {
                         self.queue_trigger_from(&source, index, grant.map(Box::new));
                     }

@@ -4,7 +4,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     amount: SpellReductionAmount::Fixed(3),
     turn: CostTurn::Any,
     guard: StepGuard::Expression {
-        value: StatValue::GraveyardCards,
+        value: StatValue::GRAVEYARD_CARDS,
         minimum: Some(9),
         maximum: None,
     },

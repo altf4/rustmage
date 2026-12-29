@@ -1,12 +1,6 @@
 const FUNGI: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
     subtype: Some("Fungus"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 };
 const SAPROLINGS: CountFilter = CountFilter {
     subtype: Some("Saproling"),

@@ -15,7 +15,7 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::permanent(1 | 2, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 2,
-        relation: -1,
+        relation: CastRelation::Any,
     }),
     static_groups: GROUP,
     ..CardRules::EMPTY

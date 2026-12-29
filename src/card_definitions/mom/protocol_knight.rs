@@ -7,14 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Tap(Subject::Targets),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Knight"),
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 minimum: 1,
                 skip: 1,

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND))),
     aura: Some(AuraSpec {
         kinds: 65,
-        relation: 1,
+        relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,

@@ -10,7 +10,7 @@ const GIANT: CardRules = CardRules {
     })),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: 0,
+        relation: CastRelation::You,
     }),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Giant"),

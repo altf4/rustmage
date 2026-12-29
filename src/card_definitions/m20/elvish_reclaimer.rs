@@ -3,14 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::SourceGraveyardBonus {
-            kind: 2,
-            minimum: 3,
-            stats: Stats {
-                power: 2,
-                toughness: 2,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::source(
+                StatValue::AtLeast {
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(2)),
+                    minimum: 3,
+                },
+                2,
+                2,
+            ),
+        )],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

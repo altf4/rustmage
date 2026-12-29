@@ -1890,16 +1890,7 @@ fn own_turn_hexproof_protects_the_live_source_and_controller_from_opponents_only
     }
 }
 
-const OWNED_EXILE_STAT: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Exile,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const OWNED_EXILE_STAT: StatValue = StatValue::Count(CountFilter::exile(CastRelation::You, 0));
 
 const SAMPLE_TARGET_EXILE: CardRules = CardRules {
     effect: Effect::Permanent,

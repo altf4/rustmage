@@ -1,13 +1,4 @@
-const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter::controlled(1));
 const fn threshold(minimum: u16) -> StatValue {
     StatValue::AtLeast {
         value: &CONTROLLED_CREATURES,

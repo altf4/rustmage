@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DiscardHand(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::CardTypes(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                AmountValue::Stat(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES),
             ),
         ],
     ),

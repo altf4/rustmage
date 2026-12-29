@@ -1,13 +1,4 @@
-const ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const ARTIFACTS: CountFilter = CountFilter::controlled(16);
 const ENCHANTMENTS: CountFilter = CountFilter {
     kind: 32,
     ..ARTIFACTS

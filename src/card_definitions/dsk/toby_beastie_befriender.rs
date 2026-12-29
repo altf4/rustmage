@@ -7,16 +7,7 @@ const TOKEN_FLIGHT: KeywordGrant = KeywordGrant::matching(
     Keywords::FLYING,
 )
 .when(StatValue::AtLeast {
-    value: &StatValue::Tokens(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: &StatValue::Tokens(CountFilter::controlled(1)),
     minimum: 4,
 });
 

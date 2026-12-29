@@ -4,17 +4,14 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Sum(&[
+const SCALE: ScalingModifier = ScalingModifier::source(
+    StatValue::Sum(&[
         StatValue::ControllerHandSize,
         StatValue::ControllerForetoldCards,
     ]),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 const BODY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

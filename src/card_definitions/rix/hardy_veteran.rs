@@ -1,12 +1,5 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const OWN_TURN: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControllerTurn,
-    stats: Stats {
-        power: 0,
-        toughness: 2,
-    },
-};
+const OWN_TURN: ScalingModifier = ScalingModifier::source(StatValue::ControllerTurn, 0, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

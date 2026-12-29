@@ -5,16 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Coordinated Maneuver deals damage equal to the number of creatures you control to target creature or planeswalker.",
             targets: one(object(1 | PLANESWALKER_KIND)),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
-                CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                CountFilter::controlled(1),
             )))],
         },
         SpellMode {

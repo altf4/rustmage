@@ -1,7 +1,7 @@
 const fn controlled(subtype: &'static str) -> CountFilter {
     CountFilter {
         zone: CountZone::Battlefield,
-        relation: 0,
+        relation: CastRelation::You,
         kind: 0,
         exclude: 0,
         subtype: Some(subtype),
@@ -31,17 +31,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::CountUnion(&[
-                controlled("Dwarf"),
-                controlled("Equipment"),
-                controlled("Vehicle"),
-            ]),
-            factor: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(
+                StatValue::CountUnion(&[
+                    controlled("Dwarf"),
+                    controlled("Equipment"),
+                    controlled("Vehicle"),
+                ]),
+                1,
+                1,
+            ),
+        )],
     }],
     ..CardRules::EMPTY
 };

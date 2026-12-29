@@ -422,7 +422,7 @@ fn subtype_grants_and_conditional_source_activations_have_separate_origins() {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalActivation {
                 condition: StatValue::AtLeast {
-                    value: &StatValue::GraveyardCards,
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 2,
                 },
                 ability: 0,

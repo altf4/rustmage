@@ -2,16 +2,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OWN_PERMANENTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const OWN_PERMANENTS: CountFilter = CountFilter::controlled(0);
 const TYPES: StatValue = StatValue::CardTypesUnion(&[
     OWN_PERMANENTS,
     CountFilter {

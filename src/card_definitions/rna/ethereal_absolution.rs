@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    relation: 1,
+                    relation: CastRelation::Opponent,
                     ..CreatureFilter::YOURS
                 }],
                 stats: Stats {

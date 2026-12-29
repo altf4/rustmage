@@ -35,16 +35,7 @@ const SURVEIL: CardRules = CardRules {
             Instruction::ArrangeLibrary {
                 player: PlayerSet::Controller,
                 operation: LibraryArrangement::Surveil,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
             },
             Instruction::draw(1),
         ],
@@ -344,16 +335,7 @@ fn filtered_returns_match_current_creature_colors_and_count_each_creature_once()
                 Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::CountWithColors {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 1,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(1),
                         mask: 8 | 16,
                     }),
                 ),

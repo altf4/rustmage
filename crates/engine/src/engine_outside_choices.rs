@@ -673,8 +673,7 @@ impl Game {
         used: &[(ObjectRef, u16)],
     ) -> Vec<(ObjectRef, u16, OutsideEntryDestination)> {
         use crate::cards::{
-            CastRelation, OutsideEntryEffectDestination as Destination, ReplacementSpec,
-            StaticAbilityFragment,
+            OutsideEntryEffectDestination as Destination, ReplacementSpec, StaticAbilityFragment,
         };
         let current = match event.destination {
             OutsideEntryDestination::Hand => Destination::Hand,
@@ -694,11 +693,7 @@ impl Game {
                 let ReplacementSpec::OutsideEntry { relation, from, to } = *spec else {
                     continue;
                 };
-                let related = match relation {
-                    CastRelation::You => event.owner == object.controller,
-                    CastRelation::Opponent => event.owner != object.controller,
-                    CastRelation::Any => true,
-                };
+                let related = relation.matches(object.controller, event.owner);
                 if !related || from != current || used.contains(&(source, ability)) {
                     continue;
                 }
