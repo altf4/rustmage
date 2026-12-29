@@ -10,9 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfMutates,
-        &[Instruction::LoseOpponentGainSame(
-            AmountValue::SourceMutations,
-        )],
+        &[Instruction::DrainLife {
+            amount: AmountValue::SourceMutations,
+            gain: DrainGain::SameAmount,
+        }],
     )],
     ..CardRules::EMPTY
 };

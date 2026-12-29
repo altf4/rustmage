@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

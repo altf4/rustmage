@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::at_most(StatValue::ControllerHandSize, 3),
             event: &TriggerCondition::SelfEnters,
         },
-        &[Instruction::DrawToHandSize {
-            players: PlayerSet::Controller,
-            size: 4,
-        }],
+        &[Instruction::Draw(
+            PlayerSet::Controller,
+            AmountValue::ControllerHandDeficit(4),
+        )],
     )],
     static_groups: &[
         StaticAbilityGroup {

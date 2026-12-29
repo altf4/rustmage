@@ -2,15 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::LoseOpponentGainSame(AmountValue::Stat(
-            StatValue::Count(CountFilter {
+        TriggeredAbility::enters(&[Instruction::DrainLife {
+            amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Shrine"),
                 ..CountFilter::controlled(0)
-            }),
-        ))]),
+            })),
+            gain: DrainGain::SameAmount,
+        }]),
         TriggeredAbility::untargeted(
             TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
-            &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(2)),
             Instruction::If {
                 guard: StepGuard::ControlsPermanentSubtypeAny(&["Vampire"]),
-                skip: 2,
+                skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-            Instruction::gain_life(2),
+            Instruction::lose_and_gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

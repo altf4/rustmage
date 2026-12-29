@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                Instruction::gain_life(2),
-            ],
+            &[Instruction::lose_and_gain_life(2)],
         ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

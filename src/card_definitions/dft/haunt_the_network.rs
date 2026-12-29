@@ -4,9 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::create_tokens(Card(5266), 2),
-            Instruction::LoseOpponentGainSame(AmountValue::Stat(StatValue::Count(
-                CountFilter::controlled(ARTIFACT_KIND),
-            ))),
+            Instruction::DrainLife {
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
+                gain: DrainGain::SameAmount,
+            },
         ],
     ),
     ..CardRules::EMPTY

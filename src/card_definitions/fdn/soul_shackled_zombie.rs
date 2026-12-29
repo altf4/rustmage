@@ -12,9 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         program: &[
             Instruction::exile_counted(CREATURE_KIND),
-            Instruction::if_any_counted(2),
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-            Instruction::gain_life(2),
+            Instruction::if_any_counted(1),
+            Instruction::lose_and_gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

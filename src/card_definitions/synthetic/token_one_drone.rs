@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfLeaves,
-        &[
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-            Instruction::gain_life(2),
-        ],
+        &[Instruction::lose_and_gain_life(2)],
     )],
     ..CardRules::EMPTY
 };

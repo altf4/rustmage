@@ -37,6 +37,62 @@ fn courier_bat_scavenger_and_bargain_resolve_their_exact_zone_choices() {
     assert_eq!(g.object_view(tutor_target).zone, Zone::Hand);
 }
 #[test]
+fn scavenger_and_zombie_drain_once_only_for_exiled_creature_cards() {
+    let p = Player::P0;
+    for (name, pair) in [
+        ("Diregraf Scavenger", false),
+        ("Soul-Shackled Zombie", true),
+    ] {
+        let mut game = scenario(p);
+        let land = put(&mut game, p.other(), "Island", Zone::Graveyard);
+        let first = put(&mut game, p.other(), "Grizzly Bears", Zone::Graveyard);
+        let second = put(&mut game, p.other(), "Hill Giant", Zone::Graveyard);
+        let own = put(&mut game, p, "Grizzly Bears", Zone::Graveyard);
+        cast_named(&mut game, p, name, None);
+        pass_pair(&mut game);
+        let mut noncreature = game.clone();
+        choose_target(&mut noncreature, Target::Card(land));
+        settle(&mut noncreature);
+        assert_eq!(noncreature.object_view(land).zone, Zone::Exile);
+        assert_eq!(
+            (
+                life_total(&noncreature, p),
+                life_total(&noncreature, p.other())
+            ),
+            (20, 20)
+        );
+        if pair {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(first),
+                },
+            );
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(own),
+                },
+            );
+            choose_target(&mut game, Target::Card(second));
+            assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+        } else {
+            choose_target(&mut game, Target::Card(first));
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Exile);
+        assert_eq!(
+            game.object_view(second).zone,
+            if pair { Zone::Exile } else { Zone::Graveyard }
+        );
+        assert_eq!(
+            (life_total(&game, p), life_total(&game, p.other())),
+            (22, 18)
+        );
+    }
+}
+
+#[test]
 fn dissenter_rider_and_dying_to_serve_distinguish_deaths_tokens_and_discard_batches() {
     let p = Player::P1;
     let mut g = scenario(p);

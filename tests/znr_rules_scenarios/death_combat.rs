@@ -57,10 +57,7 @@ const CLERIC_DEATH_GRANT: CardRules = CardRules {
             DepartureRule::YOUR_CREATURE_DIES,
         )),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-            Instruction::gain_life(1),
-        ],
+        program: &[Instruction::lose_and_gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

@@ -4467,6 +4467,15 @@ pub enum LifePayer {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DrainGain {
+    /// “Each opponent loses X life and you gain X life.” Sample X only once.
+    SameAmount,
+    /// “You gain life equal to the life lost this way.” Include replacements.
+    LifeLost,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CounterSubject {
     Targets,
     Related,
@@ -7978,7 +7987,6 @@ pub enum Instruction {
     IncreaseSpellGenericCostThisTurn(PlayerSet, u32),
     /// Affects opposing noncreature spell proposals until your next turn begins.
     IncreaseOpposingNoncreatureSpellCostUntilNextTurn(u32),
-    LoseGainedLife(PlayerSet),
     Connive {
         subject: Subject,
         amount: AmountValue,
@@ -8094,13 +8102,11 @@ pub enum Instruction {
     RememberAttachedController {
         skip: usize,
     },
-    DrawDamageAmount,
     /// Draw the alternate quantity if this entry came directly or by cast from its owner's library.
     DrawForOwnLibraryEntry {
         normal: u16,
         library: u16,
     },
-    PutDiscardCounters(CounterKind),
     DiscardThenPutLand {
         players: PlayerSet,
         amount: u16,
@@ -10294,10 +10300,6 @@ pub enum Instruction {
     /// Reveal the controller's exact unreplaced draw and remove loyalty from
     /// the unchanged source equal to the revealed card's mana value.
     DrawRevealAndRemoveSourceLoyalty,
-    DrawToHandSize {
-        players: PlayerSet,
-        size: u16,
-    },
     DrawAndLoseLife(AmountValue),
     /// Draw greatest controlled creature power and remember successful draws.
     DrawGreatestCreaturePowerRemember,
@@ -10430,15 +10432,14 @@ pub enum Instruction {
     /// Write a new note after all earlier resolution instructions, including a replaced draw.
     NoteControllerLife,
     LoseLife(PlayerSet, AmountValue),
-    /// Untargeted loss followed by a gain of the life actually lost.
-    DrainOpponents(u16),
     CombatDamageByGreaterToughnessThisTurn,
     /// Each selected player loses life equal to the number of cards in their own graveyard.
     LoseLifeForOwnGraveyardSize(PlayerSet),
-    /// Each opponent loses the frozen amount; the controller gains it once.
-    DrainLifeScaled(AmountValue),
-    /// Opponent loss and controller gain use the same frozen quantity.
-    LoseOpponentGainSame(AmountValue),
+    /// Each opponent loses life. The wording determines what the controller gains.
+    DrainLife {
+        amount: AmountValue,
+        gain: DrainGain,
+    },
     /// Offer the following block to a single player during resolution.
     May {
         player: PlayerSet,
@@ -10710,6 +10711,20 @@ impl Instruction {
 
     pub const fn draw(amount: u16) -> Self {
         Self::Draw(PlayerSet::Controller, AmountValue::Fixed(amount))
+    }
+
+    pub const fn lose_and_gain_life(amount: u16) -> Self {
+        Self::DrainLife {
+            amount: AmountValue::Fixed(amount),
+            gain: DrainGain::SameAmount,
+        }
+    }
+
+    pub const fn drain_life(amount: u16) -> Self {
+        Self::DrainLife {
+            amount: AmountValue::Fixed(amount),
+            gain: DrainGain::LifeLost,
+        }
     }
 
     pub const fn gain_life(amount: u16) -> Self {
@@ -11058,7 +11073,7 @@ impl Instruction {
             | Self::Discover(value)
             | Self::DistributeCounters { total: value, .. }
             | Self::DoublePower { times: value, .. }
-            | Self::DrainLifeScaled(value)
+            | Self::DrainLife { amount: value, .. }
             | Self::DrawAndLoseLife(value)
             | Self::DrawRemembered(value)
             | Self::Draw(_, value)
@@ -11088,7 +11103,6 @@ impl Instruction {
             | Self::LookLibraryTopPlayFreeElseHand(value)
             | Self::LookTopOneToHandThenLandsTapped(value)
             | Self::LoseLife(_, value)
-            | Self::LoseOpponentGainSame(value)
             | Self::ManifestDreadRepeated(value)
             | Self::MayDeployFromHandOrGraveyardAtMost {
                 maximum_mana_value: value,

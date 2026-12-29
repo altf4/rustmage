@@ -75,10 +75,7 @@ const MODAL: CardRules = CardRules {
                 SpellMode {
                     text: "Each opponent loses 2 life and you gain 2 life.",
                     targets: TargetPlan::NONE,
-                    program: &[
-                        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                        Instruction::gain_life(2),
-                    ],
+                    program: &[Instruction::lose_and_gain_life(2)],
                 },
                 SpellMode {
                     text: "This creature deals 3 damage to up to one other target creature or planeswalker.",

@@ -4,9 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfAttacksIfEquipped,
-        &[Instruction::LoseOpponentGainSame(
-            AmountValue::SourceEquipmentCount,
-        )],
+        &[Instruction::DrainLife {
+            amount: AmountValue::SourceEquipmentCount,
+            gain: DrainGain::SameAmount,
+        }],
     )],
     ..CardRules::EMPTY
 };

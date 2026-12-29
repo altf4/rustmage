@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::ControlledCreatureAttacksWithKeyword(Keywords::DEATHTOUCH),
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker,

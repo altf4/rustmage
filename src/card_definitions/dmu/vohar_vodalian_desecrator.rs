@@ -3,10 +3,9 @@ const LOOT: ActivatedAbility = ActivatedAbility::tap(&[
     Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
     Instruction::IfDiscardedKinds {
         kinds: INSTANT_OR_SORCERY,
-        skip: 2,
+        skip: 1,
     },
-    Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-    Instruction::gain_life(1),
+    Instruction::lose_and_gain_life(1),
 ]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),

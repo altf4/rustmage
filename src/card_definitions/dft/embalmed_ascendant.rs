@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
                 event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             },
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

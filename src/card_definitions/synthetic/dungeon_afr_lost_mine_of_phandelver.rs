@@ -60,10 +60,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         // Dark Pool
         TriggeredAbility::untargeted(
             TriggerCondition::DungeonRoom,
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
         // Fungi Cavern
         TriggeredAbility {

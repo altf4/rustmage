@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 SpellMode::untargeted(
                     "Each opponent loses 2 life and you gain 2 life.",
-                    &[
-                        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                        Instruction::gain_life(2),
-                    ],
+                    &[Instruction::lose_and_gain_life(2)],
                 ),
                 SpellMode::untargeted("Draw a card.", &[Instruction::draw(1)]),
             ],

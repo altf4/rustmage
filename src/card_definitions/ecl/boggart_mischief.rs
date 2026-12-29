@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Goblin"],
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

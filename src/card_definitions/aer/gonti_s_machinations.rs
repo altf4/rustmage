@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: ENERGY,
                 amount: 2,
             }),
-            Instruction::DrainLifeScaled(AmountValue::Fixed(3)),
+            Instruction::drain_life(3),
         ],
     )],
     ..CardRules::EMPTY

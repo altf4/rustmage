@@ -86,6 +86,20 @@ fn gray_merchant_gains_the_actual_loss_including_bloodletters_replacement() {
 }
 
 #[test]
+fn shimmercreep_gains_the_color_count_even_when_bloodletter_doubles_the_loss() {
+    for p in [Player::P0, Player::P1] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Bloodletter of Aclazotz", Zone::Battlefield);
+        put(&mut g, p, "Bear Cub", Zone::Battlefield);
+        let source = put(&mut g, p, "Shimmercreep", Zone::Hand);
+        cast(&mut g, source, None);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.other().index()].life, 16);
+        assert_eq!(g.state.players[p.index()].life, 22);
+    }
+}
+
+#[test]
 fn erebos_loses_creature_type_as_an_activation_cost_and_still_offers_the_draw() {
     let p = Player::P1;
     let mut g = scenario(p);

@@ -66,10 +66,9 @@ const LOOT: ActivatedAbility = ActivatedAbility {
         Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
         Instruction::IfDiscardedKinds {
             kinds: 4 | 8,
-            skip: 2,
+            skip: 1,
         },
-        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-        Instruction::gain_life(1),
+        Instruction::lose_and_gain_life(1),
     ],
     cycling: false,
     exhaust: false,

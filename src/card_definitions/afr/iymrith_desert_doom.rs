@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             &[
                 Instruction::draw(1),
-                Instruction::DrawToHandSize {
-                    players: PlayerSet::Controller,
-                    size: 3,
-                },
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ControllerHandDeficit(3)),
             ],
         ),
     ],

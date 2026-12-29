@@ -2,7 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrainLifeScaled(AmountValue::ChosenX)],
+        &[Instruction::DrainLife {
+            amount: AmountValue::ChosenX,
+            gain: DrainGain::LifeLost,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,

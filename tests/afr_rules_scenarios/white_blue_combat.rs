@@ -27,10 +27,7 @@ const WARD_AND_DRAW: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::draw(1),
-                Instruction::DrawToHandSize {
-                    players: PlayerSet::Controller,
-                    size: 3,
-                },
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ControllerHandDeficit(3)),
             ],
         },
     ],

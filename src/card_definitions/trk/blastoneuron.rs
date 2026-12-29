@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility::untargeted(
             TriggerCondition::CardsLeaveGraveyard(0),
-            &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

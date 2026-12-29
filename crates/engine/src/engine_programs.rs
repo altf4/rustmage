@@ -1,6 +1,7 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::ability_world::CharacteristicWorld as _;
 use super::*;
+use crate::cards::DrainGain;
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
@@ -6101,10 +6102,6 @@ impl Game {
                     | Instruction::DrawHalfLibraryRoundedUp(PlayerSet::TargetController)
                     | Instruction::Mill(PlayerSet::TargetController, _)
                     | Instruction::DrawPowerOfTwoChosenX(PlayerSet::TargetController)
-                    | Instruction::DrawToHandSize {
-                        players: PlayerSet::TargetController,
-                        ..
-                    }
                     | Instruction::CreateTokens {
                         players: PlayerSet::TargetController,
                         ..
@@ -6297,12 +6294,6 @@ impl Game {
             Instruction::DrawRememberedObjects(amount) => {
                 (PlayerSet::Controller, u128::from(amount))
             }
-            Instruction::DrawDamageAmount => (
-                PlayerSet::Controller,
-                item.damage_event
-                    .or_rollback("damage-sized effect requires event")
-                    .amount,
-            ),
             _ => return None,
         })
     }
@@ -11898,14 +11889,6 @@ impl Game {
                     ) {
                         return Ok(());
                     }
-                }
-                Instruction::DrawDamageAmount => {
-                    self.draw_many(
-                        item.controller,
-                        item.damage_event
-                            .ok_or("damage-sized effect requires event")?
-                            .amount,
-                    );
                 }
                 Instruction::DiscardThenReturnLand { tapped } => {
                     self.state
@@ -18609,12 +18592,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::DrawToHandSize { players, size } => {
-                    for player in self.program_players(players, &item) {
-                        let count = usize::from(size).saturating_sub(self.hand_count(player));
-                        self.draw_many(player, count as u128);
-                    }
-                }
                 Instruction::DrawAndLoseLife(value) => {
                     let amount = self.item_amount(value, &item);
                     self.draw_then_lose_life(item.controller, amount);
@@ -18716,23 +18693,18 @@ impl Game {
                         .ok_or("remembered draw must precede its continuation")?;
                     self.lose_life(player, i128::from(count));
                 }
-                Instruction::LoseOpponentGainSame(value) => {
-                    let amount = i128::try_from(self.item_amount(value, &item))
-                        .capacity("life quantity representation exhausted");
-                    self.lose_life(item.controller.other(), amount);
-                    self.gain_life(item.controller, amount);
-                }
-                Instruction::DrainLifeScaled(value) => {
-                    let amount = i128::try_from(self.item_amount(value, &item))
+                Instruction::DrainLife{amount,gain} => {
+                    let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("life drain amount representation exhausted");
                     let opponent = item.controller.other();
                     let before = self.state.players[opponent.index()].life_lost_this_turn;
                     self.lose_life(opponent, amount);
-                    let lost = self.state.players[opponent.index()].life_lost_this_turn - before;
-                    self.gain_life(
-                        item.controller,
-                        i128::try_from(lost).capacity("life drain result exhausted"),
-                    );
+                    let gained=match gain {
+                        DrainGain::SameAmount=>amount,
+                        DrainGain::LifeLost=>i128::try_from(self.state.players[opponent.index()].life_lost_this_turn-before)
+                            .capacity("life drain result exhausted"),
+                    };
+                    self.gain_life(item.controller,gained);
                 }
                 Instruction::SacrificeDiscardOrLoseLife { player, repetitions, life, exclude_target } => {
                     if let Some(player) = self.program_players(player, &item).next() {
@@ -19162,15 +19134,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::LoseGainedLife(set) => {
-                    let amount = item
-                        .life_event
-                        .ok_or("life-event program requires context")?
-                        .amount;
-                    for player in self.program_players(set, &item) {
-                        self.lose_life(player, amount);
-                    }
-                }
                 Instruction::ExchangeLifeTotalsWithTarget {
                     draw_controller_loss,
                 } => {
@@ -19330,18 +19293,6 @@ impl Game {
                         .roles
                         .get_or_insert_default()
                         .toughness_combat_damage[item.controller.index()] = true;
-                }
-                Instruction::DrainOpponents(amount) => {
-                    let other = item.controller.other();
-                    let before = self.state.players[other.index()].life;
-                    self.lose_life(other, i128::from(amount));
-                    let lost = before
-                        .checked_sub(self.state.players[other.index()].life)
-                        .capacity("life drain representation exhausted")
-                        .max(0);
-                    if lost > 0 {
-                        self.gain_life(item.controller, lost);
-                    }
                 }
                 Instruction::PutControlledCreatureCountersBelowToughness {
                     threshold,
@@ -20417,30 +20368,6 @@ impl Game {
                             power: i128::from(power),
                             toughness: i128::from(toughness),
                         };
-                    }
-                }
-                Instruction::PutDiscardCounters(kind) => {
-                    if self.on_battlefield(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) && self.object_ref(
-                        item.source
-                            .ok_or("instruction requires an object source")?
-                            .id,
-                    ) == item
-                        .source
-                        .ok_or("instruction requires an object source")?
-                        .object
-                    {
-                        self.effect_counter(
-                            item.source
-                                .ok_or("instruction requires an object source")?
-                                .id,
-                            kind,
-                            item.discard_event.ok_or("discard event")?.amount.into(),
-                            replacements::ResumeMode::Program,
-                        );
                     }
                 }
                 Instruction::PutPowerExcessCounters { filter } => {

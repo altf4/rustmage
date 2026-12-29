@@ -6,7 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             one_or_more: true,
         },
-        &[Instruction::PutDiscardCounters(CounterKind::PlusOne)],
+        &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::DiscardEventAmount,
+        }],
     )],
     activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY

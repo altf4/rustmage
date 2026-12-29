@@ -4,9 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::EACH_END_STEP,
-        &[Instruction::DrainLifeScaled(
-            AmountValue::OpponentLifeLostThisTurn,
-        )],
+        &[Instruction::DrainLife {
+            amount: AmountValue::OpponentLifeLostThisTurn,
+            gain: DrainGain::LifeLost,
+        }],
     )],
     ..CardRules::EMPTY
 };

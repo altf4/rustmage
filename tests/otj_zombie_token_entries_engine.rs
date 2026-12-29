@@ -30,10 +30,7 @@ const OPPONENT_BATCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::TokensEnterYou,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            program: &[Instruction::lose_and_gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

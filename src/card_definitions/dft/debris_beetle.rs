@@ -2,8 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility::enters(&[
-        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
-        Instruction::gain_life(3),
+        Instruction::lose_and_gain_life(3),
     ])],
     activated: &[ActivatedAbility::crew::<2>()],
     keywords: Keywords::TRAMPLE,

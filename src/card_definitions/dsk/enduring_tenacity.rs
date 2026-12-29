@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 own_turn: false,
             },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::LifeEventAmount,
+            )],
         },
         TriggeredAbility::untargeted(
             TriggerCondition::BattlefieldDeparture(DepartureRule {

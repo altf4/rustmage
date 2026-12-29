@@ -514,9 +514,10 @@ fn chosen_name_observes_opponent_cast_and_activation_and_freezes_actor() {
 const GUL_DRAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrainLifeScaled(
-            AmountValue::OpponentLifeLostThisTurn,
-        )],
+        &[Instruction::DrainLife {
+            amount: AmountValue::OpponentLifeLostThisTurn,
+            gain: DrainGain::LifeLost,
+        }],
     ),
     ..CardRules::EMPTY
 };

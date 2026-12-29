@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::LifeEventAmount,
+        )],
     }],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black; 2])),

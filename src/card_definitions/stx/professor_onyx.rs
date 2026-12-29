@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-        &[
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-            Instruction::gain_life(2),
-        ],
+        &[Instruction::lose_and_gain_life(2)],
     )],
     activated: &[
         ActivatedAbility {

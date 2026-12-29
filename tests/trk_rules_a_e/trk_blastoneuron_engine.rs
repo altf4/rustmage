@@ -27,7 +27,7 @@ const LEAVE_WITNESS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+        program: &[Instruction::lose_and_gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

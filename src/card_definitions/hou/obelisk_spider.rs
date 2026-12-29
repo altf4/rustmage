@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::MinusOne,
                 filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
+            &[Instruction::lose_and_gain_life(1)],
         ),
     ],
     ..CardRules::EMPTY

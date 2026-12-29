@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             cost: ActivationCost::loyalty(2),
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
-                Instruction::gain_life(3),
-            ],
+            program: &[Instruction::lose_and_gain_life(3)],
             ..LOYALTY
         },
         ActivatedAbility {

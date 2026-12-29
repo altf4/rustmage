@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::TAP
         },
-        &[
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(10)),
-            Instruction::gain_life(10),
-        ],
+        &[Instruction::lose_and_gain_life(10)],
     )],
     ..CardRules::EMPTY
 };

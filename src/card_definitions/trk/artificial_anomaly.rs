@@ -10,8 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black]))
             },
             &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                Instruction::gain_life(2),
+                Instruction::lose_and_gain_life(2),
                 Instruction::create_tapped_tokens(Card(6009), 1),
             ],
         ),

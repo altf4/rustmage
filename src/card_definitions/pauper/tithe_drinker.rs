@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ],
                 skip: 1,
             },
-            Instruction::DrainOpponents(1),
+            Instruction::drain_life(1),
         ],
     )],
     ..CardRules::EMPTY

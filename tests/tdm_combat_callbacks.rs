@@ -88,13 +88,7 @@ const INSTALL: CardRules = CardRules {
                 keywords: Keywords::DOUBLE_STRIKE,
             }],
         ),
-        callback(
-            TargetPlan::NONE,
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::gain_life(1),
-            ],
-        ),
+        callback(TargetPlan::NONE, &[Instruction::lose_and_gain_life(1)]),
         callback(
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {

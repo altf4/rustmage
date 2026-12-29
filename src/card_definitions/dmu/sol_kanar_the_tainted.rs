@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode::untargeted("Draw a card.", &[Instruction::draw(1)]),
                 SpellMode::untargeted(
                     "Each opponent loses 2 life and you gain 2 life.",
-                    &[
-                        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
-                        Instruction::gain_life(2),
-                    ],
+                    &[Instruction::lose_and_gain_life(2)],
                 ),
                 SpellMode {
                     text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
