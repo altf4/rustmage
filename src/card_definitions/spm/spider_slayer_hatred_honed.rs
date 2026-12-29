@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::SourceDealtDamageToCreature {
             any_subtype: &["Spider"],
         },
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,

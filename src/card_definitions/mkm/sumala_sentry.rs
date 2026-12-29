@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::PermanentYouControlTurnedFaceUp,
         &[
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Event, CounterKind::PlusOne, 1),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     )],

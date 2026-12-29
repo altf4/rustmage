@@ -9,13 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanAuraAttachment,
             }),
-            program: &[Instruction::AttachedCreaturePowerDamage],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                players: None,
+            }],
         },
         TriggeredAbility::untargeted(
             TriggerCondition::AttachedCreatureDamaged,
-            &[Instruction::EventObjectDamageReceivedPlayers(
-                PlayerSet::Opponent,
-            )],
+            &[Instruction::DamageByObject {
+                actor: DamageActor::Event(AmountValue::DamageReceivedAmount),
+                players: Some(PlayerSet::Opponent),
+            }],
         ),
     ],
     ..CardRules::EMPTY

@@ -493,7 +493,7 @@ fn damage_callback_uses_each_actual_opposing_recipient_and_survives_its_source()
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyEventPermanent],
+                program: &[Instruction::destroy_permanent(Subject::Event)],
             },
         ],
         ..CardRules::EMPTY

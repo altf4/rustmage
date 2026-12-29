@@ -1826,12 +1826,11 @@ impl Game {
         let unattached = item.attached_activation_unattach_cost();
         if let Some(grantor) = sacrificed.or(unattached) {
             assert_eq!(self.object_ref(grantor.card), grantor);
-            if definition.program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::EventObjectDamageTargets(_) | Instruction::EventObjectPowerDamage
-                )
-            }) {
+            if definition
+                .program
+                .iter()
+                .any(Instruction::uses_event_damage_actor)
+            {
                 item.set_event_object(EventObjectView {
                     object: grantor,
                     facts: EventObjectFacts::DamageActor(self.damage_source(grantor.card)),

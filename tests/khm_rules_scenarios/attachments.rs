@@ -91,10 +91,10 @@ const WINGS: CardRules = CardRules {
 const BLOCKED: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::EquippedCreatureBecomesBlocked,
     targets: TargetPlan::NONE,
-    program: &[Instruction::EventObjectDamagePlayers(
-        PlayerSet::EventPlayer,
-        1,
-    )],
+    program: &[Instruction::DamageByObject {
+        actor: DamageActor::Event(AmountValue::Fixed(1)),
+        players: Some(PlayerSet::EventPlayer),
+    }],
 };
 const HELM: CardRules = CardRules {
     effect: Effect::Permanent,

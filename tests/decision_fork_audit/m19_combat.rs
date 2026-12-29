@@ -10,7 +10,10 @@ fn private_entry_queues_public_reflexive(audit: &mut Audit) {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
-            program: &[Instruction::EventObjectPowerDamage],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::EventPower,
+                players: None,
+            }],
         }],
         ..spell(&[Instruction::SelectLibraryThenReflexiveEntry {
             effect: LibrarySelectionEffect {

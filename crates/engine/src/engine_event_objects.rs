@@ -329,6 +329,28 @@ impl EventObjectView {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
+    /// A damage trigger can carry both objects. Resolve the requested role
+    /// before checking whether that incarnation is still on the battlefield.
+    pub(super) fn event_subject(&self, subject: Subject) -> Option<ObjectRef> {
+        match subject {
+            Subject::Entering => self.entering_object,
+            Subject::Event => Some(self.event_object.as_ref()?.object),
+            Subject::DamageRecipient => Some(self.damage_received.as_ref()?.recipient),
+            Subject::DamageDealer => {
+                if let Some(event) = &self.event_object
+                    && matches!(event.facts, EventObjectFacts::DamageActorAtEvent(_))
+                {
+                    return Some(event.object);
+                }
+                self.creature_combat_event
+                    .as_ref()
+                    .map(|hit| hit.dealer)
+                    .or_else(|| self.damage_event.as_ref()?.dealer)
+            }
+            Subject::Source | Subject::Targets | Subject::Attached => None,
+        }
+    }
+
     pub(super) fn semantic_stack_reference(&self) -> Option<DamageSourceRef> {
         if self.kind == StackKind::Spell {
             self.source
@@ -851,13 +873,7 @@ impl Game {
                         view.reference == source.object || Some(view.reference) == attached
                     })
                     || !packet.program().is_some_and(|(_, program)| {
-                        program.iter().any(|instruction| {
-                            matches!(
-                                instruction,
-                                Instruction::AttachedCreaturePowerDamage
-                                    | Instruction::AttachedCreaturePowerDamagePlayers(_)
-                            )
-                        })
+                        program.iter().any(Instruction::uses_attached_damage_actor)
                     })
                 {
                     return None;
@@ -1051,12 +1067,7 @@ impl Game {
         entering: &ObjectView,
         program: &[Instruction],
     ) {
-        if program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::EnteringPowerDamagePlayers(_) | Instruction::EventObjectPowerDamage
-            )
-        }) {
+        if program.iter().any(Instruction::uses_event_damage_actor) {
             self.state
                 .pending_trigger_mut()
                 .set_event_object(EventObjectView {
@@ -1498,40 +1509,31 @@ impl Game {
         self.effect_counters(changes, replacements::ResumeMode::Program);
     }
 
-    pub(super) fn attached_creature_power_damage(
-        &mut self,
+    pub(super) fn damage_actor(
+        &self,
         item: &SpellView,
-        players: Option<PlayerSet>,
-    ) {
-        let Some(aura) = item.source else {
-            return;
-        };
+        actor: crate::cards::DamageActor,
+    ) -> Option<DamageSource> {
+        use crate::cards::DamageActor;
+        if actor != DamageActor::AttachedPower {
+            return self.event_object_damage_source(item);
+        }
+        let aura = item.source?;
         let attached = if self.on_battlefield(aura.id) && self.object_ref(aura.id) == aura.object {
             self.state.objects[aura.id as usize].attached_to
         } else {
             item.source_attachment
-        };
-        let Some(attached) = attached else {
-            return;
-        };
-        let source =
-            if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
-                Some(self.damage_source(attached.card))
-            } else if item
-                .event_object
-                .as_ref()
-                .is_some_and(|event| event.object == attached)
-            {
-                self.event_object_damage_source(item)
-            } else {
-                None
-            };
-        if let Some(source) = source {
-            if let Some(players) = players {
-                self.damage_players_by_actor_power(item, players, source);
-            } else {
-                self.damage_targets_by_actor_power(item, source);
-            }
+        }?;
+        if self.on_battlefield(attached.card) && self.object_ref(attached.card) == attached {
+            Some(self.damage_source(attached.card))
+        } else if item
+            .event_object
+            .as_ref()
+            .is_some_and(|event| event.object == attached)
+        {
+            self.event_object_damage_source(item)
+        } else {
+            None
         }
     }
 
@@ -1552,99 +1554,6 @@ impl Game {
         )
     }
 
-    pub(super) fn event_object_power_damage(&mut self, item: &SpellView) {
-        if let Some(source) = self.event_object_damage_source(item) {
-            self.damage_targets_by_actor_power(item, source);
-        }
-    }
-
-    pub(super) fn event_object_damage_targets(&mut self, item: &SpellView, amount: i128) {
-        if let Some(source) = self.event_object_damage_source(item) {
-            self.damage_targets_by_actor(item, source, amount);
-        }
-    }
-
-    fn damage_targets_by_actor_power(&mut self, item: &SpellView, source: DamageSource) {
-        // CR208.3: a current noncreature permanent has no power; do not read
-        // printed Vehicle stats or reuse its previous creature characteristics.
-        let amount = if source.facts.kinds & 1 != 0 {
-            source.facts.power.max(0)
-        } else {
-            0
-        };
-        self.damage_targets_by_actor(item, source, amount);
-    }
-
-    fn damage_targets_by_actor(&mut self, item: &SpellView, source: DamageSource, amount: i128) {
-        let events = item
-            .targets
-            .iter()
-            .filter(|b| self.same_target_object(**b))
-            .map(|b| DamageEvent {
-                source,
-                target: b.target,
-                amount,
-                combat: false,
-                preventable: true,
-            })
-            .collect::<Vec<_>>();
-        self.apply_damage_batch(&events);
-    }
-    pub(super) fn event_object_power_damage_players(
-        &mut self,
-        item: &SpellView,
-        players: PlayerSet,
-    ) {
-        let Some(source) = self.event_object_damage_source(item) else {
-            return;
-        };
-        self.damage_players_by_actor_power(item, players, source);
-    }
-
-    fn damage_players_by_actor_power(
-        &mut self,
-        item: &SpellView,
-        players: PlayerSet,
-        source: DamageSource,
-    ) {
-        let amount = if source.facts.is_creature() {
-            source.facts.power.max(0)
-        } else {
-            0
-        };
-        let events = self
-            .program_players(players, item)
-            .map(|player| DamageEvent {
-                source,
-                target: Target::Player(player),
-                amount,
-                combat: false,
-                preventable: true,
-            })
-            .collect::<Vec<_>>();
-        self.apply_damage_batch(&events);
-    }
-    pub(super) fn event_object_damage_players(
-        &mut self,
-        p: &SpellView,
-        players: PlayerSet,
-        amount: i128,
-    ) {
-        let source = self
-            .event_object_damage_source(p)
-            .or_rollback("independent event damage actor");
-        let events: Vec<_> = self
-            .program_players(players, p)
-            .map(|player| DamageEvent {
-                source,
-                target: Target::Player(player),
-                amount,
-                combat: false,
-                preventable: true,
-            })
-            .collect();
-        self.apply_damage_batch(&events);
-    }
     pub(super) fn event_object_controller(&self, item: &SpellView) -> Option<Player> {
         let event = item.event_object.as_ref()?;
         let saved = match event.facts {
@@ -1747,18 +1656,5 @@ impl Game {
                 remembering,
             );
         }
-    }
-
-    pub(super) fn damage_event_object_controller(&mut self, item: &SpellView, amount: i32) {
-        let controller = self
-            .event_object_controller(item)
-            .or_rollback("blocker controller facts");
-        self.apply_damage_batch(&[DamageEvent {
-            source: self.program_damage_source(item),
-            target: Target::Player(controller),
-            amount: i128::from(amount),
-            combat: false,
-            preventable: true,
-        }]);
     }
 }

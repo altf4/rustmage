@@ -49,7 +49,10 @@ const INHERIT_COUNTERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDiesWithCounters,
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::PutEventCountersOnTargets],
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     ..CardRules::EMPTY
 };

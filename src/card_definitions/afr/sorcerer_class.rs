@@ -11,10 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            &[Instruction::CastSpellDamagePlayersScaled(
-                PlayerSet::Opponent,
-                AmountValue::Stat(StatValue::InstantSorcerySpellsCastThisTurn),
-            )],
+            &[Instruction::DamageByObject {
+                actor: DamageActor::Event(AmountValue::Stat(
+                    StatValue::InstantSorcerySpellsCastThisTurn,
+                )),
+                players: Some(PlayerSet::Opponent),
+            }],
         ),
     ],
     activated: &[

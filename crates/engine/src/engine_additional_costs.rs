@@ -1941,7 +1941,10 @@ impl Game {
                         || (amount == 1
                             && matches!(
                                 instruction,
-                                Instruction::PutCountersOnEventPermanent { .. }
+                                Instruction::PutCounters {
+                                    subject: crate::cards::Subject::Event,
+                                    ..
+                                }
                             ))
                 })
             }) {

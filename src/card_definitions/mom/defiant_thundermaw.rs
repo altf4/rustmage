@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exclude: false,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::EventObjectDamageTargets(2)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(2)),
+            players: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

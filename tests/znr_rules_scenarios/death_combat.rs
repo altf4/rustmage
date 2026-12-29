@@ -34,7 +34,7 @@ const COMBAT_WALKER_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     }],
     ..CardRules::EMPTY
 };
@@ -304,7 +304,7 @@ fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
+            program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
         }],
         ..CardRules::EMPTY
     };

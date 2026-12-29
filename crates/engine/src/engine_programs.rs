@@ -293,48 +293,14 @@ impl Game {
         let Some(source) = item.source else {
             return false;
         };
-        let id = match subject {
-            Subject::Entering => self.entering_subject(item),
-            Subject::Source => self
-                .on_battlefield(source.id)
-                .then_some(source.id)
-                .filter(|&id| self.object_ref(id) == source.object),
-            Subject::Attached => self.attached_subject(item),
-            Subject::Targets => match item.targets.as_slice() {
-                [bound] if self.same_target_object(*bound) => match bound.target {
-                    Target::Card(id) => Some(id),
-                    _ => None,
-                },
-                _ => None,
-            },
-        };
+        let id = self
+            .single_permanent_subject(item, subject)
+            .filter(|&id| subject != Subject::Attached || self.is_creature(id));
         id.is_some_and(|id| self.creature_matches(filter, item.controller, source.object, id))
     }
 
     fn subject_has_subtype(&self, item: &SpellView, subject: Subject, subtype: &str) -> bool {
-        let id = match subject {
-            Subject::Entering => self.entering_subject(item),
-            Subject::Source => item.source.and_then(|source| {
-                (self.on_battlefield(source.id) && self.object_ref(source.id) == source.object)
-                    .then_some(source.id)
-            }),
-            Subject::Attached => {
-                if let Some(event) = &item.attachment_trigger {
-                    (self.on_battlefield(event.recipient.card)
-                        && self.object_ref(event.recipient.card) == event.recipient)
-                        .then_some(event.recipient.card)
-                } else {
-                    self.attached_permanent(item)
-                }
-            }
-            Subject::Targets => match item.targets.as_slice() {
-                [bound] if self.same_target_object(*bound) => match bound.target {
-                    Target::Card(id) => Some(id),
-                    _ => None,
-                },
-                _ => None,
-            },
-        };
+        let id = self.single_permanent_subject(item, subject);
         id.is_some_and(|id| self.on_battlefield(id) && self.has_subtype(id, subtype))
     }
 
@@ -2194,7 +2160,10 @@ impl Game {
                                     instruction,
                                     Instruction::LoseLife(PlayerSet::EventObjectController, _)
                                         | Instruction::Draw(PlayerSet::EventObjectController, _)
-                                        | Instruction::DamageEventObjectController(_)
+                                        | Instruction::DamagePlayers(
+                                            PlayerSet::EventObjectController,
+                                            _
+                                        )
                                 )
                             })
                         }
@@ -2301,13 +2270,7 @@ impl Game {
                 .or_rollback("pending trigger")
                 .program()
                 .is_some_and(|(_, program)| {
-                    program.iter().any(|instruction| {
-                        matches!(
-                            instruction,
-                            Instruction::AttachedCreaturePowerDamage
-                                | Instruction::AttachedCreaturePowerDamagePlayers(_)
-                        )
-                    })
+                    program.iter().any(Instruction::uses_attached_damage_actor)
                 })
         {
             self.bind_trigger_damage_actor(recipient);
@@ -3732,7 +3695,7 @@ impl Game {
                         let damage = ability
                             .program
                             .iter()
-                            .any(|op| matches!(op, Instruction::CastSpellDamagePlayersScaled(..)))
+                            .any(Instruction::uses_event_damage_actor)
                             .then(|| self.damage_source(event.object.card));
                         let packet = self
                             .state
@@ -9073,17 +9036,6 @@ impl Game {
                         .manifest
                         .get_or_insert_with(Default::default)
                         .temporary_opposing_look[item.controller.index()] = true;
-                }
-                Instruction::PutCountersOnEventPermanent { kind, amount } => {
-                    if let Some(object) = item.event_object.as_ref().map(|event| event.object)
-                        && self.on_battlefield(object.card)
-                        && self.object_ref(object.card) == object
-                    {
-                        self.effect_counters(
-                            vec![(object, Counters::of(kind, amount))],
-                            replacements::ResumeMode::Program,
-                        );
-                    }
                 }
                 Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { kind, amount } => {
                     self.put_counters_on_attack_bearer_and_shared_creature_types(
@@ -15067,45 +15019,22 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::DestroyEntering => {
-                    if let Some(id) = self.entering_subject(&item) {
-                        self.destroy_objects_outcome([self.object_ref(id)]);
-                    }
-                }
-                Instruction::DestroyEventPermanentWithoutRegeneration => {
-                    if let Some(event) = &item.event_object {
-                        self.destroy_objects_without_regeneration([event.object]);
+                Instruction::DestroyPermanent { subject, regenerate } => {
+                    if let Some(id) = self.single_permanent_subject(&item, subject) {
+                        let object = self.object_ref(id);
+                        if regenerate {
+                            self.destroy_objects_outcome([object]);
+                        } else {
+                            self.destroy_objects_without_regeneration([object]);
+                        }
                     }
                 }
                 Instruction::ExileEventPermanent => {
-                    if let Some(event) = &item.event_object
-                        && self.on_battlefield(event.object.card)
-                        && self.object_ref(event.object.card) == event.object
-                    {
-                        self.move_object(event.object.card, Zone::Exile);
-                    }
-                }
-                Instruction::DestroyAttached => {
-                    if let Some(target) = self.attached_permanent(&item) {
-                        self.destroy_objects_outcome([self.object_ref(target)]);
+                    if let Some(id) = self.single_permanent_subject(&item, Subject::Event) {
+                        self.move_object(id, Zone::Exile);
                     }
                 }
                 Instruction::AttachSourceAura => self.move_source_aura(&item),
-                Instruction::DestroyEventPermanent => {
-                    let recipient = item
-                        .damage_received
-                        .as_ref()
-                        .map(|event| event.recipient)
-                        .or_else(|| item.event_object.as_ref().map(|event| event.object))
-                        .or_else(|| {
-                            item.attachment_trigger
-                                .as_ref()
-                                .map(|event| event.recipient)
-                        });
-                    if let Some(object) = recipient {
-                        self.destroy_objects_outcome([object]);
-                    }
-                }
                 Instruction::PutColorCountersAndWin { subtype } => {
                     self.state
                         .resolving
@@ -15119,41 +15048,6 @@ impl Game {
                         successful: Default::default(),
                         placed: false,
                     }));
-                }
-                Instruction::PutEventCountersOnTargets | Instruction::PutEventCounters { .. } => {
-                    let subject = match instruction {
-                        Instruction::PutEventCounters { subject } => subject,
-                        _ => Subject::Targets,
-                    };
-                    let event = item.event_object.as_ref().ok_or("counter event facts")?;
-                    let counters = event
-                        .facts
-                        .departure_counters()
-                        .ok_or("counter event facts")?;
-                    let changes = self
-                        .permanent_subjects(&item, subject)
-                        .into_iter()
-                        .map(|id| (self.object_ref(id), counters.clone()))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
-                }
-                Instruction::PutSourceCountersOnTargets => {
-                    let mut counters = Counters::default();
-                    for kind in CounterKind::ALL {
-                        counters.add(
-                            kind,
-                            u64::try_from(
-                                self.item_amount(AmountValue::SourceCounterQuantity(kind), &item),
-                            )
-                            .capacity("counter transfer quantity exhausted"),
-                        );
-                    }
-                    let changes = self
-                        .permanent_subjects(&item, Subject::Targets)
-                        .into_iter()
-                        .map(|id| (self.object_ref(id), counters.clone()))
-                        .collect();
-                    self.effect_counters(changes, replacements::ResumeMode::Program);
                 }
                 Instruction::CreateTokensWithSourceCounters { token, amount } => {
                     self.create_tokens_with_source_counters(&item, token, amount);
@@ -15358,23 +15252,6 @@ impl Game {
                     ) {
                         return Ok(());
                     }
-                }
-                Instruction::EventObjectDamagePlayers(players, amount) => {
-                    self.event_object_damage_players(&item, players, i128::from(amount));
-                }
-                Instruction::CastSpellDamagePlayersScaled(players, value) => {
-                    let amount = i128::try_from(self.item_amount(value, &item))
-                        .capacity("spell damage amount exhausted");
-                    self.event_object_damage_players(&item, players, amount);
-                }
-                Instruction::EventObjectDamageReceivedPlayers(players) => {
-                    let amount =
-                        i128::try_from(self.item_amount(AmountValue::DamageReceivedAmount, &item))
-                            .capacity("damage received representation exhausted");
-                    self.event_object_damage_players(&item, players, amount);
-                }
-                Instruction::DamageEventObjectController(amount) => {
-                    self.damage_event_object_controller(&item, amount);
                 }
                 Instruction::DamageAttackedPlayerOrPlaneswalker(amount) => {
                     self.damage_attacked_player_or_planeswalker(&item, i128::from(amount));
@@ -17456,18 +17333,6 @@ impl Game {
                         },
                     );
                 }
-                Instruction::PutCombatDealerCounters => {
-                    if let Some(event) = &item.creature_combat_event
-                        && self.on_battlefield(event.dealer.card)
-                        && self.object_ref(event.dealer.card) == event.dealer
-                    {
-                        let n = u64::try_from(event.amount).capacity("counter amount exhausted");
-                        self.effect_counters(
-                            vec![(event.dealer, Counters::of(CounterKind::PlusOne, n))],
-                            replacements::ResumeMode::Program,
-                        );
-                    }
-                }
                 Instruction::RemoveGrantorCounterThenDestroyIfEmpty(kind) => {
                     if let Some(grant) = &item.attachment_trigger
                         && self.on_battlefield(grant.grantor.card)
@@ -17920,10 +17785,6 @@ impl Game {
                 Instruction::CreateRoleReflexive { token, ability } => {
                     self.resolve_role_reflexive(&item, token, ability);
                 }
-                Instruction::EventObjectPowerDamage => self.event_object_power_damage(&item),
-                Instruction::EventObjectDamageTargets(amount) => {
-                    self.event_object_damage_targets(&item, i128::from(amount));
-                }
                 Instruction::RememberAttachedController { skip } => {
                     let controller =
                         item.attachment_reference(&self.state.objects)
@@ -17954,12 +17815,6 @@ impl Game {
                 }
                 Instruction::BoostBearerAndSharedTypes(bonus) => {
                     self.boost_bearer_and_shared_types(&item, bonus);
-                }
-                Instruction::AttachedCreaturePowerDamage => {
-                    self.attached_creature_power_damage(&item, None);
-                }
-                Instruction::AttachedCreaturePowerDamagePlayers(players) => {
-                    self.attached_creature_power_damage(&item, Some(players));
                 }
                 Instruction::ReflexiveFight => {
                     self.reflexive_fight(&item);
@@ -19285,9 +19140,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::EnteringPowerDamagePlayers(players) => {
-                    self.event_object_power_damage_players(&item, players)
-                }
                 Instruction::GrantKeywordsToUnchosenTargets { group, keywords } => {
                     let chosen = self
                         .state
@@ -19347,11 +19199,32 @@ impl Game {
                 | Instruction::DamageUnpreventable(_)
                 | Instruction::DamageRemember { .. }
                 | Instruction::DamageChosenX { .. }
+                | Instruction::DamageByObject { .. }
                 | Instruction::DamagePlayers(_, _) => {
+                    use crate::cards::DamageActor;
+                    let (source, players) = match instruction {
+                        Instruction::DamageByObject { actor, players } => {
+                            let Some(source) = self.damage_actor(&item, actor) else {
+                                if players.is_some() && matches!(actor, DamageActor::Event(_)) {
+                                    return Err("independent event damage actor");
+                                }
+                                continue;
+                            };
+                            (source, players)
+                        }
+                        Instruction::DamagePlayers(players, _) => (self.program_damage_source(&item), Some(players)),
+                        _ => (self.program_damage_source(&item), None),
+                    };
                     let amount = match instruction {
+                        // CR 208.3. An object that is no longer a creature
+                        // has no power, even with printed Vehicle stats.
+                        Instruction::DamageByObject { actor: DamageActor::EventPower | DamageActor::AttachedPower, .. } => {
+                            if source.facts.is_creature() { source.facts.power.max(0) } else { 0 }
+                        }
                         Instruction::DamageUnpreventable(amount) => i128::from(amount),
                         Instruction::Damage(value)
                         | Instruction::DamageRemember { amount: value, .. }
+                        | Instruction::DamageByObject { actor: DamageActor::Event(value), .. }
                         | Instruction::DamagePlayers(_, value) => {
                             i128::try_from(self.item_amount(value, &item))
                                 .capacity("damage amount representation exhausted")
@@ -19359,7 +19232,6 @@ impl Game {
                         Instruction::DamageChosenX { .. } => i128::from(item.x.unwrap_or(0)),
                         _ => unreachable!(),
                     };
-                    let source = self.program_damage_source(&item);
                     let preventable = !matches!(instruction, Instruction::DamageUnpreventable(_))
                         && !matches!(instruction, Instruction::DamageChosenX { unpreventable_at } if item.x.is_some_and(|x| x >= unpreventable_at));
                     let event = |target| DamageEvent {
@@ -19369,7 +19241,7 @@ impl Game {
                         amount,
                         combat: false,
                     };
-                    let events: Vec<_> = if let Instruction::DamagePlayers(players, _) = instruction {
+                    let events: Vec<_> = if let Some(players) = players {
                         self.program_players(players, &item)
                             .map(|player| event(Target::Player(player)))
                             .collect()
@@ -19462,48 +19334,16 @@ impl Game {
                             .checked_mul(amount)
                             .capacity("toughness representation exhausted"),
                     };
-                    match subject {
-                        Subject::Source => {
-                            if self.on_battlefield(
-                                item.source
-                                    .ok_or("instruction requires an object source")?
-                                    .id,
-                            ) && self.object_ref(
-                                item.source
-                                    .ok_or("instruction requires an object source")?
-                                    .id,
-                            ) == item
-                                .source
-                                .ok_or("instruction requires an object source")?
-                                .object
-                            {
-                                self.state.objects[item
-                                    .source
-                                    .ok_or("instruction requires an object source")?
-                                    .id
-                                    as usize]
-                                    .growth += stats;
-                            }
-                        }
-                        Subject::Attached => {
-                            if let Some(id) = self.attached_subject(&item) {
+                    if subject == Subject::Targets {
+                        for bound in &item.targets {
+                            if let Some(id) = self.subject_target(*bound) {
                                 self.state.objects[id as usize].growth += stats;
                             }
                         }
-                        Subject::Entering => {
-                            if let Some(id) = self.entering_subject(&item) {
-                                self.state.objects[id as usize].growth += stats;
-                            }
-                        }
-                        Subject::Targets => {
-                            for bound in &item.targets {
-                                if self.same_target_object(*bound)
-                                    && let Target::Card(id) = bound.target
-                                {
-                                    self.state.objects[id as usize].growth += stats;
-                                }
-                            }
-                        }
+                    } else if let Some(id) = self.single_permanent_subject(&item, subject)
+                        && (subject != Subject::Attached || self.is_creature(id))
+                    {
+                        self.state.objects[id as usize].growth += stats;
                     }
                 }
                 Instruction::GrowSourceWithPowerReflexive {
@@ -20465,6 +20305,7 @@ impl Game {
                 }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }
+                | Instruction::PutSavedCounters { .. }
                 | Instruction::PutCountersMixed { .. } => {
                     let (subject, counters) = match instruction {
                         Instruction::PutCountersThenScheduleEndStep {
@@ -20485,6 +20326,23 @@ impl Game {
                                     .capacity("counter amount exhausted"),
                             ),
                         ),
+                        Instruction::PutSavedCounters { from, subject } => {
+                            use crate::cards::TriggerObject;
+                            let counters = match from {
+                                TriggerObject::Event => item.event_object.as_ref()
+                                    .and_then(|event| event.facts.departure_counters())
+                                    .ok_or("counter event facts")?.clone(),
+                                TriggerObject::Source => {
+                                    let mut counters = Counters::default();
+                                    for kind in CounterKind::ALL {
+                                        counters.add(kind, u64::try_from(self.item_amount(AmountValue::SourceCounterQuantity(kind), &item))
+                                            .capacity("counter transfer quantity exhausted"));
+                                    }
+                                    counters
+                                }
+                            };
+                            (subject, counters)
+                        }
                         Instruction::PutCountersMixed { subject, amounts } => {
                             let mut counters = Counters::default();
                             for &(kind, amount) in amounts {
@@ -21191,9 +21049,6 @@ impl Game {
                 }
                 Instruction::Regenerate(subject) => {
                     self.grant_regeneration(&item, subject);
-                }
-                Instruction::DestroySource => {
-                    self.destroy_objects_outcome(item.source.map(|source| source.object));
                 }
                 Instruction::DestroyTargetGainLifeEqualToughness => {
                     if let Some(target) = Self::destruction_targets(&item.targets).find(|object| {

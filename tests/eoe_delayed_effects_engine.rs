@@ -219,14 +219,18 @@ const PAIN: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanAuraAttachment,
             }),
-            program: &[Instruction::AttachedCreaturePowerDamage],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                players: None,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::EventObjectDamageReceivedPlayers(
-                PlayerSet::Opponent,
-            )],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::Event(AmountValue::DamageReceivedAmount),
+                players: Some(PlayerSet::Opponent),
+            }],
         },
     ],
     ..CardRules::EMPTY

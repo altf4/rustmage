@@ -211,7 +211,10 @@ fn land_tap_triggers_survive_aura_departure_and_bind_the_land_controller() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttachedPermanentBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamageEventObjectController(2)],
+            program: &[Instruction::damage_players(
+                PlayerSet::EventObjectController,
+                2,
+            )],
         }],
         ..CardRules::EMPTY
     };

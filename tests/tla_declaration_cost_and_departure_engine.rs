@@ -23,7 +23,8 @@ const DEATH: CardRules = CardRules {
             ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutEventCounters {
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
             subject: Subject::Source,
         }],
     }],

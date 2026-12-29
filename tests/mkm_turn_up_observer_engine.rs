@@ -15,10 +15,11 @@ const COUNTER_OBSERVER: CardRules = CardRules {
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Event,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

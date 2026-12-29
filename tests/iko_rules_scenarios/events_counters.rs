@@ -102,7 +102,8 @@ const REMEMBER: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutEventCounters {
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
                 subject: Subject::Source,
             }],
         },

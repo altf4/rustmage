@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedPermanentBecomesTapped,
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
     extras: &CardExtras {
         enchant_restriction: Some(EnchantRestriction::Nonbasic),

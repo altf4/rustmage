@@ -901,9 +901,11 @@ impl Game {
                     _ => false,
                 };
                 if matched && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
-                    let facts = if ability.program.iter().any(|instruction| {
-                        matches!(instruction, Instruction::EnteringPowerDamagePlayers(_))
-                    }) {
+                    let facts = if ability
+                        .program
+                        .iter()
+                        .any(Instruction::uses_event_damage_actor)
+                    {
                         EventObjectFacts::DamageActor(self.damage_source(object.card))
                     } else {
                         EventObjectFacts::Controller(controller)

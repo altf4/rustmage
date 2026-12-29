@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
-        &[Instruction::DestroyAttached],
+        &[Instruction::destroy_permanent(Subject::Attached)],
     )],
 
     ..CardRules::EMPTY

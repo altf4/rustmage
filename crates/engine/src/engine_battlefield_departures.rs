@@ -711,8 +711,10 @@ impl Game {
             matches!(
                 instruction,
                 Instruction::ExileDeathCounterTotalUntilNextEnd
-                    | Instruction::PutEventCountersOnTargets
-                    | Instruction::PutEventCounters { .. }
+                    | Instruction::PutSavedCounters {
+                        from: crate::cards::TriggerObject::Event,
+                        ..
+                    }
             ) || instruction.reads_amount(|value| {
                 matches!(
                     value,

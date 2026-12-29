@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::SourceDealtDamageToCreature {
             any_subtype: &["Dinosaur"],
         },
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
     ..CardRules::EMPTY
 };

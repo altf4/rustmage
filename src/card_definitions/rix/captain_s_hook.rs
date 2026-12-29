@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfBecomesUnattachedFromPermanent,
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
     activated: &[ActivatedAbility::equip(generic(1))],
     ..CardRules::EMPTY

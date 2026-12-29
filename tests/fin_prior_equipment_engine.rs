@@ -22,7 +22,10 @@ const SOURCE: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            Instruction::PutSourceCountersOnTargets,
+            Instruction::PutSavedCounters {
+                from: TriggerObject::Source,
+                subject: Subject::Targets,
+            },
             Instruction::AttachPriorSourceEquipment { recipient: 0 },
         ],
         sorcery: false,

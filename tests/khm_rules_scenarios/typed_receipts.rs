@@ -404,7 +404,10 @@ const BINDING_AURA: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::Tap(Subject::Attached),
-            Instruction::AttachedCreaturePowerDamagePlayers(PlayerSet::Controller),
+            Instruction::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                players: Some(PlayerSet::Controller),
+            },
         ],
     }],
     ..CardRules::EMPTY

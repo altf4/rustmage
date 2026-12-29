@@ -12,7 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
             predicate: EntryPredicate::kinds(CREATURE_KIND),
         },
-        &[Instruction::DamageEventObjectController(1)],
+        &[Instruction::damage_players(
+            PlayerSet::EventObjectController,
+            1,
+        )],
     )],
     ..CardRules::EMPTY
 };

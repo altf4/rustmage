@@ -5,10 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SourceDealtCombatDamageToCreature,
-            &[Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
+            &[Instruction::put_counters(
+                Subject::Event,
+                CounterKind::MinusOne,
+                1,
+            )],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::CounterPlacedByYou {

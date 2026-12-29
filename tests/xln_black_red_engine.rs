@@ -19,7 +19,10 @@ const OTHER_ENTRANT_CONTROLLER_DAMAGE: CardRules = CardRules {
             predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageEventObjectController(1)],
+        program: &[Instruction::damage_players(
+            PlayerSet::EventObjectController,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

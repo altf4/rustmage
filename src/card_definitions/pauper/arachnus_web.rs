@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::AttachedCreaturePowerAtLeast(4),
             event: &TriggerCondition::EACH_END_STEP,
         },
-        &[Instruction::DestroySource],
+        &[Instruction::destroy_permanent(Subject::Source)],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

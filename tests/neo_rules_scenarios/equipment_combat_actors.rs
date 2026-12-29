@@ -26,10 +26,10 @@ const SACRIFICE_DEALER: TriggeredAbility = TriggeredAbility {
 const BLOCKED: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceOrEquippedCreatureBecomesBlocked,
     targets: TargetPlan::NONE,
-    program: &[Instruction::EventObjectDamagePlayers(
-        PlayerSet::EventPlayer,
-        1,
-    )],
+    program: &[Instruction::DamageByObject {
+        actor: DamageActor::Event(AmountValue::Fixed(1)),
+        players: Some(PlayerSet::EventPlayer),
+    }],
 };
 const fn rules(effect: Effect, trigger: &'static [TriggeredAbility]) -> CardRules {
     CardRules {

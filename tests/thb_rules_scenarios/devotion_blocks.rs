@@ -37,7 +37,7 @@ const SHIELD: CardRules = CardRules {
             ),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Event)],
     }],
     ..CardRules::EMPTY
 };

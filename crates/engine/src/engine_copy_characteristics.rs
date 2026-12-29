@@ -87,8 +87,11 @@ impl Game {
                     _ => None,
                 }
             }
-            Subject::Entering => {
-                let object = item.entering_object?;
+            Subject::Entering
+            | Subject::Event
+            | Subject::DamageDealer
+            | Subject::DamageRecipient => {
+                let object = item.event_subject(subject)?;
                 if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
                     return Some(self.copiable_recipe(object));
                 }

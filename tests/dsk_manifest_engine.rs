@@ -852,10 +852,11 @@ fn the_effect_player_can_turn_an_opponents_permanent_face_up() {
             TriggeredAbility {
                 condition: TriggerCondition::YouTurnPermanentFaceUp,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCountersOnEventPermanent {
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Event,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
             TriggeredAbility {
                 condition: TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou,

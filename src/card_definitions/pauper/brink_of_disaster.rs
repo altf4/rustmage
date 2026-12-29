@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedPermanentBecomesTapped,
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
 
     ..CardRules::EMPTY

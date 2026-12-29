@@ -21,7 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDiesWithCounters,
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::PutSourceCountersOnTargets],
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Source,
+                subject: Subject::Targets,
+            }],
         },
     ],
     ..CardRules::EMPTY

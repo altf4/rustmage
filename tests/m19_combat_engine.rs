@@ -434,7 +434,10 @@ const REFLEXIVE_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
-        program: &[Instruction::EventObjectPowerDamage],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: None,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -630,7 +633,7 @@ const ATTACHED_BLOCKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedBlocks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Attached)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

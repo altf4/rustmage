@@ -23,7 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::PutEventCountersOnTargets],
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
+                subject: Subject::Targets,
+            }],
         },
     ],
     extras: &CardExtras {

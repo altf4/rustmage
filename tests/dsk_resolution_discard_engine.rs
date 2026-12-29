@@ -77,7 +77,7 @@ const AURA_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
+            program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
         },
     ],
     ..CardRules::EMPTY

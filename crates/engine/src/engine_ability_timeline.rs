@@ -528,6 +528,11 @@ impl Game {
     ) -> Option<CardId> {
         match subject {
             Subject::Entering => self.entering_subject(item),
+            Subject::Event | Subject::DamageDealer | Subject::DamageRecipient => {
+                let object = item.event_subject(subject)?;
+                (self.on_battlefield(object.card) && self.object_ref(object.card) == object)
+                    .then_some(object.card)
+            }
             Subject::Attached => {
                 // CR 608.2k follows the event recipient even after detachment.
                 if let Some(event) = &item.attachment_trigger {
@@ -570,6 +575,27 @@ impl Game {
                 .into_iter()
                 .collect()
         }
+    }
+
+    /// Roles and base stats use a creature as the recipient of an attachment.
+    pub(super) fn characteristic_subjects(
+        &self,
+        item: &SpellView,
+        subject: Subject,
+    ) -> Vec<ObjectRef> {
+        if subject == Subject::Targets {
+            return item
+                .targets
+                .iter()
+                .filter_map(|bound| self.subject_target(*bound))
+                .map(|id| self.object_ref(id))
+                .collect();
+        }
+        self.single_permanent_subject(item, subject)
+            .filter(|&id| subject != Subject::Attached || self.is_creature(id))
+            .map(|id| self.object_ref(id))
+            .into_iter()
+            .collect()
     }
 
     pub(super) fn record_suspect_keywords(&mut self, recipient: ObjectRef) {

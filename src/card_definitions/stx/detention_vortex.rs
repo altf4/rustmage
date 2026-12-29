@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::untargeted(
             ActivationCost::mana(generic(3)),
-            &[Instruction::DestroySource],
+            &[Instruction::destroy_permanent(Subject::Source)],
         )
     }],
     ..CardRules::EMPTY

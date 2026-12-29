@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility::untargeted(
             TriggerCondition::AttachedCreatureDamaged,
-            &[Instruction::DestroyEventPermanent],
+            &[Instruction::destroy_permanent(Subject::DamageRecipient)],
         ),
     ],
     ..CardRules::EMPTY

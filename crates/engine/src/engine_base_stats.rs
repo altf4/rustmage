@@ -386,39 +386,10 @@ impl Game {
         toughness: Option<i128>,
         permanent: bool,
     ) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
-        let recipients: Vec<_> = match subject {
-            Subject::Source => (self.on_battlefield(source.id)
-                && self.object_ref(source.id) == source.object)
-                .then_some(source.object)
-                .into_iter()
-                .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Entering => self
-                .entering_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Targets => item
-                .targets
-                .iter()
-                .filter_map(|bound| {
-                    if self.same_target_object(*bound)
-                        && let Target::Card(id) = bound.target
-                    {
-                        Some(self.object_ref(id))
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
-        };
+        }
+        let recipients = self.characteristic_subjects(item, subject);
         self.set_base_stats_recipients(item, recipients, power, toughness, None, permanent);
     }
 

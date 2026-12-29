@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[ActivatedAbility::equip(generic(1))],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::EquippedCreatureBecomesBlocked,
-        &[Instruction::EventObjectDamagePlayers(
-            PlayerSet::EventPlayer,
-            1,
-        )],
+        &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(1)),
+            players: Some(PlayerSet::EventPlayer),
+        }],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

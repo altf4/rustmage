@@ -8,7 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: DepartureCounters::Any,
                 ..DepartureRule::ANY
             }),
-            &[Instruction::PutEventCounters {
+            &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
                 subject: Subject::Source,
             }],
         ),

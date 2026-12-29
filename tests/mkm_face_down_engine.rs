@@ -482,7 +482,10 @@ const PERFORMER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfOrControlledCreatureTurnedFaceUp,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: Some(PlayerSet::Opponent),
+        }],
     }],
     ..CardRules::EMPTY
 };

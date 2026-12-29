@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::other_enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
         &[
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::HASTE,

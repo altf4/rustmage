@@ -60,7 +60,10 @@ fn read_counter_kinds(program: &[Instruction], kinds: &mut Vec<CounterKind>) {
                 }
             }
             Instruction::CreateTokensWithSourceCounters { .. }
-            | Instruction::PutSourceCountersOnTargets => {
+            | Instruction::PutSavedCounters {
+                from: crate::cards::TriggerObject::Source,
+                ..
+            } => {
                 for kind in CounterKind::ALL {
                     if !kinds.contains(&kind) {
                         kinds.push(kind);

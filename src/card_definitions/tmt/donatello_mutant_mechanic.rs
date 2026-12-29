@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::DIES
         }),
         targets: TargetPlan::up_to(1, TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
-        program: &[Instruction::PutEventCountersOnTargets],
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     activated: &[ActivatedAbility {
         sorcery: true,

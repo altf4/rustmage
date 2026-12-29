@@ -4493,6 +4493,17 @@ pub enum WaterbendAdditional {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DamageActor {
+    /// The exact permanent or spell from the event packet deals this amount.
+    Event(AmountValue),
+    /// That object deals damage equal to its own power.
+    EventPower,
+    /// Use the permanent the source enchants or last enchanted.
+    AttachedPower,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DamageRecord {
     Players,
     Creatures,
@@ -6710,17 +6721,16 @@ pub enum Instruction {
     },
     /// The first fighter is the captured non-targeted successful-action subject.
     ReflexiveFight,
-    /// Untargeted exact event object deals its current (or last-known) power.
-    EventObjectPowerDamage,
-    /// The exact event object deals fixed damage to the bound targets, using
-    /// its current characteristics or its last known battlefield state.
-    EventObjectDamageTargets(i32),
-    AttachedCreaturePowerDamage,
+    /// Damage from a different object than the ability's source. With no
+    /// player set, use the spell or ability's surviving legal targets.
+    DamageByObject {
+        actor: DamageActor,
+        players: Option<PlayerSet>,
+    },
     /// Use the exact pre-sacrifice Aura bearer and all creatures sharing a type with it.
     BoostBearerAndSharedTypes(EquipmentSpec),
     /// The resolving source damages the permanent it is or was attached to.
     DamageAttachedPermanent(i32),
-    AttachedCreaturePowerDamagePlayers(PlayerSet),
     CreateRolesMatching {
         token: Card,
         filter: CreatureFilter,
@@ -7565,11 +7575,6 @@ pub enum Instruction {
     TurnEntryResultFaceUp,
     MayTurnControlledCreatureFaceUp,
     LookAtOpposingFaceDownCreaturesUntilEndOfTurn,
-    /// Place counters on the exact permanent from this trigger's event.
-    PutCountersOnEventPermanent {
-        kind: CounterKind,
-        amount: u64,
-    },
     /// Put counters on the attacking attachment recipient and creatures you control sharing a type with it.
     PutCountersOnAttackBearerAndSharedCreatureTypes {
         kind: CounterKind,
@@ -8575,7 +8580,6 @@ pub enum Instruction {
     PutGrantorCounter(CounterKind),
     /// Remove one counter from the exact granting permanent, then destroy it if none remain.
     RemoveGrantorCounterThenDestroyIfEmpty(CounterKind),
-    PutCombatDealerCounters,
     RemoveSourceCounterIfAny {
         kind: CounterKind,
         skip: usize,
@@ -9284,7 +9288,6 @@ pub enum Instruction {
     },
     /// Sample the amount once per resolution. Each legal target occurrence contributes to its recipient’s single simultaneous damage event.
     DamageAllTargetsScaled(AmountValue),
-    EnteringPowerDamagePlayers(PlayerSet),
     ChooseCreatureType,
     ChooseSecretCreatureType(&'static [&'static str]),
     IfTargetHasRevealedCreatureType {
@@ -9369,13 +9372,6 @@ pub enum Instruction {
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, AmountValue),
-    /// A bound untargeted event object, independently of the ability source.
-    EventObjectDamagePlayers(PlayerSet, i32),
-    /// The spell that caused this cast trigger deals damage using its live or last-known characteristics.
-    CastSpellDamagePlayersScaled(PlayerSet, AmountValue),
-    EventObjectDamageReceivedPlayers(PlayerSet),
-    /// The resolving ability’s source damages the current or last-known controller of its event object.
-    DamageEventObjectController(i32),
     /// Damage the player or planeswalker the source is attacking.
     DamageAttackedPlayerOrPlaneswalker(i32),
     /// Deal damage to the exact battlefield object referenced by the event, without targeting.
@@ -9909,8 +9905,12 @@ pub enum Instruction {
     Regenerate(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
     DestroyTargetGainLifeEqualToughness,
-    /// Destroy this exact permanent without targeting it.
-    DestroySource,
+    /// Destroy an exact permanent without targeting it. A later change
+    /// to its type or controller cannot rebind it.
+    DestroyPermanent {
+        subject: Subject,
+        regenerate: bool,
+    },
     DestroyCounted {
         kinds: u16,
     },
@@ -10105,10 +10105,9 @@ pub enum Instruction {
         token: Card,
         amount: u16,
     },
-    PutSourceCountersOnTargets,
-    /// The complete frozen multiset on the independent creature which died.
-    PutEventCountersOnTargets,
-    PutEventCounters {
+    /// Copy the complete counter multiset from the source or an independent departure.
+    PutSavedCounters {
+        from: TriggerObject,
         subject: Subject,
     },
     /// Choose one controlled permanent of the subtype for every WUBRG color,
@@ -10116,13 +10115,7 @@ pub enum Instruction {
     PutColorCountersAndWin {
         subtype: &'static str,
     },
-    /// Destroy the exact untargeted entrant, independently of later type/control.
-    DestroyEntering,
-    /// The exact permanent that caused the ability to trigger, without targeting it.
-    DestroyEventPermanent,
-    DestroyEventPermanentWithoutRegeneration,
     ExileEventPermanent,
-    DestroyAttached,
     /// Move this exact Aura to the legal permanent target on resolution.
     AttachSourceAura,
     DestroyTargetsAtMostPower(i32),
@@ -10654,6 +10647,26 @@ impl Instruction {
         )
     }
 
+    pub fn uses_event_damage_actor(&self) -> bool {
+        matches!(
+            self,
+            Self::DamageByObject {
+                actor: DamageActor::Event(_) | DamageActor::EventPower,
+                ..
+            }
+        )
+    }
+
+    pub fn uses_attached_damage_actor(&self) -> bool {
+        matches!(
+            self,
+            Self::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                ..
+            }
+        )
+    }
+
     pub const fn damage(amount: u16) -> Self {
         Self::Damage(AmountValue::Fixed(amount))
     }
@@ -10729,6 +10742,13 @@ impl Instruction {
             amount: AmountValue::Fixed(1),
             power,
             toughness,
+        }
+    }
+
+    pub const fn destroy_permanent(subject: Subject) -> Self {
+        Self::DestroyPermanent {
+            subject,
+            regenerate: true,
         }
     }
 
@@ -10971,7 +10991,10 @@ impl Instruction {
             | Self::CastHandPermanentFreeAtManaValue(value)
             | Self::CastHandPermanentFreeUpTo(value)
             | Self::CastLibraryTopBelowManaValue(value)
-            | Self::CastSpellDamagePlayersScaled(_, value)
+            | Self::DamageByObject {
+                actor: DamageActor::Event(value),
+                ..
+            }
             | Self::ChooseControlledPermanentForCounters { amount: value, .. }
             | Self::ChooseObjects { amount: value, .. }
             | Self::ChooseGraveyardCreatureReturnTappedAtMost(value)
@@ -12493,9 +12516,24 @@ pub enum EndureRecipient {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TriggerObject {
+    /// The source of the ability, even when its own zone change is the trigger.
+    Source,
+    /// The object described by the event, tracked independently of the source.
+    Event,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Subject {
-    /// Exact triggering event object, including entrants and declared attackers.
+    /// The exact entrant or attacker in the trigger's entering_object field.
     Entering,
+    /// The independent event object, such as a permanent turned face up.
+    Event,
+    /// The exact object that dealt the damage, even for a planeswalker hit.
+    DamageDealer,
+    /// The permanent that was dealt damage, independent of the dealer.
+    DamageRecipient,
     Source,
     Targets,
     Attached,

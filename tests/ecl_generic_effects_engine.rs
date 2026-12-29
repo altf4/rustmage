@@ -250,7 +250,10 @@ const ENTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: Some(PlayerSet::Opponent),
+        }],
     }],
     ..CardRules::EMPTY
 };

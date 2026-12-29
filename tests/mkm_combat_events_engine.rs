@@ -87,7 +87,10 @@ const ATTACKER_DEALS_DAMAGE: CardRules = CardRules {
             exclude: false,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::EventObjectDamageTargets(2)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(2)),
+            players: None,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -1814,7 +1817,7 @@ fn block_pair_schedules_only_the_nonblack_counterpart_and_preserves_its_incarnat
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyEventPermanent],
+                program: &[Instruction::destroy_permanent(Subject::Event)],
             },
         ],
         ..CardRules::EMPTY
@@ -1867,7 +1870,10 @@ fn artifact_and_color_blocker_filters_are_separate_and_only_regeneration_is_bypa
                     ChoiceColor::Green,
                 ),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyEventPermanentWithoutRegeneration],
+                program: &[Instruction::DestroyPermanent {
+                    subject: Subject::Event,
+                    regenerate: false,
+                }],
             },
         ],
         ..CardRules::EMPTY

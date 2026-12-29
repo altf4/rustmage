@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            Instruction::PutSourceCountersOnTargets,
+            Instruction::PutSavedCounters {
+                from: TriggerObject::Source,
+                subject: Subject::Targets,
+            },
             Instruction::AttachPriorSourceEquipment { recipient: 0 },
         ],
     )],

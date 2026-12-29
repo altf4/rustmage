@@ -13,10 +13,12 @@ const SPELL_DAMAGE: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CastSpellDamagePlayersScaled(
-            PlayerSet::Opponent,
-            AmountValue::Stat(StatValue::InstantSorcerySpellsCastThisTurn),
-        )],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Stat(
+                StatValue::InstantSorcerySpellsCastThisTurn,
+            )),
+            players: Some(PlayerSet::Opponent),
+        }],
     }],
     ..CardRules::EMPTY
 };

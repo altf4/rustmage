@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledCreatureAttacks,
-        &[Instruction::EventObjectDamagePlayers(
-            PlayerSet::Opponent,
-            1,
-        )],
+        &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(1)),
+            players: Some(PlayerSet::Opponent),
+        }],
     )],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(generic(4)),

@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledCreatureCombatDamageOwnTurn,
-        &[Instruction::PutCombatDealerCounters],
+        &[Instruction::PutCounters {
+            subject: Subject::DamageDealer,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::DamageEventAmount,
+        }],
     )],
     ..CardRules::EMPTY
 };

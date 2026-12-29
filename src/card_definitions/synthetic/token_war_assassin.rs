@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SourceDealtDamageToPlaneswalker,
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     )],
     ..CardRules::EMPTY
 };

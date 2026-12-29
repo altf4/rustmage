@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Keywords::DEATHTOUCH,
             ),
         ),
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::Event)],
     )],
     activated: &[ActivatedAbility::equip(generic(2))],
     ..CardRules::EMPTY

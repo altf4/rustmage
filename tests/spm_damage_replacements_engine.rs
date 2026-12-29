@@ -601,7 +601,7 @@ const DAMAGE_SUBTYPE: CardRules = CardRules {
             any_subtype: &["Bird"],
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Event)],
     }],
     ..CardRules::EMPTY
 };

@@ -1212,11 +1212,11 @@ impl Game {
         amount: u128,
     ) {
         if program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::EventObjectDamageReceivedPlayers(_)
-                    | Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
-            )
+            instruction.uses_event_damage_actor()
+                || matches!(
+                    instruction,
+                    Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
+                )
         }) {
             self.bind_trigger_damage_actor(recipient);
         } else if program.iter().any(|instruction| {

@@ -37,7 +37,7 @@ const AURA: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::DestroySource],
+            program: &[Instruction::destroy_permanent(Subject::Source)],
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,

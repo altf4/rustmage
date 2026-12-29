@@ -17,10 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker,
-        &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::DamageDealer,
+            CounterKind::PlusOne,
+            1,
+        )],
     )],
     ..CardRules::EMPTY
 };

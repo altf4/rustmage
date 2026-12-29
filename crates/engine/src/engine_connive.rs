@@ -116,8 +116,12 @@ impl Game {
                     })
                 })
                 .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
+            Subject::Event
+            | Subject::DamageDealer
+            | Subject::DamageRecipient
+            | Subject::Attached => self
+                .single_permanent_subject(item, subject)
+                .filter(|&id| subject != Subject::Attached || self.is_creature(id))
                 .map(|id| {
                     vec![ConniverView {
                         object: self.object_ref(id),

@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::enters(&[
         Instruction::Tap(Subject::Attached),
-        Instruction::AttachedCreaturePowerDamagePlayers(PlayerSet::Controller),
+        Instruction::DamageByObject {
+            actor: DamageActor::AttachedPower,
+            players: Some(PlayerSet::Controller),
+        },
     ])],
     static_groups: &[StaticAbilityGroup {
         line: 2,

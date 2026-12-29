@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfBecomesBlockedByCreatureWithColor(ChoiceColor::White),
-        &[Instruction::DestroyEventPermanentWithoutRegeneration],
+        &[Instruction::DestroyPermanent {
+            subject: Subject::Event,
+            regenerate: false,
+        }],
     )],
     ..CardRules::EMPTY
 };

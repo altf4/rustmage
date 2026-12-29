@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::modal(&[
             SpellMode::untargeted(
                 "Destroy enchanted permanent.",
-                &[Instruction::DestroyAttached],
+                &[Instruction::destroy_permanent(Subject::Attached)],
             ),
             SpellMode::untargeted("You gain 2 life.", &[Instruction::gain_life(2)]),
         ])],

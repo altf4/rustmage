@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: one(TargetRule::Any),
-        program: &[Instruction::EventObjectPowerDamage],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

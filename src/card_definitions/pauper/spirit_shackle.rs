@@ -3,10 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedCreatureBecomesTapped,
-        &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::ZeroMinusTwo,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Event,
+            CounterKind::ZeroMinusTwo,
+            1,
+        )],
     )],
 
     ..CardRules::EMPTY

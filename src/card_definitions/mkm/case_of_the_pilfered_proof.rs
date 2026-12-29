@@ -10,10 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 other_on_entry: false,
                 face_up_subtype: "Detective",
             },
-            &[Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            &[Instruction::put_counters(
+                Subject::Event,
+                CounterKind::PlusOne,
+                1,
+            )],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::InterveningIf {

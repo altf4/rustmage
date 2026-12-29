@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedCreatureBecomesTapped,
-        &[Instruction::DamageEventObjectController(2)],
+        &[Instruction::damage_players(
+            PlayerSet::EventObjectController,
+            2,
+        )],
     )],
 
     ..CardRules::EMPTY

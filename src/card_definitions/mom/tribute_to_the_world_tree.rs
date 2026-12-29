@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 2),
         ],
     )],
     ..CardRules::EMPTY

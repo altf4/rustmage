@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::PutEventCountersOnTargets],
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
+                subject: Subject::Targets,
+            }],
         },
     ],
     ..CardRules::EMPTY

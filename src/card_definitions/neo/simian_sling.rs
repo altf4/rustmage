@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SourceOrEquippedCreatureBecomesBlocked,
-        &[Instruction::EventObjectDamagePlayers(
-            PlayerSet::EventPlayer,
-            1,
-        )],
+        &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(1)),
+            players: Some(PlayerSet::EventPlayer),
+        }],
     )],
     ..CardRules::EMPTY
 };

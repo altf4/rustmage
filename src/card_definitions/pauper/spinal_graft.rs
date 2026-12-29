@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::AttachedCreatureTargeted { spells_only: false },
-        &[Instruction::DestroyEventPermanentWithoutRegeneration],
+        &[Instruction::DestroyPermanent {
+            subject: Subject::Event,
+            regenerate: false,
+        }],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

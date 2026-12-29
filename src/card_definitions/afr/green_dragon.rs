@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }]),
         TriggeredAbility::untargeted(
             TriggerCondition::Reflexive,
-            &[Instruction::DestroyEventPermanent],
+            &[Instruction::destroy_permanent(Subject::Event)],
         ),
     ],
     ..CardRules::EMPTY

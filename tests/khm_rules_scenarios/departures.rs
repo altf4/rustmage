@@ -95,7 +95,10 @@ const THROW: ActivatedAbility = ActivatedAbility {
     },
     targets: one(TargetRule::Any),
     program: &[
-        Instruction::EventObjectDamageTargets(3),
+        Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(3)),
+            players: None,
+        },
         Instruction::ReturnAttachmentGrantorToHand,
     ],
     ..PAY

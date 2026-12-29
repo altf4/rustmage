@@ -22,7 +22,10 @@ const HOST: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::PutEventCountersOnTargets],
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -96,7 +99,7 @@ const CEREMONY: CardRules = CardRules {
         condition: TriggerCondition::CreatureEntersYouIfCast,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DestroyEntering,
+            Instruction::destroy_permanent(Subject::Entering),
             Instruction::create_tokens(ZOMBIE, 1),
         ],
     }],

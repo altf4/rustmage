@@ -93,10 +93,7 @@ const TAP: CardRules = CardRules {
         one(permanent(1, true)),
         &[
             Instruction::EXILE,
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Event, CounterKind::PlusOne, 1),
         ],
     ),
     extras: &CardExtras {

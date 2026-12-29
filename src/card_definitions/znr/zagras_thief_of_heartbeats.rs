@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
-        &[Instruction::DestroyEventPermanent],
+        &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     )],
     ..CardRules::EMPTY
 };

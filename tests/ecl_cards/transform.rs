@@ -1947,10 +1947,11 @@ const OBSERVE_GOLEM_TRANSFORMS: authored::CardRules = authored::CardRules {
             subtype: Some("Golem"),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Event,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..authored::CardRules::EMPTY
 };

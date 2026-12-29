@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::CreatureEntersYouIfCast,
         &[
-            Instruction::DestroyEntering,
+            Instruction::destroy_permanent(Subject::Entering),
             Instruction::create_tokens(Card(5290), 1),
         ],
     )],

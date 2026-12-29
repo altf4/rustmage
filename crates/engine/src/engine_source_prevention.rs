@@ -136,6 +136,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::CannotBeBlockedByChosenColor(subject)
         | Instruction::CannotBeBlockedBySubtype { subject, .. }
         | Instruction::DoubleCounterKind { subject, .. }
+        | Instruction::DestroyPermanent { subject, .. }
+        | Instruction::PutSavedCounters { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }
         | Instruction::Tap(subject)
@@ -146,7 +148,6 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
         Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
-        | Instruction::DestroyAttached
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
         | Instruction::ExileAndCaptureAttachedCopy

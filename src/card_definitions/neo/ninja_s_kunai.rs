@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(generic(1))
             },
             one(TargetRule::Any),
-            &[Instruction::EventObjectDamageTargets(3)],
+            &[Instruction::DamageByObject {
+                actor: DamageActor::Event(AmountValue::Fixed(3)),
+                players: None,
+            }],
         ),
         ActivatedAbility::equip(generic(1)),
     ],

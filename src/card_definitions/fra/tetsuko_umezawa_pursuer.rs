@@ -6,7 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::PROWESS,
         TriggeredAbility::untargeted(
             TriggerCondition::OpponentCreatureBlocksSmall,
-            &[Instruction::DamageEventObjectController(1)],
+            &[Instruction::damage_players(
+                PlayerSet::EventObjectController,
+                1,
+            )],
         ),
     ],
     ..CardRules::EMPTY

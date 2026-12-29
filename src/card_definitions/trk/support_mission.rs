@@ -10,15 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 5,
                 skip: 2,
             },
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 2),
             Instruction::Skip(1),
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
         ],
     )],
     ..CardRules::EMPTY

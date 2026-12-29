@@ -93,6 +93,40 @@ fn walker(game: &mut Game, player: Player) -> ObjectRef {
 }
 
 #[test]
+fn greatwurm_uses_the_same_damage_receipt_for_the_exact_combat_dealer() {
+    let p = Player::P0;
+    for blocked in [false, true] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Quilled Greatwurm", Zone::Battlefield);
+        let id = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let dealer = g.object_ref(id);
+        let block = blocked.then(|| Action::Block {
+            attacker: id,
+            blocker: put(&mut g, p.other(), "Aegis Turtle", Zone::Battlefield),
+        });
+        combat_damage(&mut g, Action::Attack { card: id }, block);
+        assert_eq!(g.state.stack.len(), 1);
+        let trigger = &g.state.stack[0];
+        assert_eq!(trigger.source.unwrap().object, g.object_ref(source));
+        assert!(trigger.targets.is_empty());
+        let receipt = trigger.creature_combat_event.as_ref().unwrap();
+        assert_eq!((receipt.dealer, receipt.amount), (dealer, 3));
+
+        let mut returned = g.clone();
+        returned.move_object(id, Zone::Exile);
+        returned.move_object(id, Zone::Battlefield);
+        assert_ne!(returned.object_ref(id), dealer);
+        settle(&mut returned);
+        assert_eq!(returned.counter_count(id, CounterKind::PlusOne), 0);
+
+        g.move_object(source, Zone::Graveyard);
+        g.change_controller(dealer, p.other());
+        settle(&mut g);
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), 3);
+    }
+}
+
+#[test]
 fn intrinsic_and_granted_player_and_lethal_planeswalker_damage_keep_actual_amount() {
     let grant_card = Card::from_name("Opt").unwrap();
     let _rules = fixture_rules::activate(&[

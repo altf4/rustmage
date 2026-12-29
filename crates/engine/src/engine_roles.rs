@@ -483,14 +483,10 @@ impl Game {
                 additional_objects: subjects.collect(),
             })
         });
-        if reflexive.program().is_some_and(|(_, program)| {
-            program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::EventObjectPowerDamage | Instruction::EventObjectDamageTargets(_)
-                )
-            })
-        }) && let Some(object) = subject
+        if reflexive
+            .program()
+            .is_some_and(|(_, program)| program.iter().any(Instruction::uses_event_damage_actor))
+            && let Some(object) = subject
         {
             reflexive.set_event_object(EventObjectView {
                 object,
@@ -676,42 +672,14 @@ impl Game {
     }
 
     pub(super) fn resolve_role(&mut self, item: &SpellView, token: Card, subject: Subject) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
+        }
         assert!(
             token.role().is_some(),
             "Role instruction requires a predefined Role factory"
         );
-        let recipients: Vec<_> = match subject {
-            Subject::Source => (self.on_battlefield(source.id)
-                && self.object_ref(source.id) == source.object)
-                .then_some(source.object)
-                .into_iter()
-                .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Entering => self
-                .entering_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Targets => item
-                .targets
-                .iter()
-                .filter(|&&b| self.same_target_object(b))
-                .filter_map(|b| {
-                    if let Target::Card(id) = b.target {
-                        Some(self.object_ref(id))
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
-        };
+        let recipients = self.characteristic_subjects(item, subject);
         for recipient in recipients {
             if self.aura_can_enchant(token, item.controller, recipient) {
                 self.stage_token_creation(

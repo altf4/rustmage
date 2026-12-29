@@ -1791,7 +1791,10 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::EventObjectPowerDamage,
+                Instruction::DamageByObject {
+                    actor: DamageActor::EventPower,
+                    players: None,
+                },
                 Instruction::DamagePlayers(
                     PlayerSet::EventObjectController,
                     AmountValue::DamageEventAmount,

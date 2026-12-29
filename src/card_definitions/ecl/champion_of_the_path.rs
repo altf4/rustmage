@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Elemental"])),
-            &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+            &[Instruction::DamageByObject {
+                actor: DamageActor::EventPower,
+                players: Some(PlayerSet::Opponent),
+            }],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::SelfLeaves,

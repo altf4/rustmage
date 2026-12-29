@@ -151,7 +151,7 @@ const HOOK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesUnattachedFromPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Event)],
     }],
     ..CardRules::EMPTY
 };

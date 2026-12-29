@@ -32,7 +32,10 @@ const COUNTER_DEPARTURE: CardRules = CardRules {
             ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::PutEventCountersOnTargets],
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     ..CardRules::EMPTY
 };

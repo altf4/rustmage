@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
-        &[Instruction::DestroySource],
+        &[Instruction::destroy_permanent(Subject::Source)],
     )],
     ..CardRules::EMPTY
 };
