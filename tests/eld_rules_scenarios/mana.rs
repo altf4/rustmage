@@ -129,10 +129,7 @@ fn a_live_food_subtype_can_pay_for_mana_before_another_payment() {
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        subtype: Some("Food"),
-                        ..SacrificeFilter::ANY
-                    },
+                    filter: SacrificeFilter::FOOD,
                 }),
                 ..TAP.cost
             },

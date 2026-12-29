@@ -1923,7 +1923,6 @@ impl Game {
             | AmountValue::SpellColors
             | AmountValue::ColorsSpent
             | AmountValue::SacrificedPower
-            | AmountValue::ReflexiveSacrificedPower
             | AmountValue::SacrificeCostPower
             | AmountValue::SacrificeCostManaValueWithBonus(_)
             | AmountValue::ExiledCostManaValue

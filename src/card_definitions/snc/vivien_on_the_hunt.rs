@@ -25,10 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             2,
             &[
-                Instruction::MaySacrificeForManaValue {
-                    filter: SacrificeFilter::CREATURE,
-                    skip: 1,
-                },
+                Instruction::may_sacrifice_remembering(
+                    SacrificeFilter::CREATURE,
+                    SacrificeValue::ManaValue,
+                    1,
+                ),
                 Instruction::SearchSacrificedManaValue {
                     kinds: 1,
                     increment: 1,

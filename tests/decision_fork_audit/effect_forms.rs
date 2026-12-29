@@ -485,11 +485,7 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
                 condition: TriggerCondition::SelfEnters,
                 targets: TargetPlan::NONE,
                 program: &[
-                    Instruction::MaySacrifice {
-                        filter: SacrificeFilter::OTHER_CREATURE,
-                        relative_to_grantor: false,
-                        skip_if_unpaid: 1,
-                    },
+                    const { Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1) },
                     Instruction::Reflexive { ability: 1 },
                 ],
             },

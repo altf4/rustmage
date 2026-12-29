@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     costs: &[
                         ResolutionCost {
                             objects: Some(ResolutionObjectCost {
-                                cost: AdditionalCost::sacrifice(SacrificeFilter {
-                                    subtype: Some("Food"),
-                                    ..SacrificeFilter::ANY
-                                }),
+                                cost: AdditionalCost::sacrifice(SacrificeFilter::FOOD),
                                 count: 1,
                             }),
                             ..ResolutionCost::FREE

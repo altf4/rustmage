@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter::OTHER_CREATURE,
-                skip: 2,
-            },
+            Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 2),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
             Instruction::scry(2),
         ],

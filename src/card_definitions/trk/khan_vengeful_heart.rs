@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: MATERIAL,
-                skip: 1,
-            },
+            Instruction::may_sacrifice(MATERIAL, 1),
             Instruction::draw(2),
         ],
     }],

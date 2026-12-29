@@ -9,10 +9,11 @@ const SEARCHER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter::CREATURE,
-                skip: 1,
-            },
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::CREATURE,
+                SacrificeValue::ManaValue,
+                1,
+            ),
             Instruction::SearchSacrificedManaValue {
                 kinds: 1,
                 increment: 1,

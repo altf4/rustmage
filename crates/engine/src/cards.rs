@@ -3893,6 +3893,10 @@ impl SacrificeFilter {
         source_only: true,
         ..Self::ANY
     };
+    pub const FOOD: Self = Self {
+        subtype: Some("Food"),
+        ..Self::ANY
+    };
     pub const CREATURE: Self = Self {
         kinds: 1,
         ..Self::ANY
@@ -4756,6 +4760,17 @@ pub enum DiscardCount {
     Any,
     /// The player chooses zero through the resolved maximum.
     UpTo(AmountValue),
+}
+
+/// A single optional sacrifice can supply a value from the permanent
+/// just before it left. A following reflexive trigger receives its own copy.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SacrificeValue {
+    None,
+    ManaValue,
+    CardTypes,
+    Power { double_for: Option<&'static str> },
 }
 
 /// Decides whether an optional block can be offered as it starts resolving.
@@ -6767,6 +6782,7 @@ pub enum Instruction {
     /// has moved. A following Reflexive instruction supplies "when you do".
     MaySacrifice {
         filter: SacrificeFilter,
+        remember: SacrificeValue,
         relative_to_grantor: bool,
         skip_if_unpaid: usize,
     },
@@ -7226,15 +7242,6 @@ pub enum Instruction {
     ReflexiveWithTargetLimit {
         ability: u16,
         limit: AmountValue,
-    },
-    /// Queue only after a successful sacrifice, carrying its frozen power.
-    ReflexiveSacrificedPower {
-        ability: u16,
-    },
-    /// As above, doubling the carried amount if the paid creature had this type.
-    ReflexiveSacrificedPowerWithSubtypeBonus {
-        ability: u16,
-        subtype: &'static str,
     },
     /// Choose one legal mode uniformly when this trigger is put on the stack.
     /// The choice is public and copied with the rest of the ability.
@@ -8468,17 +8475,6 @@ pub enum Instruction {
     MaySacrificeAnyNumber(SacrificeFilter),
     /// Save the actual sacrificed creatures' combined last-known power.
     MaySacrificeAnyNumberForPower(SacrificeFilter),
-    /// Optional non-targeted sacrifice of one controlled permanent.
-    /// A paid sacrifice cost saves the chosen permanent’s prior battlefield mana value.
-    MaySacrificeForManaValue {
-        filter: SacrificeFilter,
-        skip: usize,
-    },
-    /// Save the complete card-type mask from a paid optional sacrifice, or skip on failure.
-    MaySacrificeRememberCardTypes {
-        filter: SacrificeFilter,
-        skip: usize,
-    },
     /// May sacrifice a controlled permanent sharing any current card type with the target.
     MaySacrificeMatchingTargetCardType {
         skip: usize,
@@ -10590,12 +10586,28 @@ impl Instruction {
     }
 
     pub const fn may_sacrifice(filter: SacrificeFilter, skip: usize) -> Self {
-        Self::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
+        Self::may_sacrifice_remembering(filter, SacrificeValue::None, skip)
+    }
+
+    pub const fn may_sacrifice_remembering(
+        filter: SacrificeFilter,
+        remember: SacrificeValue,
+        skip: usize,
+    ) -> Self {
+        Self::MaySacrifice {
             filter,
-            amount: AmountValue::Fixed(1),
-            optional_skip: Some(skip),
+            remember,
+            relative_to_grantor: false,
+            skip_if_unpaid: skip,
+        }
+    }
+
+    pub const fn may_sacrifice_for_grant(filter: SacrificeFilter, skip: usize) -> Self {
+        Self::MaySacrifice {
+            filter,
+            remember: SacrificeValue::None,
+            relative_to_grantor: true,
+            skip_if_unpaid: skip,
         }
     }
 
@@ -11229,11 +11241,9 @@ pub enum AmountValue {
     PaidSourceCounterQuantity(CounterKind),
     /// Frozen before the selected sacrifice changes any battlefield object.
     SacrificedPower,
-    /// Power saved on a successful sacrifice's separate reflexive packet.
-    ReflexiveSacrificedPower,
     /// Frozen count bounding a reflexive trigger’s optional targets.
     ReflexiveTargetLimit,
-    /// Current power frozen immediately before paying a sacrifice additional cost.
+    /// Sacrificed power carried by a spell, activated ability or reflexive trigger.
     SacrificeCostPower,
     SacrificeCostManaValueWithBonus(u16),
     ExiledCostManaValue,

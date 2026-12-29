@@ -1,6 +1,7 @@
 //! Typed immutable programs and owned, snapshot-safe execution continuations.
 use super::ability_world::CharacteristicWorld as _;
 use super::*;
+use crate::cards::SacrificeValue;
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
@@ -9169,16 +9170,6 @@ impl Game {
                         trigger.reflexive_target_limit = Some(limit);
                     }
                 }
-                Instruction::ReflexiveSacrificedPower { ability }
-                | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { ability, .. } => {
-                    if item.sacrificed_power.is_some() {
-                        self.queue_reflexive_objects(
-                            &item,
-                            ability,
-                            item.reflexive_action_objects(),
-                        );
-                    }
-                }
                 Instruction::Modal(_)
                 | Instruction::ModalRandom(_)
                 | Instruction::ModalOnce(_)
@@ -14079,7 +14070,18 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MaySacrifice { filter, skip_if_unpaid, .. } => {
+                Instruction::MaySacrifice { filter, remember, skip_if_unpaid, .. } => {
+                    let active = self.state.active_resolution_mut();
+                    match remember {
+                        SacrificeValue::ManaValue => active.sacrificed_mana_value = None,
+                        SacrificeValue::CardTypes => {
+                            if let Some(facts) = &mut active.facts {
+                                facts.sacrificed_card_types = None;
+                            }
+                        }
+                        SacrificeValue::Power { .. } => active.sacrificed_power = None,
+                        SacrificeValue::None => {}
+                    }
                     if self.start_effect_choice(
                         &item,
                         EffectChoiceKind::Sacrifice,
@@ -14087,44 +14089,6 @@ impl Game {
                         filter,
                         1,
                         Some(skip_if_unpaid),
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::MaySacrificeForManaValue { filter, skip } => {
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .sacrificed_mana_value = None;
-                    if self.start_effect_choice(
-                        &item,
-                        EffectChoiceKind::Sacrifice,
-                        PlayerSet::Controller,
-                        filter,
-                        1,
-                        Some(skip),
-                    ) {
-                        return Ok(());
-                    }
-                }
-                Instruction::MaySacrificeRememberCardTypes { filter, skip } => {
-                    if let Some(facts) = &mut self
-                        .state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .facts
-                    {
-                        facts.sacrificed_card_types = None;
-                    }
-                    if self.start_effect_choice(
-                        &item,
-                        EffectChoiceKind::Sacrifice,
-                        PlayerSet::Controller,
-                        filter,
-                        1,
-                        Some(skip),
                     ) {
                         return Ok(());
                     }

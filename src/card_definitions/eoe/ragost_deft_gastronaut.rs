@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 generic: 1,
                 mana_component: true,
                 tap: true,
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ARTIFACT
-                })),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,

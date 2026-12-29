@@ -72,10 +72,11 @@ const KETHEK: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter::OTHER_CREATURE,
-                skip: 1,
-            },
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::OTHER_CREATURE,
+                SacrificeValue::ManaValue,
+                1,
+            ),
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),

@@ -11,10 +11,7 @@ const fn revive(n: u32, guard: ActivationGuard) -> ActivatedAbility {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(n),
-                filter: SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::FOOD,
             }),
             ..ActivationCost::ZERO
         },

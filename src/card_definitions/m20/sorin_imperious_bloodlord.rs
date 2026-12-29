@@ -42,14 +42,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetPlan::NONE,
             &[
-                Instruction::MaySacrifice {
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         subtype: Some("Vampire"),
                         ..SacrificeFilter::ANY
                     },
-                    relative_to_grantor: false,
-                    skip_if_unpaid: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 0 },
             ],
         ),

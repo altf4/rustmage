@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
-                filter: SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::FOOD,
                 own_turn: false,
             },
             targets: TargetPlan::NONE,

@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(1),
-                filter: SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::FOOD,
             }),
             ..ActivationCost::ZERO
         },

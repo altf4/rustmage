@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost {
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                subtype: Some("Food"),
-                ..SacrificeFilter::ANY
-            })),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,

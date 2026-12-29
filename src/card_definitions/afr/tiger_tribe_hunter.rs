@@ -6,14 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
-                Instruction::ReflexiveSacrificedPower { ability: 1 },
+                Instruction::may_sacrifice_remembering(
+                    SacrificeFilter::OTHER_CREATURE,
+                    SacrificeValue::Power { double_for: None },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Damage(AmountValue::ReflexiveSacrificedPower)],
+            program: &[Instruction::Damage(AmountValue::SacrificeCostPower)],
         },
     ],
 

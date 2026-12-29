@@ -12,13 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::may_sacrifice(
-                    SacrificeFilter {
-                        subtype: Some("Food"),
-                        ..SacrificeFilter::ANY
-                    },
-                    2,
-                ),
+                Instruction::may_sacrifice(SacrificeFilter::FOOD, 2),
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
             ],

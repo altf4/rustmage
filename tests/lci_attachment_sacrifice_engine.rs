@@ -19,14 +19,13 @@ const TORCH: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrifice {
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice_for_grant(
+                    SacrificeFilter {
                         source_only: true,
                         ..ANY_PERMANENT
                     },
-                    relative_to_grantor: true,
-                    skip_if_unpaid: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
@@ -61,15 +60,14 @@ const BLUNDERBUSS: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrifice {
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice_for_grant(
+                    SacrificeFilter {
                         kinds: 16,
                         other: true,
                         ..ANY_PERMANENT
                     },
-                    relative_to_grantor: true,
-                    skip_if_unpaid: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
@@ -98,15 +96,14 @@ const SACRIFICE_ANOTHER_CREATURE: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrifice {
-                    filter: SacrificeFilter {
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         kinds: 1,
                         other: true,
                         ..ANY_PERMANENT
                     },
-                    relative_to_grantor: false,
-                    skip_if_unpaid: 1,
-                },
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
@@ -128,14 +125,13 @@ const SACRIFICE_VAMPIRE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrifice {
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice(
+                SacrificeFilter {
                     subtype: Some("Vampire"),
                     ..ANY_PERMANENT
                 },
-                relative_to_grantor: false,
-                skip_if_unpaid: 1,
-            },
+                1,
+            ),
             Instruction::Reflexive { ability: 0 },
         ],
         sorcery: true,

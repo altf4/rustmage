@@ -15,10 +15,7 @@ const ATTACKER: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: ANOTHER_CREATURE,
-                skip: 2,
-            },
+            Instruction::may_sacrifice_remembering(ANOTHER_CREATURE, SacrificeValue::ManaValue, 2),
             Instruction::Draw(PlayerSet::Controller, RECEIPT),
             Instruction::PutHandPermanent {
                 maximum: RECEIPT,

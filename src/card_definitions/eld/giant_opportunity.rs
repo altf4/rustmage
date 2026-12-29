@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ANY
-                },
+                filter: SacrificeFilter::FOOD,
                 amount: AmountValue::Fixed(2),
                 optional_skip: Some(2),
             },

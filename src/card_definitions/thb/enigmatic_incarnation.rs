@@ -8,13 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter {
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter {
                     kinds: 32,
                     ..SacrificeFilter::OTHER_CREATURE
                 },
-                skip: 1,
-            },
+                SacrificeValue::ManaValue,
+                1,
+            ),
             Instruction::SearchSacrificedManaValue {
                 kinds: 1,
                 increment: 1,

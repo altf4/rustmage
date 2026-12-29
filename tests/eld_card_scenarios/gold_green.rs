@@ -314,28 +314,35 @@ fn great_henge_reduces_only_generic_costs_and_tracks_nontoken_entrants_even_if_t
 
 #[test]
 fn appetite_only_asks_for_food_on_resolution_with_a_live_target() {
-    let mut g = scenario(P);
-    let meal = food(&mut g);
-    let bear = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
-    let card = hand(&mut g, "Insatiable Appetite");
-    cast(&mut g, card, Some(Target::Card(bear)));
-    let mut stale = g.clone();
-    stale.move_object(bear, Zone::Hand);
-    settle(&mut stale);
-    assert!(stale.on_battlefield(meal));
-    pass_pair(&mut g);
-    for accept in [false, true] {
-        let mut child = g.clone();
-        if accept {
-            sacrifice(&mut child, meal);
-        } else {
-            branch(&mut child, Action::DeclineEffectPayment);
+    for (spell, base, fed) in [("Insatiable Appetite", 5, 7), ("Pippin's Bravery", 4, 6)] {
+        let mut g = scenario(P);
+        let meal = food(&mut g);
+        let bear = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+        let card = hand(&mut g, spell);
+        cast(&mut g, card, Some(Target::Card(bear)));
+        let mut stale = g.clone();
+        stale.move_object(bear, Zone::Hand);
+        settle(&mut stale);
+        assert!(stale.on_battlefield(meal));
+        pass_pair(&mut g);
+        assert_eq!(
+            g.observe(P).effect_choice.unwrap().kind,
+            EffectChoiceKind::Sacrifice
+        );
+        for accept in [false, true] {
+            let mut child = g.clone();
+            if accept {
+                sacrifice(&mut child, meal);
+            } else {
+                branch(&mut child, Action::DeclineEffectPayment);
+            }
+            settle(&mut child);
+            assert_eq!(child.on_battlefield(meal), !accept);
+            let size = if accept { fed } else { base };
+            assert_eq!(stats(&child, bear), (size, size));
+            finish_turn(&mut child);
+            assert_eq!(stats(&child, bear), (2, 2));
         }
-        settle(&mut child);
-        assert_eq!(child.on_battlefield(meal), !accept);
-        assert_eq!(stats(&child, bear), if accept { (7, 7) } else { (5, 5) });
-        finish_turn(&mut child);
-        assert_eq!(stats(&child, bear), (2, 2));
     }
 }
 

@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost {
                 tap: true,
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                    subtype: Some("Food"),
-                    ..SacrificeFilter::ANY
-                })),
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
                 ..ActivationCost::ZERO
             },
             program: &[Instruction::AddMana(ManaProduction::any_color(1))],

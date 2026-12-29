@@ -1,6 +1,6 @@
 //! Owned non-targeted effect choices and private resolution-cost payments.
 use super::*;
-use crate::cards::{DiscardCount, TransformationFilter};
+use crate::cards::{DiscardCount, SacrificeValue, TransformationFilter};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5006,76 +5006,64 @@ impl Game {
             }
             return false;
         }
-        if matches!(instruction, Some(Instruction::MaySacrifice { .. })) {
-            // "If you do" checks payment (CR 118.12). A "when you do"
-            // trigger needs the sacrifice event itself (CR 603.12).
-            let reflexive = matches!(
-                resolution.program.get(resolution.pc),
-                Some(Instruction::Reflexive { .. })
-            );
-            let player = resolution.item.controller;
-            let paid = choice.selected[player.index()]
-                .first()
-                .is_some_and(|&object| {
-                    self.object_ref(object.card) == object
-                        && self
-                            .sacrifice_cost_batch_events(&[(player, object.card)])
-                            .is_some_and(|events| {
-                                !reflexive
-                                    || events.iter().any(|event| event.sacrificed_by.is_some())
-                            })
-                });
-            if !paid {
-                self.state.active_resolution_mut().pc =
-                    choice.skip_to.or_rollback("optional sacrifice cost");
-            }
-            return false;
-        }
-        if matches!(
-            instruction,
-            Some(Instruction::MaySacrificeForManaValue { .. })
-        ) {
-            let player = resolution.item.controller;
-            let receipt = choice.selected[player.index()]
-                .first()
-                .copied()
-                .filter(|object| self.object_ref(object.card) == *object)
-                .and_then(|object| {
-                    let mana_value = self.object_mana_value(object.card);
-                    // CR 118.11–12: a replaced sacrifice still pays this cost.
-                    self.sacrifice_cost_batch_outcome(&[(player, object.card)])
-                        .map(|_| mana_value)
-                });
-            let resolution = self.state.active_resolution_mut();
-            resolution.sacrificed_mana_value = receipt;
-            if receipt.is_none() {
-                resolution.pc = choice.skip_to.or_rollback("skip to");
-            }
-            return false;
-        }
         match instruction.copied() {
-            Some(
-                Instruction::MaySacrificeRememberCardTypes { .. }
-                | Instruction::MaySacrificeMatchingTargetCardType { .. },
-            ) => {
-                let remember = matches!(
-                    instruction,
-                    Some(Instruction::MaySacrificeRememberCardTypes { .. })
-                );
+            Some(Instruction::MaySacrifice { remember, .. }) => {
                 let player = resolution.item.controller;
-                let card_types = choice.selected[player.index()]
-                    .first()
-                    .and_then(|&object| self.paid_sacrifice_card_types(player, object));
-                let resolution = self.state.active_resolution_mut();
-                match card_types {
-                    Some(kinds) if remember => {
-                        resolution
+                let reflexive = matches!(
+                    resolution.program.get(resolution.pc),
+                    Some(Instruction::Reflexive { .. })
+                );
+                let selected = choice.selected[player.index()].first().copied();
+                let paid = selected
+                    .and_then(|object| self.paid_sacrifice(player, object))
+                    // "If you do" checks payment (CR 118.12). A "when you do"
+                    // trigger needs the sacrifice event itself (CR 603.12).
+                    .filter(|event| !reflexive || event.sacrificed_by.is_some());
+                let active = self.state.active_resolution_mut();
+                let Some(event) = paid else {
+                    active.pc = choice.skip_to.or_rollback("optional sacrifice cost");
+                    return false;
+                };
+                let before = &event.before;
+                match remember {
+                    SacrificeValue::None => {}
+                    SacrificeValue::ManaValue => {
+                        active.sacrificed_mana_value = Some(before.source_mana_value)
+                    }
+                    SacrificeValue::CardTypes => {
+                        active
                             .facts
                             .get_or_insert_with(Default::default)
-                            .sacrificed_card_types = Some(kinds);
+                            .sacrificed_card_types = Some(before.kinds);
                     }
-                    None => resolution.pc = choice.skip_to.or_rollback("optional sacrifice"),
-                    _ => {}
+                    SacrificeValue::Power { double_for } => {
+                        let power = if double_for.is_some_and(|subtype| before.has_subtype(subtype))
+                        {
+                            before
+                                .power
+                                .checked_mul(2)
+                                .capacity("sacrificed power exhausted")
+                        } else {
+                            before.power
+                        };
+                        if reflexive {
+                            active.item.sacrificed_power = Some(Box::new(power));
+                        } else {
+                            active.sacrificed_power = Some(Box::new(power));
+                        }
+                    }
+                }
+                return false;
+            }
+            Some(Instruction::MaySacrificeMatchingTargetCardType { .. }) => {
+                let player = resolution.item.controller;
+                if choice.selected[player.index()]
+                    .first()
+                    .and_then(|&object| self.paid_sacrifice(player, object))
+                    .is_none()
+                {
+                    self.state.active_resolution_mut().pc =
+                        choice.skip_to.or_rollback("optional sacrifice");
                 }
                 return false;
             }
@@ -5083,7 +5071,7 @@ impl Game {
                 let player = resolution.item.controller.other();
                 if choice.selected[player.index()]
                     .first()
-                    .and_then(|&object| self.paid_sacrifice_card_types(player, object))
+                    .and_then(|&object| self.paid_sacrifice(player, object))
                     .is_some()
                 {
                     let resolution = self.state.active_resolution_mut();
@@ -5692,43 +5680,12 @@ impl Game {
                     self.state.active_resolution_mut().item.sacrificed_toughness =
                         Some(Box::new(toughness));
                 }
-                let reflexive_power = self
-                    .state
-                    .resolving
-                    .as_ref()
-                    .or_rollback("active resolution")
-                    .program
-                    .iter()
-                    .find_map(|instruction| match instruction {
-                        Instruction::ReflexiveSacrificedPower { .. } => Some(None),
-                        Instruction::ReflexiveSacrificedPowerWithSubtypeBonus {
-                            subtype, ..
-                        } => Some(Some(*subtype)),
-                        _ => None,
-                    })
-                    .map(|bonus| {
-                        assert_eq!(sacrifices.len(), 1, "one sacrifice for reflexive power");
-                        let id = sacrifices[0].1;
-                        let power = self.stats(id).power;
-                        let amount = if bonus.is_some_and(|subtype| self.has_subtype(id, subtype)) {
-                            power.checked_mul(2).capacity("sacrificed power exhausted")
-                        } else {
-                            power
-                        };
-                        (self.object_ref(id), amount)
-                    });
                 self.sacrifice_batch(&sacrifices);
                 if remembers_controller_sacrifice {
                     let succeeded = controller_subject.is_some_and(|object| {
                         self.object_ref(object.card) != object || !self.on_battlefield(object.card)
                     });
                     self.state.active_resolution_mut().moved_count = Some(u64::from(succeeded));
-                }
-                if let Some((object, power)) = reflexive_power
-                    && (!self.on_battlefield(object.card) || self.object_ref(object.card) != object)
-                {
-                    self.state.active_resolution_mut().item.sacrificed_power =
-                        Some(Box::new(power));
                 }
             }
         }
@@ -5994,7 +5951,7 @@ impl Game {
         }
     }
 
-    fn paid_sacrifice_card_types(&mut self, player: Player, object: ObjectRef) -> Option<u16> {
+    fn paid_sacrifice(&mut self, player: Player, object: ObjectRef) -> Option<ZoneChange> {
         if self.object_ref(object.card) != object {
             return None;
         }
@@ -6003,7 +5960,6 @@ impl Game {
         self.sacrifice_cost_batch_events(&[(player, object.card)])?
             .into_iter()
             .next()
-            .map(|event| event.before.kinds)
     }
 
     pub(super) fn decline_effect_payment(&mut self) {

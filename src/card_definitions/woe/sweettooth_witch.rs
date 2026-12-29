@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 0, 0, 0, 0],
             generic: 2,
             alternatives: &[],
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                subtype: Some("Food"),
-                ..SacrificeFilter::ARTIFACT
-            })),
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
             mana_component: true,
             tap: false,
             sacrifice: false,

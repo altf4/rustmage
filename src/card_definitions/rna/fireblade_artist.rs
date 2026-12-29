@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrifice {
-                    filter: SacrificeFilter::CREATURE,
-                    relative_to_grantor: false,
-                    skip_if_unpaid: 1,
-                },
+                Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
                 Instruction::Reflexive { ability: 1 },
             ],
         },

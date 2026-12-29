@@ -5,7 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
+                Instruction::may_sacrifice_remembering(
+                    SacrificeFilter::OTHER_CREATURE,
+                    SacrificeValue::Power { double_for: None },
+                    1,
+                ),
                 Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,

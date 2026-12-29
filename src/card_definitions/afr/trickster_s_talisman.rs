@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrifice {
-                filter: SacrificeFilter::SOURCE,
-                relative_to_grantor: true,
-                skip_if_unpaid: 1,
-            },
+            Instruction::may_sacrifice_for_grant(SacrificeFilter::SOURCE, 1),
             Instruction::CreateCopyToken {
                 subject: Subject::Source,
                 amount: 1,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
-                Instruction::ReflexiveSacrificedPower { ability: 1 },
+                Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {

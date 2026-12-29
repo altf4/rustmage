@@ -331,14 +331,9 @@ impl Game {
             return;
         };
         let instruction = resolving.program.get(resolving.pc.saturating_sub(1));
-        let follows = resolving.program[resolving.pc..].iter().any(|i| {
-            matches!(
-                i,
-                Instruction::Reflexive { .. }
-                    | Instruction::ReflexiveSacrificedPower { .. }
-                    | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { .. }
-            )
-        });
+        let follows = resolving.program[resolving.pc..]
+            .iter()
+            .any(|i| matches!(i, Instruction::Reflexive { .. }));
         let matches_action = match (action, instruction) {
             (
                 ReflexiveAction::Sacrifice,

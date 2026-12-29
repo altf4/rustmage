@@ -1239,13 +1239,12 @@ impl Game {
                 .copied()
                 .unwrap_or(0)
                 .max(0) as u128,
-            AmountValue::ReflexiveSacrificedPower | AmountValue::SacrificeCostPower => {
-                item.sacrificed_power
-                    .as_deref()
-                    .copied()
-                    .unwrap_or(0)
-                    .max(0) as u128
-            }
+            AmountValue::SacrificeCostPower => item
+                .sacrificed_power
+                .as_deref()
+                .copied()
+                .unwrap_or(0)
+                .max(0) as u128,
             AmountValue::ResolutionSacrificedManaValue => u128::from(
                 self.state
                     .active_resolution()
