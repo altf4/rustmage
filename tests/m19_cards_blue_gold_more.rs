@@ -617,6 +617,7 @@ fn bolas_transforms_and_each_back_face_loyalty_uses_its_exact_target() {
     let mut game = scenario(P);
     let discard = put(&mut game, O, "Island", Zone::Hand);
     let dragon = put(&mut game, P, "Nicol Bolas, the Ravager", Zone::Hand);
+    reject(&mut game, Action::AnnounceBack { card: dragon });
     cast(&mut game, dragon, None);
     passes(&mut game);
     passes(&mut game);
@@ -628,6 +629,28 @@ fn bolas_transforms_and_each_back_face_loyalty_uses_its_exact_target() {
     settle(&mut game);
     assert_eq!(game.object_view(dragon).name(), "Nicol Bolas, the Arisen");
     assert_eq!(game.counter_count(dragon, CounterKind::Loyalty), 7);
+
+    // A transformed permanent keeps the front's mana value (CR 202.3b).
+    let mut removal = game.clone();
+    let eliminate = put(&mut removal, P, "Eliminate", Zone::Hand);
+    let bear = put(&mut removal, O, "Grizzly Bears", Zone::Battlefield);
+    act(&mut removal, Action::AnnounceCast { card: eliminate });
+    reject(
+        &mut removal,
+        Action::ChooseTarget {
+            target: Target::Card(dragon),
+        },
+    );
+    act(
+        &mut removal,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    pay(&mut removal);
+    settle(&mut removal);
+    assert_eq!(removal.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(removal.object_mana_value(dragon), 4);
 
     let mut draw = game.clone();
     activate(&mut draw, dragon, 0, None, &[]);

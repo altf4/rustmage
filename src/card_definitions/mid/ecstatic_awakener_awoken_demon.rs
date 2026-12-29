@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     activated: &[ActivatedAbility {
         once_per_turn: true,
         ..ActivatedAbility::untargeted(

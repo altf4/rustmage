@@ -15,9 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
     ],
     extras: &CardExtras {
-        transforming_double_face: true,
         activation_other_subtype_discounts: &[(1, "Town")],
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

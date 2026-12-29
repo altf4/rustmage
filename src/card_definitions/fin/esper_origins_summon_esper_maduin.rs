@@ -12,9 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        transforming_double_face: true,
         flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

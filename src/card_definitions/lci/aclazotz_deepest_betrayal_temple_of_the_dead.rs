@@ -3,10 +3,7 @@ const BAT: Card = Card::from_catalogue_id(5276);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility::attacks(&[
             Instruction::Discard {

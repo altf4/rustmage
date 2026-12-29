@@ -19,9 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red; 2])),
         &[Instruction::TransformSource],
     )],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

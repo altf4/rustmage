@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         fixed_entry_counters: &[(CounterKind::Omen, 3)],
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     activated: &[ActivatedAbility::untargeted(
         ActivationCost {

@@ -504,11 +504,18 @@ fn deck_mana_types_use_the_source_restriction_without_changing_legal_choices() {
         );
         assert!(prompt.deck_mana_types([Card::Forest]).is_empty());
         if name == "Cavern of Souls" {
-            let faces =
-                ["Jennifer Walters", "Visage of Dread"].map(|s| Card::from_name(s).unwrap());
+            // She-Hulk is a modal option. Both Ifrit and Dread Osseosaur
+            // require transforming, even though Clive is already a creature.
+            let faces = [
+                "Jennifer Walters",
+                "Visage of Dread",
+                "Clive, Ifrit's Dominant",
+            ]
+            .map(|s| Card::from_name(s).unwrap());
             assert_eq!(
                 prompt.deck_mana_types(faces),
-                ["Advisor", "Gamma", "Hero", "Human"].map(CreatureType::printed)
+                ["Advisor", "Gamma", "Hero", "Human", "Noble", "Warrior"]
+                    .map(CreatureType::printed)
             );
         }
         assert_eq!(game.observe(player).actions, view.actions);

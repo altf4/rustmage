@@ -14,9 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivationCost::mana(generic(8)),
         &[Instruction::WaterbendCost(8), Instruction::TransformSource],
     )],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

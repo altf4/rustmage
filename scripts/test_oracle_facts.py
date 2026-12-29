@@ -451,6 +451,15 @@ class CatalogueFactsTests(_FactsFixture):
         self.assertIn('/src/card_definitions/tdm/cori_steel_cutter.rs',
                       outputs[ROOT/'crates/cards/tdm/src/lib.rs'])
         self.assertNotIn('cori_steel_cutter.rs', outputs[ROOT/'crates/cards/legacy/src/lib.rs'])
+        for name, expected in [
+            ('Nicol Bolas, the Ravager', 'RULES.extras.transforming_double_face'),
+            ('Jennifer Walters', '!RULES.extras.transforming_double_face'),
+        ]:
+            front = next(c for c in metadata['cards'] if c.get('front_face', {}).get('name') == name)
+            folder = front['path'].split('/')[0]
+            crate = outputs[ROOT/'crates/cards'/folder/'src/lib.rs']
+            module = crate.split(f"mod {front['module']} {{", 1)[1].split('\n}', 1)[0]
+            self.assertIn(f'assert!({expected},', module, name)
 
 
 if __name__ == '__main__':

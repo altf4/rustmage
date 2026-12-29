@@ -11,9 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         disturb_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::White; 2])),
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::InterveningIf {

@@ -53,8 +53,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         starting_loyalty: 3,
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

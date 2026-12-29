@@ -10,9 +10,8 @@ except ImportError:
     import land_card_names, oracle_facts
 
 
-def color_identity_masks(root, metadata):
+def color_identity_masks(facts, metadata):
     """Use the frozen physical card identity across faces, including rules-only symbols."""
-    facts, _ = oracle_facts.load(root)
     masks = []
     for card in metadata['cards']:
         if card['category'] != 'physical':
@@ -28,6 +27,7 @@ def color_identity_masks(root, metadata):
 
 def render(root, metadata, records, version, definition_lines, legacy_catalogue, coverage):
     cards = metadata['cards']
+    facts, _ = oracle_facts.load(root)
     # These aliases are rule vocabulary already used by the engine. New identities
     # append to the catalogue instead of renumbering compiled intrinsic aliases.
     intrinsic = re.findall(r'pub const (\w+): Card = Card\((\d+)\)',
@@ -101,6 +101,16 @@ rustmage-card-types = {{ path = "../../engine/card-types", version = "=0.1.0" }}
                       ', "authored ability-presence fact differs from provenance");']
             if records[card['index']]['complete']:
                 oracle_id = card['oracle_id']
+                if card['category'] == 'physical' and 'back_face' in card:
+                    # Only a modal back can be chosen as a normal cast. A
+                    # transforming back also uses its front's mana value.
+                    layout = facts[oracle_id]['layout']
+                    if layout not in ('transform', 'modal_dfc'):
+                        raise ValueError('unexpected double-faced layout: ' + card['name'])
+                    check = 'RULES.extras.transforming_double_face'
+                    if layout == 'modal_dfc':
+                        check = '!' + check
+                    lines.append(f'const _: () = assert!({check}, "double-faced layout differs from provenance");')
                 if card['category'] == 'prototype_face':
                     parent = physical_ids[oracle_id]
                     lines.append(f'const _: () = assert!(matches!(RULES.extras.prototype_parent, Some(card) if card.index() == {parent}) && RULES.extras.prototype.is_none(), "prototype parent differs from provenance");')
@@ -148,7 +158,7 @@ rustmage-card-types = { path = "../engine/card-types", version = "=0.1.0" }
              'use rustmage_card_types::cards::*;', 'use rustmage_card_types::cards::generated::Catalogue;',
              f'pub const CATALOGUE_VERSION: &str = "{version}";',
              '#[rustfmt::skip]', f'static COLORS: [u8; {len(cards)}] = {colors};',
-             '#[rustfmt::skip]', f'static COLOR_IDENTITIES: [u8; {len(cards)}] = {color_identity_masks(root, metadata)};',
+             '#[rustfmt::skip]', f'static COLOR_IDENTITIES: [u8; {len(cards)}] = {color_identity_masks(facts, metadata)};',
              '#[rustfmt::skip]', f'static DEFINITIONS: [&Definition; {len(cards)}] = [',
              *(definition_refs[c['index']] + ',' for c in cards), '];',
              '#[rustfmt::skip]', f'static RULES: [&rustmage_card_types::cards::authored::CardRules; {len(cards)}] = [',

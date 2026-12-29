@@ -38,6 +38,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/befriending_the_moths_imperial_moth.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7513 {
 use crate::cards::*;
@@ -94,6 +95,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/era_of_enlightenment_hand_of_enlightenment.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7521 {
 use crate::cards::*;
@@ -108,6 +110,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_fall_of_lord_konda_fragment_of_konda.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7523 {
 use crate::cards::*;
@@ -234,6 +237,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/michiko_s_reign_of_truth_portrait_of_michiko.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7541 {
 use crate::cards::*;
@@ -276,6 +280,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_restoration_of_eiganjo_architect_of_restoration.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7547 {
 use crate::cards::*;
@@ -381,6 +386,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/behold_the_unspeakable_vision_of_the_unspeakable.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7562 {
 use crate::cards::*;
@@ -451,6 +457,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/inventive_iteration_living_breakthrough.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7572 {
 use crate::cards::*;
@@ -521,6 +528,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_modern_age_vector_glider.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7582 {
 use crate::cards::*;
@@ -808,6 +816,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/life_of_toshiro_umezawa_memory_of_toshiro.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7623 {
 use crate::cards::*;
@@ -822,6 +831,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_long_reach_of_night_animus_of_night_s_reach.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7625 {
 use crate::cards::*;
@@ -885,6 +895,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/okiba_reckoner_raid_nezumi_road_captain.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7634 {
 use crate::cards::*;
@@ -941,6 +952,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/tribute_to_horobi_echo_of_death_s_wail.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7642 {
 use crate::cards::*;
@@ -1060,6 +1072,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/fable_of_the_mirror_breaker_reflection_of_kiki_jiki.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7659 {
 use crate::cards::*;
@@ -1137,6 +1150,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/kumano_faces_kakkazan_etching_of_kumano.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7670 {
 use crate::cards::*;
@@ -1214,6 +1228,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_shattered_states_era_nameless_conqueror.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7681 {
 use crate::cards::*;
@@ -1291,6 +1306,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/azusa_s_many_journeys_likeness_of_the_seeker.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7692 {
 use crate::cards::*;
@@ -1333,6 +1349,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/boseiju_reaches_skyward_branch_of_boseiju.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7698 {
 use crate::cards::*;
@@ -1368,6 +1385,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_dragon_kami_reborn_dragon_kami_s_egg.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7703 {
 use crate::cards::*;
@@ -1466,6 +1484,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/jugan_defends_the_temple_remnant_of_the_rising_star.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7717 {
 use crate::cards::*;
@@ -1585,6 +1604,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/tales_of_master_seshiro_seshiro_s_living_legacy.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7734 {
 use crate::cards::*;
@@ -1606,6 +1626,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/teachings_of_the_kirin_kirin_touched_orochi.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7737 {
 use crate::cards::*;
@@ -1676,6 +1697,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/hidetsugu_consumes_all_vessel_of_the_all_consuming.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7747 {
 use crate::cards::*;
@@ -1725,6 +1747,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/neo/the_kami_war_o_kagachi_made_manifest.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_7754 {
 use crate::cards::*;

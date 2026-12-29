@@ -7,10 +7,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     static_groups: GROUPS,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_FIRST_MAIN,

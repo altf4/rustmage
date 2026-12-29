@@ -18,9 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card(5302), 3),
         ],
     )],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

@@ -4,10 +4,7 @@ const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::Z
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::DEFENDER,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     activated: &[ActivatedAbility {
         cost: ActivationCost::mana(generic(2)),
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),

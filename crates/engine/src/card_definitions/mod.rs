@@ -798,6 +798,12 @@ pub struct CardExtras {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
+    /// Front face of a transforming card. Modal cards leave this flag off.
+    pub const TRANSFORMING: Self = Self {
+        transforming_double_face: true,
+        ..Self::EMPTY
+    };
+
     pub const EMPTY: Self = Self {
         draft: None,
         companion: None,

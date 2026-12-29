@@ -1,7 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
-        transforming_double_face: true,
         disturb_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2])),
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter::CREATURE],
@@ -14,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ..EntryCopyOptions::DEFAULT
         }),
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

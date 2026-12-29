@@ -5,10 +5,7 @@ const QUALIFYING: Keywords = Keywords::FIRST_STRIKE
     .union(Keywords::HASTE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility::enters(&[Instruction::damage_group(
             BattlefieldGroup::Matching(&[BattlefieldFilter {

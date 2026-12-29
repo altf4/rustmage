@@ -1,10 +1,7 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: one(TargetRule::YOUR_CREATURE),

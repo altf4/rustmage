@@ -25,9 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         )
     }],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

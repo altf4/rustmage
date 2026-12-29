@@ -22,10 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         bound_face: Some(DayNight::Day),
         uncounterable: true,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

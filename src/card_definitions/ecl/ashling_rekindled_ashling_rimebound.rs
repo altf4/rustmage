@@ -1,10 +1,7 @@
 // Optional discard is paid at resolution; the two faces remain one physical card.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrTransforms,

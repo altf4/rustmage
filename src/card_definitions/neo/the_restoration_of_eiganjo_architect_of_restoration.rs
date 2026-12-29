@@ -32,9 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

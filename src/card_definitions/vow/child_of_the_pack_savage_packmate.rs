@@ -8,9 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
     )],
     extras: &CardExtras {
-        transforming_double_face: true,
         bound_face: Some(DayNight::Day),
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

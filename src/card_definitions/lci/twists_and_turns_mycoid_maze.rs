@@ -7,10 +7,7 @@ const SCRY_BEFORE_EXPLORE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SCRY_BEFORE_EXPLORE,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

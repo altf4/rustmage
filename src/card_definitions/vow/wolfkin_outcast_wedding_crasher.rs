@@ -25,9 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         bound_face: Some(DayNight::Day),
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

@@ -5,8 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 2,
             toughness: 10,
         }),
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     triggers: &[
         TriggeredAbility::attacks(&[Instruction::ScheduleEndCombatWithTargets {

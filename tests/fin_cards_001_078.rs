@@ -1519,6 +1519,7 @@ fn clive_wheels_by_red_devotion_and_ifrit_fights_then_returns_after_chapter_thre
     }
     settle(&mut game);
     assert_eq!(game.object_view(clive).card, Card(5504));
+    assert_eq!(game.object_mana_value(clive), 6);
     assert_ne!(game.object_ref(clive), front);
     assert_eq!(game.object_view(clive).counters.lore, 1);
     assert_eq!(game.object_view(opponent).zone, Zone::Graveyard);
