@@ -164,6 +164,25 @@ rules, alternate faces and tokens. A card with any unimplemented obligation stay
 gated. For a whole set, maintain an issue listing complete cards and concrete
 remaining engine blockers; do not equate catalogue metadata with support.
 
+## Find a rules match before writing each card
+
+**Correctness comes first.** During the set audit, search across sets for
+cards with the same effect or decision. Try a distinctive Oracle phrase,
+then search `src/card_definitions/` and `tests/` for the mechanic or typed
+effect. Look for matches at the ability level even if the rest of the cards
+differ.
+
+Read the closest implementations and their tests. Compare both cards' full
+rules, including costs, timing, who chooses, legal targets, zones, duration
+and wording such as “another” or “one or more”. Copy and adapt the verified
+parts of the closest Rust implementation. Keep the new card's own provenance.
+If an existing pattern misses a rule, fix the shared behavior or implement
+the difference explicitly.
+
+Test the shared behavior and a case that distinguishes the cards. For
+example, New Horizons and Grafted Growth grant the same mana ability to a
+land. Only Grafted Growth can put its counter on a noncreature Vehicle.
+
 ## Author ordinary typed Rust
 
 Author independently editable definitions in `src/card_definitions/<set_code>/` with
