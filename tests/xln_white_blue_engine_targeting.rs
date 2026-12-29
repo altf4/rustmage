@@ -451,6 +451,87 @@ fn exact_creature_stack_incidence_does_not_scan_unrelated_artifact_type_provider
 }
 
 #[test]
+fn fugitive_droid_reads_type_providers_once_for_all_targets_of_a_spell() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &WIDE_PERMANENT_TARGETS)]);
+    let caster = Player::P0;
+    let defender = caster.other();
+    for (providers, width, lands) in [
+        (8, 8, false),
+        (8, 24, false),
+        (24, 24, false),
+        (24, 24, true),
+    ] {
+        let mut game = scenario(caster);
+        let guard = put(&mut game, defender, "Fugitive Droid", Zone::Battlefield);
+        for _ in 0..providers {
+            put(
+                &mut game,
+                if lands { defender } else { caster },
+                "Encroaching Mycosynth",
+                Zone::Battlefield,
+            );
+        }
+        let targets: Vec<_> = (0..width)
+            .map(|_| {
+                Target::Card(put(
+                    &mut game,
+                    defender,
+                    if lands { "Plains" } else { "Phyrexian Arena" },
+                    Zone::Battlefield,
+                ))
+            })
+            .collect();
+        let spell = spawn(&mut game, caster, Card::Shock, Zone::Hand);
+        announce(&mut game, spell, &targets);
+        let mut artifacts = game.clone();
+        put(
+            &mut artifacts,
+            defender,
+            "Encroaching Mycosynth",
+            Zone::Battlefield,
+        );
+
+        for (world, valid) in [(&game, false), (&artifacts, !lands)] {
+            let packet = world.activation_packet(defender, guard, 0);
+            let TargetPlan::Single(spec) = world.object_view(guard).card.activation(0).targets
+            else {
+                panic!("expected a single spell target");
+            };
+            let mut choices = Vec::new();
+            Game::take_characteristic_provider_rows();
+            let allowance = 80 + 48 * (providers + width);
+            Game::limit_next_legality_check(allowance);
+            let complete = world.check_work(|| {
+                ability_evaluation::during_visit(world, || {
+                    world.visit_item_targets(&packet, spec.rule, |target| {
+                        choices.push(target);
+                        false
+                    });
+                });
+            });
+            let rows = Game::take_characteristic_provider_rows();
+            assert!(
+                rows <= providers + 2,
+                "{providers} providers, {width} targets read {rows} provider rows"
+            );
+            assert_eq!(
+                complete,
+                Some(()),
+                "{providers} providers and {width} targets"
+            );
+            assert_eq!(
+                choices,
+                if valid {
+                    vec![Target::Spell(spell)]
+                } else {
+                    vec![]
+                }
+            );
+        }
+    }
+}
+
+#[test]
 fn exact_planeswalker_stack_incidence_reads_loyalty_type_providers_once() {
     let definition = Card::from_name("Cerulean Drake").unwrap();
     let _rules = fixture_rules::activate(&[

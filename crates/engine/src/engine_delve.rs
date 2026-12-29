@@ -28,18 +28,15 @@ pub(super) fn available<W: CharacteristicWorld + ?Sized>(
     player: Player,
     card: Card,
 ) -> bool {
-    card.has_delve() || world.static_sources().iter().any(|&id| {
-        let source = world.object(id);
-        source.zone == Zone::Battlefield
-            && source.controller == player
-            && source.card.static_fragments().any(
-                |f| matches!(f, StaticAbilityFragment::SpellDelve(filter) if filter.matches(card)),
-            )
-            && world.fragment_available(id, |f| {
-                matches!(f,
-                StaticAbilityFragment::SpellDelve(filter) if filter.matches(card))
-            })
-    })
+    let applies = |fragment: &StaticAbilityFragment| matches!(fragment, StaticAbilityFragment::SpellDelve(filter) if filter.matches(card));
+    card.has_delve()
+        || world.static_sources().iter().any(|&id| {
+            let source = world.object(id);
+            source.zone == Zone::Battlefield
+                && source.controller == player
+                && source.card.static_fragments().any(applies)
+                && world.fragment_available(id, applies)
+        })
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn eligible<W: CharacteristicWorld + ?Sized>(

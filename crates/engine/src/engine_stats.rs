@@ -5,26 +5,21 @@ use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn attachment_uses_greater_toughness(&self, id: CardId) -> bool {
-        self.is_creature(id) && self.state.static_sources.iter().copied().any(|source| {
-            self.on_battlefield(source)
-                && !self.is_creature(source)
-                && self.state.objects[source as usize].attached_to == Some(self.object_ref(id))
-                && self.state.objects[source as usize]
-                    .card
-                    .static_fragments()
-                    .any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
-                        )
-                    })
-                && self.continuous_fragment_available(source, |fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
-                    )
-                })
-        })
+        let applies = |fragment: &crate::cards::StaticAbilityFragment| {
+            matches!(
+                fragment,
+                crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
+            )
+        };
+        self.is_creature(id)
+            && self.state.static_sources.iter().copied().any(|source| {
+                let object = &self.state.objects[source as usize];
+                self.on_battlefield(source)
+                    && !self.is_creature(source)
+                    && object.attached_to == Some(self.object_ref(id))
+                    && object.card.static_fragments().any(applies)
+                    && self.continuous_fragment_available(source, applies)
+            })
     }
     // Reuse sparse event indexes for explicit graveyard observers.
     pub(super) fn register_graveyard_sources(&mut self, id: CardId) {

@@ -84,7 +84,7 @@ struct Layers {
     source_linked_characteristics: Option<ExactRecipientRows>,
     stack_target_types: linear::IdMap<(u16, u16)>,
     creature_type_rows: Option<ExactRecipientRows>,
-    loyalty_creature_timestamps: Option<Rc<[u64]>>,
+    type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -191,7 +191,7 @@ pub(super) fn during_visit<T>(
             source_linked_characteristics: None,
             stack_target_types: linear::IdMap::default(),
             creature_type_rows: None,
-            loyalty_creature_timestamps: None,
+            type_providers: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -558,26 +558,26 @@ pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-/// The layer-four providers are global; only their application to an exact
-/// recipient depends on that recipient's counters and other type changes.
-pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
+/// The projection owns its own index. Collect outside the borrow since
+/// the type providers also use the cached ability timestamp rows.
+pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
     world: &W,
-    collect: impl FnOnce() -> Vec<u64>,
-) -> Rc<[u64]> {
+    collect: impl FnOnce() -> characteristic_layers::TypeProviders,
+) -> Rc<characteristic_layers::TypeProviders> {
     let owner = world.characteristic_row_owner();
-    if let Some(timestamps) = owner
-        .and_then(|owner| current_owner(owner, |layers| layers.loyalty_creature_timestamps.clone()))
+    if let Some(index) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.type_providers.clone()))
         .flatten()
     {
-        return timestamps;
+        return index;
     }
-    let timestamps: Rc<[u64]> = collect().into();
+    let index = Rc::new(collect());
     if let Some(owner) = owner {
         current_owner(owner, |layers| {
-            layers.loyalty_creature_timestamps = Some(Rc::clone(&timestamps))
+            layers.type_providers = Some(Rc::clone(&index))
         });
     }
-    timestamps
+    index
 }
 
 /// Many spells can target one permanent. Within an immutable visit read

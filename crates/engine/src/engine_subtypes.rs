@@ -1353,20 +1353,8 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
         mask.added_vehicle = false;
     } else if all_types
-        && world.roles().is_some_and(|roles| {
-            roles.characteristic_sources.iter().any(|&source| {
-                let provider = world.object(source.card);
-                provider.zone == Zone::Battlefield
-                    && world.reference(source.card) == source
-                    && provider.controller == target.controller
-                    && provider.card.static_ability_groups().iter().any(|group| {
-                        entry_modes::group_enabled(world, source, group)
-                            && group.fragments.iter().any(|fragment| {
-                                matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
-                            })
-                    })
-            })
-        })
+        && characteristic_layers::type_providers(world)
+            .is_some_and(|providers| providers.artifact_food(target.controller))
     {
         // The subtype effect depends on the earlier-layer artifact set. Losing
         // printed abilities in layer six does not undo its layer-four work.
@@ -1462,33 +1450,12 @@ pub(super) struct BasicLandTimeline {
 pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> impl Iterator<Item = (u64, crate::cards::BasicLandType)> {
-    let mut candidates = world.roles().into_iter().flat_map(move |roles| {
-        roles
-            .characteristic_sources
-            .iter()
-            .filter_map(move |&source| {
-                let object = world.object(source.card);
-                if object.zone != Zone::Battlefield || world.reference(source.card) != source {
-                    return None;
-                }
-                let kind = object
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .filter(|group| entry_modes::group_enabled(world, source, group))
-                    .flat_map(|group| group.fragments)
-                    .find_map(|fragment| match *fragment {
-                        StaticAbilityFragment::NonbasicLandTypeWhileCounter { kind, counter }
-                            if world.counter_count(source.card, counter) != 0 =>
-                        {
-                            Some(kind)
-                        }
-                        _ => None,
-                    })?;
-                let timestamp = ability_evaluation::provider_time(world, source)?;
-                Some((source, timestamp, kind))
-            })
-    });
+    let providers = characteristic_layers::type_providers(world);
+    let mut candidates = providers
+        .as_ref()
+        .into_iter()
+        .flat_map(|index| legality_work::rows(&index.land_setters))
+        .copied();
     let mut first = candidates.next();
     let mut retained = Vec::new();
     if let Some(second) = candidates.next() {
@@ -1879,16 +1846,19 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         events.push((land_effect_order(time), event));
     }
     if land_since.is_some() {
-        events.extend(
-            characteristic_layers::controlled_characteristic_sources(world, id, |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::ControlledLandsAllBasicTypes
-                )
-            })
-            .filter(|(source, _)| !has_land_setters || !is_nonbasic_land(world, source.card))
-            .map(|(_, time)| (land_effect_order(time), Event::AddAll)),
-        );
+        if object.zone == Zone::Battlefield
+            && let Some(providers) = characteristic_layers::type_providers(world)
+        {
+            events.extend(
+                providers
+                    .all_basic(object.controller)
+                    .iter()
+                    .filter(|(source, _)| {
+                        !has_land_setters || !is_nonbasic_land(world, source.card)
+                    })
+                    .map(|&(_, time)| (land_effect_order(time), Event::AddAll)),
+            );
+        }
         if removes_printed {
             events.extend(
                 land_setters.map(|(time, kind)| (land_effect_order(time), Event::Set(kind))),

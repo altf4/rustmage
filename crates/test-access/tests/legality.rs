@@ -1357,10 +1357,22 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "exact_reference_row",
             "insert",
         ),
+        ("engine_characteristic_layers.rs", "all_basic", "rows"),
         (
             "engine_characteristic_layers.rs",
-            "characteristic_sources_for_controller",
+            "nonland_color_time",
+            "rows",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "type_providers",
             "provider_time",
+        ),
+        ("engine_characteristic_layers.rs", "type_grants", "charge"),
+        (
+            "engine_characteristic_layers.rs",
+            "kind_timeline",
+            "type_grants",
         ),
         (
             "engine_characteristic_layers.rs",
@@ -1380,7 +1392,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_subtypes.rs",
             "nonbasic_land_type_setters",
-            "provider_time",
+            "type_providers",
         ),
         ("engine.rs", "observe", "during_visit"),
         ("engine_legality_work.rs", "deref", "charge"),
