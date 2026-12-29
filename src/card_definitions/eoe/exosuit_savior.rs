@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::YOURS
             }),
         ),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[],
     enters: Counters {

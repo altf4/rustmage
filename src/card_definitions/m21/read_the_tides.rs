@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return creatures",
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

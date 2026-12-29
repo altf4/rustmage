@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::ReturnToHand, Instruction::draw(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashWhileControlSubtype("Merfolk")),

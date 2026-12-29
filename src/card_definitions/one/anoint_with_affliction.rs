@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
         program: &[
             Instruction::may(2),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::gain_life(2),
         ],
     }],

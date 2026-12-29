@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],

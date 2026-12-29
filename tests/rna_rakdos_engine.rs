@@ -481,7 +481,7 @@ const FONT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,
         sorcery: false,

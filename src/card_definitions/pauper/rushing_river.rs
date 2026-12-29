@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::NONLAND_PERMANENT),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     extras: &CardExtras {

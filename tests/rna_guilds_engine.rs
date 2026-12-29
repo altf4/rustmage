@@ -1141,7 +1141,7 @@ const SACRIFICE_OR_LIFE: AdditionalCost = AdditionalCost {
 };
 
 const SACRIFICE_OR_LIFE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::DESTROY]),
     extras: &CardExtras {
         additional_cost: Some(SACRIFICE_OR_LIFE),
         ..CardExtras::EMPTY
@@ -1467,7 +1467,7 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy a land with a nonmana activation",
                     targets: one(NONMANA_LAND),
-                    program: &[Instruction::Destroy],
+                    program: &[Instruction::DESTROY],
                 },
             ],
             counts: &[0, 1, 1],

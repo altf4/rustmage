@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target Equipment.",
             targets: one(EQUIPMENT),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Deal 5 damage to target creature or planeswalker and destroy target Equipment.",
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::damage(5),
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::may(3),
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     }],

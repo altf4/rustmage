@@ -31,7 +31,7 @@ const RETURN_GRAVE: CardRules = CardRules {
             min: 1,
             max: 4,
         }),
-        &[Instruction::ReturnAllTargetsToHand],
+        &[Instruction::all_targets(TargetMove::Hand)],
     ),
     ..CardRules::EMPTY
 };
@@ -54,7 +54,7 @@ const EXILE_MIXED: CardRules = CardRules {
             min: 1,
             max: 4,
         }),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -471,7 +471,7 @@ fn abilityless_graveyard_targets_reject_cycling_and_acquired_abilities() {
                 base: &OWN_GRAVE,
                 predicate: &TargetPredicate::NoAbilities,
             })),
-            &[Instruction::ReturnAllTargetsToHand],
+            &[Instruction::all_targets(TargetMove::Hand)],
         ),
         ..CardRules::EMPTY
     };

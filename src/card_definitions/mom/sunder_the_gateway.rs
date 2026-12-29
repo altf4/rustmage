@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::opposing_permanent(16 | 32),
                 predicate: &TargetPredicate::Nontoken,
             }),
-            program: &[Instruction::Destroy, INCUBATE_TWO],
+            program: &[Instruction::DESTROY, INCUBATE_TWO],
         },
         SpellMode {
             text: "Incubate and turn a controlled Incubator creature-side up",

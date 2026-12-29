@@ -37,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[Instruction::grow(Subject::Source, 2, 2)],
         ),
-        spend(3, one(object(16 | 32)), &[Instruction::Destroy]),
+        spend(3, one(object(16 | 32)), &[Instruction::DESTROY]),
     ],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

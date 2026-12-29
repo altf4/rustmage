@@ -86,7 +86,7 @@ const RECOVER: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::HasKicker,
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

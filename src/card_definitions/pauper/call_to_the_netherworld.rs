@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(1),
             predicate: &TargetPredicate::Colors(4),
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Madness,

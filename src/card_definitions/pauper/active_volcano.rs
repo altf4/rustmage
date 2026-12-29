@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::Colors(2),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Return target Island to its owner's hand.",
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::Subtype("Island"),
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

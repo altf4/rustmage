@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

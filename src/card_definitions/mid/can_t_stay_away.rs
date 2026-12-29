@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultPermanentAbility(SelfGrantedAbilityKind::ExileOnDeath),
         ],
     ),

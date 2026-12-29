@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 3,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY

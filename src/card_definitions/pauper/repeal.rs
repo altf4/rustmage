@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             value: None,
         }),
-        &[Instruction::ReturnToHand, Instruction::draw(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

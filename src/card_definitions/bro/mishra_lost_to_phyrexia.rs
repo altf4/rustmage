@@ -2,7 +2,7 @@ const OPPONENT: TargetRule = TargetRule::OPPONENT;
 const ARTIFACT_OR_WALKER: TargetRule = object(16 | 64);
 const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(2));
 const DAMAGE: Instruction = Instruction::damage(3);
-const DESTROY: Instruction = Instruction::Destroy;
+const DESTROY: Instruction = Instruction::DESTROY;
 const MENACE_TRAMPLE: Instruction = Instruction::grant_group(
     BattlefieldGroup::YOUR_CREATURES,
     Keywords::MENACE.union(Keywords::TRAMPLE),

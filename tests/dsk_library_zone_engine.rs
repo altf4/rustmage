@@ -62,7 +62,7 @@ const EXILE_GRAVEYARD_CARD: CardRules = CardRules {
             0,
             TargetRelation::Any,
         ))),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };

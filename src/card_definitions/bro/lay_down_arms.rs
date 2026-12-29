@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             maximum: None,
         }),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
         ],
     ),

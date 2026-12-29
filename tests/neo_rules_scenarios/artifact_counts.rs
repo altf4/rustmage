@@ -22,7 +22,7 @@ const CHECK_BOTH: CardRules = CardRules {
             max: 1,
         }),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(permanents(16)),
                 minimum: 1,

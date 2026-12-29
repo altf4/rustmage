@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card(5493),

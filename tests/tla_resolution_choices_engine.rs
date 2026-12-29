@@ -74,7 +74,7 @@ const LINKED_OFFER: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost::ZERO,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::EXILE_LINKED],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY

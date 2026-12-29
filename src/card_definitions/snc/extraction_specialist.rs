@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled,
         ],
     }],

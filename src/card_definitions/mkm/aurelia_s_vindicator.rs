@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[
                 Instruction::UpToTargets(AmountValue::ChosenX),
-                Instruction::ExileTargetsLinkedToSource,
+                Instruction::EXILE_LINKED,
             ],
         },
         TriggeredAbility {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             value: None,
         }),
         &[
-            Instruction::DestroyWithoutRegeneration,
+            Instruction::DESTROY_WITHOUT_REGENERATION,
             Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),

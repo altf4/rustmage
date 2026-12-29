@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 2,
             },
             targets: one(TargetRule::opposing_permanent(16 | 32)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersManaSpent {

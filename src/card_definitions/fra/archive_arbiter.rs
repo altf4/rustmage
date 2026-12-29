@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::NONLAND_PERMANENT,
                     predicate: &TargetPredicate::WithoutKinds(1),
                 }),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "You gain 4 life.",

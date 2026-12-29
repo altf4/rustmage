@@ -922,11 +922,7 @@ fn paired_ghost_activation(definition: Card, index: u16) -> bool {
     let Some(ability) = abilities.get(usize::from(index)) else {
         return false;
     };
-    let writes = |ability: &ActivatedAbility| {
-        ability
-            .program
-            .contains(&Instruction::ExileGraveTargetsLinked)
-    };
+    let writes = |ability: &ActivatedAbility| ability.program.contains(&Instruction::EXILE_LINKED);
     let reads =
         |ability: &ActivatedAbility| ability.program.contains(&Instruction::ReturnLinkedGhosts);
     (writes(ability) || reads(ability))

@@ -43,7 +43,7 @@ const DRAW_THREE: CardRules = CardRules {
 const DRAW_AND_BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::YOUR_CREATURE),
-        &[Instruction::draw(3), Instruction::ReturnToHand],
+        &[Instruction::draw(3), Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

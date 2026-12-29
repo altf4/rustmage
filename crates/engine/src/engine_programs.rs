@@ -5,7 +5,7 @@ use crate::cards::SacrificeValue;
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
     CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
-    ReturnSpec, SearchFilter, StaticAbilityFragment, TriggerLimit, TurnCallbackEvent,
+    ReturnSpec, SearchFilter, StaticAbilityFragment, TargetMove, TriggerLimit, TurnCallbackEvent,
 };
 
 /// Effective characteristics of the committed spell face at the cast event.
@@ -6591,9 +6591,21 @@ impl Game {
                     condition == OptionalCondition::CanDraw,
                 ),
             OptionalCondition::LibraryNotEmpty => self.top_library_card(item.controller).is_some(),
-            OptionalCondition::TargetGroupsPresent(groups) => groups
-                .iter()
-                .all(|&group| item.targets.iter().any(|bound| bound.group == group)),
+            OptionalCondition::TargetGroupsPresent(groups) => match groups {
+                [] => true,
+                [group] => legality_work::rows(&item.targets)
+                    .iter()
+                    .any(|bound| bound.group == *group),
+                _ => {
+                    // A role can have several legal targets, or none after revalidation.
+                    // Index the survivors once, irrespective of the requested group order.
+                    let mut present = linear::IdSet::default();
+                    for target in legality_work::rows(&item.targets) {
+                        present.insert(target.group);
+                    }
+                    groups.iter().all(|&group| present.contains(group))
+                }
+            },
             OptionalCondition::TargetIsEquipped(group) => self
                 .equipment_attached_to_target_group(item, group)
                 .next()
@@ -6675,7 +6687,12 @@ impl Game {
         // CR 608.2d. A legal target may still be unable to enter. Only
         // check standalone returns here, since a larger block can do more.
         match block {
-            [Instruction::ReturnTargets(spec)] => {
+            [
+                Instruction::MoveTargets {
+                    movement: TargetMove::Battlefield(spec),
+                    ..
+                },
+            ] => {
                 return !self.target_batch_cards(&item.targets).any(|id| {
                     self.can_offer_permanent_entry(
                         id,
@@ -7301,9 +7318,10 @@ impl Game {
             if !matches!(
                 instruction,
                 Instruction::Fight { .. }
+                    | Instruction::MoveTargets { all_groups: true, .. }
                     | Instruction::ExileTargetUntilSecondTargetLeaves
                     | Instruction::IfTargetEnteredThisTurn { .. }
-                    | Instruction::IfTargetCardKinds { .. }
+                    | Instruction::IfTargetKinds { .. }
                     | Instruction::IfTargetLegendary { .. }
                     | Instruction::FightForExcess { .. }
                     | Instruction::RevealTargetHandExileUntilSourceLeaves
@@ -7325,19 +7343,13 @@ impl Game {
                     | Instruction::AttachPriorSourceEquipment { .. }
                     | Instruction::AttachEquipmentByGroups { .. }
                     | Instruction::AttachEquipmentGroupsReflexive { .. }
-                    | Instruction::ReturnAllTargetsToHand
-                    | Instruction::ReturnAllTargetsToBattlefield
                     | Instruction::ExtraTurnForTargetPlayer { .. }
                     | Instruction::UntapAllTargets
                     | Instruction::UntapOwnAndTapOtherTargets
-                    | Instruction::DestroyAllTargets
-                    | Instruction::DestroyWithoutRegeneration
                     | Instruction::DestroyTargetsRememberCopies { .. }
                     | Instruction::CastTargetedGraveyardFreeRemembering
                     | Instruction::ReturnGraveyardTargetsToHandOrBattlefield { .. }
                     | Instruction::ReturnGraveyardTargetsAnimated { .. }
-                    | Instruction::ExileAllTargetsLinkedToSource
-                    | Instruction::ExileAllTargets
                     | Instruction::ExileTargetsReplaceWithSharedTypes
                     | Instruction::ExileTargetsRememberControllers
                     // These aggregate operations consume every independently
@@ -7658,10 +7670,6 @@ impl Game {
                 }
                 Instruction::ExileTargetHandFaceDownLinked => {
                     self.exile_target_hand_face_down_linked(&item);
-                }
-                Instruction::ExileTargetsLinkedToSource
-                | Instruction::ExileAllTargetsLinkedToSource => {
-                    self.exile_targets_linked(&item, false);
                 }
                 Instruction::ExileTargetsLinkedToAbility(link) => {
                     self.exile_targets_linked_to_ability(&item, link);
@@ -9704,13 +9712,12 @@ impl Game {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }
-                Instruction::IfTargetCardKinds { group, kinds, skip } => {
+                Instruction::IfTargetKinds { group, kinds, skip } => {
                     let matched = item.targets.iter().any(|&bound| {
                         bound.group == group
                             && self.same_target_object(bound)
                             && matches!(bound.target, Target::Card(id)
-                                if self.state.objects[id as usize].is_card()
-                                    && self.current_kinds(id) & kinds != 0)
+                                if self.current_kinds(id) & kinds != 0)
                     });
                     if !matched {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
@@ -10258,7 +10265,7 @@ impl Game {
                         .as_mut()
                         .ok_or("active resolution")?
                         .remembered_copy_recipes = recipe.map(|recipe| vec![recipe].into());
-                    self.move_target_batch(&item.targets, Zone::Hand);
+                    self.move_target_batch(&item, TargetMove::Hand);
                 }
                 Instruction::CopyReturnedTargetToControlledSubtypeUntilEndOfTurn(subtype) => {
                     // A prevented return uses the still-present target's current values.
@@ -12951,7 +12958,7 @@ impl Game {
                         .copied()
                     {
                         let owner = self.state.objects[id as usize].owner;
-                        self.move_target_batch(&item.targets, Zone::Hand);
+                        self.move_target_batch(&item, TargetMove::Hand);
                         if self.start_player_exiles_hand_card(&item, owner) {
                             return Ok(());
                         }
@@ -21290,62 +21297,8 @@ impl Game {
                         .collect();
                     self.stage_entries(moves, None);
                 }
-                Instruction::ExileGraveTargetsLinked => {
-                    self.exile_grave_targets_linked(&item, None);
-                }
                 Instruction::ExileGraveTargetsLinkedGrant { creature_reflexive } => {
-                    self.exile_grave_targets_linked(&item, Some(creature_reflexive));
-                }
-                Instruction::ExileGraveTargets => {
-                    let ids: Vec<_> = item
-                        .targets
-                        .iter()
-                        .filter(|b| self.same_target_object(**b))
-                        .filter_map(|b| match b.target {
-                            Target::Card(id)
-                                if self.state.objects[id as usize].zone == Zone::Graveyard =>
-                            {
-                                Some(id)
-                            }
-                            _ => None,
-                        })
-                        .collect();
-                    let creatures: Vec<_> = ids
-                        .iter()
-                        .copied()
-                        .filter(|&id| {
-                            self.state.objects[id as usize].card.is_creature()
-                                && !self.state.objects[id as usize].is_token()
-                        })
-                        .collect();
-                    let events = self.move_objects_raw(&ids, Zone::Exile);
-                    let count = events
-                        .iter()
-                        .filter(|e| {
-                            e.moved
-                                && e.destination == Zone::Exile
-                                && creatures.contains(&e.before.id)
-                        })
-                        .count();
-                    self.state
-                        .resolving
-                        .as_mut()
-                        .ok_or("active resolution")?
-                        .moved_count = Some(count as u64);
-                    self.finish_zone_events(&events, &[]);
-                }
-                Instruction::IfExiledCreature { skip } => {
-                    if self
-                        .state
-                        .resolving
-                        .as_ref()
-                        .ok_or("active resolution")?
-                        .moved_count
-                        .unwrap_or(0)
-                        == 0
-                    {
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
-                    }
+                    self.exile_grave_targets_linked_grant(&item, creature_reflexive);
                 }
                 Instruction::GainMissingTargetKeywordCounters => {
                     if self.on_battlefield(
@@ -22059,12 +22012,6 @@ impl Game {
                         true,
                     );
                 }
-                Instruction::ReturnTargets(spec) => {
-                    let moves = self.target_batch_cards(&item.targets)
-                        .map(|id| self.return_entry_move(id, item.controller, spec))
-                        .collect();
-                    self.stage_entries(moves, None);
-                }
                 Instruction::ReturnToBattlefieldWithCounterIfKinds { kind, kinds } => {
                     let spec = ReturnSpec::YOUR_CONTROL.with_counter(kind, 1);
                     let moves = self.target_batch_cards(&item.targets)
@@ -22275,7 +22222,7 @@ impl Game {
                                 }
                         })
                         .count();
-                    self.move_target_batch(&item.targets, Zone::Hand);
+                    self.move_target_batch(&item, TargetMove::Hand);
                     self.draw_many(item.controller, draws as u128);
                 }
                 Instruction::ReturnArtifactAsRobot => {
@@ -22366,9 +22313,6 @@ impl Game {
                         .moved_count = Some(u64::from(controlled));
                     self.destroy_targets_outcome(&item.targets);
                 }
-                Instruction::DestroyAllTargets => {
-                    self.destroy_targets_outcome(&item.targets);
-                }
                 Instruction::DestroyTargetsRememberCopies { minimum_x } => {
                     self.destroy_targets_remember_copies(&item, minimum_x);
                 }
@@ -22381,48 +22325,8 @@ impl Game {
                 Instruction::CreateRememberedCopiesThenCleanup { keywords, cleanup } => {
                     self.create_remembered_copies(&item, Some((keywords, cleanup)));
                 }
-                Instruction::ExileAllTargets
-                | Instruction::ReturnAllTargetsToHand
-                | Instruction::ReturnAllTargetsToBattlefield => {
-                    // Independent target clauses may bind the same exact object (CR 115.3).
-                    let mut seen = std::collections::BTreeSet::new();
-                    let targets: Vec<_> = item
-                        .targets
-                        .iter()
-                        .copied()
-                        .filter(|target| target.object.is_some_and(|object| seen.insert(object)))
-                        .collect();
-                    let destination = match instruction {
-                        Instruction::ReturnAllTargetsToHand => Zone::Hand,
-                        Instruction::ReturnAllTargetsToBattlefield => Zone::Battlefield,
-                        _ => Zone::Exile,
-                    };
-                    if destination == Zone::Battlefield
-                        && let Some(frame) = self
-                            .state
-                            .resolving
-                            .as_mut()
-                            .ok_or("active resolution")?
-                            .search_result
-                            .as_mut()
-                        && frame.capture_next_entry
-                    {
-                        // The entry transaction already captures the first origin.
-                        // Register each additional selected origin before replacements.
-                        frame.blink_companions.extend(
-                            targets
-                                .iter()
-                                .skip(1)
-                                .filter_map(|target| target.object.map(|object| (object, None))),
-                        );
-                    }
-                    self.move_target_batch(&targets, destination);
-                }
                 Instruction::Regenerate(subject) => {
                     self.grant_regeneration(&item, subject);
-                }
-                Instruction::DestroyWithoutRegeneration => {
-                    self.destroy_without_regeneration(&item.targets);
                 }
                 Instruction::DestroySource => {
                     self.destroy_objects_outcome(item.source.map(|source| source.object));
@@ -22436,10 +22340,16 @@ impl Game {
                         self.gain_life(item.controller, toughness);
                     }
                 }
-                Instruction::Exile => self.move_target_batch(&item.targets, Zone::Exile),
-                Instruction::ReturnToHand => self.move_target_batch(&item.targets, Zone::Hand),
-                Instruction::Destroy => {
-                    self.destroy_targets_outcome(&item.targets);
+                Instruction::MoveTargets { movement, all_groups } => {
+                    if all_groups && item.targets.len() > 1 {
+                        // CR 115.3 allows the same object in independent clauses.
+                        // Move it once, in first declaration order.
+                        let mut seen = linear::IdSet::default();
+                        item.targets.retain(|bound| {
+                            bound.object.is_some() && seen.insert(linear::identity(bound.object))
+                        });
+                    }
+                    self.move_target_batch(&item, movement);
                 }
             }
         }

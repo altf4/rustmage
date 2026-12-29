@@ -155,7 +155,7 @@ const SIDESWIPE: CardRules = CardRules {
             CastRelation::Any,
         ))),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfSacrificedVehicle { skip: 1 },
             Instruction::draw(1),
         ],

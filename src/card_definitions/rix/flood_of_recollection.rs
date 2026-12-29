@@ -2,7 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::in_your_graveyard(4 | 8)),
-        &[Instruction::ReturnToHand, Instruction::ExileResolvingSpell],
+        &[
+            Instruction::RETURN_TO_HAND,
+            Instruction::ExileResolvingSpell,
+        ],
     ),
     ..CardRules::EMPTY
 };

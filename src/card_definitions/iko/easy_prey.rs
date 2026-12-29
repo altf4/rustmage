@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 2,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

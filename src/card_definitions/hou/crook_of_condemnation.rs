@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::ExileGraveTargets],
+            program: &[Instruction::EXILE],
             ..EXILE_ALL
         },
         EXILE_ALL,

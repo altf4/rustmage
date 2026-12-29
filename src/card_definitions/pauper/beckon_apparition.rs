@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::graveyard(0, TargetRelation::Any)),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::create_tokens(Card::from_catalogue_id(5477), 1),
         ],
     ),

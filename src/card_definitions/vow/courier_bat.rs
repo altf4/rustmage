@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         },
         targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(1)),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

@@ -15,7 +15,7 @@ const ATTACHMENT: TargetSpec = TargetSpec::one(TargetRule::Union(&[
     graveyard_subtype(&TargetPredicate::Subtype("Aura")),
     graveyard_subtype(&TargetPredicate::Subtype("Equipment")),
 ]));
-const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);
+const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
 const ATTACH: Instruction = Instruction::ReturnTargetAttachmentToControlledCreature;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

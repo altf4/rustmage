@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(1, TargetRule::in_your_graveyard(1)),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::create_tokens(Card(5612), 1),
         ],
     ),

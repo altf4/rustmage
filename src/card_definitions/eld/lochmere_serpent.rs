@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max: 5,
             }),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
             sorcery: true,

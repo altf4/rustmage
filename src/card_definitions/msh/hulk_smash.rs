@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(16),
                 predicate: &TargetPredicate::WithoutKinds(1),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Target creature you control deals damage equal to its power to target creature an opponent controls.",
@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
-            program: &[Instruction::Destroy, Instruction::power_damage(&[1], 2)],
+            program: &[Instruction::DESTROY, Instruction::power_damage(&[1], 2)],
         },
     ]),
     extras: &CardExtras {

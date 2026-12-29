@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nonland: true,
                 ..ObjectTarget::OPPONENTS
             })),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     static_groups: GROUPS,

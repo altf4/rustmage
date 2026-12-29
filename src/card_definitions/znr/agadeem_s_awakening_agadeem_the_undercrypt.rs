@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: None,
             },
         ),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

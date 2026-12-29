@@ -52,7 +52,7 @@ const DEATH_OR_EXILE: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY

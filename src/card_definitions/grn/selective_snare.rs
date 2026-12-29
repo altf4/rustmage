@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::CastChosenCreatureType,
             },
         ),
-        &[Instruction::TargetsExactlyX, Instruction::ReturnToHand],
+        &[Instruction::TargetsExactlyX, Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         x_symbols: 1,

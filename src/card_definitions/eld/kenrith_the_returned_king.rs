@@ -68,7 +68,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             4,
             [0, 0, 1, 0, 0, 0],
             one(TargetRule::graveyard(1, TargetRelation::Any)),
-            &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
         ),
     ],
     ..CardRules::EMPTY

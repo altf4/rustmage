@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "One creature",
             targets: one(GRAVE_CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Two creatures with a shared type",
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 2,
                 max: 2,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

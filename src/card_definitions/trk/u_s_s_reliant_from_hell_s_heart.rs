@@ -13,7 +13,7 @@ const CREATURE: TargetPlan = one(TargetRule::Object(ObjectTarget {
     max_mana: 4,
     ..ObjectTarget::YOUR_GRAVEYARD
 }));
-const RETURN: &[Instruction] = &[Instruction::ReturnTargets(
+const RETURN: &[Instruction] = &[Instruction::return_targets(
     ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
 )];
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -367,7 +367,7 @@ fn sequential_return_modes_can_enchant_the_earlier_creature_or_retain_one_legal_
         base: &TargetRule::in_your_graveyard(32),
         predicate: &TargetPredicate::Subtype("Aura"),
     });
-    const RETURN: Instruction = Instruction::ReturnTargets(ReturnSpec::OWNER);
+    const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
     const MODES: CardRules = CardRules {
         effect: Effect::Modal(&[
             SpellMode {

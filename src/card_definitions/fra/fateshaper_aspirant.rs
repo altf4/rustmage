@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::in_your_graveyard(0),
                     predicate: &TargetPredicate::Legendary,
                 }),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Put a +1/+1 counter on target creature. It gains vigilance and indestructible until end of turn.",

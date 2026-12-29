@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Put a +1/+1 counter on target suspected creature you control. You may have it become no longer suspected.",
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(SUSPECTED),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 COUNTER,
                 IF_STILL_SUSPECTED,

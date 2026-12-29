@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::HasAdventure,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             exhaust: false,

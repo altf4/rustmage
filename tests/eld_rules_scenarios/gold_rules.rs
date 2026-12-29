@@ -450,7 +450,7 @@ const COUNT_TO_DESTROY: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: BY_GRAVEYARD,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

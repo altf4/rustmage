@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy X target artifacts and/or enchantments.",
             targets: TargetPlan::up_to(usize::MAX, object(16 | 32)),
-            program: &[Instruction::TargetsExactlyX, Instruction::DestroyAllTargets],
+            program: &[Instruction::TargetsExactlyX, Instruction::DESTROY],
         },
         SpellMode {
             text: "Target player gains twice X life.",

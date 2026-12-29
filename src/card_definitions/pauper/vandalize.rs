@@ -3,20 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact.",
             targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy target land.",
             targets: one(object(2)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[TargetSpec::one(object(16)), TargetSpec::one(object(2))]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

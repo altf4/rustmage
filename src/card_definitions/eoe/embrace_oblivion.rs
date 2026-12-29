@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Spacecraft"),
             },
         ])),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     triggers: &[],
     activated: &[],

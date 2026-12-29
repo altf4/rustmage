@@ -31,7 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
             ),
         ]),
-        &[Instruction::ReturnAllTargetsToBattlefield],
+        &[Instruction::all_targets(TargetMove::Battlefield(
+            ReturnSpec::OWNER,
+        ))],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

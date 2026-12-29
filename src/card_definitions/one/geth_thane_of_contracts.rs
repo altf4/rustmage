@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::in_your_graveyard(1)),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultPermanentAbility(
                 SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

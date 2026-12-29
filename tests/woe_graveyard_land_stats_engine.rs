@@ -114,7 +114,7 @@ fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
         ..CardRules::EMPTY
     };
     const DESTROY: CardRules = CardRules {
-        effect: Effect::Spell(LANDS, &[Instruction::Destroy]),
+        effect: Effect::Spell(LANDS, &[Instruction::DESTROY]),
         ..CardRules::EMPTY
     };
     const SHUFFLE_LAND: CardRules = CardRules {

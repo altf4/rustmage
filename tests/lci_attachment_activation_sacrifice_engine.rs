@@ -17,7 +17,7 @@ const DECONSTRUCT: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(16 | 32))),
-    program: &[Instruction::Destroy],
+    program: &[Instruction::DESTROY],
     sorcery: false,
     once_per_turn: false,
 };

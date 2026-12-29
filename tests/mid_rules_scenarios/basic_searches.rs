@@ -6,7 +6,7 @@ const DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(2))),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::EachPlayerSearchesForBasicLand,
         ],
     ),

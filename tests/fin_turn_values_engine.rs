@@ -70,7 +70,7 @@ const RETURN_AND_LOSE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
         ],
     ),

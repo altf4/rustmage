@@ -663,7 +663,7 @@ fn chosen_type_entry_is_owned_across_raw_indexed_restore_and_parent_disposal() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
-            &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         ),
         ..CardRules::EMPTY
     };

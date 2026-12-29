@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfKicked,
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {

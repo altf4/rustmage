@@ -235,7 +235,7 @@ const REENTER_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::in_your_graveyard(1)),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::DiscardHand(PlayerSet::Controller),
         ],
     ),

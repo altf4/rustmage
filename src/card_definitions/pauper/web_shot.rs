@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(16535)),

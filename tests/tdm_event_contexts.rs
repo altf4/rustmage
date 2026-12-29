@@ -32,7 +32,7 @@ const KILL: CardRules = CardRules {
             min: 1,
             max: 3,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

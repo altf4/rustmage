@@ -74,7 +74,7 @@ const SELECTED_REWARD: CardRules = CardRules {
 const LOCAL: CardRules = CardRules {
     activated: &[activation(
         REWARD_PLAN,
-        &[Instruction::SelectGroup(1), Instruction::Destroy],
+        &[Instruction::SelectGroup(1), Instruction::DESTROY],
     )],
     ..REWARD
 };

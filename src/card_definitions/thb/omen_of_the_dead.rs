@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::in_your_graveyard(1)),
-        program: &[Instruction::ReturnAllTargetsToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

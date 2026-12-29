@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::ReturnToHand, Instruction::draw(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

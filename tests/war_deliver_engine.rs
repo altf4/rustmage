@@ -30,7 +30,7 @@ const DELIVER: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
             Instruction::Skip(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },

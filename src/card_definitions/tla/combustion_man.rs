@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_for(PlayerSet::TargetController, 2),
             Instruction::DamagePlayers(PlayerSet::TargetController, AmountValue::SourcePower),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     }],
     ..CardRules::EMPTY

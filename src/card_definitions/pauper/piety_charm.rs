@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(32),
                 predicate: &TargetPredicate::AuraAttachedToCreature,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Target Soldier creature gets +2/+2 until end of turn.",

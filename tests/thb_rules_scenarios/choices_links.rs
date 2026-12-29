@@ -17,7 +17,7 @@ const BAN: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::SPELL),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,

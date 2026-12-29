@@ -10,15 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::IfTargetCardKinds {
-                    group: 0,
-                    kinds: 1 | 2 | 16 | 32 | 64 | 256,
-                    skip: 3,
-                },
-                Instruction::ExileGraveTargets,
+                Instruction::exile_checking_type(PERMANENT_KINDS),
+                Instruction::if_any_counted(1),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-                Instruction::Skip(1),
-                Instruction::ExileGraveTargets,
             ],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,

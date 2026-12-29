@@ -256,7 +256,7 @@ fn selected_alternative_draws_before_exile_only_if_a_target_survives() {
                     skip: 1,
                 },
                 Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
-                Instruction::Exile,
+                Instruction::EXILE,
             ],
         ),
         static_groups: &[StaticAbilityGroup {

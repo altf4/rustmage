@@ -28,7 +28,7 @@ const REANIMATOR: CardRules = CardRules {
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
@@ -67,7 +67,7 @@ const COLORED_MODES: CardRules = CardRules {
                     SpellMode {
                         text: "Destroy",
                         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-                        program: &[Instruction::Destroy],
+                        program: &[Instruction::DESTROY],
                     },
                     SpellMode {
                         text: "Gain life",
@@ -77,7 +77,7 @@ const COLORED_MODES: CardRules = CardRules {
                     SpellMode {
                         text: "Destroy and gain life",
                         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-                        program: &[Instruction::Destroy, Instruction::gain_life(1)],
+                        program: &[Instruction::DESTROY, Instruction::gain_life(1)],
                     },
                 ],
                 counts: &[0, 1, 1, 2],

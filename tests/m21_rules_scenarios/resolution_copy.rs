@@ -11,7 +11,7 @@ const SPELL: CardRules = CardRules {
         SpellMode {
             text: "Return the permanent",
             targets: TargetPlan::Single(BOUNCE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Copy the creature",
@@ -22,7 +22,7 @@ const SPELL: CardRules = CardRules {
             text: "Return a permanent and copy a creature",
             targets: TargetPlan::Groups(&[BOUNCE, CREATURE]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
                 Instruction::CreateCopyTokenFromTargetWithLki,
             ],

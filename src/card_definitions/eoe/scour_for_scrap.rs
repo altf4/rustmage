@@ -12,12 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target artifact card from your graveyard to your hand.",
             targets: RETURN,
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Choose both",
             targets: RETURN,
-            program: &[SEARCH, Instruction::ReturnToHand],
+            program: &[SEARCH, Instruction::RETURN_TO_HAND],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

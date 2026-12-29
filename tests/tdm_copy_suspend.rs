@@ -716,7 +716,7 @@ fn printed_suspend_checks_cast_timing_and_restrictions_but_defers_targets() {
     const TARGETED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            &[Instruction::ReturnToHand],
+            &[Instruction::RETURN_TO_HAND],
         ),
         ..PRINTED_SUSPEND
     };

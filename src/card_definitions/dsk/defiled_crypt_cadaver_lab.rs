@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
             targets: one(TargetRule::in_your_graveyard(1)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     extras: &CardExtras {

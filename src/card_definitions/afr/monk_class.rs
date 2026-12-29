@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
             targets: TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(16),
                 predicate: &TargetPredicate::WithoutKinds(1),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Choose both",
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::damage(3),
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::ChooseControlledPermanentForCounters {
                 filter: SacrificeFilter {
                     kinds: PLANESWALKER_KIND as u8,

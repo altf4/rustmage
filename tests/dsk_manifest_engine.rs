@@ -334,7 +334,7 @@ fn destruction_sends_the_private_choice_to_the_targets_controller_even_if_it_sur
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ManifestDreadForTargetController,
             ],
         ),

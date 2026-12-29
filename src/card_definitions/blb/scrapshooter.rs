@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfGiftEnters,
             targets: one(TargetRule::opposing_permanent(16 | 32)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     activated: &[],

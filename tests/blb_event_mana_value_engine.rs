@@ -21,7 +21,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
             base: &GRAVE_CREATURE,
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: true },
         }),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };
@@ -37,7 +37,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

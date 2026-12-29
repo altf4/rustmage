@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

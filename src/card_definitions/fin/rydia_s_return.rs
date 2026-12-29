@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return up to two target permanent cards from your graveyard to your hand.",
             targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(PERMANENT_KINDS)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     triggers: &[],

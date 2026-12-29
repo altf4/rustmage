@@ -17,7 +17,7 @@ const RETURN_ON_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
         targets: one(OLD_GRAVEYARD_CARD),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

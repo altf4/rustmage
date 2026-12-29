@@ -1,6 +1,6 @@
 // Typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | 16 | 32)), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(object(1 | 16 | 32)), &[Instruction::DESTROY]),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11621)),
         ..CardExtras::EMPTY

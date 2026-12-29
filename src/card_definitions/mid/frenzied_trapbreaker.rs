@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: one(object(16 | 32)),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             16 | 32,
             TargetRelation::DefendingPlayer,
         )),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),

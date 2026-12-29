@@ -43,7 +43,7 @@ const GRANT_PERMANENTS: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

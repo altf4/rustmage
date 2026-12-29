@@ -742,7 +742,7 @@ const LINK_ABILITY: ActivatedAbility = ActivatedAbility {
     cycling: false,
     cost: ActivationCost::ZERO,
     targets: GRAVE_TARGET,
-    program: &[Instruction::ExileGraveTargetsLinked],
+    program: &[Instruction::EXILE_LINKED],
     sorcery: false,
     once_per_turn: false,
 };

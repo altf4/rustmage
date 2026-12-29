@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::PowerAtLeast(4),
             },
         ])),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     triggers: &[],
     activated: &[],

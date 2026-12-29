@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(4)),
         ],
     ),

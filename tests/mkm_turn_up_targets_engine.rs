@@ -25,7 +25,7 @@ const VARIABLE: CardRules = CardRules {
             targets: TARGETS,
             program: &[
                 Instruction::UpToTargets(AmountValue::ChosenX),
-                Instruction::ExileTargetsLinkedToSource,
+                Instruction::EXILE_LINKED,
             ],
         },
         TriggeredAbility {

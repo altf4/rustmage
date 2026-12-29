@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::OPPOSING_CREATURES,
                 predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],

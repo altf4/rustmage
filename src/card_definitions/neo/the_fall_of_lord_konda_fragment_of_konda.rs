@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 4,
                 ..ObjectTarget::OPPONENTS
             })),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

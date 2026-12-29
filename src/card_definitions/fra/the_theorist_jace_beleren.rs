@@ -61,7 +61,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-2),
             },
             targets: TargetPlan::up_to(1, TargetRule::opposing_permanent(1 | 16)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         ActivatedAbility {
             exhaust: false,

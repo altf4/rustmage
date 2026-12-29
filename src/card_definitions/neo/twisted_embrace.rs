@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

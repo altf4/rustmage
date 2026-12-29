@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::OwnedByController,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             ..TAP
         },
         ActivatedAbility {

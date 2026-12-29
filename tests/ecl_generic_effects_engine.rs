@@ -137,7 +137,7 @@ fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger()
 }
 
 const KILL: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Destroy]),
+    effect: Effect::Spell(CREATURE, &[Instruction::DESTROY]),
     ..CardRules::EMPTY
 };
 const DRAW_LOCK: CardRules = CardRules {

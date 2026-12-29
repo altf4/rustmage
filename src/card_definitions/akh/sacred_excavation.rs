@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::HasCycling,
             },
         ),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

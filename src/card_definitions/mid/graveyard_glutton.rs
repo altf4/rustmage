@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::ExileGraveTargets,
+                Instruction::exile_counted(1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],

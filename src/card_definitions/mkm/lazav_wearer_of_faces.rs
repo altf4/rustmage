@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::ExileGraveTargetsLinked,
+                Instruction::EXILE_LINKED,
                 Instruction::create_tokens(Card(5296), 1),
             ],
         },

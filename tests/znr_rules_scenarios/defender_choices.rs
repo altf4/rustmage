@@ -86,7 +86,7 @@ const CLERIC_DEPARTURES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
         })),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

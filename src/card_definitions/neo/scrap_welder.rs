@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationNonmanaX,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,

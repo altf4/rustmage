@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {

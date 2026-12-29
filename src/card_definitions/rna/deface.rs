@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact.",
             targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy target creature with defender.",
@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::DEFENDER),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ]),
 

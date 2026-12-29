@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 3,
                 ..ObjectTarget::OPPONENTS
             })),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::ChooseCounterKindForEntryResult(&[
                     CounterKind::PlusOne,
                     CounterKind::Loyalty,

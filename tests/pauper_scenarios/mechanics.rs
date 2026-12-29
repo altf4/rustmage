@@ -190,7 +190,7 @@ fn excluded_characteristics_check_the_live_creature() {
                 },
                 predicate: &TargetPredicate::WithoutColors(4),
             })),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         ..CardRules::EMPTY
     };

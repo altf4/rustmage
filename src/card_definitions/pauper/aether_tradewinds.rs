@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::opposing_permanent(0)),
         ]),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     ..CardRules::EMPTY

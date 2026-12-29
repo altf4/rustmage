@@ -200,7 +200,7 @@ const CHOOSE_TARGET_TYPE: CardRules = CardRules {
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::TargetsExactlyX, Instruction::ReturnToHand],
+        &[Instruction::TargetsExactlyX, Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         x_symbols: 1,

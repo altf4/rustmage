@@ -71,7 +71,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: Some(-3),
             },
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             sorcery: true,
             once_per_turn: false,
         },

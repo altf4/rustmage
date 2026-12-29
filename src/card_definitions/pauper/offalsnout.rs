@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEvokedEnters,

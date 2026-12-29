@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Subtype("Phoenix"),
         }),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

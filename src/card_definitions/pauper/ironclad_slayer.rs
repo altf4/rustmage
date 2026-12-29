@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Equipment"),
             },
         ])),
-        program: &[Instruction::may(1), Instruction::ReturnToHand],
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

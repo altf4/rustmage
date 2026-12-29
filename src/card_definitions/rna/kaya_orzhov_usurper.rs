@@ -34,8 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
             &[
-                Instruction::ExileGraveTargets,
-                Instruction::IfExiledCreature { skip: 1 },
+                Instruction::exile_counted(1),
+                Instruction::if_any_counted(1),
                 Instruction::gain_life(2),
             ],
         ),
@@ -46,7 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 1,
                 ..ObjectTarget::ANY
             })),
-            &[Instruction::Exile],
+            &[Instruction::EXILE],
         ),
         loyalty(
             -5,

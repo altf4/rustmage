@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(PERMANENT_IN_YOUR_GRAVEYARD),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CreaturesDiedThisTurn),
                 minimum: 1,

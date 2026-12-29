@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target artifact",
             targets: one(object(16)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target enchantment",
             targets: one(object(32)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Choose both modes",
@@ -17,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(object(32)),
             ]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectGroup(1),
-                Instruction::Exile,
+                Instruction::EXILE,
             ],
         },
     ]),

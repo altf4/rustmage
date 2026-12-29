@@ -16,7 +16,7 @@ fn cast_creature_type(audit: &mut Audit) {
                 min: 0,
                 max: usize::MAX,
             }),
-            &[Instruction::TargetsExactlyX, Instruction::ReturnToHand],
+            &[Instruction::TargetsExactlyX, Instruction::RETURN_TO_HAND],
         ),
         extras: &CardExtras {
             x_symbols: 1,

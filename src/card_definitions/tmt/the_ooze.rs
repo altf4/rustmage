@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::create_tokens(Card(5278), 1),
         ],
         sorcery: false,

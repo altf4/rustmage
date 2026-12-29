@@ -57,7 +57,7 @@ const DISCARD_NINJA: CardRules = CardRules {
                 1 | PLANESWALKER_KIND,
                 TargetRelation::DamagedPlayer,
             )),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY

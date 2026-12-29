@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             optional_graveyard_card(64),
         ]),
         &[
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
             Instruction::ExileResolvingSpell,
         ],
     ),

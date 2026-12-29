@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(2, TargetRule::in_your_graveyard(1)),
-        &[Instruction::ReturnToHand, Instruction::gain_life(2)],
+        &[Instruction::RETURN_TO_HAND, Instruction::gain_life(2)],
     ),
     triggers: &[],
     activated: &[],

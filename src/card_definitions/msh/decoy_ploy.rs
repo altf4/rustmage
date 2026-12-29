@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Villain"),
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return target Hero card from your graveyard to your hand.",
@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Hero"),
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Choose both",
@@ -30,9 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

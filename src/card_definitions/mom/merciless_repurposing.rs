@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::CreateTokensEnteringWithCounters {
                 token: Card::from_catalogue_id(6068),
                 amount: 1,

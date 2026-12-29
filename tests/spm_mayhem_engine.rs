@@ -98,7 +98,7 @@ const CAST_ENTRY: CardRules = CardRules {
 const RETURN_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(0))),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,

@@ -6,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Plain, Simple Garak — exile a graveyard card and draw",
             targets: one(ANY_GRAVE_CARD),
-            program: &[Instruction::Exile, Instruction::draw(1)],
+            program: &[Instruction::EXILE, Instruction::draw(1)],
         },
         SpellMode {
             text: "Of the Obsidian Order — return your creature card to hand",
             targets: one(OWN_GRAVE_CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

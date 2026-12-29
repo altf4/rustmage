@@ -19,10 +19,10 @@ const MODES: CardRules = CardRules {
             text: "Exile two nonland permanents, each controller draws",
             targets: TargetPlan::Groups(&[NONLAND, NONLAND]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 DRAW,
                 Instruction::SelectGroup(1),
-                Instruction::Exile,
+                Instruction::EXILE,
                 DRAW,
             ],
         },

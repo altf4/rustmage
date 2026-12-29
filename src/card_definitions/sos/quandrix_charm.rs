@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target enchantment.",
             targets: one(object(32)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Target creature has base power and toughness 5/5 until end of turn.",

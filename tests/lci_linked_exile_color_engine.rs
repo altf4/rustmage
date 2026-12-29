@@ -33,7 +33,7 @@ const LINKER: CardRules = CardRules {
             min: 0,
             max: 3,
         }),
-        program: &[Instruction::ExileGraveTargetsLinked],
+        program: &[Instruction::EXILE_LINKED],
     }],
     activated: &[
         TAP,

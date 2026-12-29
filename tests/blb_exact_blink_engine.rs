@@ -18,7 +18,7 @@ const PARTING: CardRules = CardRules {
                 promised: true,
                 skip: 1,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfGift {
                 promised: false,
                 skip: 1,

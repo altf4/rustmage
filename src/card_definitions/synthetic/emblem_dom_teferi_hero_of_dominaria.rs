@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: None,
         },
         targets: one(TargetRule::opposing_permanent(0)),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     ..CardRules::EMPTY
 };

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 3,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

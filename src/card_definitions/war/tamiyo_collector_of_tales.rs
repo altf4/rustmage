@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -3,
             one(TargetRule::in_your_graveyard(0)),
-            &[Instruction::ReturnToHand],
+            &[Instruction::RETURN_TO_HAND],
         ),
     ],
     static_groups: &[StaticAbilityGroup {

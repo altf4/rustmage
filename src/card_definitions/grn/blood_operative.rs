@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::may(1), Instruction::Exile],
+            program: &[Instruction::may(1), Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::InZone {

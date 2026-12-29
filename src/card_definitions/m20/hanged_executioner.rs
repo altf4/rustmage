@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
         sorcery: false,
         exhaust: false,
         cycling: false,

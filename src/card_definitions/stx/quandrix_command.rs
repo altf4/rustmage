@@ -20,17 +20,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return a permanent and counter a spell",
             targets: TargetPlan::Groups(&[PERMANENT, SPELL]),
-            program: &[Instruction::ReturnToHand, SECOND, Instruction::Counter],
+            program: &[Instruction::RETURN_TO_HAND, SECOND, Instruction::Counter],
         },
         SpellMode {
             text: "Return a permanent and place counters",
             targets: TargetPlan::Groups(&[PERMANENT, CREATURE]),
-            program: &[Instruction::ReturnToHand, SECOND, COUNTERS],
+            program: &[Instruction::RETURN_TO_HAND, SECOND, COUNTERS],
         },
         SpellMode {
             text: "Return a permanent and shuffle cards",
             targets: TargetPlan::Groups(&[PERMANENT, PLAYER, GRAVEYARD]),
-            program: &[Instruction::ReturnToHand, SHUFFLE],
+            program: &[Instruction::RETURN_TO_HAND, SHUFFLE],
         },
         SpellMode {
             text: "Counter a spell and place counters",

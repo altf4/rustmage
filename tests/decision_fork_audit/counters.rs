@@ -280,7 +280,7 @@ fn bounded_source(audit: &mut Audit) {
                 SourceCounterCost {
                     kind: CounterKind::PlusOne,
                 },
-                ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
             ..SOURCE.activated[0]
         }],

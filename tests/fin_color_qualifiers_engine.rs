@@ -12,7 +12,7 @@ const BOUNCE: CardRules = CardRules {
             }),
             predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(2)),
         })),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

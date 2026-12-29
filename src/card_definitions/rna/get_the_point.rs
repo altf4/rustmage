@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Destroy, Instruction::scry(1)],
+        &[Instruction::DESTROY, Instruction::scry(1)],
     ),
 
     ..CardRules::EMPTY

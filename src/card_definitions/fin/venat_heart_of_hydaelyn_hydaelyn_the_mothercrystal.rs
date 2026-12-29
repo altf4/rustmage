@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::Exile, Instruction::TransformSource],
+        program: &[Instruction::EXILE, Instruction::TransformSource],
         sorcery: true,
         once_per_turn: false,
     }],

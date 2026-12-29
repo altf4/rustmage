@@ -13,9 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::ReturnTargets(ReturnSpec::OWNER.tapped()),
+            Instruction::return_targets(ReturnSpec::OWNER.tapped()),
         ],
     ),
     ..CardRules::EMPTY

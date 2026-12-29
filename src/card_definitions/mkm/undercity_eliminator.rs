@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ],
     ..CardRules::EMPTY

@@ -31,7 +31,7 @@ const STORM: CardRules = CardRules {
             16 | 32,
             TargetRelation::DefendingPlayer,
         )),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

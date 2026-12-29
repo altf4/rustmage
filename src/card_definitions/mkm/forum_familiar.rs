@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::YOURS
         })),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

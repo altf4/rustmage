@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetRule::SPELL,
                 TargetRule::CREATURE,
             ])),
-            program: &[Instruction::ReturnSpellToHand, Instruction::ReturnToHand],
+            program: &[Instruction::ReturnSpellToHand, Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Creatures you control get +1/+2 until end of turn.",

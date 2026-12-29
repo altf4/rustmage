@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[],
     enters: Counters {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 4,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         teamwork: Some(TeamworkSpec {

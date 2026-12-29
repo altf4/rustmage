@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[
             Instruction::ActivationX,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     triggers: &[TriggeredAbility {

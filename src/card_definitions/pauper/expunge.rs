@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             predicate: &TargetPredicate::WithoutKinds(16),
         }),
-        &[Instruction::DestroyWithoutRegeneration],
+        &[Instruction::DESTROY_WITHOUT_REGENERATION],
     ),
     activated: &[ActivatedAbility {
         cost: ActivationCost {

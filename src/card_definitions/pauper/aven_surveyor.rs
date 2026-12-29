@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Return target creature to its owner's hand.",
                 targets: one(TargetRule::CREATURE),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
         ])],
     }],

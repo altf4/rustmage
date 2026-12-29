@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(4)),
         ],
     }],

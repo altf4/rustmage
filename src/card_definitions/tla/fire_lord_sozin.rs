@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
             ),
-            program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

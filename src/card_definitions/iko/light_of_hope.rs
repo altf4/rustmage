@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Remove an enchantment",
             targets: one(object(32)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Give a creature a +1/+1 counter",

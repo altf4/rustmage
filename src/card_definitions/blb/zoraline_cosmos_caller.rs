@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 3,
                 ..ObjectTarget::YOUR_GRAVEYARD
             })),
-            program: &[Instruction::ReturnTargets(
+            program: &[Instruction::return_targets(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
             )],
         },

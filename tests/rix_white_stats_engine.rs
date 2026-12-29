@@ -9,7 +9,7 @@ const HOPE: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeastStat(StatValue::ControllerLife),
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };

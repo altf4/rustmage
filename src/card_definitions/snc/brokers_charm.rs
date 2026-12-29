@@ -17,7 +17,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Destroy target enchantment",
         targets: one(object(32)),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     },
     SpellMode {
         text: "Draw two cards",

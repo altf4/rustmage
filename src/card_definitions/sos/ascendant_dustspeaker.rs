@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ],
     activated: &[],

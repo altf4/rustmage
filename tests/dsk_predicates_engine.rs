@@ -80,7 +80,7 @@ const EXILE_SMALL: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::ToughnessAtMost(5),
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     static_groups: REDUCTION_GROUPS,
     ..CardRules::EMPTY

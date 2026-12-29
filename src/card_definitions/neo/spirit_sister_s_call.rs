@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::MaySacrificeMatchingTargetCardType { skip: 3 },
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultPermanentAbility(
                 SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
             ),
-            program: &[Instruction::ExileGraveTargetsLinked],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,

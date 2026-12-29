@@ -12,17 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Human",
             targets: TargetPlan::Single(HUMAN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Non-Human",
             targets: TargetPlan::Single(NONHUMAN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[HUMAN, NONHUMAN]),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[Instruction::all_targets(TargetMove::Hand)],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

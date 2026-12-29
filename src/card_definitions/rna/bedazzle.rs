@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
             Instruction::damage(2),
         ],

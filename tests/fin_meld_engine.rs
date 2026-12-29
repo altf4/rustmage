@@ -64,7 +64,7 @@ const COPY: CardRules = one_creature(&[Instruction::CreateCopyToken {
     subject: Subject::Targets,
     amount: 1,
 }]);
-const DESTROY: CardRules = one_creature(&[Instruction::Destroy]);
+const DESTROY: CardRules = one_creature(&[Instruction::DESTROY]);
 const TOP: CardRules = one_creature(&[Instruction::TopLibrary]);
 
 fn begin_first_main(game: &mut Game) {

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Opponent)),
         program: &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
         ],
     }],

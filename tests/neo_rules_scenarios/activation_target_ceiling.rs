@@ -28,7 +28,7 @@ const RECOVER: CardRules = CardRules {
         }),
         program: &[
             Instruction::ActivationX,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

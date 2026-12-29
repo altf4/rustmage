@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::WithoutColors(4),
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         sorcery: false,
         cycling: false,
         exhaust: false,

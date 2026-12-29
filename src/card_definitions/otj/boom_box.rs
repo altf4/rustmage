@@ -17,7 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::CREATURE),
             TargetSpec::up_to(1, object(2)),
         ]),
-        program: &[Instruction::DestroyAllTargets],
+        program: &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
         sorcery: false,
         once_per_turn: false,
     }],

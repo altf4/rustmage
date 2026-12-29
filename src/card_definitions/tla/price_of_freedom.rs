@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::opposing_permanent(16 | 2)),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::SearchFor {
                 player: PlayerSet::TargetController,

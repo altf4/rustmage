@@ -31,7 +31,7 @@ const DESTROY: CardRules = CardRules {
             0,
             TargetRelation::Any,
         ))),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

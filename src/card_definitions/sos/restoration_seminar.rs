@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
         &[
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::Paradigm { ability: 0 },
         ],
     ),

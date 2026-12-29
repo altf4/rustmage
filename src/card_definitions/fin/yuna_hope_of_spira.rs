@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::Always,
             },
             targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(32)),
-            program: &[Instruction::ReturnTargets(
+            program: &[Instruction::return_targets(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
             )],
         },

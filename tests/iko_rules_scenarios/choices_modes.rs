@@ -48,17 +48,17 @@ const RECOVER: CardRules = CardRules {
         SpellMode {
             text: "Human",
             targets: TargetPlan::Single(species(&GRAVE, true)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Other creature",
             targets: TargetPlan::Single(species(&GRAVE, false)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[species(&GRAVE, true), species(&GRAVE, false)]),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[Instruction::all_targets(TargetMove::Hand)],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

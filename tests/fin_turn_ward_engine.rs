@@ -195,7 +195,7 @@ const BOUNCE: CardRules = CardRules {
             0,
             TargetRelation::Any,
         ))),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

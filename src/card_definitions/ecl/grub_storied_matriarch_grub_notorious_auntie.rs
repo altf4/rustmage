@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Subtype("Goblin"),
                 },
             ),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

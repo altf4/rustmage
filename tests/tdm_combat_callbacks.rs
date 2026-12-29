@@ -166,7 +166,7 @@ const SALT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTemporaryTokens {
                 token: WARRIOR,
                 amount: AmountValue::Fixed(2),

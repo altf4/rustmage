@@ -21,7 +21,7 @@ const GATE: CardRules = CardRules {
             },
             Instruction::BlinkImmediatelyUnderController { tapped: true },
             Instruction::Skip(2),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: DETECTIVE,

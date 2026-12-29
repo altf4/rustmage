@@ -68,7 +68,7 @@ const RETURN_AND_COPY: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Return target non-Doctor permanent card from your graveyard to your hand.",
                     targets: one(OWN_NON_DOCTOR_PERMANENT_CARD),
-                    program: &[Instruction::ReturnToHand],
+                    program: &[Instruction::RETURN_TO_HAND],
                 },
                 SpellMode {
                     text: "Choose up to one other target creature. When it dies this turn, return that card under its owner's control with a +1/+1 counter at the beginning of the next end step.",

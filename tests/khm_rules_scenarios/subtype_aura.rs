@@ -22,7 +22,7 @@ const GIANT: CardRules = CardRules {
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::in_your_graveyard(32)),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ReflexiveTargetLimit,
             maximum: None,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

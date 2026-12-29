@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return an artifact or creature from your graveyard",
             targets: one(GRAVEYARD),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
         SpellMode {
             text: "Choose both",
@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 BLINK,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                Instruction::return_targets(ReturnSpec::OWNER),
             ],
         },
     ]),

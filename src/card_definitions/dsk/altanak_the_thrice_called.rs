@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::in_your_graveyard(2)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Subtype("Werewolf"),
             },
         ])),
-        &[Instruction::ReturnToHand, Instruction::draw(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand, Instruction::draw(1)],
+            program: &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
         }),
         ..CardExtras::EMPTY
     },

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

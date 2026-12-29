@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 3,
                 skip: 3,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::surveil(2),
             Instruction::Skip(1),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

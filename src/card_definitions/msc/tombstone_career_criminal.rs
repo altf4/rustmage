@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Subtype("Villain"),
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[],
     enters: Counters {

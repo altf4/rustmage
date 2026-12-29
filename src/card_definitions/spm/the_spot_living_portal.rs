@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                 ),
             ]),
-            program: &[Instruction::ExileAllTargetsLinkedToSource],
+            program: &[Instruction::all_targets(TargetMove::ExileLinked)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,

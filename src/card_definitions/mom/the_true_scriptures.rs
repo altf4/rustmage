@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::up_to(1, TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

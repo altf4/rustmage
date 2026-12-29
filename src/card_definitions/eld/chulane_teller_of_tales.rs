@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         cycling: false,
         sorcery: false,
         exhaust: false,

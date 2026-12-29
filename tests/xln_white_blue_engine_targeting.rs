@@ -49,7 +49,7 @@ const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const TWO_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
-        &[Instruction::ReturnAllTargetsToHand],
+        &[Instruction::all_targets(TargetMove::Hand)],
     ),
     ..CardRules::EMPTY
 };
@@ -351,7 +351,10 @@ const WIDE_PERMANENT_PLAN: TargetPlan = TargetPlan::Single(TargetSpec {
 });
 
 const WIDE_PERMANENT_TARGETS: CardRules = CardRules {
-    effect: Effect::Spell(WIDE_PERMANENT_PLAN, &[Instruction::ReturnAllTargetsToHand]),
+    effect: Effect::Spell(
+        WIDE_PERMANENT_PLAN,
+        &[Instruction::all_targets(TargetMove::Hand)],
+    ),
     ..CardRules::EMPTY
 };
 const WIDE_TYPE_FORMS: CardRules = CardRules {

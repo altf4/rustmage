@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

@@ -45,7 +45,7 @@ const MIXED_TARGET: TargetRule = TargetRule::Union(&[
     object_in(TargetZone::Graveyard),
 ]);
 const EXILE_RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(MIXED_TARGET), &[Instruction::Exile]),
+    effect: Effect::Spell(one(MIXED_TARGET), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 

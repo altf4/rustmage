@@ -432,7 +432,7 @@ const KINDS: CardRules = CardRules {
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
                 maximum: None,
             }),
-            program: &[KI, Instruction::ReturnToHand],
+            program: &[KI, Instruction::RETURN_TO_HAND],
             ..TAP_ABILITY
         },
         ActivatedAbility {

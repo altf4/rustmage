@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfKicked { skip: 2 },
             Instruction::BottomLibrary,
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     extras: &CardExtras {

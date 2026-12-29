@@ -54,7 +54,7 @@ const REPLACE_ATTACKER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTokensAttacking {
                 token: Card::from_catalogue_id(5329),
                 amount: AmountValue::Fixed(1),
@@ -444,7 +444,7 @@ fn battle_attack_resolution_checks_live_defender_without_losing_attacking_target
                 BATTLE_KIND,
                 TargetRelation::Any,
             ))),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         ..CardRules::EMPTY
     };

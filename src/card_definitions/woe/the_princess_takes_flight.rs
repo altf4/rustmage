@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },

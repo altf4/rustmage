@@ -1,6 +1,6 @@
 use super::*;
 
-const KILL: CardRules = on_creature(&[Instruction::Destroy]);
+const KILL: CardRules = on_creature(&[Instruction::DESTROY]);
 const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {

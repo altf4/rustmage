@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(1),
             predicate: &TargetPredicate::Nonlegendary,
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

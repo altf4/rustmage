@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ])),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::may_for(PlayerSet::TargetController, 1),
                 Instruction::SearchFor {
                     player: PlayerSet::TargetController,

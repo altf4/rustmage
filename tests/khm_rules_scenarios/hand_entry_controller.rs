@@ -7,7 +7,7 @@ const EXILE_THEN_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(0)),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::HandPermanent {
                     maximum: u64::MAX,

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::ColorCount(ColorCount::Exactly(0)),
         }),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::GainLife(PlayerSet::Controller, AmountValue::TargetCreaturePower),
         ],
     ),

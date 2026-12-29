@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
             },
         ),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17481)),

@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

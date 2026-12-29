@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..ObjectTarget::ANY
                 })),
                 program: &[
-                    Instruction::Destroy,
+                    Instruction::DESTROY,
                     Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
                 ],
             },

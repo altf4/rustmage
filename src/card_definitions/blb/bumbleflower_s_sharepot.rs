@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         sorcery: true,
         once_per_turn: false,
     }],

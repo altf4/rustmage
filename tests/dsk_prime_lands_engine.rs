@@ -27,7 +27,7 @@ const END: CardRules = CardRules {
 const REMOVE_LAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(rustmage_core::cards::authored::object(2))),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

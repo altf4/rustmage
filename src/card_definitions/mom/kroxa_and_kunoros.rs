@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::in_your_graveyard(1)),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

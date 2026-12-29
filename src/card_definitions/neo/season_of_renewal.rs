@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target creature card.",
             targets: one(TargetRule::in_your_graveyard(1)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return target enchantment card.",
             targets: one(TargetRule::in_your_graveyard(32)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return a creature card and an enchantment card.",
@@ -17,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::in_your_graveyard(32)),
             ]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

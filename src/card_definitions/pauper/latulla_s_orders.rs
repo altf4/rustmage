@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
         targets: one(TargetRule::permanent(16, TargetRelation::DamagedPlayer)),
-        program: &[Instruction::may(1), Instruction::Destroy],
+        program: &[Instruction::may(1), Instruction::DESTROY],
     }],
     keywords: Keywords::FLASH,
 

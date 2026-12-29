@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy a creature",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Create a Mercenary",
@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy a creature and create a Mercenary",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy, CREATE],
+            program: &[Instruction::DESTROY, CREATE],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

@@ -35,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             sorcery: true,
             once_per_turn: false,
             cycling: false,

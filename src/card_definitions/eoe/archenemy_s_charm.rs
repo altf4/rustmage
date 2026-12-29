@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target creature or planeswalker.",
             targets: one(object(1 | PLANESWALKER_KIND)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Return one or two target creature and/or planeswalker cards from your graveyard to your hand.",
@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 1,
                 max: 2,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Put two +1/+1 counters on target creature you control. It gains lifelink until end of turn.",

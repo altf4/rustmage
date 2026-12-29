@@ -4,7 +4,7 @@ const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
 const CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const COUNTER: Instruction = Instruction::Counter;
-const BOUNCE: Instruction = Instruction::ReturnToHand;
+const BOUNCE: Instruction = Instruction::RETURN_TO_HAND;
 const COPY: Instruction = Instruction::CreateCopyTokenFromTargetWithLki;
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
 

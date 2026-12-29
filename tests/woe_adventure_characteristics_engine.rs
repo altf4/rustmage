@@ -21,11 +21,17 @@ const fn adventure_targets(base: &'static TargetRule) -> TargetPlan {
 }
 
 const RETURN_GRAVE_ADVENTURE: CardRules = CardRules {
-    effect: Effect::Spell(adventure_targets(&OWN_GRAVE), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(
+        adventure_targets(&OWN_GRAVE),
+        &[Instruction::RETURN_TO_HAND],
+    ),
     ..CardRules::EMPTY
 };
 const RETURN_EXILED_ADVENTURE: CardRules = CardRules {
-    effect: Effect::Spell(adventure_targets(&OWN_EXILE), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(
+        adventure_targets(&OWN_EXILE),
+        &[Instruction::RETURN_TO_HAND],
+    ),
     ..CardRules::EMPTY
 };
 const BOTTOM_EXILED_ADVENTURE: CardRules = CardRules {

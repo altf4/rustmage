@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 predicate: &TargetPredicate::WithoutKinds(16),
             }),
-            program: &[Instruction::DestroyWithoutRegeneration],
+            program: &[Instruction::DESTROY_WITHOUT_REGENERATION],
         },
     ]),
     ..CardRules::EMPTY

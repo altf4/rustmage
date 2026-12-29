@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtLeast(4),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Until end of turn, target creature becomes an artifact in addition to its other types and gains indestructible.",

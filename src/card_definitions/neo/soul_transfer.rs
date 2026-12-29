@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile a creature or planeswalker",
             targets: one(object(1 | PLANESWALKER_KIND)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Return a creature or planeswalker card",
             targets: one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Exile and return",
@@ -17,9 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
             ]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

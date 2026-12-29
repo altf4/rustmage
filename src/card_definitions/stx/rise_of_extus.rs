@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::graveyard(4 | 8, TargetRelation::Any)),
         ]),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::SelectGroup(1),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::Learn,
         ],
     ),

@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,
     }],

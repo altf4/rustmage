@@ -213,7 +213,7 @@ const RETURN_RECENT: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
             predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
         })),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
     ),
     ..CardRules::EMPTY
 };

@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
-            program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

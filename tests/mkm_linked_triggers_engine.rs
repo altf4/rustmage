@@ -106,7 +106,7 @@ const EXILE_ALL: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::CREATURE),
         ]),
-        &[Instruction::ExileAllTargets],
+        &[Instruction::all_targets(TargetMove::Exile)],
     ),
     ..CardRules::EMPTY
 };

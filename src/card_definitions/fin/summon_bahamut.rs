@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: UP_TO_ONE_NONLAND,
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: UP_TO_ONE_NONLAND,
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

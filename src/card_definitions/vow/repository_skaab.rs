@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
             targets: one(TargetRule::in_your_graveyard(4 | 8)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

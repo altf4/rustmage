@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 9,
                 skip: 1,
             },
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 19,

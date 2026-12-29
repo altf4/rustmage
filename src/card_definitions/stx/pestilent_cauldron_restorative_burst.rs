@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min: 4,
                 max: 4,
             }),
-            program: &[Instruction::Exile, Instruction::draw(1)],
+            program: &[Instruction::EXILE, Instruction::draw(1)],
             ..TAP
         },
     ],

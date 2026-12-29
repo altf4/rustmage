@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ColorsSpent,
             maximum: None,
         }),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

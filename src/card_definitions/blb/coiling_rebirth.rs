@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

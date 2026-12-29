@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exhaust: false,
             cycling: false,
             targets: one(TargetRule::OwnedExileWithFlashback),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

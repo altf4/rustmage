@@ -31,7 +31,7 @@ const EXILE_LINKS: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::EXILE_LINKED],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

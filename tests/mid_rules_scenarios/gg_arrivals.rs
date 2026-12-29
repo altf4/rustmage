@@ -62,7 +62,7 @@ const WARD: CardRules = CardRules {
 const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::graveyard(1, TargetRelation::Any)),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

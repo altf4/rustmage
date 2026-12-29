@@ -5,15 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 1,
-                skip: 3,
-            },
-            Instruction::ExileGraveTargets,
+            Instruction::exile_checking_type(1),
+            Instruction::if_any_counted(1),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-            Instruction::Skip(1),
-            Instruction::ExileGraveTargets,
         ],
     }],
     ..CardRules::EMPTY

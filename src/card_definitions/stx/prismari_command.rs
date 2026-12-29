@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage and destroy an artifact",
             targets: TargetPlan::Groups(&[RECIPIENT, ARTIFACT]),
-            program: &[DAMAGE, SECOND, Instruction::Destroy],
+            program: &[DAMAGE, SECOND, Instruction::DESTROY],
         },
         SpellMode {
             text: "Exchange cards and create Treasure",
@@ -36,12 +36,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exchange cards and destroy an artifact",
             targets: TargetPlan::Groups(&[PLAYER, ARTIFACT]),
-            program: &[DRAW, DISCARD, SECOND, Instruction::Destroy],
+            program: &[DRAW, DISCARD, SECOND, Instruction::DESTROY],
         },
         SpellMode {
             text: "Create Treasure and destroy an artifact",
             targets: TargetPlan::Groups(&[PLAYER, ARTIFACT]),
-            program: &[TREASURE, SECOND, Instruction::Destroy],
+            program: &[TREASURE, SECOND, Instruction::DESTROY],
         },
     ]),
     mode_counts: Some(&[2; 6]),

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::ANY
             }),
         ])),
-        &[Instruction::Destroy, Instruction::gain_life(3)],
+        &[Instruction::DESTROY, Instruction::gain_life(3)],
     ),
     triggers: &[],
     activated: &[],

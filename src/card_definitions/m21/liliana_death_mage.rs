@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(1)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             ..LOYALTY
         },
         ActivatedAbility {
@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::LoseLifeTargetController(2),
             ],
             ..LOYALTY

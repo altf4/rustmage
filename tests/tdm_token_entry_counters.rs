@@ -680,7 +680,7 @@ fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::CreateTokensEnteringWithCounters {
                     token: DRAGON,
                     amount: 1,

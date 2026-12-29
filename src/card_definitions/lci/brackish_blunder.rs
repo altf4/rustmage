@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::RememberTargetTapped,
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 1,

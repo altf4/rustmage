@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DRAW.cost
             },
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand, Instruction::draw(1)],
+            program: &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
             sorcery: true,
             ..DRAW
         },

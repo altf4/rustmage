@@ -490,10 +490,10 @@ const DEFEAT: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

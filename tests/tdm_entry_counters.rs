@@ -225,7 +225,7 @@ const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PERMANENT)),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SearchWithEntryCounters {
                 player: PlayerSet::TargetController,
                 spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),

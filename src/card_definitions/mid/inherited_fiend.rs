@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
         program: &[
-            Instruction::ExileGraveTargets,
+            Instruction::EXILE,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         sorcery: false,

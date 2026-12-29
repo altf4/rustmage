@@ -450,7 +450,7 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
                 nonland: true,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }))),
-            &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
         ),
         ..CardRules::EMPTY
     };

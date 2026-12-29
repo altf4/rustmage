@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &OWN_GRAVEYARD,
             predicate: &TargetPredicate::HasKicker,
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost {

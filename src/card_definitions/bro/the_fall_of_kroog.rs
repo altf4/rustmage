@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(0),
             // An illegal player target supplies no controlled creatures.
             Instruction::IfAmountAtLeast {

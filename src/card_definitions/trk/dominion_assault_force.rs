@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Exile target card from a graveyard.",
                 targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-                program: &[Instruction::Exile],
+                program: &[Instruction::EXILE],
             },
             SpellMode {
                 text: "Surveil 1.",

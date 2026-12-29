@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Historic,
         }),
-        program: &[Instruction::may(1), Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::may(1), Instruction::EXILE_LINKED],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

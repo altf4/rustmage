@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 2,
                 ..ObjectTarget::YOUR_GRAVEYARD
             })),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
         SpellMode {
             text: "Creatures you control get +1/+1 and gain trample until end of turn.",

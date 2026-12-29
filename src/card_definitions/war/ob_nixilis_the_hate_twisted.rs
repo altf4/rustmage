@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         exhaust: false,
         targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(2)),
         ],
         sorcery: true,

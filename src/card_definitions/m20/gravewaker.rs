@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(TargetRule::in_your_graveyard(1)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

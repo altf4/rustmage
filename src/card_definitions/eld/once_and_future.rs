@@ -18,11 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 2,
             },
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
             Instruction::Skip(4),
             // The unmodified spell keeps the two roles separate even if a target left.
             Instruction::SelectGroup(0),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::TopLibrary,
             Instruction::ExileResolvingSpell,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
             },
         ),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
     ),
     ..CardRules::EMPTY
 };

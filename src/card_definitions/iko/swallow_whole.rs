@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::ANY
         })),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,

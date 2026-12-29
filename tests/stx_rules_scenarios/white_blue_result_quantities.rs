@@ -11,12 +11,12 @@ const MODAL_X: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 maximum: None,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Destroy an opposing creature",
             targets: one(TargetRule::OPPOSING_CREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ]),
     extras: &CardExtras {

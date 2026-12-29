@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 GROW,
                 FLY,
                 SECOND,
-                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                Instruction::return_targets(ReturnSpec::OWNER),
             ],
         },
         SpellMode {
@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Reanimate and draw",
             targets: TargetPlan::Groups(&[GRAVEYARD, PLAYER]),
             program: &[
-                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                Instruction::return_targets(ReturnSpec::OWNER),
                 SECOND,
                 DRAW,
                 LOSE,
@@ -52,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Reanimate and demand a sacrifice",
             targets: TargetPlan::Groups(&[GRAVEYARD, OPPONENT]),
             program: &[
-                Instruction::ReturnTargets(ReturnSpec::OWNER),
+                Instruction::return_targets(ReturnSpec::OWNER),
                 SECOND,
                 SACRIFICE,
             ],

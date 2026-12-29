@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may(2),
             Instruction::TopLibrary,
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     ..CardRules::EMPTY

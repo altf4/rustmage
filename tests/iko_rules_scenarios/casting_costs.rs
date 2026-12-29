@@ -92,7 +92,7 @@ const TAP: CardRules = CardRules {
     effect: Effect::Spell(
         one(permanent(1, true)),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,

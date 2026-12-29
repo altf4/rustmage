@@ -40,7 +40,7 @@ const BOUNDED: CardRules = CardRules {
         grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
         ],
     ),
     extras: &X,
@@ -63,7 +63,7 @@ const MODAL_ENTRY: CardRules = CardRules {
                 targets: grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
                 program: &[
                     Instruction::UpToTargets(AmountValue::ChosenX),
-                    Instruction::ReturnAllTargetsToHand,
+                    Instruction::all_targets(TargetMove::Hand),
                 ],
             },
             SpellMode {
@@ -73,7 +73,7 @@ const MODAL_ENTRY: CardRules = CardRules {
                     amount: AmountValue::ChosenX,
                     maximum: None,
                 })),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
         ])],
     }],
@@ -109,7 +109,7 @@ const BUDGETED_ENTRY: CardRules = CardRules {
             SpellMode {
                 text: "Return one card within the total",
                 targets: TargetPlan::Single(TargetSpec::one(GROUP_TOTAL_X)),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
             SpellMode {
                 text: "Return two cards within the total",
@@ -118,14 +118,14 @@ const BUDGETED_ENTRY: CardRules = CardRules {
                     min: 2,
                     max: 2,
                 }),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
             SpellMode {
                 text: "Return exactly X cards within the total",
                 targets: grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
                 program: &[
                     Instruction::TargetsExactlyX,
-                    Instruction::ReturnAllTargetsToHand,
+                    Instruction::all_targets(TargetMove::Hand),
                 ],
             },
         ])],
@@ -213,7 +213,7 @@ const PAID_EXACT_MODE: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::ReturnAllTargetsToHand],
+        program: &[Instruction::all_targets(TargetMove::Hand)],
     }]),
     extras: &X,
     ..CardRules::EMPTY

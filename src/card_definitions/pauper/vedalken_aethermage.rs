@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::Subtype("Sliver"),
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,

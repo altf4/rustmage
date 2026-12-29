@@ -10,7 +10,7 @@ const REFLECT: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockedOrWasBlockedByZombieThisTurn,
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };

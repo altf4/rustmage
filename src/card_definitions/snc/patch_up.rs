@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 constraint: TargetGroupConstraint::TotalManaValueAtMost(3),
             },
         ),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

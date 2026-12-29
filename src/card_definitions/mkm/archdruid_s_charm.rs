@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target artifact or enchantment.",
             targets: one(object(16 | 32)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ]),
     ..CardRules::EMPTY

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 symbols: 2,
                 minimum: 0,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     }],
     ..CardRules::EMPTY

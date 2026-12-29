@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: one(TargetRule::in_your_graveyard(2)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
     }],
     ..CardRules::EMPTY
 };

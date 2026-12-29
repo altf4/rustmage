@@ -15,10 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::gain_life(5),
             Instruction::Skip(1),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

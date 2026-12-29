@@ -33,7 +33,7 @@ const TARGET: CardRules = CardRules {
             base: &TargetRule::graveyard(1, TargetRelation::Any),
             predicate: &TargetPredicate::Subtype("Giant"),
         }),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };

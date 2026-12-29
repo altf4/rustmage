@@ -100,7 +100,7 @@ const MULTIPLE: CardRules = CardRules {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 }),
-                Instruction::ExileGraveTargets,
+                Instruction::EXILE,
             ],
         },
     ]),

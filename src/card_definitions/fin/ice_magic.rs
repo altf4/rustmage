@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Blizzard — {0} — Return target creature to its owner's hand.",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Blizzara — {2} — Target creature's owner puts it on their choice of the top or bottom of their library.",

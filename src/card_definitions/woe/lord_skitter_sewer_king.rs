@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Rat"])),
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Opponent)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::AtStep {

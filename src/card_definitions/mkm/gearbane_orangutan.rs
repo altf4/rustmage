@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Destroy up to one target artifact.",
                 targets: TargetPlan::up_to(1, object(16)),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Sacrifice an artifact to put two +1/+1 counters on this creature.",

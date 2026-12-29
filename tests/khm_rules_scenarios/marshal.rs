@@ -55,7 +55,7 @@ const COUNTER: CardRules = CardRules {
 const RESTORE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::in_your_graveyard(1)),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

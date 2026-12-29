@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 constraint: TargetGroupConstraint::SameGraveyard,
             },
         ),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

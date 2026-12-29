@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ),
         program: &[
-            Instruction::ExileGraveTargets,
-            Instruction::IfExiledCreature { skip: 2 },
+            Instruction::exile_counted(1),
+            Instruction::if_any_counted(2),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             Instruction::gain_life(2),
         ],

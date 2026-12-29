@@ -32,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::Always,

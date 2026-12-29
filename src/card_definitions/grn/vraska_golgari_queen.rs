@@ -42,7 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 3,
                 ..ObjectTarget::ANY
             })),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             sorcery: true,
             cycling: false,
             exhaust: false,

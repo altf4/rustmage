@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Subtype("Arcane"),
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

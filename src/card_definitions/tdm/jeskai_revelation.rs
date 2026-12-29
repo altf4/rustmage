@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::SelectGroup(0),
             Instruction::ReturnSpellToHand,
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::damage(4),
             Instruction::create_tokens(Card(5486), 2),

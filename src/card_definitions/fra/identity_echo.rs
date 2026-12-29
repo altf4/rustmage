@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::your_permanent(1 | PLANESWALKER_KIND)),
         program: &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),

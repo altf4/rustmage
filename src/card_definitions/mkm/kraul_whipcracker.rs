@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::opposing_permanent(0),
             predicate: &TargetPredicate::Token,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     activated: &[],
     enters: Counters {

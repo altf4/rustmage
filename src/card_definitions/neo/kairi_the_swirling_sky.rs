@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                         },
                     ),
-                    program: &[Instruction::ReturnAllTargetsToHand],
+                    program: &[Instruction::RETURN_TO_HAND],
                 },
                 SpellMode {
                     text: "Mill six and return up to two instants or sorceries",

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(32),
                 predicate: &TargetPredicate::WithoutSubtype("Aura"),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Target creature loses flying until end of turn.",

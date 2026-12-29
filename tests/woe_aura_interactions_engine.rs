@@ -229,7 +229,7 @@ const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
 const REANIMATE_AURA: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(32))),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

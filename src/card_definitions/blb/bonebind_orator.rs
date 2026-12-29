@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             other: true,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         sorcery: false,
         once_per_turn: false,
     }],

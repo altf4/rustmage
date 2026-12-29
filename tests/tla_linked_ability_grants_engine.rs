@@ -23,7 +23,7 @@ const CHOOSER: CardRules = CardRules {
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureDies {
@@ -115,7 +115,7 @@ const LINKED_DONOR: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::EXILE_LINKED],
         ..GAIN_ONE
     }],
     ..CardRules::EMPTY
@@ -136,7 +136,7 @@ const EXILE_KEYWORDS: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         program: &[
-            Instruction::ExileTargetsLinkedToSource,
+            Instruction::EXILE_LINKED,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

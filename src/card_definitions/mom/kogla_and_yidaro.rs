@@ -41,7 +41,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::up_to(1, object(16 | 32)),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::ShuffleDiscardedSourceIntoLibrary,
             Instruction::draw(1),
         ],

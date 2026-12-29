@@ -93,7 +93,7 @@ const BOUNCE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberTargetTapped,
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::RememberedCount,
                 minimum: 1,

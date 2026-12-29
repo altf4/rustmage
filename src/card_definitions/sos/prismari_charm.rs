@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target nonland permanent to its owner's hand.",
             targets: one(TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

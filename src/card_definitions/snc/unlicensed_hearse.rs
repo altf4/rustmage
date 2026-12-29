@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
             ),
-            program: &[Instruction::ExileGraveTargetsLinked],
+            program: &[Instruction::EXILE_LINKED],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

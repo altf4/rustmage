@@ -64,7 +64,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 3,
                 ..ObjectTarget::OPPONENTS
             })),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             sorcery: true,
             once_per_turn: false,
         },

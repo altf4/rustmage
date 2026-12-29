@@ -80,7 +80,7 @@ const SCHEMES: CardRules = CardRules {
             TargetRule::OwnedExileWithFlashback,
         ]))),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
         ],
     ),

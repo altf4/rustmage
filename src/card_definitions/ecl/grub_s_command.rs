@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
         SpellMode {
@@ -99,7 +99,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                 ),
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
         SpellMode {
@@ -142,7 +142,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(5)),
                 Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {

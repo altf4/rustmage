@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(3287)),

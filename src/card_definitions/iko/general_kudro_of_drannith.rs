@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &EntryPredicate::subtypes(&["Human"]),
         )),
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
-        program: &[Instruction::ExileGraveTargets],
+        program: &[Instruction::EXILE],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeast(4),
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         sorcery: false,
         once_per_turn: false,
         cycling: false,

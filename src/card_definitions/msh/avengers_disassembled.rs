@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy target land; its controller may search for a basic land",
             targets: LAND,
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::may_for(PlayerSet::TargetController, 1),
                 SEARCH,
             ],
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: LAND,
             program: &[
                 SWEEP,
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::may_for(PlayerSet::TargetController, 1),
                 SEARCH,
             ],

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..COLORLESS.cost
             },
             targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
             ..COLORLESS
         },
         ActivatedAbility {

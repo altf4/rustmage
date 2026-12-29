@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::in_your_graveyard(1)),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/cheerful_osteomancer_raise_dead"),

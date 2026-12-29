@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Destroy, Instruction::gain_life(2)],
+        &[Instruction::DESTROY, Instruction::gain_life(2)],
     ),
     triggers: &[],
     activated: &[],

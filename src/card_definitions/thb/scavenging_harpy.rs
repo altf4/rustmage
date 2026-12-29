@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
-        program: &[Instruction::ExileGraveTargets],
+        program: &[Instruction::EXILE],
     }],
     ..CardRules::EMPTY
 };

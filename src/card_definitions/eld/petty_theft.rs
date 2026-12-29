@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::OPPONENTS
         })),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card::from_catalogue_id(10396)),

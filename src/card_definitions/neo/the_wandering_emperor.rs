@@ -55,7 +55,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
                 ..ObjectTarget::ANY
             })),
-            program: &[Instruction::Exile, Instruction::gain_life(2)],
+            program: &[Instruction::EXILE, Instruction::gain_life(2)],
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             sorcery: true,

@@ -80,25 +80,25 @@ fn life_and_damage_follow_the_departed_creatures_last_controller() {
         }
     }
     const GAIN: CardRules = removal(&[
-        Instruction::Exile,
+        Instruction::EXILE,
         Instruction::GainLife(PLAYER, AmountValue::Fixed(3)),
     ]);
     const GAIN_POWER: CardRules =
-        removal(&[Instruction::Exile, Instruction::GainLife(PLAYER, POWER)]);
+        removal(&[Instruction::EXILE, Instruction::GainLife(PLAYER, POWER)]);
     const LOSS: CardRules = removal(&[
-        Instruction::Exile,
+        Instruction::EXILE,
         Instruction::LoseLife(PLAYER, AmountValue::Fixed(3)),
     ]);
     const LOSS_POWER: CardRules =
-        removal(&[Instruction::Exile, Instruction::LoseLife(PLAYER, POWER)]);
+        removal(&[Instruction::EXILE, Instruction::LoseLife(PLAYER, POWER)]);
     const DAMAGE: CardRules =
-        removal(&[Instruction::Exile, Instruction::damage_players(PLAYER, 3)]);
+        removal(&[Instruction::EXILE, Instruction::damage_players(PLAYER, 3)]);
     const DAMAGE_POWER: CardRules = removal(&[
-        Instruction::Exile,
+        Instruction::EXILE,
         Instruction::DamagePlayers(PLAYER, POWER),
     ]);
     const NESTED: CardRules = removal(&[
-        Instruction::Exile,
+        Instruction::EXILE,
         Instruction::GainLife(PLAYER, AmountValue::Sum(&[AmountValue::Fixed(1), POWER])),
     ]);
     let p = Player::P1;

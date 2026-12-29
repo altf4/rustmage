@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::DrawTargetControllerIfUndamaged(2),
         ],
     }],

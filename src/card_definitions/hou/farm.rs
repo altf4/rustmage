@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17394)),

@@ -179,7 +179,7 @@ const LAND_OR_SPELL: CardRules = CardRules {
 const RETURN_LAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(2))),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

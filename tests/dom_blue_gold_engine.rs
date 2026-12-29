@@ -250,7 +250,7 @@ const LEGENDARY_SUNDERING: CardRules = CardRules {
         ]),
         &[
             Instruction::ExtraTurnForTargetPlayer { group: 0 },
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -1255,7 +1255,7 @@ const KNIGHT_TAP_THRESHOLD: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             x: None,
         })),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,
         sorcery: false,

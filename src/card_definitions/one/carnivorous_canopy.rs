@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 3,
                 skip: 3,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::Proliferate(AmountValue::Fixed(1)),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

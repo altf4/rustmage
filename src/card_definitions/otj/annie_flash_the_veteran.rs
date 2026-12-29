@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersIfCastByController,
             targets: one(REANIMATION_TARGET),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,

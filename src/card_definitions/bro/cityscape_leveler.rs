@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfCastOrAttacks,
         targets: TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card::from_catalogue_id(6972),

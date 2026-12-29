@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     nonland: true,
                     ..ObjectTarget::ANY
                 })),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Draw a card.",

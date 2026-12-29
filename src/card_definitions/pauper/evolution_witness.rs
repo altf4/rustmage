@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             controller_only: false,
         },
         targets: one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

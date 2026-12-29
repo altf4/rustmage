@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

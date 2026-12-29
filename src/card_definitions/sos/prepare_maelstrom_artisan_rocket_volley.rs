@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(2),
             predicate: &TargetPredicate::Nonbasic,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/maelstrom_artisan_rocket_volley"),

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Hand",
             targets: one(NONLAND),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Library and hand",
@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SelectGroup(0),
                 Instruction::OwnerLibrary,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

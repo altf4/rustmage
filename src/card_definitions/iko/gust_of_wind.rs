@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::OPPONENTS
         })),
-        &[Instruction::ReturnToHand, Instruction::draw(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

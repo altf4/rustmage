@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::CreatureOrVehicle(CastRelation::Opponent)),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::DecreaseLeadingSpeed {
                 players: PlayerSet::TargetController,
                 minimum: 1,

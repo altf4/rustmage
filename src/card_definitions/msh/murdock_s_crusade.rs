@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtLeast(4),
             }),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target enchantment with mana value 4 or greater.",
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 min_mana: 4,
                 ..ObjectTarget::ANY
             })),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Both, in printed order.",
@@ -32,9 +32,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 })),
             ]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectGroup(1),
-                Instruction::Exile,
+                Instruction::EXILE,
             ],
         },
     ]),

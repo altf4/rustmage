@@ -6,20 +6,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return a creature card",
             targets: TargetPlan::Single(CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return a planeswalker card",
             targets: TargetPlan::Single(WALKER),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return a creature card and a planeswalker card",
             targets: TargetPlan::Groups(&[CREATURE, WALKER]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

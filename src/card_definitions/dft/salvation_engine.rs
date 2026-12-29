@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(16)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

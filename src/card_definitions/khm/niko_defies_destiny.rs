@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::HasForetell,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

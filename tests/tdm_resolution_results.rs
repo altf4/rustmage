@@ -73,7 +73,7 @@ const LIE: CardRules = CardRules {
             TargetSpec::one(ANY_CREATURE),
         ]),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::DamageByTargetPower { power_group: 0 },
         ],
@@ -188,7 +188,7 @@ const YATHAN: CardRules = CardRules {
                 max_mana: 3,
                 ..ObjectTarget::YOUR_GRAVEYARD
             }))),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

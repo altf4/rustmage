@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTemporaryTokens {
                 token: Card(5255),
                 amount: AmountValue::Fixed(2),

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Damaged,
                 }),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Exile up to two target cards from a single graveyard.",
@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         constraint: TargetGroupConstraint::SameGraveyard,
                     },
                 ),
-                program: &[Instruction::Exile],
+                program: &[Instruction::EXILE],
             },
         ])],
     }],

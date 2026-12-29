@@ -59,7 +59,7 @@ const DAMAGED_EXILE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberCount(AmountValue::TargetDamagedThisTurn(0)),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::RememberedCount,
                 minimum: 1,

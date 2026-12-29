@@ -26,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
         sorcery: false,
         once_per_turn: false,
     }],

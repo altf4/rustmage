@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact.",
             targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Glorious Decay deals 4 damage to target creature with flying.",
@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target card from a graveyard. Draw a card.",
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::Exile, Instruction::draw(1)],
+            program: &[Instruction::EXILE, Instruction::draw(1)],
         },
     ]),
     ..CardRules::EMPTY

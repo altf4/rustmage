@@ -61,7 +61,7 @@ const RETURN: CardRules = CardRules {
         one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::GrantEntryResultPermanentAbility(SelfGrantedAbilityKind::ExileOnDeath),
         ],
     ),

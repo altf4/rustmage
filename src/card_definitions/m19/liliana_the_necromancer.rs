@@ -38,13 +38,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -1,
             one(TargetRule::in_your_graveyard(1)),
-            &[Instruction::ReturnToHand],
+            &[Instruction::RETURN_TO_HAND],
         ),
         loyalty(
             -7,
             TargetPlan::up_to(2, TargetRule::CREATURE),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ChooseGraveyardReturnFromEitherUpTo(2),
             ],
         ),

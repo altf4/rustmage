@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return target creature to its owner's hand",
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Choose both modes",
@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 1,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

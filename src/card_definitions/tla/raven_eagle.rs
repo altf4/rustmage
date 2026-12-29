@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::ExileGraveTargets,
-                Instruction::IfExiledCreature { skip: 1 },
+                Instruction::exile_counted(1),
+                Instruction::if_any_counted(1),
                 Instruction::create_tokens(Card(5296), 1),
             ],
         },

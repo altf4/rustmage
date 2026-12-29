@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SourceCounterCost {
                 kind: CounterKind::Ki,
             },
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
         once_per_turn: false,
         sorcery: false,

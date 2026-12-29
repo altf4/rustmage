@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(object(16 | 32)),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::damage_players(PlayerSet::TargetController, 2),
         ],
         sorcery: false,

@@ -12,7 +12,7 @@ const PROXY: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::ManaValueAtMostSourcePower,
         }),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     ..CardRules::EMPTY
 };

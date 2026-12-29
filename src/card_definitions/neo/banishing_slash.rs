@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
         ),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

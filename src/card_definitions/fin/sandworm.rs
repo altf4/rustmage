@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(object(2)),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::SearchFor {
                 player: PlayerSet::TargetController,

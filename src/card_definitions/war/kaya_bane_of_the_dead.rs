@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[loyalty(
         -3,
         one(TargetRule::CREATURE),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

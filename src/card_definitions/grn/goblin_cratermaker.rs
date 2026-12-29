@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::NONLAND_PERMANENT,
                     predicate: &TargetPredicate::ColorCount(ColorCount::Exactly(0)),
                 }),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
         ])],
         cycling: false,

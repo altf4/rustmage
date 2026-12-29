@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact or enchantment. You gain 2 life.",
             targets: one(object(16 | 32)),
-            program: &[Instruction::Destroy, Instruction::gain_life(2)],
+            program: &[Instruction::DESTROY, Instruction::gain_life(2)],
         },
     ]),
     triggers: &[],

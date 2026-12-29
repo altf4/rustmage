@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::CrewedSourceThisTurn,
             },
         ),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

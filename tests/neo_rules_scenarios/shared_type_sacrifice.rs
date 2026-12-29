@@ -17,7 +17,7 @@ const CALL: CardRules = CardRules {
         program: &[
             Instruction::MaySacrificeMatchingTargetCardType { skip: 3 },
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::GrantEntryResultPermanentAbility(
                 SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

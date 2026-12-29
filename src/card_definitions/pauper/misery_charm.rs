@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::Subtype("Cleric"),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Return target Cleric card from your graveyard to your hand.",
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Cleric"),
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Target player loses 2 life.",

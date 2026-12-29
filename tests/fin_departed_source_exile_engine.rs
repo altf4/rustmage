@@ -23,7 +23,7 @@ const REINCARNATE: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ],
     ),

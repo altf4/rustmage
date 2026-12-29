@@ -38,7 +38,7 @@ const TWO_FOOD: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DESTROY: CardRules = CardRules {
-    effect: Effect::Spell(ARTIFACT_TARGET, &[Instruction::Destroy]),
+    effect: Effect::Spell(ARTIFACT_TARGET, &[Instruction::DESTROY]),
     ..CardRules::EMPTY
 };
 const REMOVE: CardRules = CardRules {

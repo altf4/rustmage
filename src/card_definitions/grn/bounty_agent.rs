@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(1 | 16 | 32),
             predicate: &TargetPredicate::Legendary,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,
         once_per_turn: false,

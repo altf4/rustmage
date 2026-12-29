@@ -27,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[
-            Instruction::ExileGraveTargetsLinked,
+            Instruction::EXILE_LINKED,
             Instruction::create_tokens(Card::from_catalogue_id(5472), 1),
         ],
     }],

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::Subtype("Wall"),
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

@@ -5,12 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy artifact",
             targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy enchantment",
             targets: one(object(32)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy artifact + Destroy enchantment",
@@ -19,9 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(object(32)),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
         SpellMode {
@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 Instruction::put_group_counters(
                     BattlefieldGroup::ControlledBy {
@@ -62,7 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 Instruction::put_group_counters(
                     BattlefieldGroup::ControlledBy {
@@ -82,9 +82,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(2),
                 Instruction::put_group_counters(
                     BattlefieldGroup::ControlledBy {

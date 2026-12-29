@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 3,
             ..ObjectTarget::OPPONENTS
         })),
-        &[Instruction::ReturnToHand, Instruction::surveil(1)],
+        &[Instruction::RETURN_TO_HAND, Instruction::surveil(1)],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/diviner_of_victory_unwind_history"),

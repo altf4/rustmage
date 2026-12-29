@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL),
         program: &[
             Instruction::may(2),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::scry(2),
         ],
     }],

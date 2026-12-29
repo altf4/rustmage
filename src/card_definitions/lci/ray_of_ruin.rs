@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::Nonbasic,
             },
         ])),
-        &[Instruction::Exile, Instruction::scry(1)],
+        &[Instruction::EXILE, Instruction::scry(1)],
     ),
     triggers: &[],
     activated: &[],

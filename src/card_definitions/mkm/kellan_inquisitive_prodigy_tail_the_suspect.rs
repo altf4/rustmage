@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::up_to(1, object(16)),
-        program: &[Instruction::Destroy, Instruction::DrawIfTargetController],
+        program: &[Instruction::DESTROY, Instruction::DrawIfTargetController],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Kellan, Inquisitive Prodigy // Tail the Suspect"),

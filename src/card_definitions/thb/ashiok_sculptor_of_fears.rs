@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty(
             -5,
             one(TargetRule::graveyard(1, TargetRelation::Any)),
-            &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         ),
         loyalty(
             -11,

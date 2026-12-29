@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::in_your_graveyard(16)),
         program: &[
             Instruction::may_sacrifice(SacrificeFilter::ARTIFACT, 1),
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

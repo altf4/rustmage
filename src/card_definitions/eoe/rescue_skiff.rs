@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::in_your_graveyard(1 | 32)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

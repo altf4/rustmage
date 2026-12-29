@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Subtype("Equipment"),
         }),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 0, 1, 0])),
         ],
     ),

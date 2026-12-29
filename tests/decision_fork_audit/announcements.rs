@@ -221,7 +221,7 @@ fn sacrifice_or_life(audit: &mut Audit) {
     const EFFECT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {

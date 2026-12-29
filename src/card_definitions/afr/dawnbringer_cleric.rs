@@ -12,12 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Dispel Magic",
                 targets: one(object(32)),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Gentle Repose",
                 targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-                program: &[Instruction::ExileGraveTargets],
+                program: &[Instruction::EXILE],
             },
         ])],
     }],

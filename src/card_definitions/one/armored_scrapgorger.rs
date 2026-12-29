@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::put_counters(Subject::Source, CounterKind::Oil, 1),
         ],
     }],

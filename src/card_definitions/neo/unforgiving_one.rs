@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::Stat(StatValue::ControlledModifiedCreatures),
             maximum: None,
         }),
-        program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

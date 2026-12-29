@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(1 | PLANESWALKER_KIND),
             predicate: &TargetPredicate::Colors(12),
         }),
-        &[Instruction::Exile, Instruction::scry(1)],
+        &[Instruction::EXILE, Instruction::scry(1)],
     ),
     triggers: &[],
     activated: &[],

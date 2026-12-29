@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(0)), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(one(object(0)), &[Instruction::RETURN_TO_HAND]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
         targets: TargetPlan::Single(TargetSpec {
@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

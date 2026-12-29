@@ -100,7 +100,7 @@ const RETURNER: CardRules = CardRules {
             base: &GRAVE_CREATURE,
             predicate: &TargetPredicate::PowerAtMostSourcePower,
         })),
-        program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+        program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
     }],
     ..CardRules::EMPTY
 };

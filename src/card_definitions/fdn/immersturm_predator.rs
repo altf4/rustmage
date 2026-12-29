@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::ExileGraveTargets,
+            Instruction::EXILE,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

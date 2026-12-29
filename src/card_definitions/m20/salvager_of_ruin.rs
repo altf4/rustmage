@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
             predicate: &TargetPredicate::EnteredGraveyardFromBattlefieldThisTurn,
         }),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         ..ACTIVATION
     }],
     ..CardRules::EMPTY

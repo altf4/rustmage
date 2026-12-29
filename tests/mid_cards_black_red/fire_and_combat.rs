@@ -293,6 +293,11 @@ fn light_up_the_night_spends_loyalty_and_bonuses_only_creatures_and_walkers() {
     let fire = xspell(&mut g, p, "Light Up the Night", 0, Target::Card(foe));
     settle(&mut g);
     assert_eq!(g.object_view(foe).damage, 1);
+    g.create_tokens(p.other(), Card::from_catalogue_id(8111), 1, false);
+    let zombie = tokens(&g, p.other(), 8111)[0];
+    xspell(&mut g, p, "Light Up the Night", 0, Target::Card(zombie));
+    settle(&mut g);
+    assert_eq!(g.object_view(zombie).damage, 1);
     reject(&mut g, Action::AnnounceFlashback { card: fire });
     let a = put(&mut g, p, "Ajani, Caller of the Pride", Zone::Battlefield);
     let b = put(&mut g, p, "Liliana of the Veil", Zone::Battlefield);

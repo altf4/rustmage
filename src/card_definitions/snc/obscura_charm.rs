@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colors(4),
                 colors(5),
             ])),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
         SpellMode {
             text: "Counter an instant or sorcery spell",
@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 3,
                 ..ObjectTarget::ANY
             })),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     max_mana: 4,
                     ..ObjectTarget::YOUR_GRAVEYARD
                 })),
-                program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+                program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
             },
             SpellMode {
                 text: "Exile target Skeleton, Spirit, or Zombie.",
@@ -43,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         predicate: &TargetPredicate::Subtype("Zombie"),
                     },
                 ])),
-                program: &[Instruction::Exile],
+                program: &[Instruction::EXILE],
             },
         ])],
         sorcery: false,

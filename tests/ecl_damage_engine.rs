@@ -25,7 +25,7 @@ const DEATH: CardRules = CardRules {
 const KILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(CREATURE)),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::SelectGroup(1),
             Instruction::DistributeCountersAmongTargetPlayersPermanents {
                 total: 4,

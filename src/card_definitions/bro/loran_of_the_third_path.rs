@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(1, object(16 | 32)),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

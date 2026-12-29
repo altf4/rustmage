@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &object(16 | 32),
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
         sorcery: false,
         once_per_turn: false,
     }],

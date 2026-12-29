@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBargained,
         targets: one(TargetRule::opposing_permanent(16 | 32)),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
     }],
     activated: &[],
     enters: Counters {

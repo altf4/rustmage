@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 max_mana: 2,
                 ..ObjectTarget::YOUR_GRAVEYARD
             })),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
     ],
     extras: &CardExtras {

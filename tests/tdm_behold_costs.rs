@@ -92,7 +92,7 @@ const DRAGON_RULE: TargetRule = TargetRule::Filtered {
 const PREY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         target_cost_increase: Some(&TargetSpellIncrease {

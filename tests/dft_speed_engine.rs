@@ -411,7 +411,7 @@ const BOUNCE_SPEED_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::DecreaseLeadingSpeed {
                 players: PlayerSet::TargetController,
                 minimum: 1,

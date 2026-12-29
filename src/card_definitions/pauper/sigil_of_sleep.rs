@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             one_or_more: false,
         },
         targets: one(TargetRule::permanent(1, TargetRelation::DamagedPlayer)),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
 
     ..CardRules::EMPTY

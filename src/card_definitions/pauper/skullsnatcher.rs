@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::DamagedPlayer)),
-        program: &[Instruction::ExileGraveTargets],
+        program: &[Instruction::EXILE],
     }],
     activated: &[ActivatedAbility::ninjutsu(ManaCost {
         generic: 0,

@@ -188,7 +188,7 @@ const EXILE_CREATURE_CARD: CardRules = CardRules {
             1,
             TargetRelation::Any,
         ))),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };

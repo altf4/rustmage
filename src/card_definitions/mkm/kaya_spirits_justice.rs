@@ -68,7 +68,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::up_to(1, OPPONENT_CREATURE),
             ]),
-            program: &[Instruction::ExileAllTargets],
+            program: &[Instruction::all_targets(TargetMove::Exile)],
             sorcery: true,
             once_per_turn: false,
         },

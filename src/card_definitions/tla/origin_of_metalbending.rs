@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target artifact or enchantment.",
             targets: one(object(16 | 32)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Put a +1/+1 counter on target creature you control. It gains indestructible until end of turn.",

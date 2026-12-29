@@ -7,38 +7,38 @@ const WALKER: TargetSpec = TargetSpec::one(object(PLANESWALKER_KIND));
 // Each combination runs its selected destruction instructions in printed order.
 const fn modes(label: &'static str, targets: &'static [TargetSpec]) -> SpellMode {
     const PROGRAMS: [&[Instruction]; 5] = [
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(3),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(3),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(4),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ];
     SpellMode {

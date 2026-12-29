@@ -22,7 +22,7 @@ const ATTACHMENT: TargetRule = TargetRule::Union(&[
     },
 ]);
 const RETURN_THEN_ATTACH: &[Instruction] = &[
-    Instruction::ReturnTargets(ReturnSpec::OWNER),
+    Instruction::return_targets(ReturnSpec::OWNER),
     Instruction::SelectGroup(1),
     Instruction::ReturnTargetAttachmentToControlledCreature,
 ];

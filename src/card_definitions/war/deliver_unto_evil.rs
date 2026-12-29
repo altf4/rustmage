@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::Skip(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },

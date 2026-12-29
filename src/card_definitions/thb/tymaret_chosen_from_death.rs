@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::ExileGraveTargets,
+            Instruction::exile_counted(1),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
         sorcery: false,

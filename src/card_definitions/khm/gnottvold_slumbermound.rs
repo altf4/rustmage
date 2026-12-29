@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(object(2)),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::create_tokens(Card::from_catalogue_id(9302), 1),
             ],
             sorcery: false,

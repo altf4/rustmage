@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             exhaust: false,
             targets: one(TargetRule::in_your_graveyard(0)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         ActivatedAbility {
             cost: ActivationCost {
@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             cycling: false,
             exhaust: false,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     triggers: &[TriggeredAbility {

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 3,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     triggers: &[],
     activated: &[],

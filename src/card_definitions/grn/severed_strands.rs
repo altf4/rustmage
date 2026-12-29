@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::OPPOSING_CREATURE),
         &[
             Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedToughness),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     extras: &CardExtras {

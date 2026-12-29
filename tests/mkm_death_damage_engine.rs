@@ -129,7 +129,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
         }),
         program: &[
             Instruction::ExileEventGraveyardCard,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

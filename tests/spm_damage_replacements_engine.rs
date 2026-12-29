@@ -385,7 +385,7 @@ const DESTROY_THEN_DAMAGE: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
@@ -527,7 +527,7 @@ const FIGHT_EXCESS: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

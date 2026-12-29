@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             object(PLANESWALKER_KIND),
         ])),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::SearchFor {
                 player: PlayerSet::TargetController,

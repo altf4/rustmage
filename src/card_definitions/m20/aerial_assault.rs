@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::ANY
         })),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ControlledCreatureKeywordCount(Keywords::FLYING),

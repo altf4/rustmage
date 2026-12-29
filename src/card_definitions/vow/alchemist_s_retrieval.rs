@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             nonland: true,
             ..ObjectTarget::YOURS
         })),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: one(TargetRule::NONLAND_PERMANENT),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         }),
         ..CardExtras::EMPTY
     },

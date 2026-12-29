@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ])),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::may_for(PlayerSet::TargetController, 1),
             Instruction::SearchFor {
                 player: PlayerSet::TargetController,

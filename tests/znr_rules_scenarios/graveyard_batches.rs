@@ -34,7 +34,12 @@ const DISCOUNT: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
 };
 const PARTY_RETURN: CardRules = CardRules {
-    effect: Effect::Spell(TWO_ROLES, &[Instruction::ReturnAllTargetsToBattlefield]),
+    effect: Effect::Spell(
+        TWO_ROLES,
+        &[Instruction::all_targets(TargetMove::Battlefield(
+            ReturnSpec::OWNER,
+        ))],
+    ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -57,7 +62,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
 const GRAVE_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::graveyard(1, TargetRelation::Any)),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -251,7 +256,7 @@ const fn distinct_targets(min: u16) -> TargetPlan {
 const AWAKEN: CardRules = CardRules {
     effect: Effect::Spell(
         distinct_targets(0),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -425,7 +430,7 @@ fn projecting_a_required_group_uses_the_cheapest_distinct_mana_values() {
     const REQUIRED: CardRules = CardRules {
         effect: Effect::Spell(
             distinct_targets(2),
-            &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
         ),
         ..AWAKEN
     };

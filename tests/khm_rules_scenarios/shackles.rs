@@ -22,7 +22,7 @@ const STEAL: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::EquipmentAttachedToSource,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

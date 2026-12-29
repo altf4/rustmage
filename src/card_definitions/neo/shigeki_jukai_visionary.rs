@@ -62,7 +62,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 0,
                 },
                 Instruction::TargetsExactlyX,
-                Instruction::ReturnAllTargetsToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ],

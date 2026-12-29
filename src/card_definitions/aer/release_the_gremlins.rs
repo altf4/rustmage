@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::up_to(usize::MAX, object(16)),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(17718),

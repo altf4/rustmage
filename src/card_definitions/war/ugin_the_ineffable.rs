@@ -54,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &object(0),
                 predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(0)),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             ..LOYALTY
         },
     ],

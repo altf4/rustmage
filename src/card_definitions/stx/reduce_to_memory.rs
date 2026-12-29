@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::NONLAND_PERMANENT),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card::from_catalogue_id(5472),

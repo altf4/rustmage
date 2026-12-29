@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(32),
             predicate: &TargetPredicate::WithoutSubtype("God"),
         }),
-        program: &[Instruction::ReturnAllTargetsToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

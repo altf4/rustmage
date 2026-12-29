@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::in_your_graveyard(1)),
-        program: &[Instruction::ReturnTargets(
+        program: &[Instruction::return_targets(
             ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
         )],
         sorcery: true,

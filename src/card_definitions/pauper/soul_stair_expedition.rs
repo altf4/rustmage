@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(1)),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         sorcery: false,
         cycling: false,
         exhaust: false,

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::DamageByTargetPower { power_group: 0 },
         ],

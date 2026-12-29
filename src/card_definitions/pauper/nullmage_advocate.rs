@@ -16,9 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(object(16 | 32)),
         ]),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         once_per_turn: false,
         sorcery: false,

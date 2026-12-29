@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: blight_tap(2),
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
             sorcery: false,
             once_per_turn: false,
             exhaust: false,

@@ -22,16 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 1,
-                skip: 4,
-            },
-            Instruction::ExileGraveTargets,
+            Instruction::exile_checking_type(1),
+            Instruction::if_any_counted(2),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::gain_life(1),
-            Instruction::Skip(1),
-            Instruction::ExileGraveTargets,
         ],
         sorcery: false,
         once_per_turn: false,

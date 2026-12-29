@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         &[
             Instruction::GiveGift,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     ),
     triggers: &[],

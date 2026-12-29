@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1 | PLANESWALKER_KIND,
                 TargetRelation::Any,
             )),
-            program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
             cycling: false,
             exhaust: false,
             once_per_turn: false,

@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::ExileGraveTargets],
+            program: &[Instruction::EXILE],
         },
     ],
     ..CardRules::EMPTY

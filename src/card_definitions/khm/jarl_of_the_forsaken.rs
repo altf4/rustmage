@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
             predicate: &TargetPredicate::Damaged,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
         foretell_cost: Some(ManaCost {

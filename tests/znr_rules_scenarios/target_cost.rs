@@ -173,7 +173,7 @@ const RETURN_ONE: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(GRAVE_CARD),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         sorcery: false,
         cycling: false,
         exhaust: false,

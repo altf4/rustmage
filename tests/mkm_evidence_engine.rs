@@ -17,7 +17,9 @@ const fn up_to_one(kinds: u8) -> TargetSpec {
 const TARGET_EVIDENCE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[up_to_one(16), up_to_one(1)]),
-        &[Instruction::DestroyAllTargets],
+        &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

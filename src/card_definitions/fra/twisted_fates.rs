@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
             Instruction::put_group_counters(
                 BattlefieldGroup::ControlledBy {

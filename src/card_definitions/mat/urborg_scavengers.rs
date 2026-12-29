@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: one(GRAVEYARD_CARD),
         program: &[
-            Instruction::ExileTargetsLinkedToSource,
+            Instruction::EXILE_LINKED,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],

@@ -13,7 +13,7 @@ const COLOR_SLOTS: CardRules = CardRules {
             min: 0,
             max: 5,
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

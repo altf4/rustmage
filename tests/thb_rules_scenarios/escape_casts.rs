@@ -524,7 +524,7 @@ const GRAVE_TARGET: CardRules = CardRules {
             0,
             TargetRelation::Any,
         ))),
-        &[Instruction::ExileGraveTargets, Instruction::draw(1)],
+        &[Instruction::EXILE, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

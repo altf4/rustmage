@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::Single(COLORED_PERMANENT),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::Single(COLORED_PERMANENT),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ],
     activated: &[

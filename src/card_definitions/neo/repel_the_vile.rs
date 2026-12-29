@@ -6,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtLeast(4),
             }),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile an enchantment",
             targets: one(object(32)),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ]),
     ..CardRules::EMPTY

@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetRule::permanent(16 | 32, TargetRelation::DamagedPlayer),
         ),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

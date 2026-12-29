@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::damage(6),
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::create_tapped_tokens(Card::from_catalogue_id(6009), 1),
         ],
     ),

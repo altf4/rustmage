@@ -628,7 +628,7 @@ fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard
                 max: 2,
             }),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ChooseGraveyardReturnFromEitherUpTo(2),
             ],
         ),

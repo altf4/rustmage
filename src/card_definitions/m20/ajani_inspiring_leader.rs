@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(2)),
             ],
             ..LOYALTY

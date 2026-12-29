@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ),
         &[
-            Instruction::DestroyAllTargets,
+            Instruction::DESTROY,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 10,

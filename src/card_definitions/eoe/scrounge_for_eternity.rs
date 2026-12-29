@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(CREATURE_OR_SPACECRAFT),
         &[
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::create_tokens(Card(5238), 1),
         ],
     ),

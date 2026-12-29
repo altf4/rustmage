@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             loyalty: None,
         },
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::DrawIfTargetLegendaryKind(32),
         ],
     }],

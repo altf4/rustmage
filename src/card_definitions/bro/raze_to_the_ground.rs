@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 1,
                 skip: 3,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     extras: &CardExtras {

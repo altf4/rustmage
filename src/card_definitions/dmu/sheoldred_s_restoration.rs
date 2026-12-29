@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfKicked { skip: 2 },
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::Skip(1),

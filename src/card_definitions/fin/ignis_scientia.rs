@@ -31,8 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::ExileGraveTargets,
-            Instruction::IfExiledCreature { skip: 1 },
+            Instruction::exile_counted(1),
+            Instruction::if_any_counted(1),
             Instruction::create_tokens(Card(5246), 1),
         ],
         sorcery: false,

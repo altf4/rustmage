@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::DESTROY]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
         additional_mana_alternative: Some(generic(4)),

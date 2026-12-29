@@ -23,17 +23,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Destroy an artifact or enchantment; target player gains 5 life",
                 targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, PLAYER]),
-                program: &[Instruction::Destroy, Instruction::SelectGroup(1), GAIN],
+                program: &[Instruction::DESTROY, Instruction::SelectGroup(1), GAIN],
             },
             SpellMode {
                 text: "Destroy an artifact or enchantment; create a Rhino Warrior",
                 targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-                program: &[Instruction::Destroy, RHINO],
+                program: &[Instruction::DESTROY, RHINO],
             },
             SpellMode {
                 text: "Destroy an artifact or enchantment; put a shield counter on a creature",
                 targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-                program: &[Instruction::Destroy, SHIELD],
+                program: &[Instruction::DESTROY, SHIELD],
             },
             SpellMode {
                 text: "Target player gains 5 life; create a Rhino Warrior",

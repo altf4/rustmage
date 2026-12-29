@@ -45,7 +45,7 @@ const TRIGGER_LAND: CardRules = CardRules {
                 0,
                 TargetRelation::DefendingPlayer,
             ))),
-            program: &[Instruction::ExileGraveTargets],
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),

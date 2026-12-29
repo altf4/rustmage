@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return a nonland permanent",
             targets: TargetPlan::Single(RETURN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "An opponent discards a card",
@@ -48,7 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Return and discard",
             targets: TargetPlan::Groups(&[RETURN, DISCARD]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
                 Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
@@ -56,7 +56,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return and look",
             targets: TargetPlan::Single(RETURN),
-            program: &[Instruction::ReturnToHand, LOOK],
+            program: &[Instruction::RETURN_TO_HAND, LOOK],
         },
         SpellMode {
             text: "Discard and look",
@@ -70,7 +70,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Return, discard, and look",
             targets: TargetPlan::Groups(&[RETURN, DISCARD]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
                 Instruction::Discard(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 LOOK,

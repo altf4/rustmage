@@ -15,17 +15,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SpellMode {
                 text: "Destroy an artifact",
                 targets: target(TargetZone::Battlefield, 16),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Destroy an enchantment",
                 targets: target(TargetZone::Battlefield, 32),
-                program: &[Instruction::Destroy],
+                program: &[Instruction::DESTROY],
             },
             SpellMode {
                 text: "Exile a card from a graveyard",
                 targets: target(TargetZone::Graveyard, 0),
-                program: &[Instruction::Exile],
+                program: &[Instruction::EXILE],
             },
             SpellMode {
                 text: "Gain 4 life",

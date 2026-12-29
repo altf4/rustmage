@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(2)),
-        program: &[Instruction::may(1), Instruction::ReturnToHand],
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

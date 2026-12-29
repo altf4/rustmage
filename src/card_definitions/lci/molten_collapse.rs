@@ -14,20 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature or planeswalker",
             targets: TargetPlan::Single(CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy target noncreature, nonland permanent with mana value 1 or less",
             targets: TargetPlan::Single(SMALL_NONCREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[CREATURE_OR_PLANESWALKER, SMALL_NONCREATURE]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

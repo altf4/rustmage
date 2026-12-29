@@ -799,7 +799,7 @@ fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
             targets: TARGETS,
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         }],
         ..opener(5, 4)
     };

@@ -19,7 +19,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Return an exiled Adventure card you own to your hand",
         targets: TargetPlan::Single(OWN_ADVENTURE),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     },
     SpellMode {
         text: "Put an exiled Adventure card you don't own on the bottom of its owner's library",
@@ -35,7 +35,7 @@ const MODES: &[SpellMode] = &[
         text: "Return your exiled Adventure card and put the other exiled Adventure card on the bottom",
         targets: TargetPlan::Groups(&[OWN_ADVENTURE, FOREIGN_ADVENTURE]),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::BottomLibrary,
         ],
@@ -44,7 +44,7 @@ const MODES: &[SpellMode] = &[
         text: "Return your exiled Adventure card and exile a player's graveyard",
         targets: TargetPlan::Groups(&[OWN_ADVENTURE, GRAVEYARD_OWNER]),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             EXILE_GRAVEYARD,
         ],
@@ -62,7 +62,7 @@ const MODES: &[SpellMode] = &[
         text: "Return your exiled Adventure card, put the other one on the bottom, and exile a player's graveyard",
         targets: TargetPlan::Groups(&[OWN_ADVENTURE, FOREIGN_ADVENTURE, GRAVEYARD_OWNER]),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::BottomLibrary,
             Instruction::SelectGroup(2),

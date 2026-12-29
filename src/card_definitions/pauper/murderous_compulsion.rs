@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Madness,

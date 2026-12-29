@@ -12,7 +12,7 @@ const LINKED_CAST: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(OPPOSING_CREATURE),
-            program: &[Instruction::ExileAllTargetsLinkedToSource],
+            program: &[Instruction::all_targets(TargetMove::ExileLinked)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,

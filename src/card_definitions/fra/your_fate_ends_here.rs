@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min_mana: 3,
             ..ObjectTarget::ANY
         })),
-        &[Instruction::Destroy, Instruction::surveil(1)],
+        &[Instruction::DESTROY, Instruction::surveil(1)],
     ),
     triggers: &[],
     activated: &[],

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 2,
             ..ObjectTarget::GRAVEYARD
         })),
-        program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+        program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
     }],
     ..CardRules::EMPTY
 };

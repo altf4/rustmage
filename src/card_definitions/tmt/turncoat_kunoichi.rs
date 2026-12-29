@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::SourceSneakedThisTurn,
                 skip: 2,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::Skip(1),
             Instruction::ExileUntilSourceLeaves(ExileFollowUp::None),
         ],

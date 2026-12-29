@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 16 | 32,
                 TargetRelation::DefendingPlayer,
             )),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     activated: &[ActivatedAbility {
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Subtype("Human"),
         }),
         program: &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,

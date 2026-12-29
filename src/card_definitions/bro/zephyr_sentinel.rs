@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype: "Soldier",
                 skip: 3,
             },
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     ..CardRules::EMPTY

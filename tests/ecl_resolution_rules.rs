@@ -81,7 +81,7 @@ const BOUNCE: CardRules = spell(
 const CRIB: CardRules = spell(
     CREATURE,
     &[
-        Instruction::Exile,
+        Instruction::EXILE,
         Instruction::CreateTokens {
             players: PlayerSet::TargetController,
             token: GOBLIN,
@@ -508,7 +508,7 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
             SpellMode {
                 text: "Return one",
                 targets: TargetPlan::Single(TargetSpec::one(GRAVE)),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Return a pair",
@@ -520,7 +520,7 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
                     min: 2,
                     max: 2,
                 }),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
         ]),
         ..CardRules::EMPTY
@@ -754,7 +754,7 @@ fn bounded_entry_type_choice_is_retained_after_the_activation_sacrifices_its_sou
                 base: &GRAVE,
                 predicate: &TargetPredicate::SourceChosenCreatureType,
             })),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             sorcery: false,
             once_per_turn: false,
         }],

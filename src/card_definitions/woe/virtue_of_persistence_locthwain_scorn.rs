@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         },
         targets: one(TargetRule::graveyard(1, TargetRelation::Any)),
-        program: &[Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL)],
+        program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
     }],
     extras: &CardExtras {
         adventure_spell: Some(Card(5566)),

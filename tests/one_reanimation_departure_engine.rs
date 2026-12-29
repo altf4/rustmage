@@ -19,7 +19,7 @@ const REANIMATION: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::GrantEntryResultPermanentAbility(
                 SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
             ),

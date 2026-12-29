@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: &TargetPredicate::ColorCount(ColorCount::OtherThan(1)),
             },
         ),
-        &[Instruction::ReturnToHand, Instruction::ExileResolvingSpell],
+        &[
+            Instruction::RETURN_TO_HAND,
+            Instruction::ExileResolvingSpell,
+        ],
     ),
     ..CardRules::EMPTY
 };

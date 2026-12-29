@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 3,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER.tapped())],
+        &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
     ),
     ..CardRules::EMPTY
 };

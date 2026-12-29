@@ -20,15 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 1,
-                skip: 3,
-            },
-            Instruction::ExileAllTargets,
+            Instruction::exile_checking_type(1),
+            Instruction::if_any_counted(1),
             Instruction::create_tokens(ZOMBIE, 1),
-            Instruction::Skip(1),
-            Instruction::ExileAllTargets,
         ],
         sorcery: false,
         once_per_turn: false,

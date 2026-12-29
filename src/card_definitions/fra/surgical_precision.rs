@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtLeast(4),
             }),
-            program: &[Instruction::Destroy, Instruction::gain_life(1)],
+            program: &[Instruction::DESTROY, Instruction::gain_life(1)],
         },
         SpellMode {
             text: "You draw a card and gain 2 life.",

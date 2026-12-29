@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::ReturnTargets(ReturnSpec::OWNER.tapped()),
+            Instruction::return_targets(ReturnSpec::OWNER.tapped()),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     triggers: &[],

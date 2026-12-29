@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 PlayerSet::Controller,
                 AmountValue::TargetCardsTotalManaValue(0),
             ),
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
         ],
     ),
     ..CardRules::EMPTY

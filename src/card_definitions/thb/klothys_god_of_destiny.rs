@@ -17,18 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 2,
-                skip: 3,
-            },
-            Instruction::ExileGraveTargets,
+            Instruction::exile_checking_type(2),
+            Instruction::if_any_counted(2),
             Instruction::AddMana(ManaProduction::Choice {
                 mask: 8 | 16,
                 amount: 1,
             }),
-            Instruction::Skip(3),
-            Instruction::ExileGraveTargets,
+            Instruction::Skip(2),
             Instruction::gain_life(2),
             Instruction::damage_players(PlayerSet::Opponent, 2),
         ],

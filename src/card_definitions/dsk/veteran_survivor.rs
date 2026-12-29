@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SURVIVAL,
         targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::EXILE_LINKED],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,

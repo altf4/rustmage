@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         },
                     ]),
                 ),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Put a creature card on top of your library",

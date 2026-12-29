@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ExileTargetsRemember,
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
         guard: ActivationGuard::OwnTurn,
         origin: ActivationOrigin::Battlefield,

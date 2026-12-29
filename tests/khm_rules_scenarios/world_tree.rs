@@ -61,7 +61,7 @@ const TREE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BOUNCE_LAND: CardRules = CardRules {
-    effect: Effect::Spell(one(object(2)), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(one(object(2)), &[Instruction::RETURN_TO_HAND]),
     ..CardRules::EMPTY
 };
 const GOD: CardRules = CardRules {

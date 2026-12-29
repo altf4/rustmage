@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     TargetRule::graveyard(1, TargetRelation::Any),
                 ]),
             ),
-            program: &[Instruction::ExileAllTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,

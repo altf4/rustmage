@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::DEFENDER),
         }),
-        program: &[Instruction::Destroy, Instruction::DamageTargetController(2)],
+        program: &[Instruction::DESTROY, Instruction::DamageTargetController(2)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(5246), 1),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     }],
     activated: &[

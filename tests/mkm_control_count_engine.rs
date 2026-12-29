@@ -315,7 +315,7 @@ fn live_land_count_rechecks_a_creatures_power_at_resolution() {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtMostStat(StatValue::CONTROLLER_LANDS),
             })),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         ..CardRules::EMPTY
     };

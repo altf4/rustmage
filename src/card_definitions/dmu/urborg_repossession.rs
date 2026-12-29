@@ -4,11 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(CREATURE),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::gain_life(2),
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     extras: &CardExtras {

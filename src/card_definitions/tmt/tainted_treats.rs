@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 4,
                 skip: 3,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::create_tokens(Card(5246), 1),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

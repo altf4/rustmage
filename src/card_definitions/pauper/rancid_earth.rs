@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::affect_group(
                 BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Damage {
@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

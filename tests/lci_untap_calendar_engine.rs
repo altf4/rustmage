@@ -396,7 +396,7 @@ fn a_state_ability_is_captured_before_a_later_instruction_destroys_its_source() 
                     next_turn: false,
                 }),
                 Instruction::SelectGroup(0),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         ),
         ..CardRules::EMPTY

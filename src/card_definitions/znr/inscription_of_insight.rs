@@ -1,6 +1,6 @@
 const CREATURES: TargetSpec = TargetSpec::up_to(2, TargetRule::CREATURE);
 const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
-const RETURN: Instruction = Instruction::ReturnToHand;
+const RETURN: Instruction = Instruction::RETURN_TO_HAND;
 const SCRY: Instruction = Instruction::scry(2);
 const DRAW: Instruction = Instruction::draw(2);
 const ILLUSION: Instruction = Instruction::CreateSizedTokenForTargetPlayer {

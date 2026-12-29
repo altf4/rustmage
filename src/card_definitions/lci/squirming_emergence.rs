@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: GRAVEYARD_PERMANENTS,
             maximum: None,
         }),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

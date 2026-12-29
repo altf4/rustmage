@@ -45,7 +45,7 @@ const ETERNITY: CardRules = CardRules {
             max: 3,
         }),
         &[
-            Instruction::DestroyAllTargets,
+            Instruction::all_targets(TargetMove::Destroy { regenerate: true }),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 10,

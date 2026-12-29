@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::OPPOSING_CREATURE),
-        &[Instruction::GiveGift, Instruction::ReturnToHand],
+        &[Instruction::GiveGift, Instruction::RETURN_TO_HAND],
     ),
     triggers: &[],
     activated: &[],

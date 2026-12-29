@@ -104,7 +104,7 @@ const RETURN: CardRules = CardRules {
             max: 4,
             rule: TargetRule::in_your_graveyard(0),
         }),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

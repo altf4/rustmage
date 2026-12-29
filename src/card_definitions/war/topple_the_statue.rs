@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 predicate: LiveTargetPredicate::Kinds(16),
                 skip: 1,
             },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::draw(1),
         ],
     ),

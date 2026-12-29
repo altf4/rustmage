@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(1 | PLANESWALKER_KIND)),
         &[
-            Instruction::ExileAllTargets,
+            Instruction::EXILE,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card(9835),

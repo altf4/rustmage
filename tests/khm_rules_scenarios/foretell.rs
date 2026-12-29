@@ -464,7 +464,7 @@ fn foretelling_a_spell_front_grants_no_land_play_and_graveyard_targets_need_thei
                 base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::HasForetell,
             }),
-            &[Instruction::ReturnToHand],
+            &[Instruction::RETURN_TO_HAND],
         ),
         ..CardRules::EMPTY
     };

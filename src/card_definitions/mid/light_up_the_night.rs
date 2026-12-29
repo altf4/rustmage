@@ -2,9 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::IfTargetCardKinds {
+            Instruction::IfTargetKinds {
                 group: 0,
-                kinds: 65,
+                kinds: 1 | PLANESWALKER_KIND,
                 skip: 2,
             },
             Instruction::Damage(AmountValue::Sum(&[

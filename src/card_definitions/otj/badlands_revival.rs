@@ -8,9 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, PERMANENT),
         ]),
         &[
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::SelectGroup(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     ..CardRules::EMPTY

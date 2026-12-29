@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         targets: one(TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND)),
         program: &[
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         sorcery: true,

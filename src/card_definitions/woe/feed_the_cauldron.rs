@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::ANY
         })),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::If {
                 guard: StepGuard::YourTurn,
                 skip: 1,

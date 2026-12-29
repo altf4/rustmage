@@ -57,7 +57,7 @@ const RETURN_AND_RESTRICT: CardRules = CardRules {
         }))),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::YOUR_CONTROL),
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled,
         ],
     }],

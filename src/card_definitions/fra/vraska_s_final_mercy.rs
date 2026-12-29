@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "You lose 2 life. Destroy target creature or planeswalker.",
             targets: one(object(1 | PLANESWALKER_KIND)),
-            program: &[Instruction::lose_life(2), Instruction::Destroy],
+            program: &[Instruction::lose_life(2), Instruction::DESTROY],
         },
         SpellMode {
             text: "You lose 2 life. Empower Jace 6.",

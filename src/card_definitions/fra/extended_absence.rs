@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(1 | PLANESWALKER_KIND)),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::gain_life(1),
         ],

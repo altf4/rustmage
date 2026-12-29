@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy a land with a nonmana activation",
                     targets: one(NONMANA_LAND),
-                    program: &[Instruction::Destroy],
+                    program: &[Instruction::DESTROY],
                 },
             ],
             counts: &[0, 1, 1],

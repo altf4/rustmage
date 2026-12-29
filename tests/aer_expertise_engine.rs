@@ -14,7 +14,7 @@ const EXPERTISE: CardRules = CardRules {
             max: 3,
         }),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::CastHandFreeUpTo(AmountValue::Fixed(4)),
         ],
     ),

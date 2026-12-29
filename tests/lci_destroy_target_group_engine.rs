@@ -28,12 +28,12 @@ const MODAL: CardRules = CardRules {
         SpellMode {
             text: "Destroy a creature",
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy an artifact",
             targets: TargetPlan::Single(TargetSpec::one(ARTIFACT)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Both",
@@ -42,9 +42,9 @@ const MODAL: CardRules = CardRules {
                 TargetSpec::one(ARTIFACT),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),
@@ -57,9 +57,9 @@ const REPEATED: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

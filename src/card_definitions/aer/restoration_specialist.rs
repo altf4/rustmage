@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::up_to(1, TargetRule::in_your_graveyard(16)),
             TargetSpec::up_to(1, TargetRule::in_your_graveyard(32)),
         ]),
-        program: &[Instruction::ReturnAllTargetsToHand],
+        program: &[Instruction::all_targets(TargetMove::Hand)],
         cycling: false,
         exhaust: false,
         sorcery: false,

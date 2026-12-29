@@ -93,7 +93,7 @@ fn regeneration(audit: &mut Audit) {
         CounterKind::Shield,
         1,
     )]);
-    const DESTROY: CardRules = on_creature(&[Destroy]);
+    const DESTROY: CardRules = on_creature(&[Instruction::DESTROY]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock", "Unsummon"])
         .rules("Grizzly Bears", &BEAR)
         .rules("Opt", &SHIELD)

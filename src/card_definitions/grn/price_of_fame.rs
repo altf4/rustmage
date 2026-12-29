@@ -9,7 +9,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
-        &[Instruction::Destroy, Instruction::surveil(2)],
+        &[Instruction::DESTROY, Instruction::surveil(2)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,

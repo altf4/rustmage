@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Colors(4),
         }),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

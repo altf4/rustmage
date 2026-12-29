@@ -39,7 +39,7 @@ const TARGET_EMPTY: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::NoCounters,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

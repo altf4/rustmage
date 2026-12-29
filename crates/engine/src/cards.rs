@@ -4818,6 +4818,25 @@ pub enum ExileFollowUp {
     CountPowerAtMost(i32),
 }
 
+/// One simultaneous move of the exact surviving targets. Destruction
+/// follows its own replacement rules, including regeneration and shields.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TargetMove {
+    Destroy {
+        regenerate: bool,
+    },
+    Exile,
+    ExileLinked,
+    /// "If it was" checks the target. "Exiled this way" checks the outcome.
+    ExileCounting {
+        kinds: u16,
+        require_exile: bool,
+    },
+    Hand,
+    Battlefield(ReturnSpec),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instruction {
@@ -5423,7 +5442,6 @@ pub enum Instruction {
         skip: usize,
     },
     ReturnOneLinkedExileToHand,
-    ExileTargetsLinkedToSource,
     /// Attribute physical exiles to one printed linked ability pair.
     ExileTargetsLinkedToAbility(u16),
     /// Count live physical exile arrivals for this exact source and printed ability pair.
@@ -5435,8 +5453,6 @@ pub enum Instruction {
     /// Exile surviving targets with the source and remember the greatest mana
     /// value among the actual exiles as RememberedCount (zero on no exile).
     ExileTargetsLinkedRememberGreatestManaValue,
-    ExileAllTargetsLinkedToSource,
-    ExileAllTargets,
     ExileTargetLibraryLinked(u16),
     /// Exile the targeted player's hand with this source; nobody may look.
     /// Remember the number of physical cards that actually arrived in exile.
@@ -6515,8 +6531,8 @@ pub enum Instruction {
         maximum: AmountValue,
         skip: usize,
     },
-    /// Branch on a surviving card target's current kinds before moving it.
-    IfTargetCardKinds {
+    /// Check the current kinds of surviving targets, including tokens.
+    IfTargetKinds {
         group: u16,
         kinds: u16,
         skip: usize,
@@ -9562,7 +9578,11 @@ pub enum Instruction {
     CounterPermanentExileCast,
     CounterAbilityAndRemoveSourceAbilities,
     RemoveAbilitiesThenDestroyCreaturesManaAtMost(AmountValue),
-    Exile,
+    /// Use the current target group unless all independent groups resolve together.
+    MoveTargets {
+        movement: TargetMove,
+        all_groups: bool,
+    },
     /// Exile valid targets and grant each actual exiled card's owner a {2} alternate cast.
     AirbendTargets,
     /// Airbend all creatures except the selected exact target, if any.
@@ -9632,7 +9652,6 @@ pub enum Instruction {
     ExileGraveyardRememberCards(PlayerSet),
     /// Allow the emblem created by this incarnation and ability set to play the saved exiles.
     GrantRememberedExilesToEntryEmblem,
-    ReturnToHand,
     /// Return the surviving target and every currently attached Aura simultaneously.
     ReturnTargetAndAttachedAurasToHand,
     /// Optionally return one surviving exact contributor from this combat damage cohort.
@@ -9645,13 +9664,7 @@ pub enum Instruction {
     ReturnToHandOrSkip {
         skip: usize,
     },
-    /// Move all legal target groups together, deduplicating exact incarnations.
-    ReturnAllTargetsToHand,
-    /// Return all surviving target groups in one battlefield entry, once per exact object.
-    ReturnAllTargetsToBattlefield,
     ReturnNonlandNontokenPermanents,
-    /// Destroy every surviving target role as one deduplicated event.
-    DestroyAllTargets,
     /// Destroy all legal targets together and save actual destroyed objects' copiable values at X or above.
     DestroyTargetsRememberCopies {
         minimum_x: u32,
@@ -9774,8 +9787,6 @@ pub enum Instruction {
     MultiplyTargetStats {
         factor: u8,
     },
-    /// Return the legal cards in the selected target group together.
-    ReturnTargets(ReturnSpec),
     /// Return the exact graveyard target, then gain life equal to its resulting toughness.
     ReturnTargetAndGainToughness,
     ReturnArtifactAsRobot,
@@ -9823,9 +9834,6 @@ pub enum Instruction {
     /// Return the exact graveyard source tapped and attacking with an entry counter.
     ReturnSourceTappedAttackingWithCounter(CounterKind),
     ReturnTargetAttackingWithCounter(CounterKind),
-    Destroy,
-    /// Destroy all surviving target groups together, excluding regeneration for this destruction only.
-    DestroyWithoutRegeneration,
     /// Create one regeneration shield per exact permanent until cleanup.
     Regenerate(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
@@ -9924,16 +9932,11 @@ pub enum Instruction {
         subject: Subject,
         kind: CounterKind,
     },
-    ExileGraveTargets,
-    ExileGraveTargetsLinked,
     /// Link each actual graveyard exile to the source's shared activation grant.
     ExileGraveTargetsLinkedGrant {
         creature_reflexive: u16,
     },
     ReturnLinkedGhosts,
-    IfExiledCreature {
-        skip: usize,
-    },
     /// Repeat this non-targeting counter event a frozen number of times.
     Proliferate(AmountValue),
     RemoveAllCounters,
@@ -10345,6 +10348,55 @@ pub enum Instruction {
 }
 
 impl Instruction {
+    const fn selected_targets(movement: TargetMove) -> Self {
+        Self::MoveTargets {
+            movement,
+            all_groups: false,
+        }
+    }
+
+    pub const fn all_targets(movement: TargetMove) -> Self {
+        Self::MoveTargets {
+            movement,
+            all_groups: true,
+        }
+    }
+
+    pub const EXILE: Self = Self::selected_targets(TargetMove::Exile);
+    pub const EXILE_LINKED: Self = Self::selected_targets(TargetMove::ExileLinked);
+    pub const RETURN_TO_HAND: Self = Self::selected_targets(TargetMove::Hand);
+    pub const DESTROY: Self = Self::selected_targets(TargetMove::Destroy { regenerate: true });
+    pub const DESTROY_WITHOUT_REGENERATION: Self =
+        Self::all_targets(TargetMove::Destroy { regenerate: false });
+
+    pub const fn return_targets(spec: ReturnSpec) -> Self {
+        Self::selected_targets(TargetMove::Battlefield(spec))
+    }
+
+    /// Remember the number of matching cards actually exiled this way.
+    pub const fn exile_counted(kinds: u16) -> Self {
+        Self::selected_targets(TargetMove::ExileCounting {
+            kinds,
+            require_exile: true,
+        })
+    }
+
+    /// Remember whether the targeted card matched before attempting exile.
+    pub const fn exile_checking_type(kinds: u16) -> Self {
+        Self::selected_targets(TargetMove::ExileCounting {
+            kinds,
+            require_exile: false,
+        })
+    }
+
+    pub const fn if_any_counted(skip: usize) -> Self {
+        Self::IfAmountAtLeast {
+            value: AmountValue::MovedCount,
+            minimum: 1,
+            skip,
+        }
+    }
+
     pub const fn may(skip: usize) -> Self {
         Self::may_for(PlayerSet::Controller, skip)
     }

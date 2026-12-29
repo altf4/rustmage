@@ -47,7 +47,7 @@ const RETURN: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
-    program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+    program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     sorcery: true,
     ..TAP_MANA
 };

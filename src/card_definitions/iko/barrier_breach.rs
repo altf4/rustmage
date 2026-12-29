@@ -1,8 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::up_to(3, object(32)),
-        &[Instruction::ExileAllTargets],
-    ),
+    effect: Effect::Spell(TargetPlan::up_to(3, object(32)), &[Instruction::EXILE]),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
         guard: ActivationGuard::Always,

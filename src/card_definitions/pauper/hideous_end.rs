@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::WithoutColors(4),
         }),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::LoseLifeTargetController(2),
         ],
     ),

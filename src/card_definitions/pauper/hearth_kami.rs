@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: AmountValue::ChosenX,
             value: None,
         }),
-        program: &[Instruction::ActivationX, Instruction::Destroy],
+        program: &[Instruction::ActivationX, Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

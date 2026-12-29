@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::SelectGroup(1),
             Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),

@@ -561,7 +561,9 @@ const SWEEP: CardRules = CardRules {
             min: 1,
             max: 8,
         }),
-        &[Instruction::DestroyAllTargets],
+        &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
     ),
     ..CardRules::EMPTY
 };

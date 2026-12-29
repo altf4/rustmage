@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::BlinkImmediatelyUnderController { tapped: true },
             Instruction::Skip(2),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card::from_catalogue_id(5329),

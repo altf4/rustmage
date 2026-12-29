@@ -127,3 +127,82 @@ fn scavenging_ooze_checks_the_legal_targets_type_even_when_exile_is_prevented() 
         }
     }
 }
+
+#[test]
+fn cling_to_dust_checks_a_legal_target_even_if_exile_fails() {
+    let player = Player::P0;
+    let fixture = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &DENY_GRAVE_EXILE)]);
+    for (name, life, drawn) in [("Grizzly Bears", 23, 0), ("Forest", 20, 1)] {
+        let mut game = scenario(player);
+        spawn(&mut game, player.other(), fixture, Zone::Battlefield);
+        let target = put(&mut game, player.other(), name, Zone::Graveyard);
+        let spell = put(&mut game, player, "Cling to Dust", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+
+        let mut stale = game.clone();
+        stale.move_object(target, Zone::Battlefield);
+        stale.move_object(target, Zone::Graveyard);
+        settle(&mut stale);
+        let p = &stale.state.players[player.index()];
+        assert_eq!((p.life, p.cards_drawn_this_turn), (20, 0));
+
+        settle(&mut game);
+        assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+        let p = &game.state.players[player.index()];
+        assert_eq!((p.life, p.cards_drawn_this_turn), (life, drawn), "{name}");
+    }
+}
+
+#[test]
+fn a_creature_card_and_a_creature_card_exiled_this_way_differ_under_prevention() {
+    let player = Player::P1;
+    let fixture = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(fixture, &DENY_GRAVE_EXILE)]);
+    for (name, token, needs_exile) in [
+        ("Ignis Scientia", 5246, true),
+        ("General's Enforcer", 5241, false),
+        ("Ethereal Absolution", 5477, false),
+    ] {
+        for prevent in [false, true] {
+            let mut game = scenario(player);
+            if prevent {
+                spawn(&mut game, player.other(), fixture, Zone::Battlefield);
+            }
+            let source = put(&mut game, player, name, Zone::Battlefield);
+            game.state.objects[source as usize].summoning_sick = false;
+            let target = put(&mut game, player.other(), "Grizzly Bears", Zone::Graveyard);
+            announce_activation(&mut game, source, 0);
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(target),
+                },
+            );
+            finish_targets(&mut game);
+            pay(&mut game);
+            settle(&mut game);
+            assert_eq!(
+                game.object_view(target).zone,
+                if prevent {
+                    Zone::Graveyard
+                } else {
+                    Zone::Exile
+                }
+            );
+            let tokens: Vec<_> = game
+                .observe(player)
+                .objects
+                .into_iter()
+                .filter(|o| o.controller == player && o.zone == Zone::Battlefield && o.is_token())
+                .map(|o| o.card)
+                .collect();
+            let expected = (!(prevent && needs_exile)).then_some(Card::from_catalogue_id(token));
+            assert_eq!(
+                tokens,
+                expected.as_slice(),
+                "{name} with prevention = {prevent}"
+            );
+        }
+    }
+}

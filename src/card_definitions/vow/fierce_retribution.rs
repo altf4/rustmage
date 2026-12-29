@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             x_symbols: 0,
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         }),
         ..CardExtras::EMPTY
     },

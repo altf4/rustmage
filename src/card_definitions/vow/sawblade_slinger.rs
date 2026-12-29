@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 SpellMode {
                     text: "Destroy target artifact an opponent controls",
                     targets: one(TargetRule::opposing_permanent(16)),
-                    program: &[Instruction::Destroy],
+                    program: &[Instruction::DESTROY],
                 },
                 SpellMode {
                     text: "Fight target Zombie an opponent controls",

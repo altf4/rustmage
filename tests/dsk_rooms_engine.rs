@@ -136,7 +136,7 @@ const ANY_PERMANENT_REMOVAL: CardRules = CardRules {
             0,
             TargetRelation::Any,
         ))),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

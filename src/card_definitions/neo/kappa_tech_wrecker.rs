@@ -29,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 16 | 32,
                 TargetRelation::DamagedPlayer,
             )),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
     ],
     extras: &CardExtras {

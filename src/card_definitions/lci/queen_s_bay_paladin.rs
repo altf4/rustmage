@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ),
         program: &[
-            Instruction::ReturnTargets(
+            Instruction::return_targets(
                 ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
             ),
             Instruction::LoseLifeTargetCardManaValue(PlayerSet::Controller),

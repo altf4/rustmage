@@ -94,15 +94,9 @@ const EXILE_CARD_CHECK_KIND: CardRules = CardRules {
             TargetRelation::Any,
         ))),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 1,
-                skip: 3,
-            },
-            Instruction::ExileAllTargets,
+            Instruction::exile_checking_type(1),
+            Instruction::if_any_counted(1),
             Instruction::create_tokens(Card::from_catalogue_id(5255), 1),
-            Instruction::Skip(1),
-            Instruction::ExileAllTargets,
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

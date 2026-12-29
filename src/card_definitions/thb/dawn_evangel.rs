@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 2,
             ..ObjectTarget::YOUR_GRAVEYARD
         })),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

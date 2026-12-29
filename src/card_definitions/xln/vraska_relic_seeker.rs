@@ -39,7 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -3,
             one(object(1 | 16 | 32)),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             ],
         ),

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::may(1), Instruction::ReturnToHand],
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
     extras: &CardExtras {
         flash_surcharge: Some(generic(2)),

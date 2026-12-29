@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 loyalty: None,
             },
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::ExileGraveTargetsLinked],
+            program: &[Instruction::EXILE_LINKED],
             sorcery: false,
             once_per_turn: false,
         },

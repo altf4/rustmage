@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 controller: PlayerSet::Controller,
                 skip: 3,
             },
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     ..CardRules::EMPTY

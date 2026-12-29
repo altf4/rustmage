@@ -23,7 +23,7 @@ const GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 
@@ -219,7 +219,7 @@ const EXCAVATE: CardRules = CardRules {
             Instruction::ExileTargetsRemember,
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     ..CardRules::EMPTY

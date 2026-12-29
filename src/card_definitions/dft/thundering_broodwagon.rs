@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             max_mana: 4,
             ..ObjectTarget::OPPONENTS
         })),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     activated: &[
         ActivatedAbility {

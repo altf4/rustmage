@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::Exile],
+        program: &[Instruction::EXILE],
         once_per_turn: false,
         sorcery: false,
         cycling: false,

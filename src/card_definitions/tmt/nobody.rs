@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::YOURS
             }),
         ),
-        program: &[Instruction::ReturnToHand, Instruction::scry(1)],
+        program: &[Instruction::RETURN_TO_HAND, Instruction::scry(1)],
     }],
     extras: &CardExtras {
         cost_alternatives: &[

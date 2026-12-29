@@ -1,7 +1,7 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::linear::IdSet;
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{StaticAbilityFragment, TargetMove};
 use ability_world::CharacteristicWorld;
 use std::cell::OnceCell;
 #[cfg(feature = "test-support")]
@@ -6572,22 +6572,62 @@ impl Game {
             })
     }
 
-    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
-        let sources = if destination == Zone::Graveyard {
-            self.death_trigger_sources()
-        } else {
-            Vec::new()
-        };
-        let ids: Vec<_> = self.target_batch_cards(targets).collect();
-        if destination == Zone::Battlefield {
-            let moves = ids
-                .iter()
-                .map(|&id| self.entry_move(id, destination, false))
-                .collect();
-            self.stage_entries(moves, None);
-        } else {
-            let events = self.move_objects_raw(&ids, destination);
-            self.finish_zone_events(&events, &sources);
+    pub(super) fn move_target_batch(&mut self, item: &SpellView, movement: TargetMove) {
+        match movement {
+            TargetMove::Destroy { regenerate: true } => {
+                self.destroy_targets_outcome(&item.targets);
+            }
+            TargetMove::Destroy { regenerate: false } => {
+                self.destroy_without_regeneration(&item.targets);
+            }
+            TargetMove::ExileLinked => self.exile_targets_linked(item, false),
+            TargetMove::Battlefield(spec) => {
+                let moves: Vec<_> = self
+                    .target_batch_cards(&item.targets)
+                    .map(|id| self.return_entry_move(id, item.controller, spec))
+                    .collect();
+                if moves.len() > 1
+                    && let Some(frame) = self.state.active_resolution_mut().search_result.as_mut()
+                    && frame.capture_next_entry
+                {
+                    // The entry transaction captures the first origin. Register
+                    // each additional one before replacement choices begin.
+                    frame.blink_companions.extend(
+                        moves
+                            .iter()
+                            .skip(1)
+                            .map(|entry| (entry.before.reference, None)),
+                    );
+                }
+                self.stage_entries(moves, None);
+            }
+            TargetMove::Hand | TargetMove::Exile | TargetMove::ExileCounting { .. } => {
+                let ids: Vec<_> = self.target_batch_cards(&item.targets).collect();
+                let destination = if movement == TargetMove::Hand {
+                    Zone::Hand
+                } else {
+                    Zone::Exile
+                };
+                let events = self.move_objects_raw(&ids, destination);
+                if let TargetMove::ExileCounting {
+                    kinds,
+                    require_exile,
+                } = movement
+                {
+                    let count = events
+                        .iter()
+                        .filter(|event| {
+                            event.was_card
+                                && event.before.kinds & kinds != 0
+                                && (!require_exile
+                                    || (event.moved && event.destination == Zone::Exile))
+                        })
+                        .count();
+                    self.state.active_resolution_mut().moved_count =
+                        Some(count.try_into().capacity("exile count exhausted"));
+                }
+                self.finish_zone_events(&events, &[]);
+            }
         }
     }
 }

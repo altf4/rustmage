@@ -173,7 +173,7 @@ const COUNTER: CardRules = CardRules {
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::permanent(0, TargetRelation::Any)),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

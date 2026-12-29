@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Destroy, Instruction::draw(1)],
+            program: &[Instruction::DESTROY, Instruction::draw(1)],
             ..LOYALTY
         },
         ActivatedAbility {

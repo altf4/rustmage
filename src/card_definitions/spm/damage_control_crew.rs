@@ -10,12 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     min_mana: 4,
                     ..ObjectTarget::YOUR_GRAVEYARD
                 })),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Impound",
                 targets: one(object(16 | 32)),
-                program: &[Instruction::Exile],
+                program: &[Instruction::EXILE],
             },
         ])],
     }],

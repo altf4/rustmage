@@ -70,7 +70,7 @@ const REUSE_DISCARDED_SOURCE: CardRules = CardRules {
             max: 1,
         }),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::ShuffleDiscardedSourceIntoLibrary,
             Instruction::draw(1),
         ],

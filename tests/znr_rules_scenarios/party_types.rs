@@ -32,7 +32,7 @@ const RETURN_WIZARD: CardRules = CardRules {
             base: &TargetRule::in_your_graveyard(1),
             predicate: &TargetPredicate::Subtype("Wizard"),
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

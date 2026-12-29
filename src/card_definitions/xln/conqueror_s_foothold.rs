@@ -49,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP
             },
             targets: one(TargetRule::in_your_graveyard(0)),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             ..TAP_ABILITY
         },
     ],

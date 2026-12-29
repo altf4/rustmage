@@ -18,7 +18,7 @@ const RETURN_COUNTERS: CardRules = CardRules {
         }),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnAllTargetsToBattlefield,
+            Instruction::all_targets(TargetMove::Battlefield(ReturnSpec::OWNER)),
             Instruction::ChooseEntryResultCounter(CounterKind::Deathtouch),
             Instruction::ChooseEntryResultCounter(CounterKind::Menace),
         ],
@@ -70,7 +70,7 @@ const RETURN_FIGHT: CardRules = CardRules {
         one(GRAVE_CREATURE),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnTargets(ReturnSpec::OWNER),
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::ReflexiveForEntryResult { ability: 0 },
         ],
     ),
@@ -523,7 +523,7 @@ const FOLLOW_SOURCE: CardRules = CardRules {
 };
 
 const REMOVE_SOURCE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 

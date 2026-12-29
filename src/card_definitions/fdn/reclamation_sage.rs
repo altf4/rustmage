@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(object(16 | 32)),
-        program: &[Instruction::may(1), Instruction::Destroy],
+        program: &[Instruction::may(1), Instruction::DESTROY],
     }],
     activated: &[],
     enters: Counters {

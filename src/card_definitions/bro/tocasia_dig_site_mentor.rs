@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(10),
                 },
             ),
-            program: &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
             sorcery: true,
             once_per_turn: false,
         },

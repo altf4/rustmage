@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::GiveGift,
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfGift {
                 promised: false,
                 skip: 1,

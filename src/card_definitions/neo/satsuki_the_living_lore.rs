@@ -44,7 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             predicate: &TargetPredicate::Kinds(32),
                         },
                     ])),
-                    program: &[Instruction::ReturnToHand],
+                    program: &[Instruction::RETURN_TO_HAND],
                 },
                 SpellMode {
                     text: "Return target Saga card from your graveyard.",
@@ -52,7 +52,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         base: &TargetRule::in_your_graveyard(0),
                         predicate: &TargetPredicate::Subtype("Saga"),
                     }),
-                    program: &[Instruction::ReturnToHand],
+                    program: &[Instruction::RETURN_TO_HAND],
                 },
             ],
             counts: &[0, 1, 1],

@@ -33,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(object(2)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
             ..ABILITY
         },
     ],

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::IfBargained { skip: 2 },
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::Skip(1),
             Instruction::damage(3),
         ],

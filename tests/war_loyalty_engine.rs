@@ -83,7 +83,7 @@ const COENTER: CardRules = CardRules {
             min: 3,
             max: 3,
         }),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

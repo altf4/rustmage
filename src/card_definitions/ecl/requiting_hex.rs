@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ObjectTarget::ANY
         })),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfBlighted { skip: 1 },
             Instruction::gain_life(2),
         ],

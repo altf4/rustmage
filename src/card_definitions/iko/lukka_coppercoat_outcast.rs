@@ -40,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),

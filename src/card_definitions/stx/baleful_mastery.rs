@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     static_groups: &[StaticAbilityGroup {

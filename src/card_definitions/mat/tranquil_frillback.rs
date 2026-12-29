@@ -12,7 +12,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Destroy an artifact or enchantment",
         targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     },
     SpellMode {
         text: "Exile a player's graveyard",
@@ -23,7 +23,7 @@ const MODES: &[SpellMode] = &[
         text: "Destroy an artifact or enchantment and exile a player's graveyard",
         targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, GRAVEYARD_OWNER]),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
             EXILE_GRAVEYARD,
         ],
@@ -36,7 +36,7 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Destroy an artifact or enchantment and gain 4 life",
         targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-        program: &[Instruction::Destroy, GAIN_LIFE],
+        program: &[Instruction::DESTROY, GAIN_LIFE],
     },
     SpellMode {
         text: "Exile a player's graveyard and gain 4 life",
@@ -47,7 +47,7 @@ const MODES: &[SpellMode] = &[
         text: "Destroy an artifact or enchantment, exile a player's graveyard, and gain 4 life",
         targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, GRAVEYARD_OWNER]),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
             EXILE_GRAVEYARD,
             GAIN_LIFE,

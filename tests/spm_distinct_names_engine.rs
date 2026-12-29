@@ -15,7 +15,7 @@ const RETURN: CardRules = CardRules {
             min: 0,
             max: 6,
         }),
-        &[Instruction::ReturnTargets(ReturnSpec::OWNER)],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             predicate: &TargetPredicate::Nonbasic,
         }),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SearchWithEntryCounters {
                 player: PlayerSet::TargetController,
                 spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),

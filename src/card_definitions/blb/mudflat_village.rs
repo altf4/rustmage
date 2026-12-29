@@ -38,7 +38,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtype(&TargetPredicate::Subtype("Rat")),
                 subtype(&TargetPredicate::Subtype("Squirrel")),
             ])),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             ..TAP
         },
     ],

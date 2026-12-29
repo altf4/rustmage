@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 }),
-                Instruction::ExileGraveTargets,
+                Instruction::EXILE,
             ],
         },
     ]),

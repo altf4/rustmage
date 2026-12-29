@@ -1,5 +1,5 @@
 //! Smoke policies for tests and benchmarks; not a training implementation.
-use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec};
+use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec, TargetMove};
 use crate::engine::AttachmentControl;
 use crate::{Action, CastMethod, Game, Observation, StackKind, Target, Zone};
 
@@ -96,27 +96,38 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep
-                | Instruction::ReturnTargets(ReturnSpec {
-                    under_controller: false,
+                | Instruction::MoveTargets {
+                    movement:
+                        TargetMove::Battlefield(ReturnSpec {
+                            under_controller: false,
+                            ..
+                        }),
                     ..
-                })
-                | Instruction::ReturnAllTargetsToBattlefield
+                }
                 | Instruction::ReturnToBattlefieldWithRole { .. }
                 | Instruction::AttachSource
                 | Instruction::EquipPlaneswalker => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
-                Instruction::ReturnToHand => Some(match target {
+                Instruction::MoveTargets {
+                    movement: TargetMove::Hand,
+                    ..
+                } => Some(match target {
                     Target::Card(id) => observation
                         .objects
                         .iter()
                         .any(|o| o.id == id && o.zone == Zone::Graveyard),
                     _ => false,
                 }),
-                Instruction::Exile | Instruction::ExileUntilSourceLeaves(_) => Some(false),
+                Instruction::MoveTargets {
+                    movement:
+                        TargetMove::Exile
+                        | TargetMove::ExileCounting { .. }
+                        | TargetMove::Destroy { .. },
+                    ..
+                }
+                | Instruction::ExileUntilSourceLeaves(_) => Some(false),
                 Instruction::Counter
-                | Instruction::Destroy
-                | Instruction::DestroyWithoutRegeneration
                 | Instruction::Damage(_)
                 | Instruction::Tap
                 | Instruction::LoseLife(PlayerSet::Targeted, _)

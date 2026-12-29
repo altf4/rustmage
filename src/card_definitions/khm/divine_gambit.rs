@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::opposing_permanent(1 | 16 | 32)),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::HandPermanent {
                     maximum: u64::MAX,

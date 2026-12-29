@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EquippedAttacks,
         targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

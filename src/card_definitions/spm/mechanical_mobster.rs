@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         program: &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::SelectGroup(1),
             Instruction::connive(Subject::Targets, 1),
         ],

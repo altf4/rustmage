@@ -98,7 +98,7 @@ const RITE: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
                 player_group: 1,
                 cards_group: 2,
@@ -138,7 +138,7 @@ const KISHLA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(4 | 8))),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY
