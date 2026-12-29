@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::CastInstantSorceryThisTurn,
+            guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 1),
             exhaust: false,
             cycling: false,
             once_per_turn: false,

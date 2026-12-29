@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter::in_your_graveyard(1)),
-                    minimum: Some(2),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(1)), 2),
                 skip: 2,
             },
             Instruction::create_tapped_tokens(Card(5312), 1),

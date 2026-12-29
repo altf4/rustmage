@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,

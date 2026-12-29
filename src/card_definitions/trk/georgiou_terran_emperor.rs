@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::lose_life(3),
             Instruction::draw(1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerLife,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerLife, 0),
                 skip: 1,
             },
             Instruction::create_tokens(Card(6008), 10),

@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::Life,
-                minimum: None,
-                maximum: Some(5),
-            },
+            guard: StepGuard::at_most(StatValue::ControllerLife, 5),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,

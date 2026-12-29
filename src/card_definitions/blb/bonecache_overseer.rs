@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Sum(&[DEPARTURES, FOOD]),
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::Sum(&[DEPARTURES, FOOD]), 1),
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {

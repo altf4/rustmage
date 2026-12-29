@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(
             PlayerSet::Controller,
-            AmountValue::Devotion(ChoiceColor::Green),
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::Green)),
         )],
     }],
     ..CardRules::EMPTY

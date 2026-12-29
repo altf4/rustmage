@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
             exhaust: false,
-            guard: ActivationGuard::CastInstantSorceryThisTurn,
+            guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 1),
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: ActivationCost {

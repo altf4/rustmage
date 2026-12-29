@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             colored: [0, 0, 1, 0, 0, 0],
             generic: 0,
         }],
-        cost_alternative_guard: Some(StepGuard::Expression {
-            value: StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
-            minimum: Some(13),
-            maximum: None,
-        }),
+        cost_alternative_guard: Some(StepGuard::at_least(
+            StatValue::Count(CountFilter::battlefield(CastRelation::Any, 1)),
+            13,
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

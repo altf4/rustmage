@@ -17,17 +17,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CountUnion(&[
+            guard: StepGuard::at_least(
+                StatValue::CountUnion(&[
                     other_outlaw("Assassin"),
                     other_outlaw("Mercenary"),
                     other_outlaw("Pirate"),
                     other_outlaw("Rogue"),
                     other_outlaw("Warlock"),
                 ]),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,

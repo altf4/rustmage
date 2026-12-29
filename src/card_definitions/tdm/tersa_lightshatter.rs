@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfAttacks,
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(GRAVE),
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(GRAVE), 7),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileRandomGraveyardPlayThisTurn],

@@ -13,10 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
+            1,
+        ),
         sorcery: false,
         targets: TargetPlan::NONE,
         program: &[Instruction::cannot_be_blocked(Subject::Source)],

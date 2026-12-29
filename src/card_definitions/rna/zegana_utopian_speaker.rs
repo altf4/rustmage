@@ -2,11 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::OtherControlledCreaturesWithCounter(CounterKind::PlusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::OtherControlledCreaturesWithCounter(CounterKind::PlusOne),
+                1,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,

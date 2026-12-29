@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
                 reveal: true,
             },
-            maximum: AmountValue::ControllerTappedCreatures,
+            maximum: AmountValue::Stat(StatValue::CONTROLLER_TAPPED_CREATURES),
         }],
     ),
     ..CardRules::EMPTY

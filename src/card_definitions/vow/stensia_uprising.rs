@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::create_tokens(Card::from_catalogue_id(7804), 1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter::controlled(0)),
-                        minimum: Some(13),
-                        maximum: Some(13),
-                    },
+                    guard: StepGuard::exactly(StatValue::Count(CountFilter::controlled(0)), 13),
                     skip: 2,
                 },
                 Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),

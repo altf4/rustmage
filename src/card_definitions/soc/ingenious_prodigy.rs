@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_UPKEEP,
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::PlusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::PlusOne), 1),
         },
         targets: TargetPlan::NONE,
         program: &[

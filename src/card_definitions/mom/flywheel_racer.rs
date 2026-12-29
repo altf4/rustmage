@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE,
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::Not(&StatValue::SourceNoncreature),
-                minimum: 1,
-            },
+            guard: ActivationGuard::at_least(StatValue::Not(&StatValue::SourceNoncreature), 1),
             cost: ActivationCost {
                 tap: true,
                 ..ActivationCost::ZERO

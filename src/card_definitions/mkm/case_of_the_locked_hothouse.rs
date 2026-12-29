@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                value: StepValue::Lands,
-                minimum: Some(7),
-                maximum: None,
-            }),
+            guard: StepGuard::SourceUnsolved(&StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7)),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

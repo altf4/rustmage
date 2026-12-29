@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YouCreateTokenWithSubtype("Blood"),
-                guard: StepGuard::Expression {
-                    value: StatValue::Tokens(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Tokens(CountFilter {
                         subtype: Some("Blood"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(5),
-                    maximum: None,
-                },
+                    5,
+                ),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::TransformSource],

@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::BattlefieldBottomLibrary,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::HasCitysBlessing,
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
         cost: ActivationCost {
             tap: true,
             colored: [0, 2, 0, 0, 0, 0],

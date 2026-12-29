@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerDomain,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControllerDomain, 3),
                 skip: 1,
             },
             Instruction::scry(1),

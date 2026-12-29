@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     other: true,
                     ..CountFilter::controlled(1)
                 }),
-                minimum: Some(2),
-                maximum: None,
-            },
+                2,
+            ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

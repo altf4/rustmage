@@ -16,13 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         MANA,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::Sum(&[
+            guard: ActivationGuard::at_least(
+                StatValue::Sum(&[
                     StatValue::Count(OTHER_CAVES),
                     StatValue::Count(GRAVEYARD_CAVES),
                 ]),
-                minimum: 3,
-            },
+                3,
+            ),
             cost: ActivationCost {
                 generic: 2,
                 mana_component: true,

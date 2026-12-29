@@ -1,11 +1,10 @@
-const TEFERI: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
+const TEFERI: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Teferi"),
         ..CountFilter::controlled(64)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

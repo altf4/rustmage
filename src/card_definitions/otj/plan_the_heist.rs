@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::Hand,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                 skip: 1,
             },
             Instruction::surveil(3),

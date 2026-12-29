@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(object(1 | PLANESWALKER_KIND)),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::GraveyardCardTypes,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::GraveyardCardTypes, 4),
                 skip: 2,
             },
             Instruction::damage(6),

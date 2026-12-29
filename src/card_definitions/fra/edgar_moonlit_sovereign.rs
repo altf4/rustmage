@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_END_STEP,
-            guard: StepGuard::Expression {
-                value: StatValue::SpellsCastThisTurn,
-                minimum: None,
-                maximum: Some(0),
-            },
+            guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

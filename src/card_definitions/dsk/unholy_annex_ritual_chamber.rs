@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::draw(1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: DEMONS,
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(DEMONS, 1),
                     skip: 3,
                 },
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),

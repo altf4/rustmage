@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::GraveyardCardsAtLeast {
-            kind: 1 | 2 | 16 | 32 | 64 | 256,
-            minimum: 8,
-        },
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+            8,
+        ),
         cycling: false,
         origin: ActivationOrigin::Graveyard,
         cost: ActivationCost {

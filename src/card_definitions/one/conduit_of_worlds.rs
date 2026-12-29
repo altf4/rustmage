@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::SpellsCastThisTurn,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
                 skip: 3,
             },
             Instruction::CastTargetedGraveyardPaid {

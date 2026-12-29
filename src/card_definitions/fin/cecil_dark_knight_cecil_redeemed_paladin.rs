@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerLifeAtMostHalfStarting,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControllerLifeAtMostHalfStarting, 1),
                 skip: 2,
             },
             Instruction::Untap(Subject::Source),

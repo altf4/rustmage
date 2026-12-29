@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::Colors(CountFilter::controlled(0)),
-                    minimum: Some(5),
-                    maximum: None,
-                }),
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::Colors(CountFilter::controlled(0)),
+                    5,
+                )),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SolveSource],

@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             amount: EntryCounterAmount::Fixed(1),
         }],
         ..CardExtras::EMPTY

@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::When {
                 event: &TriggerCondition::SelfAttacksOrBlocks,
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::SourceAttacking, 0),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Source, 2, 2)],

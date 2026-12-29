@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::HasCitysBlessing,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::HasCitysBlessing, 1),
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
         },
         targets: TargetPlan::NONE,

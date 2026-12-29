@@ -228,7 +228,10 @@ fn end_step_observes_a_discard_by_either_player_before_the_observer_entered() {
 fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_the_actor() {
     const BASE: ActivatedAbility = ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlTotalCreaturePowerAtLeast(8),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControlledTotalCreaturePower,
+            minimum: 8,
+        },
         cost: ActivationCost::ZERO,
         program: &[Instruction::gain_life(1)],
         ..ACTIVATION
@@ -238,7 +241,10 @@ fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_th
         activated: &[
             BASE,
             ActivatedAbility {
-                guard: ActivationGuard::DiscardedThisTurn,
+                guard: ActivationGuard::StatAtLeast {
+                    value: StatValue::CardsDiscardedThisTurn,
+                    minimum: 1,
+                },
                 ..BASE
             },
         ],

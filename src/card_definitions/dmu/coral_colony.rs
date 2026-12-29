@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
-            MillAmount::Amount(AmountValue::ControlledCreatureKeywordCount(
-                Keywords::DEFENDER,
+            MillAmount::Amount(AmountValue::Stat(
+                StatValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
             )),
         )],
         guard: ActivationGuard::Always,

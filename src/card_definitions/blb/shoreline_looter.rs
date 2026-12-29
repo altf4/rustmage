@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::draw(1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::GRAVEYARD_CARDS,
-                    minimum: None,
-                    maximum: Some(6),
-                },
+                guard: StepGuard::at_most(StatValue::GRAVEYARD_CARDS, 6),
                 skip: 1,
             },
             Instruction::discard(1),

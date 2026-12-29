@@ -3,14 +3,13 @@ const REDUCTIONS: &[SpellReduction] = &[SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
+    guard: StepGuard::at_least(
+        StatValue::Count(CountFilter {
             subtype: Some("Zombie"),
             ..CountFilter::controlled(0)
         }),
-        minimum: Some(1),
-        maximum: None,
-    },
+        1,
+    ),
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

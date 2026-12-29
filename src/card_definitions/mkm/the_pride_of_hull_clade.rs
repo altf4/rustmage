@@ -1,7 +1,10 @@
 const TOUGHNESS_DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
-    amount: SpellReductionAmount::TotalControlledCreatureToughness,
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::ControlledTotalCreatureToughness,
+        factor: 1,
+    },
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };

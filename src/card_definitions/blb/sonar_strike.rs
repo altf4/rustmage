@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::damage(4),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: CONTROLS_BAT,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(CONTROLS_BAT, 1),
                 skip: 1,
             },
             Instruction::gain_life(3),

@@ -4,15 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_most(
+                StatValue::Count(CountFilter {
                     subtype: Some("Dinosaur"),
                     other: true,
                     ..CountFilter::controlled(0)
                 }),
-                minimum: None,
-                maximum: Some(0),
-            },
+                0,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

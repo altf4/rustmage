@@ -18,7 +18,7 @@ const FORMIDABLE_TARGET: CardRules = CardRules {
         &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledTotalCreaturePower,
+                value: AmountValue::Stat(StatValue::ControlledTotalCreaturePower),
                 minimum: 8,
                 skip: 1,
             },

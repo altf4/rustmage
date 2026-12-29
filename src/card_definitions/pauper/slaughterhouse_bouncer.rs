@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfDies,
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerHandSize,
-                minimum: None,
-                maximum: Some(0),
-            },
+            guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
         },
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::grow(Subject::Targets, -3, -3)],

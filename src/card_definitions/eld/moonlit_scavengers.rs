@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter::controlled(16 | 32)),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(16 | 32)), 1),
         },
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::RETURN_TO_HAND],

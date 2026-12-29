@@ -5,14 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::CREATURE, 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Liliana"),
                         ..CountFilter::controlled(PLANESWALKER_KIND)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),

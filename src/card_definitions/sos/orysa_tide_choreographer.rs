@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(3),
             turn: CostTurn::Any,
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreatureToughness,
-                minimum: Some(10),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 10),
         })],
     }],
     ..CardRules::EMPTY

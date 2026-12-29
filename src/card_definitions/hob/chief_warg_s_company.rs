@@ -2,15 +2,14 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: false,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
+    unless: Some(StepGuard::at_least(
+        StatValue::Count(CountFilter {
             subtype: Some("Wolf"),
             other: true,
             ..CountFilter::controlled(0)
         }),
-        minimum: Some(2),
-        maximum: None,
-    }),
+        2,
+    )),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

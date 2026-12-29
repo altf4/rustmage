@@ -14,7 +14,7 @@ const THRONE: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
-            AmountValue::ControllerTappedCreatures,
+            AmountValue::Stat(StatValue::CONTROLLER_TAPPED_CREATURES),
         )],
     }],
     ..CardRules::EMPTY

@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,

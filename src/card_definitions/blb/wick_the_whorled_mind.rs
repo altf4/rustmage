@@ -2,14 +2,13 @@ const SNAIL: SacrificeFilter = SacrificeFilter {
     subtype: Some("Snail"),
     ..SacrificeFilter::ANY
 };
-const SNAIL_PRESENT: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
+const SNAIL_PRESENT: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Snail"),
         ..CountFilter::controlled(0)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),

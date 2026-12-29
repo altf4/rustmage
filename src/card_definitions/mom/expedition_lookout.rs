@@ -8,11 +8,7 @@ const LOOKOUT_ABILITIES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::AttackWithoutDefenderWhen(StepGuard::Expression {
-            value: GRAVEYARD_SIZE,
-            minimum: Some(8),
-            maximum: None,
-        }),
+        StaticAbilityFragment::AttackWithoutDefenderWhen(StepGuard::at_least(GRAVEYARD_SIZE, 8)),
         StaticAbilityFragment::StaticRuleGrant(
             KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(THRESHOLD),
         ),

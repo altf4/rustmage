@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::NoncreatureSpellsCastThisTurn,
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::NoncreatureSpellsCastThisTurn, 1),
         cost: ActivationCost {
             tap: true,
             ..ActivationCost::ZERO

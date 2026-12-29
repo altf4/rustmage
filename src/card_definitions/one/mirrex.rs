@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::SourceEnteredThisTurn,
-                minimum: 1,
-            },
+            guard: ActivationGuard::at_least(StatValue::SourceEnteredThisTurn, 1),
             program: &[Instruction::AddMana(ManaProduction::any_color(1))],
             ..TAP
         },

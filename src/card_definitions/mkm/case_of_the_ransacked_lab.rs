@@ -18,11 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::InstantSorcerySpellsCastThisTurn,
-                    minimum: Some(4),
-                    maximum: None,
-                }),
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::InstantSorcerySpellsCastThisTurn,
+                    4,
+                )),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SolveSource],

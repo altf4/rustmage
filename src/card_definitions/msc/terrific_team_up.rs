@@ -4,11 +4,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::GreatestManaValue(CountFilter::controlled(0)),
-        minimum: Some(4),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::GreatestManaValue(CountFilter::controlled(0)), 4),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

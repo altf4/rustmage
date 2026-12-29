@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceSuspected,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceSuspected, 1),
                 event: &TriggerCondition::FilteredEntersBatchYou {
                     predicate: EntryPredicate::CreatureWithKeyword(Keywords::NONE),
                     other: true,

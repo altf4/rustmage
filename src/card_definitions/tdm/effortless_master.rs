@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
             amount: EntryCounterAmount::Fixed(2),
         }],
         ..CardExtras::EMPTY

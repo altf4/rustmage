@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::OPPONENT_UPKEEP,
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentHandSize,
-                minimum: None,
-                maximum: Some(1),
-            },
+            guard: StepGuard::at_most(StatValue::OpponentHandSize, 1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],

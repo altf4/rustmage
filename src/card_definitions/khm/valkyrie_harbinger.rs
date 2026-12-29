@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::LifeGainedThisTurn,
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 4),
             event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,

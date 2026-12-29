@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Ral"),
                     ..CountFilter::controlled(PLANESWALKER_KIND)
                 }),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,

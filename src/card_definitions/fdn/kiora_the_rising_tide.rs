@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfAttacks,
-                guard: StepGuard::Expression {
-                    value: StatValue::GRAVEYARD_CARDS,
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
             },
             targets: TargetPlan::NONE,
             program: &[

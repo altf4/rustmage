@@ -5,14 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::NamedCount {
+                guard: StepGuard::at_least(
+                    StatValue::NamedCount {
                         filter: CountFilter::controlled(1),
                         name: "Bogbrew Witch",
                     },
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 2,
             },
             Instruction::grow(Subject::Targets, -4, -4),

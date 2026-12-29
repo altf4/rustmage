@@ -36,10 +36,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ACTIVATION
         },
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::DistinctBasicOrTypedLandNames(&["Sphere", "Locus"]),
-                minimum: 9,
-            },
+            guard: ActivationGuard::at_least(
+                StatValue::DistinctBasicOrTypedLandNames(&["Sphere", "Locus"]),
+                9,
+            ),
             program: &[
                 Instruction::RemoveAbilities {
                     subject: Subject::Source,

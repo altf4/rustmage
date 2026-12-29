@@ -30,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ABILITY
         },
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::HasCitysBlessing,
-                minimum: 1,
-            },
+            guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
             cost: ActivationCost {
                 generic: 5,
                 tap: true,

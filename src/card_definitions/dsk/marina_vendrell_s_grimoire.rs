@@ -35,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::Discard(PlayerSet::Controller, AmountValue::LifeEventAmount),
                 Instruction::If {
-                    guard: StepGuard::Threshold {
-                        value: StepValue::Hand,
-                        minimum: None,
-                        maximum: Some(0),
-                    },
+                    guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                     skip: 1,
                 },
                 Instruction::LoseGame(PlayerSet::Controller),

@@ -4,14 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::damage(5),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_most(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Dragon"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                    0,
+                ),
                 skip: 1,
             },
             Instruction::damage_players(PlayerSet::Controller, 2),

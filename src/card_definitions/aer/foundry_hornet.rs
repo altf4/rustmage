@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
+                1,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,

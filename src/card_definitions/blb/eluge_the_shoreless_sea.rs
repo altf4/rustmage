@@ -19,11 +19,7 @@ const REDUCTION: SpellReduction = SpellReduction {
         factor: 1,
     },
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::InstantSorcerySpellsCastThisTurn,
-        minimum: None,
-        maximum: Some(0),
-    },
+    guard: StepGuard::at_most(StatValue::InstantSorcerySpellsCastThisTurn, 0),
 };
 const FLOOD: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SelfEnters,

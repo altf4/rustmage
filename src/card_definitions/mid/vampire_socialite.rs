@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentLostLifeThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::OpponentLostLifeThisTurn, 1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::AffectBattlefieldGroup {

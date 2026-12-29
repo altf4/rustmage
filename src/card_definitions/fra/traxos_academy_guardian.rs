@@ -5,11 +5,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::NoncreatureSpellsCastThisTurn,
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::NoncreatureSpellsCastThisTurn, 1),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 5),

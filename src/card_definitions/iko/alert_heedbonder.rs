@@ -6,7 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLife(
             PlayerSet::Controller,
-            AmountValue::ControlledCreatureKeywordCount(Keywords::VIGILANCE),
+            AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                Keywords::VIGILANCE,
+            )),
         )],
     }],
     extras: &CardExtras {

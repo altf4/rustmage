@@ -7,14 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::create_tokens(Card(5489), 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Ninja"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(5),
-                    maximum: None,
-                },
+                    5,
+                ),
                 skip: 1,
             },
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer),

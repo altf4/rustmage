@@ -34,10 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::HasCitysBlessing,
-                minimum: 1,
-            },
+            guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
             program: &[Instruction::gain_life(3), Instruction::draw(1)],
             ..ABILITY
         },

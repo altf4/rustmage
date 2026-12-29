@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Artifact,
                 ordinal: None,
             },
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerSpeed,
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
         },
         targets: TargetPlan::NONE,
         program: &[

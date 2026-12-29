@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::ArtifactSacrificedThisTurn,
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::ArtifactSacrificedThisTurn, 1),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

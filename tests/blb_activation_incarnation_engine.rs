@@ -28,8 +28,8 @@ const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::GraveyardCardsAtLeast {
-                kind: 0,
+            guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::StatAtLeast {
+                value: StatValue::GRAVEYARD_CARDS,
                 minimum: 7,
             }),
             ..BASE_ABILITY

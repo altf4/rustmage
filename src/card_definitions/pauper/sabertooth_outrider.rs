@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreaturePower,
-                minimum: Some(8),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {

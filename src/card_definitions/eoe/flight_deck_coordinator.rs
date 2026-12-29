@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::TappedCreatures,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_TAPPED_CREATURES, 2),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

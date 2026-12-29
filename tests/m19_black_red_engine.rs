@@ -199,8 +199,8 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
                 event: &TriggerCondition::LifeLost {
                     relation: CastRelation::Opponent,
                 },
-                guard: StepGuard::Threshold {
-                    value: StepValue::Life,
+                guard: StepGuard::Expression {
+                    value: StatValue::ControllerLife,
                     minimum: None,
                     maximum: Some(9),
                 },

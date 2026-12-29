@@ -16,8 +16,8 @@ const CASE_RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::Creatures,
+                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                    value: StatValue::CONTROLLER_CREATURES,
                     minimum: Some(2),
                     maximum: None,
                 }),
@@ -95,8 +95,8 @@ const GORGON_RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::Creatures,
+                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                    value: StatValue::CONTROLLER_CREATURES,
                     minimum: Some(1),
                     maximum: None,
                 }),
@@ -127,8 +127,8 @@ const HOTHOUSE_RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                value: StepValue::Lands,
+            guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                value: StatValue::CONTROLLER_LANDS,
                 minimum: Some(7),
                 maximum: None,
             }),

@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::Draw(
             PlayerSet::Controller,
-            AmountValue::CardsDiscardedThisTurn,
+            AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
         )],
         sorcery: false,
         once_per_turn: false,

@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::GraveyardCardsAtLeast {
-                kind: 0,
-                minimum: 7,
-            },
+            guard: ActivationGuard::THRESHOLD,
             cost: ActivationCost {
                 generic: 2,
                 colored: [0, 0, 0, 1, 0, 0],

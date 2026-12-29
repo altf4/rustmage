@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Chandra"),
                     ..CountFilter::controlled(PLANESWALKER_KIND)
                 }),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: one(TargetRule::Any),

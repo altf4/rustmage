@@ -1,11 +1,7 @@
 const BRIMSTONE: &[Instruction] = &[
     Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 4, 0, 0])),
     Instruction::If {
-        guard: StepGuard::Expression {
-            value: StatValue::SourceCounters(CounterKind::Lore),
-            minimum: Some(3),
-            maximum: None,
-        },
+        guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Lore), 3),
         skip: 1,
     },
     Instruction::ExileBattlefieldSourceReturn {

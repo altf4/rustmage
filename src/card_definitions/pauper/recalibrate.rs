@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::CardsDiscardedThisTurn,
+                value: AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
                 minimum: 1,
                 skip: 1,
             },

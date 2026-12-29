@@ -7,20 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::OpponentControlsMoreLands,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1),
                 skip: 1,
             },
             Instruction::create_tokens(Card(5302), 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Not(&LIFE_TIE_OR_AHEAD),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Not(&LIFE_TIE_OR_AHEAD), 1),
                 skip: 1,
             },
             Instruction::gain_life(4),

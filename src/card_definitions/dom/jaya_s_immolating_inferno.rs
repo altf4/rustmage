@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         x_symbols: 1,
-        self_cast_guard: StepGuard::Expression {
-            value: StatValue::LegendaryCreaturesOrPlaneswalkersYouControl,
-            minimum: Some(1),
-            maximum: None,
-        },
+        self_cast_guard: StepGuard::at_least(
+            StatValue::LegendaryCreaturesOrPlaneswalkersYouControl,
+            1,
+        ),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Tap(Subject::Source),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter::in_your_graveyard(1)),
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(1)), 4),
                 skip: 1,
             },
             Instruction::TransformSource,

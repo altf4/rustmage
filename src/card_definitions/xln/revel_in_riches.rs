@@ -11,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Treasure"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(10),
-                    maximum: None,
-                },
+                    10,
+                ),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
             targets: TargetPlan::NONE,

@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Sum(&[
+            guard: StepGuard::at_least(
+                StatValue::Sum(&[
                     StatValue::CreaturesDiedThisTurn,
                     StatValue::ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn,
                 ]),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

@@ -4,14 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::Tokens(CountFilter {
+            guard: StepGuard::at_most(
+                StatValue::Tokens(CountFilter {
                     subtype: Some("Devil"),
                     ..CountFilter::controlled(0)
                 }),
-                minimum: None,
-                maximum: Some(0),
-            },
+                0,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {

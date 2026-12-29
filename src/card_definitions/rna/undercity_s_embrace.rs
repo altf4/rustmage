@@ -5,11 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::sacrifice(PlayerSet::Targeted, SacrificeFilter::CREATURE, 1),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::GreatestCreaturePower,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: false,
+                    },
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::gain_life(4),

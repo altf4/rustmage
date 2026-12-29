@@ -31,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
-                guard: StepGuard::Expression {
-                    value: GOALS,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(GOALS, 3),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::WinGame],

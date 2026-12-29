@@ -28,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..TAP
         },
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::OpponentPoisonCounters,
-                minimum: 3,
-            },
+            guard: ActivationGuard::at_least(StatValue::OpponentPoisonCounters, 3),
             targets: one(ONE_ONE),
             program: &[Instruction::grow(Subject::Targets, 2, 1)],
             ..TAP

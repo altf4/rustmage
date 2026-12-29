@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::DistinctControlledCreaturePowers,
-            minimum: 3,
-        },
+        guard: ActivationGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
         once_per_turn: false,
         sorcery: false,
         exhaust: false,

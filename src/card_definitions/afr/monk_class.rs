@@ -2,11 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     source_only: false,
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::SpellsCastThisTurn,
-        minimum: Some(1),
-        maximum: Some(1),
-    },
+    guard: StepGuard::exactly(StatValue::SpellsCastThisTurn, 1),
     amount: SpellReductionAmount::Fixed(1),
 };
 

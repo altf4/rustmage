@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(5241),
-            amount: AmountValue::Devotion(ChoiceColor::White),
+            amount: AmountValue::Stat(StatValue::Devotion(ChoiceColor::White)),
             tapped: false,
         }],
     }],

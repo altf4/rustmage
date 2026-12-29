@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Gate"),
                     ..CountFilter::controlled(0)
                 }),
-                minimum: Some(2),
-                maximum: None,
-            },
+                2,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],

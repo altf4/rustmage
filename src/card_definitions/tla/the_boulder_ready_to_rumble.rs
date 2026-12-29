@@ -5,7 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::your_permanent(2)),
         program: &[
-            Instruction::RememberCount(AmountValue::ControlledCreaturePowerCount { minimum: 4 }),
+            Instruction::RememberCount(AmountValue::Stat(
+                StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                },
+            )),
             Instruction::AnimateEarthbendTargets,
             Instruction::PutCounters {
                 subject: Subject::Targets,

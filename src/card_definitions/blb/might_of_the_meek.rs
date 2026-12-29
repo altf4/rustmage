@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::TRAMPLE,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: MICE,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(MICE, 1),
                 skip: 1,
             },
             Instruction::grow(Subject::Targets, 1, 0),

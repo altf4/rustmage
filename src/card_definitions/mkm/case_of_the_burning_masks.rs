@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::DistinctControlledDamageSourcesThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                }),
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::DistinctControlledDamageSourcesThisTurn,
+                    3,
+                )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,

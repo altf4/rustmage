@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::PLAYER),
         program: &[Instruction::RevealTargetHandSubsetDiscard(
-            AmountValue::Devotion(ChoiceColor::Black),
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::Black)),
         )],
     }],
     ..CardRules::EMPTY

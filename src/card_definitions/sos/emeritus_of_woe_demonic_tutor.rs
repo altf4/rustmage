@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CreaturesDiedThisTurn,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CreaturesDiedThisTurn, 2),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

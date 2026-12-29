@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter::controlled(32)),
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::Count(CountFilter::controlled(32)), 1),
         sorcery: true,
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5342), 2)],

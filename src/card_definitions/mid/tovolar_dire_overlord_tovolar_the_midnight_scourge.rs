@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
-                guard: StepGuard::Expression {
-                    value: StatValue::CountUnion(&[
+                guard: StepGuard::at_least(
+                    StatValue::CountUnion(&[
                         CountFilter {
                             subtype: Some("Wolf"),
                             ..CountFilter::controlled(0)
@@ -25,9 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             ..CountFilter::controlled(0)
                         },
                     ]),
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                    3,
+                ),
             },
             targets: TargetPlan::NONE,
             program: &[

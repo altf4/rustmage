@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::surveil(1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::DifferentUnlockedRoomNames,
-                        minimum: Some(8),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::DifferentUnlockedRoomNames, 8),
                     skip: 1,
                 },
                 Instruction::WinGame,

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::SurveilledThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SurveilledThisTurn, 1),
             event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
         targets: TargetPlan::NONE,

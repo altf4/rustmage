@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::ExileTopLibraryRemember {
                     players: PlayerSet::Controller,
-                    amount: AmountValue::ControlledCreaturePowerCount { minimum: 4 },
+                    amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: false,
+                    }),
                 },
                 Instruction::ScheduleStepWithExiledResult {
                     step: TriggerStep::End,

@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::HandSizeAtLeast(7),
+        guard: ActivationGuard::at_least(StatValue::ControllerHandSize, 7),
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {

@@ -65,7 +65,11 @@ fn nyxborn_enchantment_creatures_contribute_two_symbols_and_no_abilities() {
         assert!(types.into_iter().all(|kind| o.has_subtype(kind)));
         assert!(!o.card.has_rules_abilities());
         assert_eq!(
-            g.amount_value(AmountValue::Devotion(color), o.reference, p),
+            g.amount_value(
+                AmountValue::Stat(StatValue::Devotion(color)),
+                o.reference,
+                p
+            ),
             2
         );
     }

@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEntersFromYourHand,
-            guard: StepGuard::Expression {
-                value: StatValue::SourceAttacking,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::OTHER_CREATURE,

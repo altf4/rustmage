@@ -32,7 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             exhaust: false,
-            guard: ActivationGuard::LifeAboveStarting(10),
+            guard: ActivationGuard::at_least(
+                StatValue::ControllerLifeAboveStarting { minimum: 10 },
+                1,
+            ),
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: ActivationCost {

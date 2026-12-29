@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Peace),
-                    minimum: Some(12),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Peace), 12),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::WinGame],

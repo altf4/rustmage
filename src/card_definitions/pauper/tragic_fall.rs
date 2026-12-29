@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerHandSize,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                 skip: 2,
             },
             Instruction::grow(Subject::Targets, -13, -13),

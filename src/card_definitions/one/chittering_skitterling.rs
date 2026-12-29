@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::OpponentPoisonCounters,
-            minimum: 3,
-        },
+        guard: ActivationGuard::at_least(StatValue::OpponentPoisonCounters, 3),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

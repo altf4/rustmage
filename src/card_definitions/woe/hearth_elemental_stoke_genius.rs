@@ -2,7 +2,10 @@
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
-    amount: SpellReductionAmount::GraveyardInstantSorceryAdventure,
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::GraveyardInstantSorceryAdventure,
+        factor: 1,
+    },
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };

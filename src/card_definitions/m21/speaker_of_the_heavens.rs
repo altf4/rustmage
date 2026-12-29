@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE.union(Keywords::LIFELINK),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::LifeAboveStarting(7),
+        guard: ActivationGuard::at_least(StatValue::ControllerLifeAboveStarting { minimum: 7 }, 1),
         cost: ActivationCost {
             tap: true,
             ..ActivationCost::ZERO

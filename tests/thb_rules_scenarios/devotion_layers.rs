@@ -153,7 +153,7 @@ fn hybrid_symbols_and_altars_count_once_per_union_and_discount_only_generic_mana
     assert_eq!(game.stats(source).power, 2);
     assert_eq!(
         game.amount_value(
-            AmountValue::Devotion(ChoiceColor::White),
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::White)),
             game.object_ref(source),
             P
         ),

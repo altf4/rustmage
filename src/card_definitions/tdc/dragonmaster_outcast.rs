@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CONTROLLER_LANDS,
-                minimum: Some(6),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 6),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,

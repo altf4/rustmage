@@ -62,9 +62,12 @@ const FEROCIOUS: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
-            StepGuard::Threshold {
-                value: StepValue::GreatestCreaturePower,
-                minimum: Some(4),
+            StepGuard::Expression {
+                value: StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                },
+                minimum: Some(1),
                 maximum: None,
             },
         )],

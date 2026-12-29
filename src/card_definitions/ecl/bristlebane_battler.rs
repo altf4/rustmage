@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::MinusOne),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
                 event: &TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             },
             targets: TargetPlan::NONE,

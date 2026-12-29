@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::EXILE,
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter::controlled(32)),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(32)), 1),
                 skip: 1,
             },
             Instruction::scry(2),

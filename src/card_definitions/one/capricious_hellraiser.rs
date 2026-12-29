@@ -3,11 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(3),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::GRAVEYARD_CARDS,
-        minimum: Some(9),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 9),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

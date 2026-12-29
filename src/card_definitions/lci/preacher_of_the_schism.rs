@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerHasMostLife,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControllerHasMostLife, 1),
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,

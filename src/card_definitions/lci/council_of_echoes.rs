@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+                4,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::up_to(

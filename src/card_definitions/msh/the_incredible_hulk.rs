@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
                 skip: 2,
             },
             Instruction::Untap(Subject::Source),

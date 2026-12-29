@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerTurn,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerTurn, 0),
                 event: &TriggerCondition::SelfAttacksOrBlocks,
             },
             targets: TargetPlan::NONE,

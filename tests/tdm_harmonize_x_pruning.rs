@@ -24,7 +24,13 @@ const BASE: ActivatedAbility = ActivatedAbility {
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Any,
-    amount: SpellReductionAmount::CreaturePowerCount { minimum: 4 },
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::ControlledCreaturePowerAtLeast {
+            minimum: 4,
+            other: false,
+        },
+        factor: 1,
+    },
     turn: CostTurn::Own,
     guard: StepGuard::Always,
 };

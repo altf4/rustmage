@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentPoisonCounters,
-                minimum: Some(3),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::OpponentPoisonCounters, 3),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,

@@ -18,10 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ACTIVATION,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::GraveyardPermanentTypes,
-                minimum: 4,
-            },
+            guard: ActivationGuard::at_least(StatValue::GraveyardPermanentTypes, 4),
             cost: ActivationCost {
                 generic: 4,
                 mana_component: true,

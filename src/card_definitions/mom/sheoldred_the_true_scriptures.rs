@@ -16,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
-            minimum: 8,
-        },
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
+            8,
+        ),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

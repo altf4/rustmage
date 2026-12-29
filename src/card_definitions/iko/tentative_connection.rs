@@ -2,11 +2,10 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::ControlledCreatureKeywordCount(Keywords::MENACE),
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(
+        StatValue::ControlledCreatureKeywordCount(Keywords::MENACE),
+        1,
+    ),
     amount: SpellReductionAmount::Fixed(3),
 };
 

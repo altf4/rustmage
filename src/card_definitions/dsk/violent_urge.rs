@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FIRST_STRIKE,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
                 skip: 1,
             },
             Instruction::GrantKeywords {

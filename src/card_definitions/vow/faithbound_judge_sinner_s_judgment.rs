@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
-            StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Judgment),
-                minimum: Some(3),
-                maximum: None,
-            },
+            StepGuard::at_least(StatValue::SourceCounters(CounterKind::Judgment), 3),
         )],
     }],
     extras: &CardExtras {
@@ -24,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Judgment),
-                minimum: None,
-                maximum: Some(2),
-            },
+            guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::Judgment), 2),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,

@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::LandsEnteredThisTurn,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::LandsEnteredThisTurn, 1),
                 skip: 2,
             },
             Instruction::draw(3),

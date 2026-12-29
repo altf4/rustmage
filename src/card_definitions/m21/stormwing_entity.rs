@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::InstantSorcerySpellsCastThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 1),
             amount: SpellReductionAmount::Mana(ManaCost {
                 generic: 2,
                 colored: [0, 1, 0, 0, 0, 0],

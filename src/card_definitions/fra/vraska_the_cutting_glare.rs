@@ -1,9 +1,5 @@
 // Authored from pinned Oracle and complete XMage source; awaiting rules tests.
-const SIX_LANDS: StepGuard = StepGuard::Expression {
-    value: StatValue::CONTROLLER_LANDS,
-    minimum: Some(6),
-    maximum: None,
-};
+const SIX_LANDS: StepGuard = StepGuard::at_least(StatValue::CONTROLLER_LANDS, 6);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::DEATHTOUCH,

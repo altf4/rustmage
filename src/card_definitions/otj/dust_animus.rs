@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 1,
         }),
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Expression {
-                value: StatValue::UntappedCount(LANDS),
-                minimum: Some(5),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::UntappedCount(LANDS), 5),
             amount: EntryCounterAmount::FixedCounters(&[
                 (CounterKind::PlusOne, 2),
                 (CounterKind::Lifelink, 1),

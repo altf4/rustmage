@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Indestructible),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(
+                    StatValue::SourceCounters(CounterKind::Indestructible),
+                    0,
+                ),
                 event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             },
             targets: TargetPlan::NONE,

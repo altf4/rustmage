@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_BLACK,
         ActivatedAbility {
             exhaust: false,
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::AnyPlayerHandSizeAtMost(1),
-                minimum: 1,
-            },
+            guard: ActivationGuard::at_least(StatValue::AnyPlayerHandSizeAtMost(1), 1),
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: ActivationCost {

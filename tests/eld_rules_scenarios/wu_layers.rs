@@ -168,8 +168,8 @@ fn independent_combat_restrictions_check_each_live_guard() {
         subject: Subject::Source,
         attack: false,
         block: true,
-        unless: Some(StepGuard::Threshold {
-            value: StepValue::Hand,
+        unless: Some(StepGuard::Expression {
+            value: StatValue::ControllerHandSize,
             minimum: Some(4),
             maximum: None,
         }),

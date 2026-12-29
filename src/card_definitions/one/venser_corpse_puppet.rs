@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: TargetPlan::NONE,
                 program: &[
                     Instruction::If {
-                        guard: StepGuard::Expression {
-                            value: SENTINELS,
-                            minimum: None,
-                            maximum: Some(0),
-                        },
+                        guard: StepGuard::at_most(SENTINELS, 0),
                         skip: 1,
                     },
                     Instruction::create_tokens(Card(6683), 1),

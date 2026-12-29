@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Bird"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                    4,
+                ),
                 event: &TriggerCondition::YOUR_FIRST_MAIN,
             },
             targets: TargetPlan::NONE,

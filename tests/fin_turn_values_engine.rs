@@ -39,7 +39,7 @@ const LIVE_COUNTS: CardRules = CardRules {
         &[
             Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Devotion(ChoiceColor::Red),
+                AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),
             ),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::NonbasicLandsYouControl),
         ],

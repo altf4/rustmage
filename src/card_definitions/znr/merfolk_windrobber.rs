@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: OPPONENT_GRAVEYARD,
-            minimum: 8,
-        },
+        guard: ActivationGuard::at_least(OPPONENT_GRAVEYARD, 8),
         cost: ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO

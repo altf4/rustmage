@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         MANA,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::DeclaredAttackersThisTurn,
-                minimum: 3,
-            },
+            guard: ActivationGuard::at_least(StatValue::DeclaredAttackersThisTurn, 3),
             cost: ActivationCost {
                 colored: [1, 0, 0, 0, 0, 0],
                 generic: 2,

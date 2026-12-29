@@ -1790,8 +1790,8 @@ const DETECT_GROUP: authored::CardRules = authored::CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Threshold {
-                value: StepValue::Creatures,
+            guard: StepGuard::Expression {
+                value: StatValue::CONTROLLER_CREATURES,
                 minimum: Some(2),
                 maximum: None,
             },

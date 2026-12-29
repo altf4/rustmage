@@ -11,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEntersIfCastByController,
-                guard: StepGuard::Expression {
-                    value: StatValue::CountUnion(&[
+                guard: StepGuard::at_least(
+                    StatValue::CountUnion(&[
                         CountFilter {
                             subtype: Some("Dragon"),
                             ..CountFilter::in_your_graveyard(0)
@@ -22,9 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             ..CountFilter::in_your_graveyard(0)
                         },
                     ]),
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                    3,
+                ),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateNonlegendaryCopyTokens {

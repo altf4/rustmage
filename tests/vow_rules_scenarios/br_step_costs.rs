@@ -7,8 +7,8 @@ const GUARDS: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Threshold {
-                    value: StepValue::ControlledCreaturesWithToughnessGreaterThanPower,
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledCreaturesWithToughnessGreaterThanPower,
                     minimum: Some(3),
                     maximum: None,
                 },
@@ -19,8 +19,8 @@ const GUARDS: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Threshold {
-                    value: StepValue::CardsDiscardedThisTurn,
+                guard: StepGuard::Expression {
+                    value: StatValue::CardsDiscardedThisTurn,
                     minimum: Some(1),
                     maximum: None,
                 },

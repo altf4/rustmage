@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::TotalCreaturePower,
-                    minimum: Some(10),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControlledTotalCreaturePower, 10),
                 skip: 1,
             },
             Instruction::draw(1),

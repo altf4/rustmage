@@ -19,8 +19,8 @@ const MILL_DEFENDER_COUNT: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::Mill(
             PlayerSet::Opponent,
-            MillAmount::Amount(AmountValue::ControlledCreatureKeywordCount(
-                Keywords::DEFENDER,
+            MillAmount::Amount(AmountValue::Stat(
+                StatValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
             )),
         )],
     ),

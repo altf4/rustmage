@@ -1011,25 +1011,6 @@ impl Game {
             )
         };
         let amount = |rule: &crate::cards::SpellReduction, source: CardId| match rule.amount {
-            crate::cards::SpellReductionAmount::GraveyardInstantSorceryAdventure => {
-                adventure::graveyard_instant_sorcery_adventure_count(
-                    actor,
-                    (0..self.state.objects.len()).map(|id| world.object(id as CardId)),
-                ) as u64
-            }
-            crate::cards::SpellReductionAmount::CreaturePowerCount { minimum } => {
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, o)| {
-                        o.zone == Zone::Battlefield
-                            && o.controller == actor
-                            && world.kinds(*id as CardId) & 1 != 0
-                            && stats(*id as CardId).power >= i128::from(minimum)
-                    })
-                    .count() as u64
-            }
             SpellReductionAmount::SharedTypesWithLinkedExile => {
                 let linked = self.linked_exile_card_types(
                     world,
@@ -1075,22 +1056,6 @@ impl Game {
                     .unwrap_or(0)
                     .max(0);
                 u64::try_from(maximum).unwrap_or(u64::MAX)
-            }
-            SpellReductionAmount::TotalControlledCreatureToughness => {
-                let total = self
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| {
-                        let object = world.object(*id as CardId);
-                        object.zone == Zone::Battlefield
-                            && object.controller == actor
-                            && world.kinds(*id as CardId) & 1 != 0
-                    })
-                    .map(|(id, _)| stats(id as CardId).toughness)
-                    .fold(0i128, i128::saturating_add);
-                u64::try_from(total.max(0)).unwrap_or(u64::MAX)
             }
             crate::cards::SpellReductionAmount::SourcePower => {
                 u64::try_from(stats(source).power.max(0)).unwrap_or(u64::MAX)

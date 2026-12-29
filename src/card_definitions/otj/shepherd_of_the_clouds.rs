@@ -4,14 +4,13 @@ const OWN_PERMANENT_CARD: TargetRule = TargetRule::Object(ObjectTarget {
     ..ObjectTarget::YOUR_GRAVEYARD
 });
 
-const HAS_MOUNT: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
+const HAS_MOUNT: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Mount"),
         ..CountFilter::controlled(0)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 const KEYWORDS: Keywords = Keywords::FLYING.union(Keywords::VIGILANCE);
 pub(in crate::cards) const RULES: CardRules = CardRules {

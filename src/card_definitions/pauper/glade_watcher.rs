@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEFENDER,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlTotalCreaturePowerAtLeast(8),
+        guard: ActivationGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
         cost: ActivationCost {
             colored: [0, 0, 0, 0, 1, 0],
             mana_component: true,

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::GraveyardCardsAtLeast {
-            kind: 0,
-            minimum: 7,
-        },
+        guard: ActivationGuard::THRESHOLD,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

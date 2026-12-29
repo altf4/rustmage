@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::UntappedCount(CountFilter::controlled(2)),
-                minimum: None,
-                maximum: Some(0),
-            },
+            guard: StepGuard::at_most(StatValue::UntappedCount(CountFilter::controlled(2)), 0),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::grow(Subject::Source, 3, 0)],

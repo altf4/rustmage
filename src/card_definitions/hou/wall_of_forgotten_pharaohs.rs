@@ -8,8 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEFENDER,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::CountUnion(&[
+        guard: ActivationGuard::at_least(
+            StatValue::CountUnion(&[
                 DESERT,
                 CountFilter {
                     zone: CountZone::Graveyard,
@@ -17,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..DESERT
                 },
             ]),
-            minimum: 1,
-        },
+            1,
+        ),
         targets: one(TargetRule::Union(&[
             TargetRule::PLAYER,
             object(PLANESWALKER_KIND),

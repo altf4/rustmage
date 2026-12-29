@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: ARTIFACTS,
-                    minimum: Some(5),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(ARTIFACTS, 5),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,

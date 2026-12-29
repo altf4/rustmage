@@ -23,11 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::Not(&StatValue::LifeGainOccurredThisTurn),
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(
+                        StatValue::Not(&StatValue::LifeGainOccurredThisTurn),
+                        1,
+                    ),
                     skip: 1,
                 },
                 Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1),

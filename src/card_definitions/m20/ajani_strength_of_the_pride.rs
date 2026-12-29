@@ -49,11 +49,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
 
             program: &[
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::ControllerLifeAboveStarting { minimum: 15 },
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(
+                        StatValue::ControllerLifeAboveStarting { minimum: 15 },
+                        1,
+                    ),
                     skip: 1,
                 },
                 Instruction::ExileSourceAndBattlefieldGroup(&[BattlefieldFilter {

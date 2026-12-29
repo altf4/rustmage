@@ -125,7 +125,10 @@ fn chosen_exile_batch_returns_on_the_controllers_upkeep_under_each_owner() {
 const EXILE: &[Instruction] = &[
     Instruction::ExileTopLibraryRemember {
         players: PlayerSet::Controller,
-        amount: AmountValue::ControlledCreaturePowerCount { minimum: 4 },
+        amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
+            minimum: 4,
+            other: false,
+        }),
     },
     Instruction::ScheduleStepWithExiledResult {
         step: TriggerStep::End,

@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::DistinctControlledCreaturePowers,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
                 skip: 1,
             },
             Instruction::PutCountersOnTargetGroup {

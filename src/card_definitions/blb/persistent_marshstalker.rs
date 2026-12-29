@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::GRAVEYARD_CARDS,
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
                 event: &TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rat")),
             },
         },

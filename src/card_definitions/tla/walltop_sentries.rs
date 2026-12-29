@@ -7,14 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfDies,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Lesson"),
                     ..CountFilter::in_your_graveyard(0)
                 }),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(2)],

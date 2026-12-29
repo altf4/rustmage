@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: AmountValue::Stat(StatValue::PermanentsSacrificedThisTurn),
                 },
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::PermanentsSacrificedThisTurn,
-                        minimum: Some(3),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::PermanentsSacrificedThisTurn, 3),
                     skip: 1,
                 },
                 Instruction::GrantKeywords {

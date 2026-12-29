@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
-            StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::PlusOne),
-                minimum: Some(3),
-                maximum: None,
-            },
+            StepGuard::at_least(StatValue::SourceCounters(CounterKind::PlusOne), 3),
         )],
     }],
     ..CardRules::EMPTY

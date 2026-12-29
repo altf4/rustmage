@@ -2,11 +2,7 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Attached,
     attack: false,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::AttachedToYourPermanent,
-        minimum: Some(1),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(StatValue::AttachedToYourPermanent, 1)),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

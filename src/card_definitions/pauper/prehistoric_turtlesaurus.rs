@@ -3,11 +3,10 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(
+        StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
+        1,
+    ),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),

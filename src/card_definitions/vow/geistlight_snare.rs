@@ -4,25 +4,20 @@ const REDUCTIONS: &[SpellReduction] = &[
         filter: CastFilter::Any,
         amount: SpellReductionAmount::Fixed(1),
         turn: CostTurn::Any,
-        guard: StepGuard::Expression {
-            value: StatValue::Count(CountFilter {
+        guard: StepGuard::at_least(
+            StatValue::Count(CountFilter {
                 subtype: Some("Spirit"),
                 ..CountFilter::controlled(0)
             }),
-            minimum: Some(1),
-            maximum: None,
-        },
+            1,
+        ),
     },
     SpellReduction {
         source_only: true,
         filter: CastFilter::Any,
         amount: SpellReductionAmount::Fixed(1),
         turn: CostTurn::Any,
-        guard: StepGuard::Expression {
-            value: StatValue::Count(CountFilter::controlled(32)),
-            minimum: Some(1),
-            maximum: None,
-        },
+        guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(32)), 1),
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {

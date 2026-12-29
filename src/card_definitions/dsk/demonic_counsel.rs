@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: GRAVEYARD_TYPES,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(GRAVEYARD_TYPES, 4),
                 skip: 2,
             },
             Instruction::search_required(SearchSpec {

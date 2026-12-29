@@ -3,11 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::GreatestCreaturePower,
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                },
+                1,
+            ),
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,

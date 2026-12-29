@@ -15,11 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::TotalCreaturePower,
-                    minimum: Some(8),
-                    maximum: None,
-                }),
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::ControlledTotalCreaturePower,
+                    8,
+                )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,

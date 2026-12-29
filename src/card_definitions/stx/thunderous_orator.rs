@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::FLYING),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::FLYING,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -14,7 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FLYING,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::FIRST_STRIKE),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::FIRST_STRIKE,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -23,7 +27,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FIRST_STRIKE,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::DOUBLE_STRIKE),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::DOUBLE_STRIKE,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -32,7 +38,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DOUBLE_STRIKE,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::DEATHTOUCH),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::DEATHTOUCH,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -41,7 +49,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DEATHTOUCH,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::INDESTRUCTIBLE),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::INDESTRUCTIBLE,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -50,7 +60,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::INDESTRUCTIBLE,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::LIFELINK),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::LIFELINK,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -59,7 +71,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::LIFELINK,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::MENACE),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::MENACE,
+                )),
                 minimum: 1,
                 skip: 1,
             },
@@ -68,7 +82,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::MENACE,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledCreatureKeywordCount(Keywords::TRAMPLE),
+                value: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::TRAMPLE,
+                )),
                 minimum: 1,
                 skip: 1,
             },

@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CONTROLLER_LANDS,
-                minimum: Some(8),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 8),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,

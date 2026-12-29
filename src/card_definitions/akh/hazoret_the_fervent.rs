@@ -3,11 +3,7 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Threshold {
-        value: StepValue::Hand,
-        minimum: None,
-        maximum: Some(1),
-    }),
+    unless: Some(StepGuard::at_most(StatValue::ControllerHandSize, 1)),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

@@ -7,8 +7,8 @@ const WATCH: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::ControlledCreaturesWithKeyword(Keywords::DECAYED),
+            guard: StepGuard::Expression {
+                value: StatValue::ControlledCreatureKeywordCount(Keywords::DECAYED),
                 minimum: None,
                 maximum: Some(0),
             },

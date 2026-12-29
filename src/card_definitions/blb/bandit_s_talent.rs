@@ -1,8 +1,4 @@
-const SMALL_HAND: StepGuard = StepGuard::Expression {
-    value: StatValue::OpponentHandSize,
-    minimum: None,
-    maximum: Some(1),
-};
+const SMALL_HAND: StepGuard = StepGuard::at_most(StatValue::OpponentHandSize, 1);
 const NONLAND: SacrificeFilter = SacrificeFilter {
     nonland: true,
     ..SacrificeFilter::ANY

@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::LifeGainedThisTurn,
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::LifeGainedThisTurn, 1),
         exhaust: false,
         cycling: false,
         once_per_turn: false,

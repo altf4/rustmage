@@ -40,11 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Charge),
-                    minimum: Some(12),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 12),
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,

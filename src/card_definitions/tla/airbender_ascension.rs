@@ -19,11 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Quest),
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Quest), 4),
             },
             targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[Instruction::BlinkImmediately {

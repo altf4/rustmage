@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::CONTROLLER_LANDS,
-                    minimum: None,
-                    maximum: Some(4),
-                },
+                guard: StepGuard::at_most(StatValue::CONTROLLER_LANDS, 4),
                 skip: 1,
             },
             Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),

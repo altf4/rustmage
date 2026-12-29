@@ -14,14 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Noncreature,
             amount: SpellReductionAmount::Fixed(1),
             turn: CostTurn::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Lesson"),
                     ..CountFilter::in_your_graveyard(0)
                 }),
-                minimum: Some(3),
-                maximum: None,
-            },
+                3,
+            ),
         })],
     }],
     ..CardRules::EMPTY

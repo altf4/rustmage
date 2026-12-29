@@ -21,11 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: DESERT,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(DESERT, 1),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,

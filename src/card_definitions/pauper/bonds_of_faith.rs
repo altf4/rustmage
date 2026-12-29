@@ -19,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Attached,
                 attack: true,
                 block: true,
-                unless: Some(StepGuard::Expression {
-                    value: StatValue::AttachedPermanentHasSubtype("Human"),
-                    minimum: Some(1),
-                    maximum: None,
-                }),
+                unless: Some(StepGuard::at_least(
+                    StatValue::AttachedPermanentHasSubtype("Human"),
+                    1,
+                )),
             }),
         ],
     }],

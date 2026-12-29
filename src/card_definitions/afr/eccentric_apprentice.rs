@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::DungeonsCompleted(None),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::DungeonsCompleted(None), 1),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),

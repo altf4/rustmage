@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             AmountValue::Fixed(2),
         )],
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::CreaturesDiedThisTurn,
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(StatValue::CreaturesDiedThisTurn, 1),
         sorcery: false,
         cycling: false,
         exhaust: false,

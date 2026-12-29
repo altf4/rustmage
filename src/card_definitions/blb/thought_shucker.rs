@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::GraveyardCardsAtLeast {
-            kind: 0,
-            minimum: 7,
-        }),
+        guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::THRESHOLD),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         exhaust: false,

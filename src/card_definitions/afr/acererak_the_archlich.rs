@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEnters,
-                guard: StepGuard::Expression {
-                    value: StatValue::DungeonsCompleted(Some(Card::from_catalogue_id(8695))),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(
+                    StatValue::DungeonsCompleted(Some(Card::from_catalogue_id(8695))),
+                    0,
+                ),
             },
             targets: TargetPlan::NONE,
             program: &[

@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, AmountValue::CardsDiscardedThisTurn),
+            Instruction::Draw(
+                PlayerSet::Controller,
+                AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
+            ),
         ],
     ),
     ..CardRules::EMPTY

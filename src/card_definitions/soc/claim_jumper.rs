@@ -1,8 +1,4 @@
-const BEHIND_ON_LANDS: StepGuard = StepGuard::Expression {
-    value: StatValue::OpponentControlsMoreLands,
-    minimum: Some(1),
-    maximum: None,
-};
+const BEHIND_ON_LANDS: StepGuard = StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1);
 const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
     SearchFilter::Subtype("Plains"),
     1,

@@ -4,11 +4,7 @@ const PARTY_ENTRY: StatValue = StatValue::Sum(&[
     StatValue::OtherSubtypeEnteredThisTurn("Warrior"),
     StatValue::OtherSubtypeEnteredThisTurn("Wizard"),
 ]);
-const FULL_PARTY: StepGuard = StepGuard::Expression {
-    value: StatValue::PartySize,
-    minimum: Some(4),
-    maximum: None,
-};
+const FULL_PARTY: StepGuard = StepGuard::at_least(StatValue::PartySize, 4);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

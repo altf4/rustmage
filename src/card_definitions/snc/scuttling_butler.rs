@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            guard: StepGuard::Expression {
-                value: StatValue::MulticoloredPermanentsYouControl,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::MulticoloredPermanentsYouControl, 2),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {

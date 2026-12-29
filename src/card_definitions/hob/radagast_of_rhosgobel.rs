@@ -1,9 +1,5 @@
 // Complete printed obligations from pinned Oracle and XMage sources.
-const FIRST: StepGuard = StepGuard::Expression {
-    value: StatValue::CreatureSpellsCastThisTurn,
-    minimum: None,
-    maximum: Some(0),
-};
+const FIRST: StepGuard = StepGuard::at_most(StatValue::CreatureSpellsCastThisTurn, 0);
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Creature,

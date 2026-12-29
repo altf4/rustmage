@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
             exhaust: false,
-            guard: ActivationGuard::ControlLandsAtLeast(5),
+            guard: ActivationGuard::at_least(StatValue::CONTROLLER_LANDS, 5),
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: ActivationCost {

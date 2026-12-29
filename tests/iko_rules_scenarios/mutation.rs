@@ -158,7 +158,11 @@ fn only_the_upper_component_names_an_animated_room_for_the_legend_rule() {
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
     assert!(g.on_battlefield(room));
     assert_eq!(
-        g.amount_value(AmountValue::Devotion(ChoiceColor::Red), object, p),
+        g.amount_value(
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),
+            object,
+            p
+        ),
         1
     );
 }

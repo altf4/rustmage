@@ -20,11 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kind: rustmage_core::PermanentType::Land,
                 },
                 event: &TriggerCondition::InterveningIf {
-                    guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter::in_your_graveyard(2)),
-                        minimum: Some(4),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(
+                        StatValue::Count(CountFilter::in_your_graveyard(2)),
+                        4,
+                    ),
                     event: &TriggerCondition::YOUR_UPKEEP,
                 },
             },

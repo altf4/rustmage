@@ -193,26 +193,6 @@ pub(super) fn graveyard_count_at_least<W: ability_world::CharacteristicWorld + ?
         .count()
         >= minimum
 }
-/// Include negative powers, even after reaching the threshold in a partial sum.
-pub(super) fn controlled_total_creature_power<W: ability_world::CharacteristicWorld + ?Sized>(
-    world: &W,
-    actor: Player,
-) -> i128 {
-    let query = characteristic_query::CharacteristicQuery::in_world(world);
-    let n = world.game().state.objects.len();
-    legality_work::charge(n);
-    (0..n)
-        .map(|index| index as CardId)
-        .filter(|&id| {
-            let object = world.object(id);
-            object.zone == Zone::Battlefield
-                && object.controller == actor
-                && world.kinds(id) & 1 != 0
-        })
-        .map(|id| query.stats(id).power)
-        .try_fold(0i128, i128::checked_add)
-        .capacity("aggregate creature power exhausted")
-}
 /// Starting guard: a payment may later remove the witness without invalidating activation.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn controls_tough_creature<W: ability_world::CharacteristicWorld + ?Sized>(
@@ -426,9 +406,6 @@ impl Game {
             ActivationGuard::ClassLevelExactly(level) => {
                 self.state.objects[source as usize].class_level == level
             }
-            ActivationGuard::CastInstantSorceryThisTurn => {
-                self.state.players[actor.index()].instant_sorcery_cast_this_turn > 0
-            }
             ActivationGuard::ScriedOrSurveilledThisTurn => {
                 self.state.players[actor.index()].scried_or_surveilled_this_turn
             }
@@ -461,30 +438,18 @@ impl Game {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self, self.object_ref(source))
             }
-            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
-                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
-            }
-            ActivationGuard::DiscardedThisTurn => {
-                self.state.players[actor.index()].cards_discarded_this_turn > 0
-            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
             ActivationGuard::StatAtLeast { value, minimum } => {
                 self.stat_value(value, self.object_ref(source), actor) >= i128::from(minimum)
             }
-            ActivationGuard::GraveyardCardsAtLeast { kind, minimum } => {
-                graveyard_cards_at_least(self, actor, kind, minimum)
-            }
             ActivationGuard::SourceEnteredOrControlsBasicLand => {
                 self.entered_this_turn(self.object_ref(source))
                     || ability_world::CharacteristicWorld::controls_basic_land(self, actor)
             }
-            guard @ (ActivationGuard::HandSizeAtLeast(_) | ActivationGuard::HandSizeEither(..)) => {
+            guard @ ActivationGuard::HandSizeEither(..) => {
                 guard.allows_hand_size(self.hand_count(actor))
-            }
-            ActivationGuard::LifeAboveStarting(extra) => {
-                self.state.players[actor.index()].life >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.state.active == actor,
             ActivationGuard::OwnUpkeep => {
@@ -528,31 +493,11 @@ impl Game {
             ActivationGuard::GraveyardSubtype(subtype) => {
                 ability_world::graveyard_subtype(self, actor, subtype)
             }
-            ActivationGuard::ControlLandsAtLeast(minimum) => {
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, o)| {
-                        o.zone == Zone::Battlefield
-                            && o.controller == actor
-                            && self.current_kinds(*id as CardId) & 2 != 0
-                    })
-                    .count()
-                    >= usize::from(minimum)
-            }
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.subtype_entered_under_control(actor, types)
             }
             ActivationGuard::ControlSubtypeAny(types) => {
                 ability_evaluation::controls_subtype(self, actor, types)
-            }
-            ActivationGuard::ControlPermanentKinds(kinds) => {
-                self.state.objects.iter().enumerate().any(|(id, object)| {
-                    object.zone == Zone::Battlefield
-                        && object.controller == actor
-                        && self.current_kinds(id as CardId) & kinds != 0
-                })
             }
         }
     }

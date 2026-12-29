@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::GraveyardCardsAtLeast {
-            kind: 1,
-            minimum: 2,
-        },
+        guard: ActivationGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(1)), 2),
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {

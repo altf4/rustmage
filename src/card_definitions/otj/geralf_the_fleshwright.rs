@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::When {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::When {
-                    guard: StepGuard::Expression {
-                        value: StatValue::SpellsCastThisTurn,
-                        minimum: Some(2),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
                     event: &TriggerCondition::SpellCast {
                         relation: CastRelation::You,
                         filter: CastFilter::Any,

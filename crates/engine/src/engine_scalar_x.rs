@@ -1109,22 +1109,6 @@ impl Game {
                     })
                     .count() as u128
             }
-            AmountValue::ControlledTotalCreaturePower => {
-                let query = self.characteristic_query();
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, object)| {
-                        object.zone == Zone::Battlefield
-                            && object.controller == item.controller
-                            && ability_world::CharacteristicWorld::kinds(&query, *id as CardId) & 1
-                                != 0
-                    })
-                    .map(|(id, _)| query.stats(id as CardId).power)
-                    .fold(0i128, i128::saturating_add)
-                    .max(0) as u128
-            }
             AmountValue::UntapStepCount => item.event_object.as_ref().map_or(0, |event| {
                 if let EventObjectFacts::UntapStepCount(amount) = event.facts {
                     u128::from(amount)
@@ -1177,9 +1161,6 @@ impl Game {
                 self.cycling_cards_in_graveyard(item.controller)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
-            AmountValue::ControllerTappedCreatures => self
-                .characteristic_query()
-                .controlled_tapped_creatures(item.controller),
             AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
                 Some(EventObjectView {
                     facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },

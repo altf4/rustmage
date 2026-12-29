@@ -6,14 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledCreaturePowerAtLeast {
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
                         minimum: 4,
                         other: false,
                     },
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::grow(Subject::Targets, 2, 2),

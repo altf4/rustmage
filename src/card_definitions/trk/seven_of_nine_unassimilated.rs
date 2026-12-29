@@ -29,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: Some(7),
             toughness: Some(9),
         }],
-        guard: ActivationGuard::StatAtLeast {
-            value: LAND_NAMES,
-            minimum: 7,
-        },
+        guard: ActivationGuard::at_least(LAND_NAMES, 7),
         origin: ActivationOrigin::Battlefield,
         sorcery: false,
         once_per_turn: false,

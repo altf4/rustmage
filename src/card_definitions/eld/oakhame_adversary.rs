@@ -2,14 +2,13 @@ const REDUCTION: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::HasColor {
+    guard: StepGuard::at_least(
+        StatValue::HasColor {
             filter: CountFilter::battlefield(CastRelation::Opponent, 0),
             color: ChoiceColor::Green,
         },
-        minimum: Some(1),
-        maximum: None,
-    },
+        1,
+    ),
     amount: SpellReductionAmount::Fixed(2),
 };
 

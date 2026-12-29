@@ -50,11 +50,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[STATION],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Charge),
-                minimum: Some(10),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 10),
             event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::up_to(1, object(1 | PLANESWALKER_KIND)),

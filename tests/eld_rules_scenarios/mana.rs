@@ -37,7 +37,10 @@ const GUARDED: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
-        guard: ActivationGuard::LifeAboveStarting(3),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControllerLifeAboveStarting { minimum: 3 },
+            minimum: 1,
+        },
         ..TAP
     }],
     ..CardRules::EMPTY

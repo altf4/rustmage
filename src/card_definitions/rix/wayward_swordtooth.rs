@@ -3,11 +3,7 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::HasCitysBlessing,
-        minimum: Some(1),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(StatValue::HasCitysBlessing, 1)),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

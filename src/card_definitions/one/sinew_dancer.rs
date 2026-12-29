@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP_CREATURE,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::OpponentPoisonCounters,
-                minimum: 3,
-            },
+            guard: ActivationGuard::at_least(StatValue::OpponentPoisonCounters, 3),
             cost: ActivationCost {
                 generic: 0,
                 ..TAP_CREATURE.cost

@@ -11245,7 +11245,6 @@ pub enum AmountValue {
     Opponents,
     ControllerHandDeficit(u16),
     ControllerLibrarySize,
-    ControllerTappedCreatures,
     ControllerCyclingCardsInGraveyard,
     /// How many more cards the opponent has in hand than this player.
     OpponentHandSizeExcess,
@@ -11292,23 +11291,9 @@ pub enum AmountValue {
     TargetPlayersCreatureCount,
     /// Count qualifying permanents other than this exact source at resolution.
     OtherControlledPermanentsManaValueAtLeast(u64),
-    /// Current creatures the resolving ability's controller controls at or above this power.
-    ControlledCreaturePowerCount {
-        minimum: u32,
-    },
-    /// Current creatures whose effective abilities contain this keyword.
-    ControlledCreatureKeywordCount(Keywords),
     /// Number of distinct keyword families present across the controller's creatures.
     /// Each mask represents a single family, including its qualified variants.
     DistinctControlledCreatureKeywordFamilies(&'static [Keywords]),
-    /// Controlled creatures with effective power at or below a signed bound.
-    ControlledCreaturePowerAtMost {
-        maximum: i32,
-        other: bool,
-    },
-    /// Signed sum of current powers for the resolving controller's creatures,
-    /// floored at zero for nonnegative scalar comparisons.
-    ControlledTotalCreaturePower,
     /// Exact cards retained by a delayed step packet and still in exile.
     DelayedExiledCardCount,
     Sum(&'static [AmountValue]),
@@ -11360,7 +11345,6 @@ pub enum AmountValue {
     EquippedCreaturesYouControl,
     TokensYouControl,
     NonbasicLandsYouControl,
-    Devotion(ChoiceColor),
     /// Frozen qualifying subjects of one attack declaration.
     DeclaredAttackerCount,
     /// Distinct exact creatures that paid a Crew cost for this source this turn.
@@ -11481,7 +11465,6 @@ pub enum AmountValue {
     /// Remaining gross loss needed for the opponent to have lost this much life this turn.
     OpponentLifeLossShortfall(u16),
     LifeEventAmount,
-    CardsDiscardedThisTurn,
     /// Actual cards in this packet's one completed simultaneous discard event.
     DiscardEventAmount,
     /// Greatest known mana value in the actual discard event captured by this ability.
@@ -11551,8 +11534,6 @@ impl AmountValue {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResolvedStatValue {
     Fixed(i128),
-    /// The signed sum of current toughness of creatures the resolving player controls.
-    TotalControlledCreatureToughness,
     /// The X chosen for this exact spell or activation.
     ChosenX,
     /// Capture a signed scalar once, when the instruction resolves.
@@ -11641,6 +11622,16 @@ pub enum StatValue {
         minimum: i32,
         other: bool,
     },
+    ControlledCreaturePowerAtMost {
+        maximum: i32,
+        other: bool,
+    },
+    ControlledEnchantedCreatures,
+    ControlledCreaturesWithToughnessGreaterThanPower,
+    /// Signed totals for guards, costs and resolving effects. Never use final
+    /// creature stats to define those same stats in an earlier layer.
+    ControlledTotalCreaturePower,
+    ControlledTotalCreatureToughness,
     /// Greatest nonnegative power among creature cards in the player's graveyard.
     GreatestCreatureCardPowerInGraveyard,
     /// One if two controlled nonland, nontoken permanents have a name in common.
@@ -11969,6 +11960,8 @@ pub enum StatValue {
     Sum(&'static [StatValue]),
 }
 impl StatValue {
+    pub const CONTROLLER_CREATURES: Self = Self::Count(CountFilter::controlled(1));
+    pub const CONTROLLER_TAPPED_CREATURES: Self = Self::TappedCount(CountFilter::controlled(1));
     /// Physical cards currently in your graveyard.
     pub const GRAVEYARD_CARDS: Self = Self::Count(CountFilter::in_your_graveyard(0));
 
@@ -13919,11 +13912,6 @@ pub enum CostTurn {
 pub enum SpellReductionAmount {
     /// One generic mana for each distinct card type shared with a linked exiled card.
     SharedTypesWithLinkedExile,
-    /// Graveyard cards that are instant or sorcery cards or have an Adventure.
-    GraveyardInstantSorceryAdventure,
-    CreaturePowerCount {
-        minimum: u32,
-    },
     Fixed(u32),
     /// Apply a printed reduction to matching mana first, then generic mana.
     Mana(ManaCost),
@@ -13948,7 +13936,6 @@ pub enum SpellReductionAmount {
     },
     SourcePower,
     GreatestCreatureToughness,
-    TotalControlledCreatureToughness,
     EquippedPower,
 }
 /// Duration of an independent spell timing permission.
@@ -14022,28 +14009,6 @@ impl CastRelation {
     }
 }
 
-// The compiler has exact spellings for this condition vocabulary. Some values
-// remain unused until the rest of the corresponding card text is implemented.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[allow(dead_code)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum StepValue {
-    EnchantedCreatures,
-    Life,
-    Hand,
-    Creatures,
-    TappedCreatures,
-    ControlledCreaturePowerAtMost { maximum: i32, other: bool },
-    ControlledCreaturesWithToughnessGreaterThanPower,
-    ControlledCreaturesWithKeyword(Keywords),
-    CardsDiscardedThisTurn,
-    Lands,
-    GreatestCreaturePower,
-    GreatestOtherCreaturePower,
-    TotalCreaturePower,
-    TotalCreatureToughness,
-    SpellsCast,
-}
 /// Continuous restrictions are not abilities granted to their subject.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14196,14 +14161,24 @@ pub enum StepGuard {
         minimum: Option<i128>,
         maximum: Option<i128>,
     },
-    Threshold {
-        value: StepValue,
-        minimum: Option<i128>,
-        maximum: Option<i128>,
-    },
 }
 
 impl StepGuard {
+    pub const fn at_most(value: StatValue, maximum: i128) -> Self {
+        Self::Expression {
+            value,
+            minimum: None,
+            maximum: Some(maximum),
+        }
+    }
+    pub const fn exactly(value: StatValue, amount: i128) -> Self {
+        Self::Expression {
+            value,
+            minimum: Some(amount),
+            maximum: Some(amount),
+        }
+    }
+
     pub const fn at_least(value: StatValue, minimum: i128) -> Self {
         Self::Expression {
             value,
@@ -15881,7 +15856,6 @@ pub enum ActivationGuard {
     SourceSolved,
     /// Availability of the linked reveal cost. The choice is exposed only on payment.
     RevealChosenSecretCreatureType,
-    CastInstantSorceryThisTurn,
     ScriedOrSurveilledThisTurn,
     ControlledNonSkeletonCreatureDiedThisTurn,
     OpponentNoncombatDamageThisTurn,
@@ -15902,37 +15876,29 @@ pub enum ActivationGuard {
     /// Own turn with a positive gross loss by an opponent, including their payments.
     OwnTurnAfterOpponentLifeLoss,
     ControlSubtypeAny(&'static [&'static str]),
-    /// You control at least one permanent of any of these kinds.
-    ControlPermanentKinds(u16),
     SubtypeEnteredUnderYourControl(&'static [&'static str]),
-    ControlLandsAtLeast(u16),
     ControlledPlaneswalkerSubtypeLoyaltyAtLeast {
         subtype: &'static str,
         minimum: u64,
     },
     ControlCreatureToughnessAtLeast(u16),
-    /// Formidable and similar limits use the signed sum of current powers.
-    ControlTotalCreaturePowerAtLeast(u16),
-    DiscardedThisTurn,
     SourceEnteredOrControlsBasicLand,
-    HandSizeAtLeast(u16),
     HandSizeEither(u16, u16),
     StatAtLeast {
         value: StatValue,
         minimum: u16,
     },
-    GraveyardCardsAtLeast {
-        kind: u16,
-        minimum: u16,
-    },
-    LifeAboveStarting(u16),
 }
 
 impl ActivationGuard {
+    pub const THRESHOLD: Self = Self::at_least(StatValue::GRAVEYARD_CARDS, 7);
+    pub const fn at_least(value: StatValue, minimum: u16) -> Self {
+        Self::StatAtLeast { value, minimum }
+    }
+
     #[doc(hidden)]
     pub fn allows_hand_size(self, count: usize) -> bool {
         match self {
-            Self::HandSizeAtLeast(minimum) => count >= usize::from(minimum),
             Self::HandSizeEither(a, b) => count == usize::from(a) || count == usize::from(b),
             _ => unreachable!("expected a hand-size activation guard"),
         }
@@ -15976,7 +15942,6 @@ impl ActivationGuard {
             | Self::SourceAttackedThisTurn
             | Self::SourceCurrentlyAttacking
             | Self::Boast
-            | Self::CastInstantSorceryThisTurn
             | Self::ScriedOrSurveilledThisTurn
             | Self::ControlledNonSkeletonCreatureDiedThisTurn
             | Self::OpponentNoncombatDamageThisTurn
@@ -15986,18 +15951,11 @@ impl ActivationGuard {
             | Self::EndCombat
             | Self::OwnTurnAfterGraveyardDeparture
             | Self::OwnTurnAfterOpponentLifeLoss
-            | Self::ControlLandsAtLeast(_)
-            | Self::ControlPermanentKinds(_)
             | Self::ControlledPlaneswalkerSubtypeLoyaltyAtLeast { .. }
             | Self::ControlCreatureToughnessAtLeast(_)
-            | Self::ControlTotalCreaturePowerAtLeast(_)
-            | Self::DiscardedThisTurn
             | Self::SourceEnteredOrControlsBasicLand
-            | Self::HandSizeAtLeast(_)
             | Self::HandSizeEither(..)
-            | Self::StatAtLeast { .. }
-            | Self::GraveyardCardsAtLeast { .. }
-            | Self::LifeAboveStarting(_) => &[],
+            | Self::StatAtLeast { .. } => &[],
             Self::ControlSubtypeAny(types) | Self::SubtypeEnteredUnderYourControl(types) => types,
         }
     }

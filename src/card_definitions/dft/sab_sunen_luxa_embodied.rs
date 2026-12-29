@@ -3,14 +3,13 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Parity {
+    unless: Some(StepGuard::at_least(
+        StatValue::Parity {
             value: &StatValue::SourceTotalCounters,
             odd: false,
         },
-        minimum: Some(1),
-        maximum: None,
-    }),
+        1,
+    )),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

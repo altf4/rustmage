@@ -423,7 +423,9 @@ const SET_LIFE_FROM_CREATURES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(1),
-            Instruction::SetControllerLife(ResolvedStatValue::TotalControlledCreatureToughness),
+            Instruction::SetControllerLife(ResolvedStatValue::Stat(
+                StatValue::ControlledTotalCreatureToughness,
+            )),
         ],
     }],
     ..CardRules::EMPTY

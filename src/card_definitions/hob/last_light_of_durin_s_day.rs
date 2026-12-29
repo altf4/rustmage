@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Quest),
-                    minimum: Some(6),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Quest), 6),
                 skip: 2,
             },
             Instruction::SacrificeSourceOrSkip { skip: 1 },

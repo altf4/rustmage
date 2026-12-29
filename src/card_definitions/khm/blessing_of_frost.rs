@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::ControlledCreaturePowerCount { minimum: 4 },
+                AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                }),
             ),
         ],
     ),

@@ -2,11 +2,10 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
-        minimum: Some(8),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(
+        StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
+        8,
+    )),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

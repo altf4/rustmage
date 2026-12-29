@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
                     Keywords::FLYING,
                 ),
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::SourceAttacking, 0),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ScheduleStep {

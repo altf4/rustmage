@@ -13,14 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Sum(&[
+            guard: StepGuard::at_least(
+                StatValue::Sum(&[
                     StatValue::AttachedPermanentHasSubtype("Wolf"),
                     StatValue::AttachedPermanentHasSubtype("Werewolf"),
                 ]),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::Untap(Subject::Attached)],

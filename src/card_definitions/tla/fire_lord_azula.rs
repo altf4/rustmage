@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
                     filter: CastFilter::Any,

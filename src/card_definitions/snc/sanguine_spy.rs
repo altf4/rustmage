@@ -20,11 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::DistinctManaValues(CountFilter::in_your_graveyard(0)),
-                minimum: Some(5),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::DistinctManaValues(CountFilter::in_your_graveyard(0)),
+                5,
+            ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

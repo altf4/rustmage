@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentControlsMoreLands,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::search(SearchSpec::to_battlefield(

@@ -1,13 +1,5 @@
-const BLESSED: StepGuard = StepGuard::Expression {
-    value: StatValue::HasCitysBlessing,
-    minimum: Some(1),
-    maximum: None,
-};
-const NOT_BLESSED: StepGuard = StepGuard::Expression {
-    value: StatValue::HasCitysBlessing,
-    minimum: None,
-    maximum: Some(0),
-};
+const BLESSED: StepGuard = StepGuard::at_least(StatValue::HasCitysBlessing, 1);
+const NOT_BLESSED: StepGuard = StepGuard::at_most(StatValue::HasCitysBlessing, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(

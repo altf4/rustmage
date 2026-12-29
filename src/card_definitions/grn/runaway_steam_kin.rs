@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::PlusOne),
-                minimum: None,
-                maximum: Some(2),
-            },
+            guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::PlusOne), 2),
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Colors {

@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::HasEnduringStory,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::HasEnduringStory, 1),
                 skip: 1,
             },
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),

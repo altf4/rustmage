@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::create_tokens(Card::from_catalogue_id(5323), 2),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(RATS),
-                    minimum: Some(5),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(RATS), 5),
                 skip: 1,
             },
             Instruction::AffectBattlefieldGroup {

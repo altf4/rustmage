@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
-                amount: AmountValue::Devotion(ChoiceColor::Green),
+                amount: AmountValue::Stat(StatValue::Devotion(ChoiceColor::Green)),
                 keywords: Keywords::NONE,
             },
         )],

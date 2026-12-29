@@ -27,11 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 0,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: OIL,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(OIL, 0),
                 skip: 1,
             },
             Instruction::SacrificeSource,

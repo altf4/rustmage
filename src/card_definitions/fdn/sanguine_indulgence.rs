@@ -12,11 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(3),
             turn: CostTurn::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::LifeGainedThisTurn,
-                minimum: Some(3),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 3),
         })],
     }],
     ..CardRules::EMPTY

@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::gain_life(3),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledPermanentsWithCounter(CounterKind::Oil),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(
+                    StatValue::ControlledPermanentsWithCounter(CounterKind::Oil),
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::draw(1),

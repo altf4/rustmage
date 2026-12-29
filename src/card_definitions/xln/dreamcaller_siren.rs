@@ -14,11 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: OTHER_PIRATE,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(OTHER_PIRATE, 1),
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::up_to(2, TargetRule::NONLAND_PERMANENT),

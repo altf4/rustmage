@@ -1,8 +1,5 @@
-const DESCEND_EIGHT: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter::in_your_graveyard(371)),
-    minimum: Some(8),
-    maximum: None,
-};
+const DESCEND_EIGHT: StepGuard =
+    StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(371)), 8);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

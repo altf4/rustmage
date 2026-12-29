@@ -1,8 +1,4 @@
-const BLESSED: StepGuard = StepGuard::Expression {
-    value: StatValue::HasCitysBlessing,
-    minimum: Some(1),
-    maximum: None,
-};
+const BLESSED: StepGuard = StepGuard::at_least(StatValue::HasCitysBlessing, 1);
 
 const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 

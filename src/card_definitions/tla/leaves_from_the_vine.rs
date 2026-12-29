@@ -24,17 +24,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::CountUnion(&[
+                    guard: StepGuard::at_least(
+                        StatValue::CountUnion(&[
                             CountFilter::in_your_graveyard(1),
                             CountFilter {
                                 subtype: Some("Lesson"),
                                 ..CountFilter::in_your_graveyard(0)
                             },
                         ]),
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                        1,
+                    ),
                     skip: 1,
                 },
                 Instruction::draw(1),

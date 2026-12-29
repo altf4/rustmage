@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DiscardHand(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Devotion(ChoiceColor::Red),
+                AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),
             ),
         ],
     }],

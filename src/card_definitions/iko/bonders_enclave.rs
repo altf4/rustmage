@@ -5,13 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP,
         ActivatedAbility {
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+            guard: ActivationGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: 1,
-            },
+                1,
+            ),
             cost: ActivationCost {
                 generic: 3,
                 mana_component: true,

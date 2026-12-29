@@ -3,8 +3,8 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::CountUnion(&[
+    guard: StepGuard::at_least(
+        StatValue::CountUnion(&[
             CountFilter {
                 subtype: Some("Wolf"),
                 ..CountFilter::controlled(0)
@@ -14,9 +14,8 @@ const DISCOUNT: SpellReduction = SpellReduction {
                 ..CountFilter::controlled(0)
             },
         ]),
-        minimum: Some(1),
-        maximum: None,
-    },
+        1,
+    ),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

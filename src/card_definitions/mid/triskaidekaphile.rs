@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerHandSize,
-                minimum: Some(13),
-                maximum: Some(13),
-            },
+            guard: StepGuard::exactly(StatValue::ControllerHandSize, 13),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,

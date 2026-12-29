@@ -560,12 +560,27 @@ fn granted_escape_never_combines_with_a_discounted_alternative() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
     let p = Player::P0;
     let (mut g, spell, fuel) = granted_game(p, "Blasphemous Edict");
-    // Thirteen creatures make the one-black alternative available to ordinary casts.
-    for _ in 0..12 {
+    // Both players' creatures count for an ordinary cast. Even once this
+    // cost is available, it cannot replace the mana part of escape.
+    for _ in 0..11 {
         put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     }
-    let escape = route(&g, spell, Some(3));
     g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    let mut ordinary = g.clone();
+    ordinary.move_object(spell, Zone::Hand);
+    let discounted = Action::AnnounceCast { card: spell };
+    reject(&mut ordinary, discounted.clone());
+    put(&mut ordinary, p.other(), "Grizzly Bears", Zone::Battlefield);
+    branch(&mut ordinary, discounted);
+    choose(&mut ordinary, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
+    pay(&mut ordinary);
+    assert_eq!(ordinary.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(ordinary.state.stack.last().unwrap().mana_value(), 5);
+
+    put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let escape = route(&g, spell, Some(3));
     reject(&mut g, escape.clone());
     g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 3];
     branch(&mut g, escape);

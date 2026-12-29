@@ -2006,9 +2006,6 @@ impl<'g> FundingState<'g> {
             ActivationGuard::ClassLevelExactly(level) => {
                 ability_world::CharacteristicWorld::object(self, source).class_level == level
             }
-            ActivationGuard::CastInstantSorceryThisTurn => {
-                self.game.state.players[actor.index()].instant_sorcery_cast_this_turn > 0
-            }
             ActivationGuard::Never => false,
             ActivationGuard::Always => true,
             ActivationGuard::ScriedOrSurveilledThisTurn => {
@@ -2042,12 +2039,6 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
             }
-            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
-                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
-            }
-            ActivationGuard::DiscardedThisTurn => {
-                self.game.state.players[actor.index()].cards_discarded_this_turn > 0
-            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -2056,34 +2047,14 @@ impl<'g> FundingState<'g> {
                     .stat_value_in_world(self, value, self.reference(source), actor)
                     >= i128::from(minimum)
             }
-            ActivationGuard::GraveyardCardsAtLeast { kind, minimum } => {
-                activations::graveyard_cards_at_least(self, actor, kind, minimum)
-            }
             ActivationGuard::SourceEnteredOrControlsBasicLand => {
                 ability_world::CharacteristicWorld::entered_this_turn(self, self.reference(source))
                     || ability_world::CharacteristicWorld::controls_basic_land(self, actor)
             }
-            guard @ (ActivationGuard::HandSizeAtLeast(_) | ActivationGuard::HandSizeEither(..)) => {
-                let count = self
-                    .game
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| {
-                        let object =
-                            ability_world::CharacteristicWorld::object(self, *id as CardId);
-                        object.zone == Zone::Hand && object.owner == actor && object.is_card()
-                    })
-                    .count();
+            guard @ ActivationGuard::HandSizeEither(..) => {
+                let count =
+                    ability_world::CharacteristicWorld::hand_card_counts(self)[actor.index()];
                 guard.allows_hand_size(count)
-            }
-            ActivationGuard::LifeAboveStarting(extra) => {
-                (if actor == self.actor {
-                    self.life
-                } else {
-                    self.game.state.players[actor.index()].life
-                }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
             ActivationGuard::OwnUpkeep => {
@@ -2121,25 +2092,9 @@ impl<'g> FundingState<'g> {
             ActivationGuard::GraveyardSubtype(subtype) => {
                 ability_world::graveyard_subtype(self, actor, subtype)
             }
-            ActivationGuard::ControlLandsAtLeast(minimum) => {
-                self.resources
-                    .iter()
-                    .filter(|r| {
-                        r.object.zone == Zone::Battlefield
-                            && r.object.controller == actor
-                            && self.kinds(r) & 2 != 0
-                    })
-                    .count()
-                    >= usize::from(minimum)
-            }
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlPermanentKinds(kinds) => self.resources.iter().any(|r| {
-                r.object.zone == Zone::Battlefield
-                    && r.object.controller == actor
-                    && self.kinds(r) & kinds != 0
-            }),
             ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == actor

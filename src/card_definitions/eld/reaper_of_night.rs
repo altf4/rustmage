@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentHandSize,
-                minimum: None,
-                maximum: Some(2),
-            },
+            guard: StepGuard::at_most(StatValue::OpponentHandSize, 2),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantKeywords {

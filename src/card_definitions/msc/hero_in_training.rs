@@ -7,15 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::draw(1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Hero"),
                         other: true,
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::gain_life(2),

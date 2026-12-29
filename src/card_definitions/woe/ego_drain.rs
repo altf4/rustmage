@@ -5,14 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::RevealHandDiscard { excluded_kinds: 2 },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                guard: StepGuard::at_most(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Faerie"),
                         ..CountFilter::controlled(0)
                     }),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                    0,
+                ),
                 skip: 1,
             },
             Instruction::ChooseObjects {

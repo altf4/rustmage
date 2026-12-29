@@ -18,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Expression {
-                value: StatValue::GreatestManaValue(CountFilter::controlled(0)),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::GreatestManaValue(CountFilter::controlled(0)), 4),
             amount: EntryCounterAmount::Fixed(1),
         }],
         ..CardExtras::EMPTY

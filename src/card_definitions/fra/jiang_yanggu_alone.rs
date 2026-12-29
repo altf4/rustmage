@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::PutCounters {
                 subject: Subject::Entering,
                 kind: CounterKind::PlusOne,
-                amount: AmountValue::CardsDiscardedThisTurn,
+                amount: AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
             },
         ],
     }],

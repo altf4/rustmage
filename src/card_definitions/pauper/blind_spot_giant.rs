@@ -2,15 +2,14 @@ const LIMIT: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
+    unless: Some(StepGuard::at_least(
+        StatValue::Count(CountFilter {
             subtype: Some("Giant"),
             other: true,
             ..CountFilter::controlled(0)
         }),
-        minimum: Some(1),
-        maximum: None,
-    }),
+        1,
+    )),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),

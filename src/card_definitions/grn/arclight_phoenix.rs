@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::InstantSorcerySpellsCastThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 3),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
         },

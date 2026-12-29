@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::NONE,
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledModifiedCreatures,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::ControlledModifiedCreatures, 1),
             amount: EntryCounterAmount::Fixed(1),
         }],
         ..CardExtras::EMPTY

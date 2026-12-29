@@ -2,11 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 5),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::ControlledCreaturesWithToughnessGreaterThanPower,
-                minimum: Some(3),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturesWithToughnessGreaterThanPower,
+                3,
+            ),
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,

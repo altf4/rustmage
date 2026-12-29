@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledCreaturePowerAtLeast {
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
                         minimum: 4,
                         other: false,
                     },
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 2,
             },
             Instruction::gain_life(10),

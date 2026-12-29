@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Sum(&[
+        guard: ActivationGuard::at_least(
+            StatValue::Sum(&[
                 StatValue::SourceEnteredUnderYourControlThisTurn,
                 StatValue::ArtifactEnteredThisTurn,
             ]),
-            minimum: 1,
-        },
+            1,
+        ),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

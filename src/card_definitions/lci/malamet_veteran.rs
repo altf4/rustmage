@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter::in_your_graveyard(371)),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::Count(CountFilter::in_your_graveyard(371)), 4),
             event: &TriggerCondition::SelfAttacks,
         },
         targets: one(TargetRule::CREATURE),

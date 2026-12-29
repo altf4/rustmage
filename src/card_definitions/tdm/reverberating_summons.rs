@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
             event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,

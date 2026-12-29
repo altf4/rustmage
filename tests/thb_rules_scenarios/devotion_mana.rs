@@ -196,7 +196,10 @@ const GUARDED: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
-        guard: ActivationGuard::LifeAboveStarting(1),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControllerLifeAboveStarting { minimum: 1 },
+            minimum: 1,
+        },
         ..TAP
     }],
     ..CardRules::EMPTY
@@ -344,7 +347,10 @@ fn replacement_order_is_chosen_before_a_cast_or_locked_stack_payment() {
     const THRESHOLD: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
-            guard: ActivationGuard::LifeAboveStarting(4),
+            guard: ActivationGuard::StatAtLeast {
+                value: StatValue::ControllerLifeAboveStarting { minimum: 4 },
+                minimum: 1,
+            },
             program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
             ..TAP
         }],

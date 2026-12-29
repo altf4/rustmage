@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            guard: StepGuard::Expression {
-                value: StatValue::CardsDrawnThisTurn,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CardsDrawnThisTurn, 2),
         },
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[

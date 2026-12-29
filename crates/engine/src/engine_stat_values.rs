@@ -427,6 +427,45 @@ impl Game {
                 })
                 .count()
                 as i128,
+            StatValue::ControlledEnchantedCreatures => {
+                // Multiple Auras on one creature count once.
+                let mut seen = linear::IdSet::default();
+                legality_work::charge(world.attachment_sources().len());
+                world.attachment_sources().iter().filter(|&&id| {
+                    let aura = world.object(id);
+                    aura.zone == Zone::Battlefield && world.is_aura(id)
+                    && aura.attached_to.is_some_and(|target| {
+                        let object = world.object(target.card);
+                        object.zone == Zone::Battlefield && object.controller == owner
+                            && world.reference(target.card) == target
+                            && seen.insert(target.card)
+                            && kinds(target.card, object) & 1 != 0
+                    })
+                }).count() as i128
+            }
+            StatValue::ControlledCreaturePowerAtMost { maximum, other } => {
+                let mut count = 0;
+                world.visit_controlled_creature_stats(owner, other.then_some(source), &mut |stats| {
+                    count += i128::from(stats.power <= i128::from(maximum));
+                });
+                count
+            }
+            StatValue::ControlledCreaturesWithToughnessGreaterThanPower => {
+                let mut count = 0;
+                world.visit_controlled_creature_stats(owner, None, &mut |stats| {
+                    count += i128::from(stats.toughness > stats.power);
+                });
+                count
+            }
+            StatValue::ControlledTotalCreaturePower | StatValue::ControlledTotalCreatureToughness => {
+                // Sum signed stats before flooring a nonnegative cost or amount.
+                let mut total = 0i128;
+                world.visit_controlled_creature_stats(owner, None, &mut |stats| {
+                    let n = if value == StatValue::ControlledTotalCreaturePower { stats.power } else { stats.toughness };
+                    total = total.checked_add(n).capacity("aggregate creature stat exhausted");
+                });
+                total
+            }
             StatValue::ControlledCreaturePowerAtLeast { minimum, other } => world
                 .controlled_creature_power_at_least(owner, other.then_some(source), minimum)
                 as i128,
@@ -1693,10 +1732,6 @@ impl Game {
                     })
                     .count() as u128
             }
-            AmountValue::ControlledCreaturePowerCount { minimum } => self
-                .characteristic_query()
-                .controlled_creature_power_count(owner, None, i128::from(minimum)..)
-                as u128,
             AmountValue::DistinctControlledCreatureKeywordFamilies(families) => {
                 let query = self.characteristic_query();
                 let mut combined = Keywords::NONE;
@@ -1714,50 +1749,9 @@ impl Game {
                     .filter(|&&family| combined.intersects(family))
                     .count() as u128
             }
-            AmountValue::ControlledCreatureKeywordCount(keyword) => {
-                let query = self.characteristic_query();
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|&(index, object)| {
-                        let id = index as CardId;
-                        object.zone == Zone::Battlefield
-                            && object.controller == owner
-                            && ability_world::CharacteristicWorld::kinds(&query, id) & 1 != 0
-                            && query.keywords(id).contains(keyword)
-                    })
-                    .count() as u128
-            }
-            AmountValue::ControlledCreaturePowerAtMost { maximum, other } => {
-                self.characteristic_query().controlled_creature_power_count(
-                    owner,
-                    other.then_some(source),
-                    ..=i128::from(maximum),
-                ) as u128
-            }
-            AmountValue::ControlledTotalCreaturePower => {
-                let query = self.characteristic_query();
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, object)| {
-                        object.zone == Zone::Battlefield
-                            && object.controller == owner
-                            && ability_world::CharacteristicWorld::kinds(&query, *id as CardId) & 1
-                                != 0
-                    })
-                    .map(|(id, _)| query.stats(id as CardId).power)
-                    .fold(0i128, i128::saturating_add)
-                    .max(0) as u128
-            }
             AmountValue::EquippedCreaturesYouControl => self.equipped_creature_count(owner),
             AmountValue::TokensYouControl => self.controlled_token_ids(owner).count() as u128,
             AmountValue::NonbasicLandsYouControl => self.nonbasic_land_count(owner) as u128,
-            AmountValue::Devotion(color) => {
-                u128::from(devotion_in_world(self, owner, 1 << color.index()))
-            }
             AmountValue::GreatestPermanentPower { filter, minimum } => {
                 let query = self.characteristic_query();
                 (0..self.state.objects.len())
@@ -1814,8 +1808,7 @@ impl Game {
                     .max(0) as u128
             }
             AmountValue::GreatestCreatureToughness => {
-                ability_world::CharacteristicWorld::greatest_creature_toughness(self, owner).max(0)
-                    as u128
+                self.greatest_creature_toughness(owner).max(0) as u128
             }
             AmountValue::OpponentCreaturesExiledThisTurn => u128::from(
                 self.state.players[owner.other().index()].controlled_creatures_exiled_this_turn,
@@ -1824,9 +1817,6 @@ impl Game {
                 self.cycling_cards_in_graveyard(owner)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(owner) as u128,
-            AmountValue::ControllerTappedCreatures => self
-                .characteristic_query()
-                .controlled_tapped_creatures(owner),
             AmountValue::ControllerHandDeficit(n) => {
                 u128::from(n).saturating_sub(self.hand_count(owner) as u128)
             }
@@ -1944,9 +1934,6 @@ impl Game {
             | AmountValue::DamagedPlayerStat(_)
             | AmountValue::EventPlayerStat(_) => 0, // Off-stack expressions have no event packet.
             AmountValue::Stat(value) => self.stat_value(value, source, owner).max(0) as u128,
-            AmountValue::CardsDiscardedThisTurn => {
-                u128::from(self.state.players[owner.index()].cards_discarded_this_turn)
-            }
             AmountValue::LifeGainedThisTurn => {
                 self.state.players[owner.index()].life_gained_this_turn
             }

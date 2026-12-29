@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::ControlLandsAtLeast(8),
+            guard: ActivationGuard::at_least(StatValue::CONTROLLER_LANDS, 8),
             exhaust: false,
             cycling: false,
             once_per_turn: false,

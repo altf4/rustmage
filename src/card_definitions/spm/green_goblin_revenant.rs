@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::discard(1),
-            Instruction::Draw(PlayerSet::Controller, AmountValue::CardsDiscardedThisTurn),
+            Instruction::Draw(
+                PlayerSet::Controller,
+                AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
+            ),
         ],
     }],
     activated: &[],

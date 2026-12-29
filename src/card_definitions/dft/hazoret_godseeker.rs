@@ -3,11 +3,7 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::ControllerSpeed,
-        minimum: Some(4),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(StatValue::ControllerSpeed, 4)),
 };
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {

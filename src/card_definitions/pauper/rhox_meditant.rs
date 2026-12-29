@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::HasColor {
+            guard: StepGuard::at_least(
+                StatValue::HasColor {
                     filter: CountFilter::controlled(0),
                     color: ChoiceColor::Green,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],

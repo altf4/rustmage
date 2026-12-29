@@ -10,7 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: BIRD,
-                amount: AmountValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
+                amount: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                    Keywords::DEFENDER,
+                )),
                 tapped: false,
             }],
         },

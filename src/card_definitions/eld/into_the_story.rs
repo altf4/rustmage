@@ -3,11 +3,10 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     turn: CostTurn::Any,
     amount: SpellReductionAmount::Fixed(3),
-    guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
-        minimum: Some(7),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(
+        StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
+        7,
+    ),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(4)]),

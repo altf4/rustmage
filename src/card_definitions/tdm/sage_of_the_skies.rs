@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfCast,
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SpellsCastThisTurn, 2),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyCapturedSpell {

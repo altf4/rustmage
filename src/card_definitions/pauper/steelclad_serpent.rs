@@ -8,14 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 attack: true,
                 block: false,
-                unless: Some(StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                unless: Some(StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         other: true,
                         ..CountFilter::controlled(16)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                }),
+                    1,
+                )),
             },
         )],
     }],

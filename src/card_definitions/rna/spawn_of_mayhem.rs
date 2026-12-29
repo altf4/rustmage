@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[
             Instruction::damage_players(PlayerSet::Each, 1),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::Life,
-                    minimum: None,
-                    maximum: Some(10),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerLife, 10),
                 skip: 1,
             },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),

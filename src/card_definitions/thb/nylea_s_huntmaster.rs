@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Devotion(ChoiceColor::Green),
+            amount: AmountValue::Stat(StatValue::Devotion(ChoiceColor::Green)),
             power: 1,
             toughness: 0,
         }],

@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-                guard: StepGuard::Expression {
-                    value: StatValue::CreaturesDiedThisTurn,
-                    minimum: Some(2),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::CreaturesDiedThisTurn, 2),
             },
         },
         targets: TargetPlan::NONE,

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::NonlandEntriesThisTurn,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::NonlandEntriesThisTurn, 2),
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: one(TargetRule::YOUR_CREATURE),
@@ -30,11 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(1),
             turn: CostTurn::Any,
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: Some(1),
-                maximum: Some(1),
-            },
+            guard: StepGuard::exactly(StatValue::SpellsCastThisTurn, 1),
         })],
     }],
     ..CardRules::EMPTY

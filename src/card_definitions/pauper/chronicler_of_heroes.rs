@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
+                    1,
+                ),
                 skip: 1,
             },
             Instruction::draw(1),

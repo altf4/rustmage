@@ -23,14 +23,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 attack: true,
                 block: true,
-                unless: Some(StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
+                unless: Some(StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Lesson"),
                         ..CountFilter::in_your_graveyard(0)
                     }),
-                    minimum: Some(3),
-                    maximum: None,
-                }),
+                    3,
+                )),
             },
         )],
     }],

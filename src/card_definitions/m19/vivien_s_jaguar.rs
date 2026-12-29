@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter {
                 subtype: Some("Vivien"),
                 ..CountFilter::controlled(64)
             }),
-            minimum: 1,
-        },
+            1,
+        ),
         cost: ActivationCost {
             generic: 2,
             colored: [0, 0, 0, 0, 1, 0],

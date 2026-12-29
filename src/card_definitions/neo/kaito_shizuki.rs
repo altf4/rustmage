@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::draw(1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::DeclaredAttackersThisTurn,
-                        minimum: None,
-                        maximum: Some(0),
-                    },
+                    guard: StepGuard::at_most(StatValue::DeclaredAttackersThisTurn, 0),
                     skip: 1,
                 },
                 Instruction::discard(1),

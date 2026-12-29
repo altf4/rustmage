@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CONTROLLER_LANDS,
-                minimum: Some(7),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7),
             event: &TriggerCondition::LANDFALL,
         },
         targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),

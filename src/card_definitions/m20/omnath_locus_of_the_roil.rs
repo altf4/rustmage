@@ -20,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::CONTROLLER_LANDS,
-                        minimum: Some(8),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 8),
                     skip: 1,
                 },
                 Instruction::draw(1),

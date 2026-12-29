@@ -23,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::CreaturesDiedThisTurn,
-            minimum: 5,
-        },
+        guard: ActivationGuard::at_least(StatValue::CreaturesDiedThisTurn, 5),
         cost: ActivationCost {
             tap: true,
             ..ActivationCost::ZERO

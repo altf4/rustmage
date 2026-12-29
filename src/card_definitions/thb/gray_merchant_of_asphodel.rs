@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrainLifeScaled(AmountValue::Devotion(
-            ChoiceColor::Black,
+        program: &[Instruction::DrainLifeScaled(AmountValue::Stat(
+            StatValue::Devotion(ChoiceColor::Black),
         ))],
     }],
     ..CardRules::EMPTY

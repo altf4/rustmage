@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(1),
             turn: CostTurn::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::LegendaryCreaturesYouControl,
-                minimum: Some(2),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::LegendaryCreaturesYouControl, 2),
         })],
     }],
     ..CardRules::EMPTY

@@ -3,11 +3,10 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Count(CountFilter::exile(CastRelation::Any, 0)),
-        minimum: Some(7),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(
+        StatValue::Count(CountFilter::exile(CastRelation::Any, 0)),
+        7,
+    )),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,

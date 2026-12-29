@@ -560,16 +560,16 @@ const BONTU_RESTRICTION: CombatRestriction = own_combat_restriction(
     true,
 );
 const HAZORET_RESTRICTION: CombatRestriction = own_combat_restriction(
-    StepGuard::Threshold {
-        value: StepValue::Hand,
+    StepGuard::Expression {
+        value: StatValue::ControllerHandSize,
         minimum: None,
         maximum: Some(1),
     },
     true,
 );
 const KEFNET_RESTRICTION: CombatRestriction = own_combat_restriction(
-    StepGuard::Threshold {
-        value: StepValue::Hand,
+    StepGuard::Expression {
+        value: StatValue::ControllerHandSize,
         minimum: Some(7),
         maximum: None,
     },

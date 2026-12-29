@@ -3,11 +3,10 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-        minimum: Some(4),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(
+        StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
+        4,
+    )),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

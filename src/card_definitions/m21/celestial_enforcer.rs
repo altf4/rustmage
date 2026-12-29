@@ -11,10 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[Instruction::Tap(Subject::Targets)],
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::ControlledCreatureKeywordCount(Keywords::FLYING),
-            minimum: 1,
-        },
+        guard: ActivationGuard::at_least(
+            StatValue::ControlledCreatureKeywordCount(Keywords::FLYING),
+            1,
+        ),
         sorcery: false,
         cycling: false,
         exhaust: false,

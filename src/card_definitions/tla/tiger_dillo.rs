@@ -19,11 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 attack: true,
                 block: true,
-                unless: Some(StepGuard::Threshold {
-                    value: StepValue::GreatestOtherCreaturePower,
-                    minimum: Some(4),
-                    maximum: None,
-                }),
+                unless: Some(StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: true,
+                    },
+                    1,
+                )),
             },
         )],
     }],

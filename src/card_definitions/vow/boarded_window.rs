@@ -22,11 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::PlayerDamageReceivedThisTurn,
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::PlayerDamageReceivedThisTurn, 4),
             event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,

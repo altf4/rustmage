@@ -273,19 +273,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn on_battlefield(&self, id: CardId) -> bool {
         self.object(id).zone == Zone::Battlefield
     }
-    pub(super) fn controlled_tapped_creatures(&self, controller: Player) -> u128 {
-        (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == controller
-                    && object.tapped
-                    && self.is_creature(id)
-            })
-            .count() as u128
-    }
-
     fn current_kinds(&self, id: CardId) -> u16 {
         self.kinds(id)
     }
@@ -467,52 +454,24 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             ) && (filter.keyword == Keywords::NONE || self.keywords(id).contains(filter.keyword))
         })
     }
-    pub(super) fn creatures_with_toughness_above_power(&self, player: Player) -> usize {
-        (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                if object.zone != Zone::Battlefield
-                    || object.controller != player
-                    || !self.is_creature(id)
-                {
-                    return false;
-                }
-                let stats = self.stats(id);
-                stats.toughness > stats.power
-            })
-            .count()
-    }
     pub(super) fn controlled_creature_power_count(
         &self,
         player: Player,
         exclude: Option<ObjectRef>,
         power: impl RangeBounds<i128>,
     ) -> usize {
-        (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && exclude.is_none_or(|source| self.object_ref(id) != source)
-                    && self.is_creature(id)
-                    && power.contains(&self.stats(id).power)
-            })
-            .count()
+        let mut count = 0;
+        self.visit_controlled_creature_stats(player, exclude, &mut |stats| {
+            count += usize::from(power.contains(&stats.power));
+        });
+        count
     }
 
     pub(super) fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
-        let mut powers: Vec<_> = (0..self.game().state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == controller
-                    && self.kinds(id) & 1 != 0
-            })
-            .map(|id| self.stats(id).power)
-            .collect();
+        let mut powers = Vec::new();
+        self.visit_controlled_creature_stats(controller, None, &mut |stats| {
+            powers.push(stats.power)
+        });
         linear::order(&mut powers, |&p| (p as u128) ^ (1 << 127));
         powers.dedup();
         powers.len()
@@ -2173,6 +2132,25 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
         minimum: i32,
     ) -> usize {
         self.controlled_creature_power_count(player, exclude, i128::from(minimum)..)
+    }
+    fn visit_controlled_creature_stats(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        visit: &mut dyn FnMut(Stats),
+    ) {
+        legality_work::charge(self.state.objects.len());
+        for id in 0..self.state.objects.len() {
+            let id = id as CardId;
+            let object = self.object(id);
+            if object.zone == Zone::Battlefield
+                && object.controller == player
+                && exclude.is_none_or(|source| self.reference(id) != source)
+                && self.is_creature(id)
+            {
+                visit(self.stats(id));
+            }
+        }
     }
     fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
         CharacteristicQuery::distinct_controlled_creature_powers(self, controller)

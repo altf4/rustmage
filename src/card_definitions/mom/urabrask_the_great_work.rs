@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::InstantSorcerySpellsCastThisTurn,
-            minimum: 3,
-        },
+        guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 3),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {

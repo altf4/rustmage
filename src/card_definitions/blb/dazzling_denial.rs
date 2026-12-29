@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::SPELL),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: CONTROLLED_BIRDS,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(CONTROLLED_BIRDS, 1),
                 skip: 2,
             },
             Instruction::counter_unless_pay(CounterSubject::Targets, 4),

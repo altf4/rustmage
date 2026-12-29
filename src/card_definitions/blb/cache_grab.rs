@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Skip(1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: SQUIRRELS,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(SQUIRRELS, 1),
                 skip: 1,
             },
             Instruction::create_tokens(Card(5246), 1),

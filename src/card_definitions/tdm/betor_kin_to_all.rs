@@ -3,22 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreatureToughness,
-                minimum: Some(10),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 10),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[
             Instruction::draw(1),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::TotalCreatureToughness,
-                    minimum: Some(20),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 20),
                 skip: 1,
             },
             Instruction::affect_group(
@@ -26,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 BattlefieldGroupEffect::UNTAP,
             ),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::TotalCreatureToughness,
-                    minimum: Some(40),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 40),
                 skip: 1,
             },
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent),

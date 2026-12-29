@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::DistinctNames(CountFilter::controlled(2)),
-                minimum: Some(7),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::DistinctNames(CountFilter::controlled(2)), 7),
             event: &TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
                 2,
             ))),

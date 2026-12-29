@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::EACH_END_STEP,
-                guard: StepGuard::Expression {
-                    value: StatValue::CardsDrawnThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::CardsDrawnThisTurn, 3),
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5457), 1)],

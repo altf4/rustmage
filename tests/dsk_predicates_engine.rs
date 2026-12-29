@@ -53,8 +53,8 @@ const PROJECTED_REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Threshold {
-        value: StepValue::ControlledCreaturePowerAtMost {
+    guard: StepGuard::Expression {
+        value: StatValue::ControlledCreaturePowerAtMost {
             maximum: 5,
             other: false,
         },
@@ -89,15 +89,17 @@ const POWER_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::RememberCount(AmountValue::ControlledCreaturePowerAtMost {
-                maximum: 2,
-                other: false,
-            }),
+            Instruction::RememberCount(AmountValue::Stat(
+                StatValue::ControlledCreaturePowerAtMost {
+                    maximum: 2,
+                    other: false,
+                },
+            )),
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::RememberedCount),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::ControlledCreaturePowerAtMost {
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledCreaturePowerAtMost {
                         maximum: -1,
                         other: true,
                     },

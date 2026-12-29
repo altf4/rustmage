@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::DistinctControlledCreaturePowers,
-            minimum: 3,
-        },
+        guard: ActivationGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
         sorcery: false,
         targets: TargetPlan::NONE,
         program: &[

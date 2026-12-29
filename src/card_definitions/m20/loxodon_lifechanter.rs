@@ -5,7 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(1),
-            Instruction::SetControllerLife(ResolvedStatValue::TotalControlledCreatureToughness),
+            Instruction::SetControllerLife(ResolvedStatValue::Stat(
+                StatValue::ControlledTotalCreatureToughness,
+            )),
         ],
     }],
     activated: &[ActivatedAbility {

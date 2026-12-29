@@ -2,14 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::NamedCount {
+            guard: StepGuard::at_most(
+                StatValue::NamedCount {
                     filter: CountFilter::controlled(1),
                     name: "Keimi",
                 },
-                minimum: None,
-                maximum: Some(0),
-            },
+                0,
+            ),
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Enchantment,

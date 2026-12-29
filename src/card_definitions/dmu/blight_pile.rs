@@ -14,7 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
-            AmountValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
+            AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                Keywords::DEFENDER,
+            )),
         )],
         cycling: false,
         exhaust: false,

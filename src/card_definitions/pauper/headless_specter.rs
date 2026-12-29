@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerHandSize,
-                minimum: None,
-                maximum: Some(0),
-            },
+            guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::DiscardRandom(PlayerSet::DamagedPlayer, 1)],

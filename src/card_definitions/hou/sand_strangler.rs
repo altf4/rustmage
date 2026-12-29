@@ -1,5 +1,5 @@
-const DESERTS: StepGuard = StepGuard::Expression {
-    value: StatValue::CountUnion(&[
+const DESERTS: StepGuard = StepGuard::at_least(
+    StatValue::CountUnion(&[
         CountFilter {
             subtype: Some("Desert"),
             ..CountFilter::controlled(0)
@@ -9,9 +9,8 @@ const DESERTS: StepGuard = StepGuard::Expression {
             ..CountFilter::in_your_graveyard(0)
         },
     ]),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

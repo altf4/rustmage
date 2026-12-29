@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::ControlledSnow(0),
-            minimum: 4,
-        },
+        guard: ActivationGuard::at_least(StatValue::ControlledSnow(0), 4),
         cost: ActivationCost {
             generic: 1,
             mana_component: true,

@@ -3,14 +3,13 @@ const MAULING_DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
+    guard: StepGuard::at_most(
+        StatValue::Count(CountFilter {
             basic: true,
             ..CountFilter::battlefield(CastRelation::Opponent, 2)
         }),
-        minimum: None,
-        maximum: Some(0),
-    },
+        0,
+    ),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

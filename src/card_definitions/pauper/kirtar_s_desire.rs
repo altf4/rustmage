@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subject: Subject::Attached,
                     attack: false,
                     block: true,
-                    unless: Some(StepGuard::Expression {
-                        value: StatValue::GRAVEYARD_CARDS,
-                        minimum: None,
-                        maximum: Some(6),
-                    }),
+                    unless: Some(StepGuard::at_most(StatValue::GRAVEYARD_CARDS, 6)),
                 },
             )],
         },

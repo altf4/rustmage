@@ -2,11 +2,10 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
-        minimum: Some(8),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(
+        StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
+        8,
+    )),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

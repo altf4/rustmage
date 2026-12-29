@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::MinusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
             event: &TriggerCondition::PermanentCardsEnterYourGraveyard,
         },
         targets: TargetPlan::NONE,

@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::Hand,
-                minimum: None,
-                maximum: Some(9),
-            },
+            guard: StepGuard::at_most(StatValue::ControllerHandSize, 9),
             event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,

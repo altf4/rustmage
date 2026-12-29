@@ -24,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 0,
                 },
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::SourceAttacking,
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
                     skip: 2,
                 },
                 Instruction::IfSubjectSubtype {

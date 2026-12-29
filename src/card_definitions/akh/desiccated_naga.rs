@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter {
                 subtype: Some("Liliana"),
                 ..CountFilter::controlled(PLANESWALKER_KIND)
             }),
-            minimum: 1,
-        },
+            1,
+        ),
         cost: ActivationCost {
             generic: 3,
             colored: [0, 0, 1, 0, 0, 0],

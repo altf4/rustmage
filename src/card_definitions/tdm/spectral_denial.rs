@@ -25,7 +25,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
-            amount: SpellReductionAmount::CreaturePowerCount { minimum: 4 },
+            amount: SpellReductionAmount::Stat {
+                value: StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                },
+                factor: 1,
+            },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
         })],

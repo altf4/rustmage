@@ -31,11 +31,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::InterveningIf {
-                    guard: StepGuard::Threshold {
-                        value: StepValue::GreatestCreaturePower,
-                        minimum: Some(4),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(
+                        StatValue::ControlledCreaturePowerAtLeast {
+                            minimum: 4,
+                            other: false,
+                        },
+                        1,
+                    ),
                     event: &TriggerCondition::YOUR_END_STEP,
                 },
             },
