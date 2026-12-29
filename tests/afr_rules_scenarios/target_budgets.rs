@@ -29,7 +29,10 @@ const REST: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::SetControllerLifeToStarting,
+            Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLife,
+            },
         ],
     ),
     extras: &X,

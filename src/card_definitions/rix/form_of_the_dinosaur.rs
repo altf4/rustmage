@@ -1,7 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::SetControllerLife(ResolvedStatValue::Fixed(15))]),
+        TriggeredAbility::enters(&[Instruction::SetPlayersLife {
+            players: PlayerSet::Controller,
+            value: ResolvedStatValue::Fixed(15),
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_UPKEEP,
             targets: one(TargetRule::OPPOSING_CREATURE),

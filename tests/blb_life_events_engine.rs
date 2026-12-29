@@ -423,9 +423,10 @@ const SET_LIFE_FROM_CREATURES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(1),
-            Instruction::SetControllerLife(ResolvedStatValue::Stat(
-                StatValue::ControlledTotalCreatureToughness,
-            )),
+            Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::Stat(StatValue::ControlledTotalCreatureToughness),
+            },
         ],
     }],
     ..CardRules::EMPTY
@@ -480,7 +481,10 @@ fn set_life_to_a_signed_fixed_total_can_set_negative_life() {
     const FIXED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(-3))],
+            &[Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::Fixed(-3),
+            }],
         ),
         ..CardRules::EMPTY
     };

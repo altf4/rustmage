@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Each,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
             Instruction::ChooseHalf {
                 players: PlayerSet::Each,
                 kind: EffectChoiceKind::Discard,

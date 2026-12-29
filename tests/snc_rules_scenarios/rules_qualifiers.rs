@@ -7,7 +7,7 @@ const NO_LIFE_GAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PlayersCannotGainLifeThisTurn,
+            Instruction::ProhibitLifeGainThisTurn(PlayerSet::Each),
             Instruction::DamageCannotBePreventedThisTurn,
         ],
     ),

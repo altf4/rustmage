@@ -15,7 +15,10 @@ const DISCARD: Instruction = Instruction::ChooseHalf {
     filter: SacrificeFilter::ANY,
     round_up: true,
 };
-const LOSE_LIFE: Instruction = Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted);
+const LOSE_LIFE: Instruction = Instruction::LoseLifeFraction {
+    players: PlayerSet::Targeted,
+    fraction: LifeFraction::HalfRoundedUp,
+};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

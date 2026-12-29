@@ -3372,7 +3372,6 @@ struct State {
     /// Remaining spells under resolved effects. Static rules are evaluated live.
     spell_allowance_until_cleanup: [Option<u8>; 2],
     damage_prevention_prohibited: bool,
-    life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<legality_work::Rows<TemporaryAbilityView>>>,
     adapt_counter_overrides: Option<Box<legality_work::Rows<ObjectRef>>>,
@@ -4658,6 +4657,7 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub prohibited_opponent_cast_names: Vec<(Player, crate::CardName)>,
     pub damage_prevention_prohibited: bool,
+    /// Both players are barred from gaining life until cleanup.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_gain_prohibited: bool,
     pub death_exile_replacements: Vec<ExileDeathReplacementView>,
@@ -5494,7 +5494,6 @@ impl Game {
                 noncreature_casting_prohibited: false,
                 spell_allowance_until_cleanup: [None; 2],
                 damage_prevention_prohibited: false,
-                life_gain_prohibited: false,
                 replacements: None,
                 objects: objects.into(),
                 named_counters: None,
@@ -15853,7 +15852,6 @@ impl Game {
             outside.plays_remaining = [0; 2];
         }
         self.state.damage_prevention_prohibited = false;
-        self.state.life_gain_prohibited = false;
         self.expire_draw_exile_replacements();
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
@@ -17189,7 +17187,7 @@ impl Game {
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
             damage_prevention_prohibited: self.damage_prevention_prohibited(None),
-            life_gain_prohibited: s.life_gain_prohibited,
+            life_gain_prohibited: s.players.iter().all(|p| p.cannot_gain_life_until_cleanup),
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),

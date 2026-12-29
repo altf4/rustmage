@@ -188,7 +188,10 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
     const HALF: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+            &[Instruction::LoseLifeFraction {
+                players: PlayerSet::Each,
+                fraction: LifeFraction::HalfRoundedUp,
+            }],
         ),
         ..CardRules::EMPTY
     };

@@ -6093,7 +6093,7 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
-                    | Instruction::SetPlayersLifeToHalfStarting {
+                    | Instruction::LoseLifeFraction {
                         players: PlayerSet::TargetController,
                         ..
                     }
@@ -14671,24 +14671,10 @@ impl Game {
                 Instruction::FlipUntilLossCopyEnteringCreature { ability } => {
                     self.flip_until_loss_copy_entering_creature(&item, ability);
                 }
-                Instruction::LoseHalfLife(players) => {
-                    for player in self.program_players(players, &item) {
-                        // CR107.1b: a negative calculated loss is zero.
-                        self.lose_life(player, self.state.players[player.index()].life.max(0) / 2);
-                    }
-                }
-                Instruction::LoseHalfLifeRoundedUp(players)
-                | Instruction::LoseThirdLifeRoundedUp(players) => {
-                    let divisor = if matches!(instruction, Instruction::LoseHalfLifeRoundedUp(_)) {
-                        2
-                    } else {
-                        3
-                    };
+                Instruction::LoseLifeFraction { players, fraction } => {
                     let mut amounts = [0; 2];
                     for player in self.program_players(players, &item) {
-                        // CR107.1b: negative calculated loss is zero.
-                        let life = self.state.players[player.index()].life.max(0);
-                        amounts[player.index()] = life / divisor + i128::from(life % divisor != 0);
+                        amounts[player.index()] = fraction.of(self.state.players[player.index()].life);
                     }
                     self.lose_life_simultaneously(amounts);
                 }
@@ -14752,9 +14738,6 @@ impl Game {
                 }
                 Instruction::DamageCannotBePreventedThisTurn => {
                     self.state.damage_prevention_prohibited = true;
-                }
-                Instruction::PlayersCannotGainLifeThisTurn => {
-                    self.state.life_gain_prohibited = true;
                 }
                 Instruction::ProhibitLifeGainThisTurn(set) => {
                     for player in self.program_players(set, &item) {
@@ -19149,28 +19132,7 @@ impl Game {
                 Instruction::ExchangeLifeWithSourcePower => {
                     self.exchange_life_with_source_power(&item);
                 }
-                Instruction::SetControllerLifeToHalfStarting
-                | Instruction::SetPlayersLifeToHalfStarting { .. } => {
-                    let (players, round_up) = match instruction {
-                        Instruction::SetPlayersLifeToHalfStarting { players, round_up } => {
-                            (players, round_up)
-                        }
-                        _ => (PlayerSet::Controller, true),
-                    };
-                    let total = STARTING_LIFE / 2 + i128::from(round_up) * (STARTING_LIFE % 2);
-                    for player in self.program_players(players, &item) {
-                        self.set_player_life(player, total);
-                    }
-                }
-                Instruction::SetControllerLifeToStarting => {
-                    self.set_player_life(item.controller, STARTING_LIFE);
-                }
-                Instruction::SetControllerLife(value)
-                | Instruction::SetPlayersLife { value, .. } => {
-                    let players = match instruction {
-                        Instruction::SetPlayersLife { players, .. } => players,
-                        _ => PlayerSet::Controller,
-                    };
+                Instruction::SetPlayersLife { players, value } => {
                     if let Some(total) = self.resolved_stat_value(&item, value) {
                         for player in self.program_players(players, &item) {
                             self.set_player_life(player, total);

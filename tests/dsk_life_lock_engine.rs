@@ -360,7 +360,10 @@ const PLAYER_AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedPlayerDamaged,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer)],
+        program: &[Instruction::LoseLifeFraction {
+            players: PlayerSet::DamagedPlayer,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     }],
     extras: &CardExtras {
         enchant_player: true,

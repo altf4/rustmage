@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::PlayersCannotGainLifeThisTurn,
+            Instruction::ProhibitLifeGainThisTurn(PlayerSet::Each),
             Instruction::DamageCannotBePreventedThisTurn,
             Instruction::damage(3),
         ],

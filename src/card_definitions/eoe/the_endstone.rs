@@ -7,7 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
-            &[Instruction::SetControllerLifeToHalfStarting],
+            &[Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedUp),
+            }],
         ),
     ],
     ..CardRules::EMPTY

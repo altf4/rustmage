@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::VoidActive,
                 event: &TriggerCondition::SelfAttacksDefendingPlayer,
             },
-            &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::EventPlayer)],
+            &[Instruction::LoseLifeFraction {
+                players: PlayerSet::EventPlayer,
+                fraction: LifeFraction::HalfRoundedUp,
+            }],
         ),
     ],
     ..CardRules::EMPTY

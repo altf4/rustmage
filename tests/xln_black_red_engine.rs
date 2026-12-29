@@ -65,7 +65,10 @@ const ROUNDED_THIRD_LIFE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseThirdLifeRoundedUp(PlayerSet::Each)],
+        program: &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::ThirdRoundedUp,
+        }],
     }],
     ..CardRules::EMPTY
 };

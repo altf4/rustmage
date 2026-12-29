@@ -7111,23 +7111,14 @@ pub enum Instruction {
     /// Destroy only the exact permanents in the preceding damage record.
     DestroyDamagedPermanents,
     DamageCannotBePreventedThisTurn,
-    PlayersCannotGainLifeThisTurn,
     /// The selected players cannot gain life until this turn’s cleanup.
     ProhibitLifeGainThisTurn(PlayerSet),
-    LoseHalfLife(PlayerSet),
-    /// Lose half of each selected player's nonnegative life total, rounded up.
-    LoseHalfLifeRoundedUp(PlayerSet),
-    /// Lose one third of each selected player's nonnegative life total, rounded up.
-    LoseThirdLifeRoundedUp(PlayerSet),
-    SetControllerLifeToHalfStarting,
-    /// Set the selected players' life totals to half starting life with the specified rounding.
-    SetPlayersLifeToHalfStarting {
+    /// Compute every affected player's loss before applying any of them.
+    LoseLifeFraction {
         players: PlayerSet,
-        round_up: bool,
+        fraction: LifeFraction,
     },
-    SetControllerLifeToStarting,
-    /// Set the controller's life by gaining or losing the difference from a signed total.
-    SetControllerLife(ResolvedStatValue),
+    /// Set the selected players' totals by gaining or losing the difference.
     SetPlayersLife {
         players: PlayerSet,
         value: ResolvedStatValue,
@@ -11652,9 +11643,36 @@ impl AmountValue {
     }
 }
 
+/// The printed fraction determines both the divisor and rounding direction.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LifeFraction {
+    HalfRoundedDown,
+    HalfRoundedUp,
+    ThirdRoundedUp,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl LifeFraction {
+    #[doc(hidden)]
+    pub fn of(self, life: i128) -> i128 {
+        // CR 107.1b. Clamp a negative loss to zero. Divide before rounding
+        // so even the largest representable total cannot overflow.
+        let total = life.max(0);
+        let (divisor, round_up) = match self {
+            Self::HalfRoundedDown => (2, false),
+            Self::HalfRoundedUp => (2, true),
+            Self::ThirdRoundedUp => (3, true),
+        };
+        total / divisor + i128::from(round_up && total % divisor != 0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResolvedStatValue {
+    StartingLife,
+    StartingLifeFraction(LifeFraction),
     Fixed(i128),
     /// The X chosen for this exact spell or activation.
     ChosenX,

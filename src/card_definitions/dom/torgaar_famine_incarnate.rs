@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             min: 0,
             ..TargetSpec::one(TargetRule::PLAYER)
         }),
-        program: &[Instruction::SetPlayersLifeToHalfStarting {
+        program: &[Instruction::SetPlayersLife {
             players: PlayerSet::Targeted,
-            round_up: false,
+            value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedDown),
         }],
     }],
     extras: &CardExtras {

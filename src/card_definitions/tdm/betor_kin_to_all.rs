@@ -20,7 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 40),
                 skip: 1,
             },
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Opponent,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     )],
     ..CardRules::EMPTY

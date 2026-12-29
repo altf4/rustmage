@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 exile_self: true,
                 ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White; 2]))
             },
-            &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(10))],
+            &[Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::Fixed(10),
+            }],
         )
     }],
     ..CardRules::EMPTY

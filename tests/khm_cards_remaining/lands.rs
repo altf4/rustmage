@@ -94,7 +94,7 @@ fn istfell_draws_both_cards_when_life_gain_is_prohibited() {
     root.state.players[p.index()].mana = [1, 2, 0, 0, 0, 2];
     for prohibited in [false, true] {
         let mut game = root.clone();
-        game.state.life_gain_prohibited = prohibited;
+        game.state.players[p.index()].cannot_gain_life_until_cleanup = prohibited;
         act(&mut game, sacrifice_ability(land));
         pay(&mut game);
         assert_eq!(game.object_view(land).zone, Zone::Graveyard);

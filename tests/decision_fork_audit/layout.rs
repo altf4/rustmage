@@ -27,7 +27,7 @@ check_record!(
         attack_enlist, attack_exert, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
-        life_gain_prohibited, temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
+        temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
         solved_cases, death_exile_replacements, roles, hand_size, replacements,
         activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
         exertions, saddle_history, saddle_payment, crew, objects, named_counters,

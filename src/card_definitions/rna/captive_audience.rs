@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             modes: &[
                 SpellMode::untargeted(
                     "Your life total becomes 4.",
-                    &[Instruction::SetControllerLife(ResolvedStatValue::Fixed(4))],
+                    &[Instruction::SetPlayersLife {
+                        players: PlayerSet::Controller,
+                        value: ResolvedStatValue::Fixed(4),
+                    }],
                 ),
                 SpellMode::untargeted(
                     "Discard your hand.",

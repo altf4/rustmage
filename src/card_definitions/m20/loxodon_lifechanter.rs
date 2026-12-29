@@ -2,9 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     triggers: &[TriggeredAbility::enters(&[
         Instruction::may(1),
-        Instruction::SetControllerLife(ResolvedStatValue::Stat(
-            StatValue::ControlledTotalCreatureToughness,
-        )),
+        Instruction::SetPlayersLife {
+            players: PlayerSet::Controller,
+            value: ResolvedStatValue::Stat(StatValue::ControlledTotalCreatureToughness),
+        },
     ])],
     activated: &[ActivatedAbility::untargeted(
         ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White])),

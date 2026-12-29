@@ -636,9 +636,9 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
                 min: 0,
                 ..TargetSpec::one(TargetRule::PLAYER)
             }),
-            &[Instruction::SetPlayersLifeToHalfStarting {
+            &[Instruction::SetPlayersLife {
                 players: PlayerSet::Targeted,
-                round_up: false,
+                value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedDown),
             }],
         ),
         ..CardRules::EMPTY

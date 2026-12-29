@@ -68,10 +68,7 @@ fn replacements<W: CharacteristicWorld + ?Sized>(
 ) -> Option<Vec<LifeGainReplacementEffect>> {
     let state = &world.game().state;
     let recipient = &state.players[player.index()];
-    if state.life_gain_prohibited
-        || recipient.cannot_gain_life_for_game
-        || recipient.cannot_gain_life_until_cleanup
-    {
+    if recipient.cannot_gain_life_for_game || recipient.cannot_gain_life_until_cleanup {
         return None;
     }
     let query = characteristic_query::CharacteristicQuery::in_world(world);

@@ -461,6 +461,31 @@ fn roiling_vortex_damages_the_active_player_and_exact_zero_mana_caster() {
     act(&mut game, activate(vortex, 0));
     pay(&mut game);
     settle(&mut game);
+    let view = game.observe(p);
+    assert!(!view.life_gain_prohibited);
+    assert!(!view.players[p.index()].cannot_gain_life_until_cleanup);
+    assert!(view.players[p.other().index()].cannot_gain_life_until_cleanup);
+
+    // Independent restrictions on each side give the same public result
+    // as a single effect that prevents both players from gaining life.
+    let mut both = game.clone();
+    let other = put(&mut both, p.other(), "Roiling Vortex", Zone::Battlefield);
+    if both.actor() != Some(p.other()) {
+        act(&mut both, Action::Pass);
+    }
+    act(&mut both, activate(other, 0));
+    pay(&mut both);
+    settle(&mut both);
+    for viewer in [p, p.other()] {
+        let view = both.observe(viewer);
+        assert!(
+            view.players
+                .iter()
+                .all(|player| player.cannot_gain_life_until_cleanup)
+        );
+        assert!(view.life_gain_prohibited);
+    }
+
     game.gain_life(p, 2);
     game.gain_life(p.other(), 2);
     assert_eq!(life(&game, p), STARTING_LIFE - 3);

@@ -17,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfCastKicked,
-        &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     )],
     extras: &CardExtras {
         kicker_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Black])),

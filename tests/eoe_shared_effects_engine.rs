@@ -161,7 +161,10 @@ const LAND_OR_SPELL: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SetControllerLifeToHalfStarting],
+            program: &[Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedUp),
+            }],
         },
     ],
     ..CardRules::EMPTY

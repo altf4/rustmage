@@ -148,12 +148,10 @@ impl Game {
                 } | Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::EnteringPower,
                     ..
-                } | Instruction::SetControllerLife(ResolvedStatValue::EnteringPower)
-                    | Instruction::SetPlayersLife {
-                        value: ResolvedStatValue::EnteringPower,
-                        ..
-                    }
-                    | Instruction::IfEnteringPowerGreaterThanSource { .. }
+                } | Instruction::SetPlayersLife {
+                    value: ResolvedStatValue::EnteringPower,
+                    ..
+                } | Instruction::IfEnteringPowerGreaterThanSource { .. }
             ) || instruction.reads_amount(|value| value == AmountValue::EnteringPower)
         });
         if !reads_power {
@@ -191,6 +189,8 @@ impl Game {
         value: ResolvedStatValue,
     ) -> Option<i128> {
         match value {
+            ResolvedStatValue::StartingLife => Some(STARTING_LIFE),
+            ResolvedStatValue::StartingLifeFraction(fraction) => Some(fraction.of(STARTING_LIFE)),
             ResolvedStatValue::Fixed(value) => Some(value),
             ResolvedStatValue::ChosenX => item.x.map(i128::from),
             ResolvedStatValue::Stat(value) => {

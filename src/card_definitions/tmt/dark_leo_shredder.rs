@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 skip: 1,
             },
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::DamagedPlayer,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     )],
     static_groups: &[StaticAbilityGroup {

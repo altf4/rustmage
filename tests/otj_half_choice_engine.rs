@@ -25,7 +25,10 @@ const SPELL: CardRules = CardRules {
                 round_up: true,
             },
             Instruction::SelectGroup(2),
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Targeted,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     ),
     ..CardRules::EMPTY

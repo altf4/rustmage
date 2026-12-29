@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::PLAYER),
         &[
             Instruction::DrawHalfLibraryRoundedUp(PlayerSet::Targeted),
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Targeted,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     ),
     ..CardRules::EMPTY

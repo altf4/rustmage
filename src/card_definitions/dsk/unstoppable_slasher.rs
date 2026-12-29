@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer)],
+            &[Instruction::LoseLifeFraction {
+                players: PlayerSet::DamagedPlayer,
+                fraction: LifeFraction::HalfRoundedUp,
+            }],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounters),

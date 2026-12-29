@@ -26,7 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 8,
                 skip: 1,
             },
-            Instruction::SetControllerLifeToStarting,
+            Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLife,
+            },
             Instruction::ExileResolvingSpell,
         ],
     ),
