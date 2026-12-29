@@ -3,13 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::AtLeast {
                 value: &StatValue::ControlledSnow(2),
                 minimum: 1,
-            },
-            keywords: Keywords::TRAMPLE,
-        }],
+            }),
+        )],
     }],
     ..CardRules::EMPTY
 };

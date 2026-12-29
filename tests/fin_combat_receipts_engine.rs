@@ -12,13 +12,18 @@ const PILOT: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Vehicle",
-                keywords: Keywords::VIGILANCE.union(Keywords::REACH),
-            },
-            StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: Some("Vehicle"),
-                value: StatValue::Fixed(1),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::VIGILANCE.union(Keywords::REACH),
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                }],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

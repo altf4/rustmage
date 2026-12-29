@@ -17,13 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::PROTECTION_BLACK).when(StatValue::AtLeast {
                     value: &StatValue::GraveyardCards,
                     minimum: 7,
-                },
-                keywords: Keywords::PROTECTION_BLACK,
-            },
+                }),
+            ),
         ],
     }],
     ..CardRules::EMPTY

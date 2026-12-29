@@ -29,14 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter::OTHER_YOURS,
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::TRAMPLE,
-            })],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::TRAMPLE,
+            ))],
         },
     ],
     ..CardRules::EMPTY

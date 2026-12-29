@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::CountUnion(&[
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::CountUnion(&[
                     CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -27,9 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         other: false,
                         cards_only: true,
                     },
-                ]),
-                keywords: Keywords::TRAMPLE,
-            }],
+                ])),
+            )],
         },
         StaticAbilityGroup {
             line: 1,

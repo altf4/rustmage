@@ -1,25 +1,17 @@
-const WOLF: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const WOLF: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Wolf"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
-const WEREWOLF: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+    Keywords::TRAMPLE,
+);
+const WEREWOLF: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Werewolf"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
+    Keywords::TRAMPLE,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::TRAMPLE,

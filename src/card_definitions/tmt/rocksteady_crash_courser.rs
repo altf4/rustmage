@@ -1,23 +1,12 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const SELF: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::MAX_ONE_BLOCKER,
-};
-const BOARS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const SELF: KeywordGrant = KeywordGrant::source(Keywords::MAX_ONE_BLOCKER);
+const BOARS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Boar"),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MAX_ONE_BLOCKER,
-};
+    Keywords::MAX_ONE_BLOCKER,
+);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

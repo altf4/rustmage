@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CantAttackOrBlockAlone],
+        fragments: &[
+            StaticAbilityFragment::CantAttackAlone,
+            StaticAbilityFragment::CantBlockAlone,
+        ],
     }],
     ..CardRules::EMPTY
 };

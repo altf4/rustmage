@@ -1,11 +1,7 @@
-const OWN_TURN_EQUIPPED: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceEquipmentCount),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::DOUBLE_STRIKE.union(Keywords::INDESTRUCTIBLE),
-};
+const OWN_TURN_EQUIPPED: KeywordGrant =
+    KeywordGrant::source(Keywords::DOUBLE_STRIKE.union(Keywords::INDESTRUCTIBLE))
+        .when(StatValue::SourceEquipmentCount)
+        .during_your_turn();
 const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

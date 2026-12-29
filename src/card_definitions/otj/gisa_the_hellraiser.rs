@@ -1,17 +1,5 @@
 const ZOMBIE_ROGUE: Card = Card::from_catalogue_id(5305);
 
-const fn tribe(subtype: &'static str) -> CreatureFilter {
-    CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: Some(subtype),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
@@ -33,16 +21,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Skeleton",
-                keywords: Keywords::MENACE,
-            },
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Zombie",
-                keywords: Keywords::MENACE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Skeleton"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::MENACE,
+            )),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Zombie"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::MENACE,
+            )),
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[tribe("Skeleton"), tribe("Zombie")],
+                filters: &[
+                    CreatureFilter::YOURS.with_subtype("Skeleton"),
+                    CreatureFilter::YOURS.with_subtype("Zombie"),
+                ],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

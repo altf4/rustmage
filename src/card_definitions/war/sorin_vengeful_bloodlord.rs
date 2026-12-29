@@ -48,12 +48,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                kinds: 1 | 64,
-                keywords: Keywords::LIFELINK,
-            },
-        ],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(1 | 64, false, Keywords::LIFELINK).during_your_turn(),
+        )],
     }],
     extras: &CardExtras {
         starting_loyalty: 4,

@@ -1315,6 +1315,25 @@ fn keyword_lords_distinguish_symmetric_and_one_sided_grants() {
         let b = put(&mut g, Q, fixture, Zone::Battlefield);
         let cub = put(&mut g, P, "Bear Cub", Zone::Battlefield);
         let lord = put(&mut g, P, name, Zone::Battlefield);
+        let core = put(&mut g, P, "Firdoch Core", Zone::Battlefield);
+        // The Boggart says “Goblins” and “Elementals”. The other grants
+        // explicitly say “creatures”, even when they apply to both players.
+        let includes_kindred = name == "Caterwauling Boggart";
+        assert_eq!(
+            g.keywords(core).contains(keyword),
+            includes_kindred,
+            "{name}"
+        );
+        announce_activation(&mut g, core, 1);
+        pay(&mut g);
+        settle(&mut g);
+        assert!(g.keywords(core).contains(keyword), "{name}");
+        g.finish_cleanup();
+        assert_eq!(
+            g.keywords(core).contains(keyword),
+            includes_kindred,
+            "{name}"
+        );
         assert!(g.keywords(lord).contains(keyword), "{name}");
         assert!(g.keywords(a).contains(keyword), "{name}");
         assert_eq!(g.keywords(b).contains(keyword), both, "{name}");

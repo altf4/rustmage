@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasColor {
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::HasColor {
                     filter: CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -17,15 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cards_only: false,
                     },
                     color: ChoiceColor::White,
-                },
-                keywords: Keywords::VIGILANCE,
-            }],
+                }),
+            )],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasColor {
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::FLYING).when(StatValue::HasColor {
                     filter: CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -37,9 +36,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cards_only: false,
                     },
                     color: ChoiceColor::Blue,
-                },
-                keywords: Keywords::FLYING,
-            }],
+                }),
+            )],
         },
     ],
     ..CardRules::EMPTY

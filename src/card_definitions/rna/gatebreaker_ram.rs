@@ -23,13 +23,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
-                    value: &GATES,
-                    minimum: 2,
-                },
-                keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE.union(Keywords::TRAMPLE)).when(
+                    StatValue::AtLeast {
+                        value: &GATES,
+                        minimum: 2,
+                    },
+                ),
+            )],
         },
         StaticAbilityGroup {
             line: 0,

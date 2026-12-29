@@ -1,14 +1,11 @@
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Sliver"),
+        required_kinds: 1,
         ..CreatureFilter::ANY
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::FIRST_STRIKE,
-};
+    Keywords::FIRST_STRIKE,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {

@@ -16,13 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::TRAMPLE).when(
+                StatValue::AtLeast {
                     value: &StatValue::ControlledModifiedCreatures,
                     minimum: 5,
                 },
-                keywords: Keywords::TRAMPLE,
-            },
+            )),
             StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],

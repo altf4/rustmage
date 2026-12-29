@@ -2,14 +2,7 @@ const TOKENS: CreatureFilter = CreatureFilter {
     tokens: Some(true),
     ..CreatureFilter::YOURS
 };
-const LIFELINK: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: TOKENS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::LIFELINK,
-};
+const LIFELINK: KeywordGrant = KeywordGrant::matching(TOKENS, Keywords::LIFELINK);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

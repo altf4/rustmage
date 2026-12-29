@@ -1,11 +1,6 @@
-const HASTE_ON_ENTRY_TURN: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceEnteredThisTurn),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+const HASTE_ON_ENTRY_TURN: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::YOURS, Keywords::HASTE)
+        .when(StatValue::SourceEnteredThisTurn);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),

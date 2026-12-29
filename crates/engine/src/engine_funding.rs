@@ -1843,7 +1843,9 @@ impl<'g> FundingState<'g> {
                 self, target.id,
             ))
             .union(ability_world::CharacteristicWorld::counter_subtype_keywords(self, target.id))
-            .union(ability_world::CharacteristicWorld::source_conditional_keywords(self, target.id))
+            .union(
+                ability_world::CharacteristicWorld::additional_creature_keywords(self, target.id),
+            )
             .union(ability_world::CharacteristicWorld::placement_history_keywords(self, target.id));
         if target.object.zone == Zone::Battlefield {
             for source in &self.resources {
@@ -1874,9 +1876,7 @@ impl<'g> FundingState<'g> {
                             StaticAbilityFragment::KeywordGrant(grant) | StaticAbilityFragment::StaticRuleGrant(grant) => {
                                 let same = target.id == source.id
                                     && target.object.generation == source.object.generation;
-                                if (!grant.source_only || same)
-                                    && (!grant.requires_life_gain
-                                        || self.life_gained[source.object.controller.index()] > 0)
+                                if (!grant.source_only() || same)
                                     && grant.matches_characteristics_with(
                                         target.object.card,
                                         target.object.is_token(),
@@ -1894,11 +1894,13 @@ impl<'g> FundingState<'g> {
                                     keywords = keywords.union(grant.keywords);
                                 }
                             }
-                            StaticAbilityFragment::CounterKeyword(kind, grant)
-                                if self.kinds(target) & 1 != 0
-                                    && target.object.controller == source.object.controller
-                                    && ability_world::CharacteristicWorld::counter_count(self, target.id, kind) > 0 => {
-                                keywords = keywords.union(grant);
+                            StaticAbilityFragment::CounterKeywords(grant)
+                            | StaticAbilityFragment::CounterRule(grant) => {
+                                if let Some(value) = ability_evaluation::counter_keywords(
+                                    self, self.reference(source.id), target.id, grant,
+                                ) {
+                                    keywords = keywords.union(value);
+                                }
                             }
                             StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
                                 other,
@@ -1909,56 +1911,7 @@ impl<'g> FundingState<'g> {
                             ) => {
                                 keywords = keywords.union(grant);
                             }
-                            crate::cards::StaticAbilityFragment::ControlledPermanentKeywords {
-                                kinds,
-                                other,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && (!other || target.id != source.id)
-                                && self.kinds(target) & kinds != 0 =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                                kinds,
-                                keywords: grant,
-                            } if source.object.controller == self.game.state.active
-                                && target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds != 0 =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-                                kinds,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds == kinds =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-                                kinds,
-                                kind,
-                                minimum,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds == kinds
-                                && ability_world::CharacteristicWorld::counter_count(self, source.id, kind) >= minimum =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(grant)
-                                if target.object.controller == source.object.controller
-                                    && target.id != source.id
-                                    && self.kinds(target) & 1 != 0
-                                    && ability_world::CharacteristicWorld::counter_amounts(self, target.id).has_any() =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-                            | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
@@ -2050,18 +2003,6 @@ impl<'g> FundingState<'g> {
                                 ) =>
                             {
                                 keywords = keywords.union(Keywords::DEATHTOUCH)
-                            }
-                            crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(
-                                kind,
-                                grant,
-                            ) if source.object.controller == self.active
-                                && target.object.controller == source.object.controller
-                                && self.kinds(target) & 1 != 0
-                                && ability_world::CharacteristicWorld::counter_count(
-                                    self, target.id, kind,
-                                ) > 0 =>
-                            {
-                                keywords = keywords.union(grant)
                             }
                             _ => (),
                         }
@@ -4152,9 +4093,8 @@ impl<'g> FundingState<'g> {
                         {
                             false
                         }
-                        StaticAbilityFragment::ControlledPermanentKeywords { keywords, .. }
-                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { keywords, .. }
-                            if *keywords == Keywords::HEXPROOF =>
+                        StaticAbilityFragment::KeywordGrant(grant)
+                            if grant.keywords == Keywords::HEXPROOF =>
                         {
                             false
                         }
@@ -4207,10 +4147,10 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::StartYourEngines
                         | StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                        | StaticAbilityFragment::StaticModifier(..)
+                        | StaticAbilityFragment::CreatureGroupBonus { .. }
                         | StaticAbilityFragment::ScalingModifier(..)
-                        | StaticAbilityFragment::ControlledCreatureScaling { .. }
-                        | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
+                        | StaticAbilityFragment::CreatureGroupScaling { .. }
+                        | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
                         | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)

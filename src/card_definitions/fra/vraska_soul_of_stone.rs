@@ -1,15 +1,11 @@
 // Direct Oracle behavior and pinned XMage sources; admission awaits rules tests.
-const ARTIFACT_CREATURE_VIGILANCE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        artifact: true,
+const ARTIFACT_CREATURE_VIGILANCE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
+        required_kinds: 16,
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE,
-};
+    Keywords::VIGILANCE,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

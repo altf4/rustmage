@@ -9,18 +9,6 @@ const SPIRIT: CopyExceptions = CopyExceptions {
     ..CopyExceptions::NONE
 };
 const LEAVES: TriggerCondition = TriggerCondition::SelfLeaves;
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Spirit"),
-        ..CreatureFilter::YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 const KEYWORDS: Keywords = Keywords::HASTE.union(Keywords::TRAMPLE);
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -28,15 +16,27 @@ const SOURCE: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Spirit",
-                keywords: KEYWORDS,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Spirit"),
+                    ..CreatureFilter::YOURS
+                },
+                KEYWORDS,
+            ))],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Spirit"),
+                    ..CreatureFilter::YOURS
+                }],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }],
         },
     ],
     triggers: &[

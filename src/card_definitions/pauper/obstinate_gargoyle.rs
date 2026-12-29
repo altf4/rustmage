@@ -1,11 +1,4 @@
-const FLYING: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceModified),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::FLYING,
-};
+const FLYING: KeywordGrant = KeywordGrant::source(Keywords::FLYING).when(StatValue::SourceModified);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

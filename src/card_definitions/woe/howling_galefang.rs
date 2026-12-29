@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::OwnExiledAdventurerCard,
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HASTE).when(StatValue::OwnExiledAdventurerCard),
+        )],
     }],
     ..CardRules::EMPTY
 };

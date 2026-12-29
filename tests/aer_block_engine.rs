@@ -14,7 +14,7 @@ const BLOCKER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[
             StaticAbilityFragment::CannotBlockArtifactCreatures,
-            StaticAbilityFragment::CanBlockTwoAttackers,
+            StaticAbilityFragment::BlockAdditionalAttackers(Some(1)),
         ],
     }],
     triggers: &[TriggeredAbility {

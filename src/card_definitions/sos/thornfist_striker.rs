@@ -19,23 +19,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(StaticModifier {
-                own_turn: false,
-                requires_life_gain: true,
-                filter: CreatureFilter::YOURS,
+            StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter::YOURS],
+                value: StatValue::ControllerGainedLife,
                 stats: Stats {
                     power: 1,
                     toughness: 0,
                 },
-            }),
-            StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: None,
-                requires_life_gain: true,
-                filter: CreatureFilter::YOURS,
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::TRAMPLE,
-            }),
+            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::matching(CreatureFilter::YOURS, Keywords::TRAMPLE)
+                    .when(StatValue::ControllerGainedLife),
+            ),
         ],
     }],
     ..CardRules::EMPTY

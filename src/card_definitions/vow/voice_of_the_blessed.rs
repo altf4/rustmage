@@ -16,20 +16,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-                kind: CounterKind::PlusOne,
-                minimum: 4,
-                keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::FLYING.union(Keywords::VIGILANCE)).when(
+                    StatValue::AtLeast {
+                        value: &StatValue::SourceCounters(CounterKind::PlusOne),
+                        minimum: 4,
+                    },
+                ),
+            )],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-                kind: CounterKind::PlusOne,
-                minimum: 10,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::INDESTRUCTIBLE).when(StatValue::AtLeast {
+                    value: &StatValue::SourceCounters(CounterKind::PlusOne),
+                    minimum: 10,
+                }),
+            )],
         },
     ],
     ..CardRules::EMPTY

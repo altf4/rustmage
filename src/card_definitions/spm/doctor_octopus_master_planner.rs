@@ -1,23 +1,19 @@
-const VILLAINS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Villain"),
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 8),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(VILLAINS)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Villain"),
+                    ..CreatureFilter::OTHER_YOURS
+                }],
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+            }],
         },
         StaticAbilityGroup {
             line: 1,

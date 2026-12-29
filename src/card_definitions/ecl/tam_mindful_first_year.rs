@@ -1,12 +1,6 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF_OWN_COLORS,
-};
+const GRANT: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::OTHER_YOURS, Keywords::HEXPROOF_OWN_COLORS);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HASTE).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 1,
@@ -16,9 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     cards_only: false,
                 }),
                 minimum: 1,
-            },
-            keywords: Keywords::HASTE,
-        }],
+            }),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -14,17 +14,16 @@ const THRESHOLD: StatValue = StatValue::AtLeast {
 };
 const LOOKOUT_ABILITIES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
-    first_layer: AbilityLayer::Ability,
+    first_layer: AbilityLayer::Rule,
     fragments: &[
         StaticAbilityFragment::AttackWithoutDefenderWhen(StepGuard::Expression {
             value: GRAVEYARD_SIZE,
             minimum: Some(8),
             maximum: None,
         }),
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition: THRESHOLD,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        },
+        StaticAbilityFragment::StaticRuleGrant(
+            KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(THRESHOLD),
+        ),
     ],
 }];
 

@@ -20,10 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::SourceConditionalKeywords {
-                    condition: EMPTY_LIBRARY,
-                    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-                },
+                StaticAbilityFragment::KeywordGrant(
+                    KeywordGrant::source(Keywords::FLYING.union(Keywords::VIGILANCE))
+                        .when(EMPTY_LIBRARY),
+                ),
                 StaticAbilityFragment::BaseStatSetter(EMPTY_BASE),
             ],
         },

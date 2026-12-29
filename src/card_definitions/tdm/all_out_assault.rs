@@ -1,26 +1,16 @@
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH,
-};
+const GRANT: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::DEATHTOUCH);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
         StaticAbilityFragment::KeywordGrant(GRANT),
-        StaticAbilityFragment::StaticModifier(BONUS),
+        StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::YOURS],
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+        },
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

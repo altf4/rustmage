@@ -1,14 +1,10 @@
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const MENACE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Rat"),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),

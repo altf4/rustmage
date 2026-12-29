@@ -6,17 +6,13 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 use std::sync::OnceLock;
 
-const HASTE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const HASTE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Goblin"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+    Keywords::HASTE,
+);
 const HASTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

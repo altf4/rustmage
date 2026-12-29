@@ -1,12 +1,5 @@
 // All creatures have haste; mana event facts are captured before costs depart.
-const HASTE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::ANY,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+const HASTE: KeywordGrant = KeywordGrant::matching(CreatureFilter::ANY, Keywords::HASTE);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

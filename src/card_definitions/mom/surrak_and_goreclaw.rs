@@ -1,11 +1,4 @@
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
+const GRANT: KeywordGrant = KeywordGrant::matching(CreatureFilter::OTHER_YOURS, Keywords::TRAMPLE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),

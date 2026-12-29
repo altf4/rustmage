@@ -12,12 +12,11 @@ const POWER: ScalingModifier = ScalingModifier {
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
-    first_layer: AbilityLayer::Ability,
+    first_layer: AbilityLayer::Modify,
     fragments: &[
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition: EIGHT_LANDS,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        },
+        StaticAbilityFragment::StaticRuleGrant(
+            KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(EIGHT_LANDS),
+        ),
         StaticAbilityFragment::ScalingModifier(POWER),
     ],
 }];

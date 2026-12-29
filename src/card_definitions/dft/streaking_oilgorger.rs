@@ -13,10 +13,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: MAX_SPEED,
-            keywords: Keywords::LIFELINK,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::LIFELINK).when(MAX_SPEED),
+        )],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {

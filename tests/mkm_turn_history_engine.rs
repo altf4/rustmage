@@ -44,10 +44,10 @@ const ANOTHER_ENTRY_KEYWORD: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::OtherSubtypeEnteredThisTurn("Knight"),
-            keywords: Keywords::FIRST_STRIKE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FIRST_STRIKE)
+                .when(StatValue::OtherSubtypeEnteredThisTurn("Knight")),
+        )],
     }],
     ..CardRules::EMPTY
 };

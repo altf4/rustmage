@@ -2,10 +2,9 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: StatValue::OpponentLifeAtMost(10),
-        keywords: Keywords::HASTE,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::HASTE).when(StatValue::OpponentLifeAtMost(10)),
+    )],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

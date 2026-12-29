@@ -73,11 +73,10 @@ const RALLY: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::VIGILANCE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS,
+                Keywords::VIGILANCE,
+            )),
             StaticAbilityFragment::ControlledPermanentTapMana {
                 kinds: 1,
                 production: CREATURE_TAP,

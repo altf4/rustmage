@@ -30,7 +30,7 @@ const UNC: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    artifact: true,
+                    required_kinds: 16,
                     ..CreatureFilter::OTHER_YOURS
                 }],
                 stats: Stats {

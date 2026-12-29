@@ -1669,7 +1669,7 @@ pub(super) trait CharacteristicWorld {
         ability_evaluation::any_creature_has_counter(self, counter)
     }
 
-    fn source_conditional_keywords(&self, id: CardId) -> Keywords {
+    fn additional_creature_keywords(&self, id: CardId) -> Keywords {
         let object = self.object(id);
         if object.zone != Zone::Battlefield {
             return Keywords::NONE;
@@ -1677,18 +1677,8 @@ pub(super) trait CharacteristicWorld {
         let mut result = Keywords::NONE;
         for group in object.card.static_ability_groups() {
             for fragment in group.fragments {
-                let (condition, keywords) = match *fragment {
-                    StaticAbilityFragment::SourceConditionalKeywords {
-                        condition,
-                        keywords,
-                    } => (Some(condition), keywords),
-                    StaticAbilityFragment::SourceAdditionalCreature { keywords, .. } => {
-                        (None, keywords)
-                    }
-                    _ => continue,
-                };
-                if entry_modes::group_enabled(self, self.reference(id), group)
-                    && condition.is_none_or(|value| self.value(value, id) != 0)
+                if let StaticAbilityFragment::SourceAdditionalCreature { keywords, .. } = *fragment
+                    && entry_modes::group_enabled(self, self.reference(id), group)
                 {
                     result = result.union(keywords);
                 }
@@ -1705,12 +1695,7 @@ pub(super) trait CharacteristicWorld {
         let creature = self.kinds(id) & 1 != 0;
         let mut result = Keywords::NONE;
         for fragment in object.card.static_fragments() {
-            if let crate::cards::StaticAbilityFragment::SourceCounterKeywords {
-                kind,
-                minimum,
-                keywords,
-            }
-            | crate::cards::StaticAbilityFragment::SourceCounterSubtype {
+            if let crate::cards::StaticAbilityFragment::SourceCounterSubtype {
                 kind,
                 minimum,
                 keywords,

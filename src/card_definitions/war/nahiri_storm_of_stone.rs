@@ -39,12 +39,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                    kinds: 1,
-                    keywords: Keywords::FIRST_STRIKE,
-                },
-            ],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::matching(CreatureFilter::YOURS, Keywords::FIRST_STRIKE)
+                    .during_your_turn(),
+            )],
         },
         StaticAbilityGroup {
             line: 0,

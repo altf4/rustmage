@@ -1,27 +1,24 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
-const TOKEN_FLIGHT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::AtLeast {
-        value: &StatValue::Tokens(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
-        minimum: 4,
-    }),
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const TOKEN_FLIGHT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::FLYING,
-};
+    Keywords::FLYING,
+)
+.when(StatValue::AtLeast {
+    value: &StatValue::Tokens(CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 1,
+        exclude: 0,
+        subtype: None,
+        basic: false,
+        other: false,
+        cards_only: false,
+    }),
+    minimum: 4,
+});
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),

@@ -173,17 +173,13 @@ fn adapt_override_is_public_exact_and_consumed_by_the_next_attempt() {
     }
 }
 
-const RIOT_GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const RIOT_GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         tokens: Some(false),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::RIOT,
-};
+    Keywords::RIOT,
+);
 
 const RIOT_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -1776,10 +1772,9 @@ const COUNTERED_COMPANY: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCreatureCounterRule {
-            kind: Some(CounterKind::PlusOne),
-            keywords: Keywords::TRAMPLE,
-        }],
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::TRAMPLE),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -1830,10 +1825,9 @@ const TURN_HEXPROOF: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::ControllerTurn,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).during_your_turn(),
+            ),
             StaticAbilityFragment::PlayerHexproofOnYourTurn,
         ],
     }],

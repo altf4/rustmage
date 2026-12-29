@@ -35,8 +35,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 0,
                 },
             }),
-            StaticAbilityFragment::StaticRuleGrant(KeywordGrant {
-                condition: Some(StatValue::AtLeast {
+            StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
                     value: &StatValue::Count(CountFilter {
                         zone: CountZone::Graveyard,
                         relation: 0,
@@ -49,12 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                     minimum: 7,
                 }),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }),
+            ),
         ],
     }],
     ..CardRules::EMPTY

@@ -35,10 +35,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THRESHOLD,
-                keywords: Keywords::DEATHTOUCH,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::DEATHTOUCH).when(THRESHOLD),
+            ),
             StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],

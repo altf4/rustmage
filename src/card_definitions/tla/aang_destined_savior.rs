@@ -4,10 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 1 | 2,
-            keywords: Keywords::VIGILANCE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: 2,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::VIGILANCE,
+        ))],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,

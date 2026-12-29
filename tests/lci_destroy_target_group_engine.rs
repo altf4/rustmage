@@ -10,11 +10,9 @@ const PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 16,
-            other: false,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(16, false, Keywords::INDESTRUCTIBLE),
+        )],
     }],
     ..CardRules::EMPTY
 };

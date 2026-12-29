@@ -14,14 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: None,
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: true,
-            keywords: Keywords::FIRST_STRIKE,
-        })],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FIRST_STRIKE).during_your_turn(),
+        )],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Ratcatcher Trainee // Pest Problem"),

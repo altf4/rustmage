@@ -10,23 +10,8 @@ use rustmage_core::engine::*;
 
 const MODES: &[&str] = &["Jeskai", "Temur"];
 const OWN_CREATURES: CreatureFilter = CreatureFilter::YOURS;
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: OWN_CREATURES,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: OWN_CREATURES,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-};
+const GRANT: KeywordGrant =
+    KeywordGrant::matching(OWN_CREATURES, Keywords::TRAMPLE.union(Keywords::HASTE));
 const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
@@ -34,7 +19,13 @@ const STATIC: &[StaticAbilityGroup] = &[
         fragments: &[
             StaticAbilityFragment::EntryMode(1),
             StaticAbilityFragment::KeywordGrant(GRANT),
-            StaticAbilityFragment::StaticModifier(BONUS),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[OWN_CREATURES],
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            },
         ],
     },
     StaticAbilityGroup {
@@ -633,11 +624,10 @@ fn a_mode_gated_keyword_group_without_activated_templates_has_no_fast_path_leak(
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::EntryMode(1),
-                StaticAbilityFragment::ControlledPermanentKeywords {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::VIGILANCE,
-                },
+                StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                    CreatureFilter::YOURS,
+                    Keywords::VIGILANCE,
+                )),
             ],
         }],
         extras: &CardExtras {

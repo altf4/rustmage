@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Sum(&[
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::INDESTRUCTIBLE).when(StatValue::Sum(&[
                 StatValue::CountAllKinds(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -26,9 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                     cards_only: false,
                 }),
-            ]),
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+            ])),
+        )],
     }],
     triggers: &[
         TriggeredAbility {

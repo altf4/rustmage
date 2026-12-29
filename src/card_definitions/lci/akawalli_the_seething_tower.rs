@@ -36,8 +36,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         toughness: 2,
                     },
                 }),
-                StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                    condition: Some(StatValue::AtLeast {
+                StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::TRAMPLE).when(
+                    StatValue::AtLeast {
                         value: &StatValue::Count(CountFilter {
                             zone: CountZone::Graveyard,
                             relation: 0,
@@ -49,13 +49,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             cards_only: true,
                         }),
                         minimum: 4,
-                    }),
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    source_only: true,
-                    own_turn: false,
-                    keywords: Keywords::TRAMPLE,
-                }),
+                    },
+                )),
             ],
         },
         StaticAbilityGroup {
@@ -82,8 +77,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         toughness: 2,
                     },
                 }),
-                StaticAbilityFragment::StaticRuleGrant(KeywordGrant {
-                    condition: Some(StatValue::AtLeast {
+                StaticAbilityFragment::StaticRuleGrant(
+                    KeywordGrant::source(Keywords::MAX_ONE_BLOCKER).when(StatValue::AtLeast {
                         value: &StatValue::Count(CountFilter {
                             zone: CountZone::Graveyard,
                             relation: 0,
@@ -96,12 +91,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         }),
                         minimum: 8,
                     }),
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    source_only: true,
-                    own_turn: false,
-                    keywords: Keywords::MAX_ONE_BLOCKER,
-                }),
+                ),
             ],
         },
     ],

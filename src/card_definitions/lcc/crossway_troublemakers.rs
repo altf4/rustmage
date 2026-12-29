@@ -1,16 +1,12 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Vampire"),
         attacking: true,
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
-};
+    Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+);
 const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

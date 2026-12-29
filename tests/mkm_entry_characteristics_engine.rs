@@ -113,10 +113,9 @@ fn source_keeps_entry_turn_hexproof_after_a_change_of_controller() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceEnteredThisTurn,
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceEnteredThisTurn),
+            )],
         }],
         ..CardRules::EMPTY
     };

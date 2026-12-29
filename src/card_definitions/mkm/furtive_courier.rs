@@ -8,11 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::ArtifactSacrificedThisTurn,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(
+            KeywordGrant::source(Keywords::CANT_BE_BLOCKED)
+                .when(StatValue::ArtifactSacrificedThisTurn),
+        )],
     }],
     ..CardRules::EMPTY
 };

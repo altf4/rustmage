@@ -61,11 +61,10 @@ const CASE_RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::FLYING,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS,
+                Keywords::FLYING,
+            ))],
         },
         StaticAbilityGroup {
             line: 3,

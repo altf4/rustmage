@@ -14,18 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(StaticModifier {
-            own_turn: false,
-            requires_life_gain: false,
-            filter: CreatureFilter {
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
                 subtype: Some("Ally"),
                 ..CreatureFilter::OTHER_YOURS
-            },
+            }],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
-        })],
+        }],
     }],
     ..CardRules::EMPTY
 };

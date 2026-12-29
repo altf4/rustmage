@@ -1,18 +1,10 @@
-const DION_FLYING: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FLYING,
-};
+const DION_FLYING: KeywordGrant = KeywordGrant::source(Keywords::FLYING).during_your_turn();
 const KNIGHT_FLYING: KeywordGrant = KeywordGrant {
-    filter: CreatureFilter {
+    recipients: KeywordRecipients::Matching(CreatureFilter {
         other: true,
         subtype: Some("Knight"),
         ..CreatureFilter::YOURS
-    },
-    source_only: false,
+    }),
     ..DION_FLYING
 };
 

@@ -353,7 +353,7 @@ fn sab_sunen_first_main_adds_one_then_draws_only_if_post_placement_total_is_odd(
 #[test]
 fn samut_live_speed_buffs_only_other_controlled_creatures_and_discounts_only_noncreature_generic_cost()
  {
-    for speed in [0, 1, 3, 4] {
+    for speed in 0..=4 {
         let mut g = scenario(Player::P0);
         let source = put(&mut g, Player::P0, "Samut, the Driving Force", Zone::Hand);
         cast(&mut g, source, None);

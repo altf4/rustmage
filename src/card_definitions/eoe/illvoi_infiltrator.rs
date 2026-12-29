@@ -1,13 +1,12 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: StatValue::AtLeast {
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::StaticRuleGrant(
+        KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
             value: &StatValue::SpellsCastThisTurn,
             minimum: 2,
-        },
-        keywords: Keywords::CANT_BE_BLOCKED,
-    }],
+        }),
+    )],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

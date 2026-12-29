@@ -26,17 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 1,
                 },
             }),
-            StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: Some(StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::TRAMPLE).when(
+                StatValue::AtLeast {
                     value: &StatValue::NonlandEntriesThisTurn,
                     minimum: 2,
-                }),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::TRAMPLE,
-            }),
+                },
+            )),
         ],
     }],
     ..CardRules::EMPTY

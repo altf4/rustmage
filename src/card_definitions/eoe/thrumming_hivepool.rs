@@ -42,17 +42,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
                     subtype: Some("Sliver"),
                     ..CreatureFilter::YOURS
                 },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
-            })],
+                Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
+            ))],
         },
     ],
     ..CardRules::EMPTY

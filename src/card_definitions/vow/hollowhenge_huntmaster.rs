@@ -13,11 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1 | 2 | 16 | 32 | 64 | 256,
-            other: true,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(1 | 2 | 16 | 32 | 64 | 256, true, Keywords::HEXPROOF),
+        )],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),

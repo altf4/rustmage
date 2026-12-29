@@ -112,11 +112,10 @@ const PROTECTION_PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::PROTECTION_GREEN,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::PROTECTION_GREEN,
+        ))],
     }],
     ..CardRules::EMPTY
 };
@@ -938,10 +937,13 @@ fn decayed_multiplicity_counts_only_instances_surviving_layer_six_provider_and_r
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Bear",
-                keywords: Keywords::DECAYED,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Bear"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::DECAYED,
+            ))],
         }],
         ..CardRules::EMPTY
     };

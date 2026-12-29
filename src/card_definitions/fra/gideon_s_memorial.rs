@@ -3,28 +3,18 @@ const TOKENS: CreatureFilter = CreatureFilter {
     tokens: Some(true),
     ..CreatureFilter::YOURS
 };
-const MODIFIER: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: TOKENS,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-const VIGILANCE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: TOKENS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE,
-};
+const VIGILANCE: KeywordGrant = KeywordGrant::matching(TOKENS, Keywords::VIGILANCE);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::StaticModifier(MODIFIER),
+        StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[TOKENS],
+            stats: Stats {
+                power: 1,
+                toughness: 0,
+            },
+        },
         StaticAbilityFragment::KeywordGrant(VIGILANCE),
     ],
 }];

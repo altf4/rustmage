@@ -1,15 +1,12 @@
 // Full Oracle/XMage: shield counters protect independently from printed abilities.
-const HEROES: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceCounters(CounterKind::Shield)),
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const HEROES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Hero"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF,
-};
+    Keywords::HEXPROOF,
+)
+.when(StatValue::SourceCounters(CounterKind::Shield));
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,

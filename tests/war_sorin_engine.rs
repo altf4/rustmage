@@ -18,12 +18,9 @@ const SORIN: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                kinds: KIND_MASK,
-                keywords: Keywords::LIFELINK,
-            },
-        ],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(KIND_MASK, false, Keywords::LIFELINK).during_your_turn(),
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

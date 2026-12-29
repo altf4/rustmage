@@ -11,13 +11,14 @@ const OTHER_ENCHANTMENTS: StatValue = StatValue::Count(CountFilter {
 const PROTECTION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: StatValue::AtLeast {
-            value: &OTHER_ENCHANTMENTS,
-            minimum: 3,
-        },
-        keywords: Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE),
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::LIFELINK.union(Keywords::INDESTRUCTIBLE)).when(
+            StatValue::AtLeast {
+                value: &OTHER_ENCHANTMENTS,
+                minimum: 3,
+            },
+        ),
+    )],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

@@ -1,11 +1,5 @@
-const OWN_TURN_HEXPROOF: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: true,
-    keywords: Keywords::HEXPROOF,
-};
+const OWN_TURN_HEXPROOF: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::YOURS, Keywords::HEXPROOF).during_your_turn();
 const STATIC_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

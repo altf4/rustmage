@@ -1,23 +1,20 @@
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 32,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
-        minimum: 7,
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter::YOURS,
+    Keywords::FLYING.union(Keywords::VIGILANCE),
+)
+.when(StatValue::AtLeast {
+    value: &StatValue::Count(CountFilter {
+        zone: CountZone::Battlefield,
+        relation: 0,
+        kind: 32,
+        exclude: 0,
+        subtype: None,
+        basic: false,
+        other: false,
+        cards_only: false,
     }),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    own_turn: false,
-    source_only: false,
-    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-};
+    minimum: 7,
+});
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {

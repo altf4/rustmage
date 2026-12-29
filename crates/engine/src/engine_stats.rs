@@ -733,7 +733,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::MustBeBlockedByAll
                             | crate::cards::StaticAbilityFragment::ControlledSubtypeAttacksEachCombat(_)
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesAttackEachCombat
-                            | crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
                             | crate::cards::StaticAbilityFragment::CantAttackAlone
                             | crate::cards::StaticAbilityFragment::CantBlockAlone
                             | crate::cards::StaticAbilityFragment::FlyingCombatRestriction
@@ -840,23 +839,18 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::EntryChosenPermanentKeywords(_)
                             | crate::cards::StaticAbilityFragment::ProtectionFromChosenManaValueParity
                             | crate::cards::StaticAbilityFragment::ProtectionExceptChosenManaValue
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureScaling { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessIfGreater
                             | crate::cards::StaticAbilityFragment::AttachmentCombatToughnessWithKeyword(_)
                             | crate::cards::StaticAbilityFragment::ControlledMenaceRequiresThreeBlockers
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesLethalByPower
-                            | crate::cards::StaticAbilityFragment::CreatureCounterScaling { .. }
-                            | crate::cards::StaticAbilityFragment::SourceCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::SourceGraveyardBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ConditionalCreatureModifier { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureCounterRule { .. }
+                            | crate::cards::StaticAbilityFragment::CounterRule(..)
                             | crate::cards::StaticAbilityFragment::CreatureGroupBonus { .. } | crate::cards::StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledCreatureKindBonus { .. }
                             | crate::cards::StaticAbilityFragment::CreatureGroupScaling { .. }
+                            | crate::cards::StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
                             | crate::cards::StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
                             | crate::cards::StaticAbilityFragment::NontokenCreatureBonusPerSameName
                             | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
@@ -871,11 +865,6 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::SourceNoncreatureBelowDevotion { .. }
                             | crate::cards::StaticAbilityFragment::DevotionIncrease(_)
                             | crate::cards::StaticAbilityFragment::DeathBaronLord
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
                             | crate::cards::StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
                             | crate::cards::StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
@@ -884,10 +873,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
                             | crate::cards::StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | crate::cards::StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-                            | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
                         | crate::cards::StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | crate::cards::StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
@@ -900,11 +886,7 @@ impl Game {
                             | crate::cards::StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
                             | crate::cards::StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
                             | crate::cards::StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-                            | crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(..)
-                            | crate::cards::StaticAbilityFragment::CounterKeywordOther(..)
-                            | crate::cards::StaticAbilityFragment::CounterKeyword(..)
-                            | crate::cards::StaticAbilityFragment::StaticModifier(_)
-                            | crate::cards::StaticAbilityFragment::EnchantedModifier(_)
+                            | crate::cards::StaticAbilityFragment::CounterKeywords(..)
                             | crate::cards::StaticAbilityFragment::ScalingModifier(_)
                             | crate::cards::StaticAbilityFragment::KeywordGrant(_)
                             | crate::cards::StaticAbilityFragment::StaticRuleGrant(_)

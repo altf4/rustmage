@@ -14,15 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(StaticModifier {
-            own_turn: true,
-            requires_life_gain: false,
-            filter: CreatureFilter::OTHER_YOURS,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::OTHER_YOURS],
+            value: StatValue::ControllerTurn,
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
-        })],
+        }],
     }],
     extras: &CardExtras {
         warp_cost: Some(ManaCost {

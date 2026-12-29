@@ -1,28 +1,21 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-};
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter::YOURS,
+    Keywords::TRAMPLE.union(Keywords::HASTE),
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
         StaticAbilityFragment::EntryMode(1),
         StaticAbilityFragment::KeywordGrant(GRANT),
-        StaticAbilityFragment::StaticModifier(BONUS),
+        StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::YOURS],
+            stats: Stats {
+                power: 1,
+                toughness: 0,
+            },
+        },
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

@@ -1,12 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const HASTE_GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+const HASTE_GRANT: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::OTHER_YOURS, Keywords::HASTE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: &[

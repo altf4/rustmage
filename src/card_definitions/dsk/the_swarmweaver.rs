@@ -12,18 +12,12 @@ const SPIDER: CreatureFilter = CreatureFilter {
     subtype: Some("Spider"),
     ..INSECT
 };
-const DEATHTOUCH: KeywordGrant = KeywordGrant {
-    condition: Some(DELIRIUM),
-    requires_life_gain: false,
-    filter: INSECT,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH,
-};
+const DEATHTOUCH: KeywordGrant =
+    KeywordGrant::matching(INSECT, Keywords::DEATHTOUCH).when(DELIRIUM);
 const GRANTS: &[KeywordGrant] = &[
     DEATHTOUCH,
     KeywordGrant {
-        filter: SPIDER,
+        recipients: KeywordRecipients::Matching(SPIDER),
         ..DEATHTOUCH
     },
 ];

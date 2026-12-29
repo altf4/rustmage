@@ -21,15 +21,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::EnchantedModifier(
-            EnchantedModifier {
-                filter: CreatureFilter::YOURS,
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
+        fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+            filters: &[CreatureFilter::YOURS],
+            value: StatValue::SourceEnchanted,
+            stats: Stats {
+                power: 1,
+                toughness: 1,
             },
-        )],
+        }],
     }],
     ..CardRules::EMPTY
 };

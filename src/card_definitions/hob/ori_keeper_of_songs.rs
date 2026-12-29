@@ -17,10 +17,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasEnduringStory,
-                keywords: Keywords::VIGILANCE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::HasEnduringStory),
+            ),
             StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     },

@@ -26,8 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasColor {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FIRST_STRIKE).when(
+                StatValue::HasColor {
                     filter: CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -40,8 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     color: ChoiceColor::Red,
                 },
-                keywords: Keywords::FIRST_STRIKE,
-            },
+            )),
         ],
     }],
     ..CardRules::EMPTY

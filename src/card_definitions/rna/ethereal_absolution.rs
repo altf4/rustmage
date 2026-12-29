@@ -1,36 +1,30 @@
-const BLESSING: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
-const CURSE: StaticModifier = StaticModifier {
-    filter: CreatureFilter {
-        relation: 1,
-        ..CreatureFilter::YOURS
-    },
-    stats: Stats {
-        power: -1,
-        toughness: -1,
-    },
-    ..BLESSING
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(BLESSING)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(CURSE)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    relation: 1,
+                    ..CreatureFilter::YOURS
+                }],
+                stats: Stats {
+                    power: -1,
+                    toughness: -1,
+                },
+            }],
         },
     ],
     activated: &[ActivatedAbility {

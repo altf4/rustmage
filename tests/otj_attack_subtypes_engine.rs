@@ -6,17 +6,14 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const fn own_turn_hexproof(subtype: &'static str) -> KeywordGrant {
-    KeywordGrant {
-        condition: None,
-        requires_life_gain: false,
-        filter: CreatureFilter {
+    KeywordGrant::matching(
+        CreatureFilter {
             subtype: Some(subtype),
             ..CreatureFilter::YOURS
         },
-        source_only: false,
-        own_turn: true,
-        keywords: Keywords::HEXPROOF,
-    }
+        Keywords::HEXPROOF,
+    )
+    .during_your_turn()
 }
 const MOUNT: KeywordGrant = own_turn_hexproof("Mount");
 const VEHICLE: KeywordGrant = own_turn_hexproof("Vehicle");

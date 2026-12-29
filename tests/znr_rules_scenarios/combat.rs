@@ -79,7 +79,8 @@ const ATTACK_BONUS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureRecipientScaling {
+        fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::SourceAttackDeclarationsThisTurn,
             stats: Stats {
                 power: 1,

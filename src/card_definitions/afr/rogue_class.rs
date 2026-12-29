@@ -1,11 +1,5 @@
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceClassLevelAtLeast(2)),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+const MENACE: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::MENACE)
+    .when(StatValue::SourceClassLevelAtLeast(2));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

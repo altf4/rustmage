@@ -542,10 +542,10 @@ const COUNTER_WITNESS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AnyCreatureHasCounter(CounterKind::MinusOne),
-            keywords: HUNTER_KEYWORDS,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(HUNTER_KEYWORDS)
+                .when(StatValue::AnyCreatureHasCounter(CounterKind::MinusOne)),
+        )],
     }],
     ..CardRules::EMPTY
 };

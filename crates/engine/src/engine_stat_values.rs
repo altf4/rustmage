@@ -413,6 +413,15 @@ impl Game {
         I: Iterator<Item = (CardId, &'a Object)>,
         W: CharacteristicWorld + ?Sized,
     {
+        // The source can also be an individual recipient of a group bonus.
+        // Use its exact entry in this world, including prospective changes.
+        let source_object = || {
+            self.state
+                .objects
+                .get(source.card as usize)
+                .map(|_| world.object(source.card))
+                .filter(|object| object.generation == source.generation)
+        };
         linear::stat(value, |value| {
             match value {
             StatValue::Devotion(color) => {
@@ -611,24 +620,11 @@ impl Game {
                 i128::from(world.entry_controller_this_turn(source) == Some(owner))
             }
             StatValue::SourceEnteredThisTurn => i128::from(world.entered_this_turn(source)),
-            StatValue::SourceClassLevelAtLeast(level) => {
-                i128::from(objects().any(|(id, object)| {
-                    id == source.card
-                        && object.generation == source.generation
-                        && object.zone == Zone::Battlefield
-                        && object.class_level >= level
-                }))
-            }
-            StatValue::SourceHasNotDealtCombatDamage => objects()
-                .find(|(id, object)| *id == source.card && object.generation == source.generation)
-                .map_or(0, |(_, object)| {
-                    i128::from(!object.dealt_combat_damage_this_incarnation)
-                }),
-            StatValue::SourceHasNotDealtDamage => objects()
-                .find(|(id, object)| *id == source.card && object.generation == source.generation)
-                .map_or(0, |(_, object)| {
-                    i128::from(!object.dealt_damage_this_incarnation)
-                }),
+            StatValue::SourceClassLevelAtLeast(level) => i128::from(source_object().is_some_and(|object| {
+                object.zone == Zone::Battlefield && object.class_level >= level
+            })),
+            StatValue::SourceHasNotDealtCombatDamage => i128::from(source_object().is_some_and(|object| !object.dealt_combat_damage_this_incarnation)),
+            StatValue::SourceHasNotDealtDamage => i128::from(source_object().is_some_and(|object| !object.dealt_damage_this_incarnation)),
             StatValue::MulticoloredPermanentsYouControl => objects()
                 .filter(|(id, object)| {
                     object.zone == Zone::Battlefield
@@ -783,17 +779,13 @@ impl Game {
             StatValue::Fixed(n) => i128::from(n),
             StatValue::HasEnduringStory => i128::from(world.has_enduring_story(owner)),
             StatValue::HasCitysBlessing => i128::from(world.has_citys_blessing(owner)),
-            StatValue::SourceTotalCounters => objects()
-                .find(|(id, object)| *id == source.card && object.generation == source.generation)
-                .map_or(0, |_| {
+            StatValue::SourceTotalCounters => source_object().map_or(0, |_| {
                     CounterKind::ALL
                         .into_iter()
                         .map(|kind| i128::from(counter_count(source.card, kind)))
                         .sum()
                 }),
-            StatValue::SourceCounters(kind) => objects()
-                .find(|(id, object)| *id == source.card && object.generation == source.generation)
-                .map_or(0, |_| i128::from(counter_count(source.card, kind))),
+            StatValue::SourceCounters(kind) => source_object().map_or(0, |_| i128::from(counter_count(source.card, kind))),
             StatValue::DistinctControlledCreaturePowers => {
                 world.distinct_controlled_creature_powers(owner) as i128
             }
@@ -1094,6 +1086,7 @@ impl Game {
                     && world.object(source.card).entered_from_cast_spell,
             ),
             StatValue::ControllerTurn => i128::from(self.state.active == owner),
+            StatValue::ControllerGainedLife => i128::from(world.gained_life(owner)),
             StatValue::ControllerEndStep => {
                 i128::from(self.state.step == Step::End && self.state.active == owner)
             }

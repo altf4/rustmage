@@ -1,21 +1,3 @@
-// Speed is bounded by the rules at four; these four live fragments sum to exactly that speed.
-const fn speed_bonus(minimum: u16) -> StaticAbilityFragment {
-    StaticAbilityFragment::ConditionalCreatureModifier {
-        condition: StatValue::AtLeast {
-            value: &StatValue::ControllerSpeed,
-            minimum,
-        },
-        modifier: StaticModifier {
-            own_turn: false,
-            requires_life_gain: false,
-            filter: CreatureFilter::OTHER_YOURS,
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-        },
-    }
-}
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Noncreature,
@@ -35,12 +17,14 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[
-            speed_bonus(1),
-            speed_bonus(2),
-            speed_bonus(3),
-            speed_bonus(4),
-        ],
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::OTHER_YOURS],
+            value: StatValue::ControllerSpeed,
+            stats: Stats {
+                power: 1,
+                toughness: 0,
+            },
+        }],
     },
     StaticAbilityGroup {
         line: 3,

@@ -21,19 +21,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-            condition: StatValue::SourceClassLevelAtLeast(3),
-            modifier: StaticModifier {
-                own_turn: false,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    tokens: Some(true),
-                    ..CreatureFilter::YOURS
-                },
-                stats: Stats {
-                    power: 2,
-                    toughness: 2,
-                },
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter {
+                tokens: Some(true),
+                ..CreatureFilter::YOURS
+            }],
+            value: StatValue::SourceClassLevelAtLeast(3),
+            stats: Stats {
+                power: 2,
+                toughness: 2,
             },
         }],
     }],

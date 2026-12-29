@@ -16,11 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledKindAndSubtypeKeywords {
-                kind: 1,
-                subtype: "Noble",
-                keywords: Keywords::LIFELINK,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Noble"),
+                    required_kinds: 1,
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::LIFELINK,
+            )),
             StaticAbilityFragment::ControlledInstantSorcerySubtypeKeywords {
                 subtype: "Lesson",
                 keywords: Keywords::LIFELINK,

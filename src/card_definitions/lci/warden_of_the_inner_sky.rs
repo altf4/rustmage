@@ -1,13 +1,14 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: StatValue::AtLeast {
-            value: &StatValue::SourceTotalCounters,
-            minimum: 3,
-        },
-        keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::FLYING.union(Keywords::VIGILANCE)).when(
+            StatValue::AtLeast {
+                value: &StatValue::SourceTotalCounters,
+                minimum: 3,
+            },
+        ),
+    )],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

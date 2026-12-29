@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: Some(StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FLYING).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Graveyard,
                     relation: 0,
@@ -32,12 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 minimum: 4,
             }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::FLYING,
-        })],
+        )],
     }],
     ..CardRules::EMPTY
 };

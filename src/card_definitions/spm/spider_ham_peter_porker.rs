@@ -1,15 +1,4 @@
 // Oracle and pinned XMage evidence are recorded in the paired provenance.
-const fn animal(subtype: &'static str) -> CreatureFilter {
-    CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: Some(subtype),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -23,24 +12,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                animal("Spider"),
-                animal("Boar"),
-                animal("Bat"),
-                animal("Bear"),
-                animal("Bird"),
-                animal("Cat"),
-                animal("Dog"),
-                animal("Frog"),
-                animal("Jackal"),
-                animal("Lizard"),
-                animal("Mouse"),
-                animal("Otter"),
-                animal("Rabbit"),
-                animal("Raccoon"),
-                animal("Rat"),
-                animal("Squirrel"),
-                animal("Turtle"),
-                animal("Wolf"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Spider"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Boar"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bat"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bear"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bird"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Cat"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Dog"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Frog"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Jackal"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Lizard"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Mouse"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Otter"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Rabbit"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Raccoon"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Rat"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Squirrel"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Turtle"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Wolf"),
             ],
             stats: Stats {
                 power: 1,

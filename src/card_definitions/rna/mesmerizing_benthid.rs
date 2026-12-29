@@ -1,5 +1,5 @@
-const HEXPROOF: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::Count(CountFilter {
+const HEXPROOF: KeywordGrant =
+    KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::Count(CountFilter {
         zone: CountZone::Battlefield,
         relation: 0,
         kind: 0,
@@ -8,13 +8,7 @@ const HEXPROOF: KeywordGrant = KeywordGrant {
         basic: false,
         other: false,
         cards_only: false,
-    })),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF,
-};
+    }));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),

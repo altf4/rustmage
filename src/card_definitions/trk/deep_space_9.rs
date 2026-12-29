@@ -24,10 +24,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::SourceCounterBonus {
-            kind: CounterKind::Charge,
-            minimum: 9,
-            filter: CreatureFilter::YOURS,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::YOURS],
+            value: StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::Charge),
+                minimum: 9,
+            },
             stats: Stats {
                 power: 3,
                 toughness: 3,

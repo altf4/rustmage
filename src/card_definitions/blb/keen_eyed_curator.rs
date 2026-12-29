@@ -17,10 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: CONDITION,
-                keywords: Keywords::TRAMPLE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(CONDITION),
+            ),
             StaticAbilityFragment::ScalingModifier(MODIFIER),
         ],
     }],

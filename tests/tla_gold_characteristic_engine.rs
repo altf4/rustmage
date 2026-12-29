@@ -22,24 +22,23 @@ const VIGILANCE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 3,
-            keywords: Keywords::VIGILANCE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: 2,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::VIGILANCE,
+        ))],
     }],
     ..CardRules::EMPTY
 };
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const MENACE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Ally"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 const CAST_NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
     relation: CastRelation::You,
     filter: CastFilter::Noncreature,

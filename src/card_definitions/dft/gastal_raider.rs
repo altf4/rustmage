@@ -21,10 +21,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: MAX_SPEED,
-                keywords: Keywords::MENACE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::MENACE).when(MAX_SPEED),
+            ),
             StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     },

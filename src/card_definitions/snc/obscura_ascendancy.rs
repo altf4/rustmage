@@ -15,12 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::SourceCounterBonus {
-            kind: CounterKind::Soul,
-            minimum: 5,
-            filter: CreatureFilter {
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter {
                 subtype: Some("Spirit"),
                 ..CreatureFilter::YOURS
+            }],
+            value: StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::Soul),
+                minimum: 5,
             },
             stats: Stats {
                 power: 3,

@@ -577,19 +577,20 @@ fn participant_packets_capture_post_tap_continuous_characteristics() {
         static_groups: &[StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::TappedCount(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::TappedCount(
+                    CountFilter {
+                        zone: CountZone::Battlefield,
+                        relation: 0,
+                        kind: 1,
+                        exclude: 0,
+                        subtype: None,
+                        basic: false,
+                        other: false,
+                        cards_only: false,
+                    },
+                )),
+            )],
         }],
         ..FLYING_PARTICIPANT
     };

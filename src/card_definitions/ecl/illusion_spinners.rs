@@ -1,12 +1,6 @@
 // Direct typed behavior; complete Oracle body and pinned XMage sources reviewed.
-const UNTAPPED_HEXPROOF: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceUntapped),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF,
-};
+const UNTAPPED_HEXPROOF: KeywordGrant =
+    KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceUntapped);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,

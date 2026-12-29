@@ -19,9 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         StaticAbilityGroup {
             line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
                     value: &StatValue::Count(CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -33,9 +33,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cards_only: false,
                     }),
                     minimum: 1,
-                },
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
+                }),
+            )],
         },
     ],
     ..CardRules::EMPTY

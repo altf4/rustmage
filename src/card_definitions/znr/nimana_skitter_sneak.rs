@@ -23,10 +23,7 @@ const THRESHOLD_ABILITY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition: THRESHOLD,
-            keywords: Keywords::MENACE,
-        },
+        StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::MENACE).when(THRESHOLD)),
         StaticAbilityFragment::ScalingModifier(BONUS),
     ],
 }];

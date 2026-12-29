@@ -1,11 +1,7 @@
-const ABILITIES: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-};
+const ABILITIES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter::YOURS,
+    Keywords::TRAMPLE.union(Keywords::HASTE),
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

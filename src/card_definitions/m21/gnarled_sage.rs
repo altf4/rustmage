@@ -18,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: TWO_DRAWS,
-                keywords: Keywords::VIGILANCE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(TWO_DRAWS),
+            ),
             StaticAbilityFragment::ScalingModifier(TOUGHNESS),
         ],
     }],

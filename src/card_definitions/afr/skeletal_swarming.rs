@@ -17,13 +17,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Skeleton",
-                keywords: Keywords::TRAMPLE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Skeleton"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::TRAMPLE,
+            )),
             StaticAbilityFragment::ControlledSubtypeAttacksEachCombat("Skeleton"),
-            StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: Some("Skeleton"),
+            StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter {
+                    subtype: Some("Skeleton"),
+                    ..CreatureFilter::YOURS
+                }],
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,

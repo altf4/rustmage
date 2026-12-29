@@ -19,7 +19,7 @@ const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    artifact: true,
+                    required_kinds: 16,
                     ..CreatureFilter::YOURS
                 }],
                 stats: Stats {

@@ -1,5 +1,5 @@
-const DESCEND: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::AtLeast {
+const DESCEND: KeywordGrant =
+    KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
         value: &StatValue::Count(CountFilter {
             zone: CountZone::Graveyard,
             relation: 0,
@@ -11,13 +11,7 @@ const DESCEND: KeywordGrant = KeywordGrant {
             cards_only: true,
         }),
         minimum: 8,
-    }),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_BLOCKED,
-};
+    });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

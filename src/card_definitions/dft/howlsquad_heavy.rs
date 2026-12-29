@@ -1,15 +1,11 @@
 // Complete Oracle/XMage: live other-Goblin haste, exact this-combat token requirement, gated mana.
-const HASTE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const HASTE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Goblin"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+    Keywords::HASTE,
+);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,

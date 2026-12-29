@@ -14,11 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: PARTY_ENTRY,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(
+            KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(PARTY_ENTRY),
+        )],
     }],
     triggers: &[
         TriggeredAbility {

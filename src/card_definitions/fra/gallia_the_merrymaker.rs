@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::CounterKeywordOther(
-            CounterKind::PlusOne,
-            Keywords::HASTE,
-        )],
+        fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+            other: true,
+            ..CounterGrant::plus_one(Keywords::HASTE)
+        })],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

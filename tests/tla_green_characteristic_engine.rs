@@ -137,10 +137,9 @@ const WRESTLERS: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: LAND_CREATURE_OR_ENTRY,
-                keywords: Keywords::TRAMPLE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(LAND_CREATURE_OR_ENTRY),
+            ),
             StaticAbilityFragment::ScalingModifier(WRESTLER_BONUS),
         ],
     }],

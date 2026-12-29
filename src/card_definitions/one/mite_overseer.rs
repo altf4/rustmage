@@ -2,23 +2,8 @@ const TOKENS: CreatureFilter = CreatureFilter {
     tokens: Some(true),
     ..CreatureFilter::YOURS
 };
-const BOOST: StaticModifier = StaticModifier {
-    own_turn: true,
-    requires_life_gain: false,
-    filter: TOKENS,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: TOKENS,
-    source_only: false,
-    own_turn: true,
-    keywords: Keywords::FIRST_STRIKE,
-};
+const GRANT: KeywordGrant =
+    KeywordGrant::matching(TOKENS, Keywords::FIRST_STRIKE).during_your_turn();
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FIRST_STRIKE,
@@ -27,7 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(GRANT),
-            StaticAbilityFragment::StaticModifier(BOOST),
+            StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[TOKENS],
+                value: StatValue::ControllerTurn,
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            },
         ],
     }],
     activated: &[ActivatedAbility {

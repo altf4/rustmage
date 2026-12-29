@@ -1,18 +1,12 @@
 // Direct typed behavior from full pinned Oracle and XMage sources.
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::ArtifactEnteredThisTurn),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_BLOCKED,
-};
+const GRANT: KeywordGrant =
+    KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::ArtifactEnteredThisTurn);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(GRANT)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,

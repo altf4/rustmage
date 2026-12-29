@@ -53,14 +53,19 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-                kinds: 1 | 16,
-                kind: CounterKind::Charge,
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::matching(
+                CreatureFilter {
+                    required_kinds: 16,
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::FLYING,
+            )
+            .when(StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::Charge),
                 minimum: 12,
-                keywords: Keywords::FLYING,
-            },
-        ],
+            }),
+        )],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {

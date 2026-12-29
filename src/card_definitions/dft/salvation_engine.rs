@@ -1,22 +1,19 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const BOOST: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        artifact: true,
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(BOOST)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                required_kinds: 16,
+                ..CreatureFilter::OTHER_YOURS
+            }],
+            stats: Stats {
+                power: 2,
+                toughness: 2,
+            },
+        }],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,

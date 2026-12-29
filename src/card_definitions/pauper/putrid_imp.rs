@@ -13,15 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BLOCK).when(StatValue::AtLeast {
                     value: &StatValue::GraveyardCards,
                     minimum: 7,
-                },
-                keywords: Keywords::CANT_BLOCK,
-            },
+                }),
+            ),
             StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],

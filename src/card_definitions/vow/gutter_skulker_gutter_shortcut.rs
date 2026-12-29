@@ -1,14 +1,5 @@
-const SOLO: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::Not(&StatValue::OtherAttackingCreatureCount)),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        attacking: true,
-        ..CreatureFilter::YOURS
-    },
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_BLOCKED,
-};
+const SOLO: KeywordGrant =
+    KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::ATTACKING_ALONE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {

@@ -17,10 +17,9 @@ const FORM: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::SourceTappedCreatureTypes(&["Human", "Citizen"]),
             StaticAbilityFragment::BaseStatSetter(BASE),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: TAPPED,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(TAPPED),
+            ),
         ],
     }],
     ..CardRules::EMPTY

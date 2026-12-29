@@ -8,19 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-            condition: StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::OPPONENTS],
+            value: StatValue::AtLeast {
                 value: &StatValue::GraveyardCards,
                 minimum: 7,
             },
-            modifier: StaticModifier {
-                own_turn: false,
-                requires_life_gain: false,
-                filter: CreatureFilter::OPPONENTS,
-                stats: Stats {
-                    power: -1,
-                    toughness: 0,
-                },
+            stats: Stats {
+                power: -1,
+                toughness: 0,
             },
         }],
     }],

@@ -1,11 +1,4 @@
-const VIGILANCE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE,
-};
+const VIGILANCE: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::VIGILANCE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

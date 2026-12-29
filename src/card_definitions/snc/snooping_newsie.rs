@@ -36,10 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THRESHOLD,
-                keywords: Keywords::LIFELINK,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::LIFELINK).when(THRESHOLD),
+            ),
             StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],

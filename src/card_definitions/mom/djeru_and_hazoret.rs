@@ -3,13 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Not(&StatValue::AtLeast {
-                value: &StatValue::ControllerHandSize,
-                minimum: 2,
-            }),
-            keywords: Keywords::VIGILANCE.union(Keywords::HASTE),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::VIGILANCE.union(Keywords::HASTE)).when(StatValue::Not(
+                &StatValue::AtLeast {
+                    value: &StatValue::ControllerHandSize,
+                    minimum: 2,
+                },
+            )),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,

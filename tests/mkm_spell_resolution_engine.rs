@@ -965,11 +965,10 @@ fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::INDESTRUCTIBLE,
+            ))],
         }],
         ..CardRules::EMPTY
     };

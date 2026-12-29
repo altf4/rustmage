@@ -28,12 +28,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Modify,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: FOUR_OIL,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(FOUR_OIL),
+            ),
             StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],

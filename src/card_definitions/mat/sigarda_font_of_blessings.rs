@@ -5,11 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: u16::MAX,
-                other: true,
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::controlled(u16::MAX, true, Keywords::HEXPROOF),
+            )],
         },
         StaticAbilityGroup {
             line: 2,

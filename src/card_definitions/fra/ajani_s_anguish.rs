@@ -1,12 +1,6 @@
 // Authored from pinned Oracle and complete XMage source; awaiting rules tests.
-const CREATURE_TRAMPLE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
+const CREATURE_TRAMPLE: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::YOURS, Keywords::TRAMPLE);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,

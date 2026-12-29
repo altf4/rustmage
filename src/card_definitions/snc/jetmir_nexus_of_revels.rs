@@ -8,15 +8,6 @@ const CONTROLLED_CREATURES: StatValue = StatValue::Count(CountFilter {
     other: false,
     cards_only: false,
 });
-const POWER: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
 const fn threshold(minimum: u16) -> StatValue {
     StatValue::AtLeast {
         value: &CONTROLLED_CREATURES,
@@ -24,14 +15,7 @@ const fn threshold(minimum: u16) -> StatValue {
     }
 }
 const fn grant(condition: StatValue, keywords: Keywords) -> KeywordGrant {
-    KeywordGrant {
-        condition: Some(condition),
-        requires_life_gain: false,
-        filter: CreatureFilter::YOURS,
-        source_only: false,
-        own_turn: false,
-        keywords,
-    }
+    KeywordGrant::matching(CreatureFilter::YOURS, keywords).when(condition)
 }
 const VIGILANCE: KeywordGrant = grant(threshold(3), Keywords::VIGILANCE);
 const TRAMPLE: KeywordGrant = grant(threshold(6), Keywords::TRAMPLE);
@@ -45,9 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::KeywordGrant(VIGILANCE),
-                StaticAbilityFragment::ConditionalCreatureModifier {
-                    condition: threshold(3),
-                    modifier: POWER,
+                StaticAbilityFragment::CreatureGroupScaling {
+                    filters: &[CreatureFilter::YOURS],
+                    value: threshold(3),
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
                 },
             ],
         },
@@ -56,9 +44,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::KeywordGrant(TRAMPLE),
-                StaticAbilityFragment::ConditionalCreatureModifier {
-                    condition: threshold(6),
-                    modifier: POWER,
+                StaticAbilityFragment::CreatureGroupScaling {
+                    filters: &[CreatureFilter::YOURS],
+                    value: threshold(6),
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
                 },
             ],
         },
@@ -67,9 +59,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::KeywordGrant(DOUBLE_STRIKE),
-                StaticAbilityFragment::ConditionalCreatureModifier {
-                    condition: threshold(9),
-                    modifier: POWER,
+                StaticAbilityFragment::CreatureGroupScaling {
+                    filters: &[CreatureFilter::YOURS],
+                    value: threshold(9),
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
                 },
             ],
         },

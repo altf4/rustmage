@@ -1,22 +1,18 @@
-const ELF_BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Elf"),
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(ELF_BONUS)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                subtype: Some("Elf"),
+                ..CreatureFilter::OTHER_YOURS
+            }],
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+        }],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

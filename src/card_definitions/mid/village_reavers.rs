@@ -4,14 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Wolf",
-                keywords: Keywords::HASTE,
-            },
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Werewolf",
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Wolf"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HASTE,
+            )),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Werewolf"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HASTE,
+            )),
         ],
     }],
     extras: &CardExtras {

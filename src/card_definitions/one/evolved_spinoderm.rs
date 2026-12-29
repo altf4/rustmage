@@ -10,14 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: HAS_HEXPROOF,
-                keywords: Keywords::HEXPROOF,
-            },
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::Not(&HAS_HEXPROOF),
-                keywords: Keywords::TRAMPLE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(HAS_HEXPROOF),
+            ),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::Not(&HAS_HEXPROOF)),
+            ),
         ],
     }],
     triggers: &[TriggeredAbility {

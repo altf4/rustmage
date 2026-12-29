@@ -1,15 +1,11 @@
-const ZOMBIES: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const ZOMBIES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Zombie"),
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF.union(Keywords::MENACE),
-};
+    Keywords::HEXPROOF.union(Keywords::MENACE),
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),

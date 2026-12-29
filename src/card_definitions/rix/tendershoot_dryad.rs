@@ -10,19 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-                condition: StatValue::HasCitysBlessing,
-                modifier: StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        subtype: Some("Saproling"),
-                        ..CreatureFilter::YOURS
-                    },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 2,
-                    },
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter {
+                    subtype: Some("Saproling"),
+                    ..CreatureFilter::YOURS
+                }],
+                value: StatValue::HasCitysBlessing,
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
                 },
             }],
         },

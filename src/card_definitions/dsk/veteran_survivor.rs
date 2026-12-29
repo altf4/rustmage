@@ -22,10 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: LINKED_THRESHOLD,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(LINKED_THRESHOLD),
+            ),
             StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],

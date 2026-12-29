@@ -16,10 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Goblin",
-                keywords: Keywords::HASTE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Goblin"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HASTE,
+            ))],
         },
     ],
     ..CardRules::EMPTY

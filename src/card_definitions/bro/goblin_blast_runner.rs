@@ -17,10 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(BONUS),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: SACRIFICED,
-                keywords: Keywords::MENACE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::MENACE).when(SACRIFICED),
+            ),
         ],
     }],
     ..CardRules::EMPTY

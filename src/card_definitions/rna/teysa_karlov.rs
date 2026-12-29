@@ -1,14 +1,10 @@
-const TOKENS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const TOKENS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE.union(Keywords::LIFELINK),
-};
+    Keywords::VIGILANCE.union(Keywords::LIFELINK),
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: &[

@@ -12,8 +12,8 @@ const HISTORY_SCALER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-            subtype: None,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::CreatureEntriesThisTurn { other: false },
             stats: Stats {
                 power: 1,
@@ -369,10 +369,9 @@ const UNTAPPED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::SourceUntapped,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceUntapped),
+        )],
     }],
     ..CardRules::EMPTY
 };

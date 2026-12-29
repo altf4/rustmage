@@ -4,11 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-            kind: CounterKind::PlusOne,
-            minimum: 5,
-            keywords: Keywords::LIFELINK,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::LIFELINK).when(StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::PlusOne),
+                minimum: 5,
+            }),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

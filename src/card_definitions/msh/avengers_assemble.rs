@@ -1,23 +1,20 @@
 // Whole Oracle: flash, live Hero creature lord and globally retained public events.
-const LORD: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Hero"),
-        ..CreatureFilter::YOURS
-    },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(LORD)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                subtype: Some("Hero"),
+                ..CreatureFilter::YOURS
+            }],
+            stats: Stats {
+                power: 2,
+                toughness: 2,
+            },
+        }],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {

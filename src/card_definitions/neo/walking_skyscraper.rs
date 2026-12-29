@@ -21,10 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceUntapped,
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceUntapped),
+            )],
         },
     ],
     ..CardRules::EMPTY

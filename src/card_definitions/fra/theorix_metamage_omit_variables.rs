@@ -26,10 +26,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 0,
                 },
             },
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THRESHOLD,
-                keywords: Keywords::FLYING,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::FLYING).when(THRESHOLD),
+            ),
         ],
     }],
     extras: &CardExtras {

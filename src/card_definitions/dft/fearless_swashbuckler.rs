@@ -2,10 +2,13 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-        subtype: "Vehicle",
-        keywords: Keywords::HASTE,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+        CreatureFilter {
+            subtype: Some("Vehicle"),
+            ..CreatureFilter::YOURS
+        },
+        Keywords::HASTE,
+    ))],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

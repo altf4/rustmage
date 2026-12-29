@@ -6,16 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::PlayerHexproof,
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 64,
-                other: false,
-                keywords: Keywords::HEXPROOF,
-            },
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::controlled(
+                64,
+                false,
+                Keywords::HEXPROOF,
+            )),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::HEXPROOF,
+            )),
         ],
     }],
     activated: &[ActivatedAbility {

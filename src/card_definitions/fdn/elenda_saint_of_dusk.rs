@@ -17,14 +17,7 @@ const SECOND_BONUS: ScalingModifier = ScalingModifier {
         toughness: 5,
     },
 };
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: Some(ABOVE),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+const MENACE: KeywordGrant = KeywordGrant::source(Keywords::MENACE).when(ABOVE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::LIFELINK,

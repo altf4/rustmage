@@ -394,12 +394,9 @@ impl Game {
             .definition
             .static_fragments()
         {
-            let extra = match fragment {
-                StaticAbilityFragment::CanBlockTwoAttackers => Some(1),
-                StaticAbilityFragment::BlockAdditionalAttackers(n) => *n,
-                _ => continue,
-            };
-            if self.continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
+            if let StaticAbilityFragment::BlockAdditionalAttackers(extra) = *fragment
+                && self
+                    .continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
             {
                 let Some(extra) = extra else {
                     return limit;

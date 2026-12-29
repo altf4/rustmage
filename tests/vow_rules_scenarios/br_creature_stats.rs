@@ -49,9 +49,9 @@ const GROW: CardRules = CardRules {
 const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::CreatureCounterScaling {
-        filter: CreatureFilter::OPPONENTS,
-        kind: CounterKind::Oil,
+    fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+        filters: &[CreatureFilter::OPPONENTS],
+        value: StatValue::SourceCounters(CounterKind::Oil),
         stats: Stats {
             power: -1,
             toughness: -1,

@@ -130,18 +130,15 @@ const BLANK: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::ControllerEndStep),
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Warrior"),
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_SACRIFICED,
-};
+    Keywords::CANT_BE_SACRIFICED,
+)
+.when(StatValue::ControllerEndStep);
 const ZURGO: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {

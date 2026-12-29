@@ -40,10 +40,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceBlitzed,
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(StatValue::SourceBlitzed),
+            ),
             StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::SourceBlitzed,
                 ability: 1,

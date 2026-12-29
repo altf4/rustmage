@@ -1,20 +1,4 @@
-const BOOST: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-};
-const TRAMPLE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
+const TRAMPLE: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::TRAMPLE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Emblem,
@@ -23,7 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(BOOST),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
+                stats: Stats {
+                    power: 3,
+                    toughness: 3,
+                },
+            },
             StaticAbilityFragment::KeywordGrant(TRAMPLE),
         ],
     }],

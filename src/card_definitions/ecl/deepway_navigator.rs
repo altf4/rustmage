@@ -2,8 +2,11 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-        subtype: Some("Merfolk"),
+    fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+        filters: &[CreatureFilter {
+            subtype: Some("Merfolk"),
+            ..CreatureFilter::YOURS
+        }],
         value: StatValue::AtLeast {
             value: &StatValue::DeclaredSubtypeAttackersThisTurn("Merfolk"),
             minimum: 3,

@@ -27,9 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-            other: false,
-            kinds: 1,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 0,

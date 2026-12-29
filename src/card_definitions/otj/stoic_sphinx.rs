@@ -14,14 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: Some(StatValue::Not(&StatValue::SpellsCastThisTurn)),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::HEXPROOF,
-        })],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HEXPROOF)
+                .when(StatValue::Not(&StatValue::SpellsCastThisTurn)),
+        )],
     }],
     ..CardRules::EMPTY
 };

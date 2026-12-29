@@ -5,18 +5,6 @@ const DISCOUNT: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Fixed(1),
 };
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Spirit"),
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
@@ -24,7 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Spirit"),
+                    ..CreatureFilter::OTHER_YOURS
+                }],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }],
         },
         StaticAbilityGroup {
             line: 2,

@@ -5,14 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-            },
-            StaticAbilityFragment::ControlledCreatureKindBonus {
-                kinds: 1,
-                other: true,
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::TRAMPLE.union(Keywords::HASTE),
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::OTHER_YOURS],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-            subtype: None,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::CreatureEntriesThisTurn { other: false },
             stats: Stats {
                 power: 1,

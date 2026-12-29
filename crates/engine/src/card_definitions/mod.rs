@@ -172,13 +172,10 @@ impl CardRules {
                             self.static_groups[group].fragments[fragment],
                             StaticAbilityFragment::EntryMode(_)
                                 | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                                | StaticAbilityFragment::StaticModifier(..)
+                                | StaticAbilityFragment::CreatureGroupBonus { .. }
+                                | StaticAbilityFragment::CreatureGroupScaling { .. }
                                 | StaticAbilityFragment::KeywordGrant(..)
-                                | StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                                | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                                | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(
-                                    ..
-                                )
+                                | StaticAbilityFragment::CounterKeywords(..)
                                 | StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
                                 | StaticAbilityFragment::PlayLandFromGraveyard
                                 | StaticAbilityFragment::AdditionalTriggers { .. }

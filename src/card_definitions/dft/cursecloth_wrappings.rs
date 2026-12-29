@@ -1,20 +1,17 @@
 // Complete Oracle/XMage: live controlled Zombie lord and exact acquired graveyard embalm.
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Zombie"),
-        ..CreatureFilter::YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
+    fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+        filters: &[CreatureFilter {
+            subtype: Some("Zombie"),
+            ..CreatureFilter::YOURS
+        }],
+        stats: Stats {
+            power: 1,
+            toughness: 1,
+        },
+    }],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

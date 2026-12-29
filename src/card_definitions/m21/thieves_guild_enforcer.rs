@@ -35,10 +35,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: EIGHT_CARDS,
-                keywords: Keywords::DEATHTOUCH,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::DEATHTOUCH).when(EIGHT_CARDS),
+            )],
         },
         StaticAbilityGroup {
             line: 2,

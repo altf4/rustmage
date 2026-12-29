@@ -23,10 +23,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition: CONDITION,
-            keywords: Keywords::FLYING,
-        },
+        StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FLYING).when(CONDITION)),
         StaticAbilityFragment::ScalingModifier(BONUS),
     ],
 }];

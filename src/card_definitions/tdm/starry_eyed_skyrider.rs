@@ -1,16 +1,12 @@
 // Source-audited direct typed definition; see paired provenance.
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         attacking: true,
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::FLYING,
-};
+    Keywords::FLYING,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,

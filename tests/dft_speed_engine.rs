@@ -15,10 +15,9 @@ const SPEED_RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: MAX_SPEED,
-                keywords: Keywords::HASTE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(MAX_SPEED),
+            )],
         },
         StaticAbilityGroup {
             line: 1,

@@ -8,14 +8,8 @@ const PARTY_DISCOUNT: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const DEATHTOUCH: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH,
-};
+const DEATHTOUCH: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::OTHER_YOURS, Keywords::DEATHTOUCH);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

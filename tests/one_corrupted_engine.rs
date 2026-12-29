@@ -23,10 +23,9 @@ const INFECT: CardRules = CardRules {
 const CREATURE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: CONDITION,
-        keywords: Keywords::DOUBLE_STRIKE,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::DOUBLE_STRIKE).when(CONDITION),
+    )],
 }];
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

@@ -5,13 +5,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Vehicle",
-                keywords: Keywords::REACH.union(Keywords::VIGILANCE),
-            },
-            StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: Some("Vehicle"),
-                value: StatValue::Fixed(1),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::REACH.union(Keywords::VIGILANCE),
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                }],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

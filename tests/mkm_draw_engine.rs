@@ -26,10 +26,9 @@ const CONUNDRUM: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::SourceConditionalKeywords {
-                    condition: LIBRARY_EMPTY,
-                    keywords: EMPTY_KEYWORDS,
-                },
+                StaticAbilityFragment::KeywordGrant(
+                    KeywordGrant::source(EMPTY_KEYWORDS).when(LIBRARY_EMPTY),
+                ),
                 StaticAbilityFragment::BaseStatSetter(EMPTY_BASE),
             ],
         },

@@ -44,6 +44,84 @@ fn catalogue_and_fixture_extras_share_the_same_lookup() {
 }
 
 #[test]
+fn identical_creature_bonuses_use_the_same_fragment_across_sets() {
+    for family in [
+        &[
+            "Benalish Marshal",
+            "Trostani Discordant",
+            "Bard's Company",
+            "Captain Jean-Luc Picard",
+            "Maja, Bretagard Protector",
+        ][..],
+        &["Glorious Anthem", "Anthem of Champions", "The Immortal Sun"],
+        &["Imperious Perfect", "Leaf-Crowned Visionary"],
+    ] {
+        let bonus = |name: &str| {
+            Card::from_name(name)
+                .unwrap()
+                .static_ability_groups()
+                .iter()
+                .find_map(|group| match group.fragments {
+                    [StaticAbilityFragment::CreatureGroupBonus { filters, stats }] => {
+                        Some((*filters, *stats))
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("expected a group bonus on {name}"))
+        };
+        let expected = bonus(family[0]);
+        for &name in &family[1..] {
+            assert_eq!(bonus(name), expected, "{name}");
+        }
+    }
+}
+
+#[test]
+fn equivalent_live_keyword_grants_match_across_sets() {
+    let grant = |name: &str| {
+        Card::from_name(name)
+            .unwrap()
+            .static_ability_groups()
+            .iter()
+            .flat_map(|group| group.fragments)
+            .find_map(|fragment| match fragment {
+                StaticAbilityFragment::KeywordGrant(grant) => Some((*grant, false)),
+                StaticAbilityFragment::StaticRuleGrant(grant) => Some((*grant, true)),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("missing grant for {name}"))
+    };
+    for family in [
+        &["Bearer of Glory", "Duelist of Deep Faith"][..],
+        &["Freya Crescent", "Shuttle Ace"],
+        &["Illusion Spinners", "Walking Skyscraper"],
+        &[
+            "Ghalta the Unstoppable",
+            "Aggressive Mammoth",
+            "Khenra Charioteer",
+        ],
+        &["Angrath, Captain of Chaos", "Goblin War Drums"],
+        &["Vraska, Soul of Stone", "Command Subadjunct"],
+        &[
+            "Dream Prowler",
+            "Yuan-Ti Malison",
+            "Gutter Skulker // Gutter Shortcut",
+        ],
+        &["Palani's Hatcher", "Regisaur Alpha"],
+        &[
+            "Tannuk, Steadfast Second",
+            "Purphoros, Bronze-Blooded",
+            "Garna, the Bloodflame",
+        ],
+    ] {
+        let expected = grant(family[0]);
+        for &name in &family[1..] {
+            assert_eq!(grant(name), expected, "{name}");
+        }
+    }
+}
+
+#[test]
 fn mana_followups_accept_only_predictable_amounts() {
     let mana = Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0]));
     for (fixed, calculated, expected) in [

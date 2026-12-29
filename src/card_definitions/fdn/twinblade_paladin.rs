@@ -25,17 +25,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: Some(StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::DOUBLE_STRIKE).when(StatValue::AtLeast {
                 value: &StatValue::ControllerLife,
                 minimum: 25,
             }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::DOUBLE_STRIKE,
-        })],
+        )],
     }],
     ..CardRules::EMPTY
 };

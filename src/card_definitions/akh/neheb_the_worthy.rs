@@ -7,33 +7,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeUnionKeywords {
-                subtypes: &["Minotaur"],
-                creature_only: false,
-                legendary: false,
-                other: true,
-                keywords: Keywords::FIRST_STRIKE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Minotaur"),
+                    ..CreatureFilter::OTHER_YOURS
+                },
+                Keywords::FIRST_STRIKE,
+            ))],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-                condition: StatValue::Not(&StatValue::AtLeast {
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter {
+                    subtype: Some("Minotaur"),
+                    ..CreatureFilter::YOURS
+                }],
+                value: StatValue::Not(&StatValue::AtLeast {
                     value: &StatValue::ControllerHandSize,
                     minimum: 2,
                 }),
-                modifier: StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        subtype: Some("Minotaur"),
-                        ..CreatureFilter::YOURS
-                    },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 0,
-                    },
+                stats: Stats {
+                    power: 2,
+                    toughness: 0,
                 },
             }],
         },

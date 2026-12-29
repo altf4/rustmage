@@ -1,14 +1,10 @@
-const ZOMBIES: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    source_only: false,
-    own_turn: false,
-    filter: CreatureFilter {
+const ZOMBIES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Zombie"),
         ..CreatureFilter::OTHER_YOURS
     },
-    keywords: Keywords::VIGILANCE,
-};
+    Keywords::VIGILANCE,
+);
 const WARD: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Ward,
     targets: TargetPlan::NONE,

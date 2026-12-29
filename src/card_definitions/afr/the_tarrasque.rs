@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceWasCast,
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(StatValue::SourceWasCast),
+            ),
             StaticAbilityFragment::SourceConditionalWard {
                 condition: StatValue::SourceWasCast,
                 ability: 0,

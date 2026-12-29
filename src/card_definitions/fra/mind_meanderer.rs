@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Count(CountFilter {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 0,
                 kind: 64,
@@ -15,9 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-            keywords: Keywords::VIGILANCE,
-        }],
+            })),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,

@@ -689,8 +689,7 @@ impl Game {
         self.active_rule_fragment(id, |fragment| {
             matches!(
                 fragment,
-                crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
-                    | crate::cards::StaticAbilityFragment::CantBlockAlone
+                crate::cards::StaticAbilityFragment::CantBlockAlone
             )
         })
     }
@@ -698,8 +697,7 @@ impl Game {
         self.active_rule_fragment(id, |fragment| {
             matches!(
                 fragment,
-                crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
-                    | crate::cards::StaticAbilityFragment::CantAttackAlone
+                crate::cards::StaticAbilityFragment::CantAttackAlone
             )
         })
     }

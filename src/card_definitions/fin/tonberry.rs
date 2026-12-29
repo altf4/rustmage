@@ -1,12 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const KNIFE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
-};
+const KNIFE: KeywordGrant =
+    KeywordGrant::source(Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH)).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

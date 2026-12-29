@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::affect_group(
             BattlefieldGroup::Creatures(&[CreatureFilter {
-                artifact: true,
+                required_kinds: 16,
                 ..CreatureFilter::YOURS
             }]),
             BattlefieldGroupEffect::GrantAbilities(Keywords::MENACE),

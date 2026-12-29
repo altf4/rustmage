@@ -2,18 +2,9 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::ability_world::CharacteristicWorld, engine::*};
 
-const SOLO: StatValue = StatValue::Not(&StatValue::OtherAttackingCreatureCount);
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(SOLO),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        attacking: true,
-        ..CreatureFilter::YOURS
-    },
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_BLOCKED,
-};
+const NO_OTHER_ATTACKERS: StatValue = StatValue::Not(&StatValue::OtherAttackingCreatureCount);
+const GRANT: KeywordGrant =
+    KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::ATTACKING_ALONE);
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {
@@ -43,7 +34,7 @@ fn an_attacking_source_is_unblockable_only_while_it_is_the_only_attacking_creatu
         }
         act(&mut root, Action::FinishAttackers);
         assert_eq!(
-            root.stat_value(SOLO, root.object_ref(spirit), p),
+            root.stat_value(StatValue::ATTACKING_ALONE, root.object_ref(spirit), p),
             i128::from(!pair)
         );
         act(&mut root, Action::Pass);
@@ -137,7 +128,8 @@ fn every_composite_reads_the_same_projected_attackers_deaths_and_player_history(
         (HALF, 3),
         (ODD, 1),
         (AT_LEAST, 1),
-        (SOLO, 0),
+        (NO_OTHER_ATTACKERS, 0),
+        (StatValue::ATTACKING_ALONE, 0),
     ] {
         assert_eq!(
             g.stat_value_in_world(&world, expr, source, p),
@@ -147,6 +139,7 @@ fn every_composite_reads_the_same_projected_attackers_deaths_and_player_history(
     }
     assert_eq!(g.stat_value_in_world(&world, SUM, source, p.other()), 4);
     assert_eq!(g.stat_value(SUM, source, p), 0);
-    assert_eq!(g.stat_value(SOLO, source, p), 1);
+    assert_eq!(g.stat_value(NO_OTHER_ATTACKERS, source, p), 1);
+    assert_eq!(g.stat_value(StatValue::ATTACKING_ALONE, source, p), 0);
     assert_eq!(g.snapshot(), saved);
 }

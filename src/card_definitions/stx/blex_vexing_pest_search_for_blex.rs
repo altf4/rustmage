@@ -1,15 +1,3 @@
-const fn other(subtype: &'static str) -> CreatureFilter {
-    CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: Some(subtype),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: &[StaticAbilityGroup {
@@ -17,11 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                other("Pest"),
-                other("Bat"),
-                other("Insect"),
-                other("Snake"),
-                other("Spider"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Pest"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bat"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Insect"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Snake"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Spider"),
             ],
             stats: Stats {
                 power: 1,

@@ -1,10 +1,13 @@
 const VIGILANCE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-        subtype: "Phyrexian",
-        keywords: Keywords::VIGILANCE,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+        CreatureFilter {
+            subtype: Some("Phyrexian"),
+            ..CreatureFilter::YOURS
+        },
+        Keywords::VIGILANCE,
+    ))],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

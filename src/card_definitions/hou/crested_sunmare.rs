@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeUnionKeywords {
-            subtypes: &["Horse"],
-            creature_only: false,
-            legendary: false,
-            other: true,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                subtype: Some("Horse"),
+                ..CreatureFilter::OTHER_YOURS
+            },
+            Keywords::INDESTRUCTIBLE,
+        ))],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {

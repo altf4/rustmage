@@ -16,12 +16,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 1 | 32,
-            keywords: Keywords::DEATHTOUCH
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: 32,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::DEATHTOUCH
                 .union(Keywords::LIFELINK)
                 .union(Keywords::HEXPROOF),
-        }],
+        ))],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

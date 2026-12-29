@@ -39,14 +39,19 @@ const CUBE_RULE: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-                    kinds: 1 | 16,
-                    kind: CounterKind::Charge,
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::matching(
+                    CreatureFilter {
+                        required_kinds: 16,
+                        ..CreatureFilter::YOURS
+                    },
+                    Keywords::FLYING,
+                )
+                .when(StatValue::AtLeast {
+                    value: &StatValue::SourceCounters(CounterKind::Charge),
                     minimum: 12,
-                    keywords: Keywords::FLYING,
-                },
-            ],
+                }),
+            )],
         },
     ],
     // Retain the source in speculative funding worlds for a real mana action.

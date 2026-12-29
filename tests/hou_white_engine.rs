@@ -244,13 +244,13 @@ fn other_horses_are_indestructible_even_if_they_are_not_creatures() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeUnionKeywords {
-                subtypes: &["Horse"],
-                creature_only: false,
-                legendary: false,
-                other: true,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Horse"),
+                    ..CreatureFilter::OTHER_YOURS
+                },
+                Keywords::INDESTRUCTIBLE,
+            ))],
         }],
         ..CardRules::EMPTY
     };

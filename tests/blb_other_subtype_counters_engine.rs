@@ -7,17 +7,13 @@ use rustmage_core::engine::characteristic_query::CharacteristicQuery;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const MENACE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Squirrel"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 
 const SQUIRRELS: CardRules = CardRules {
     effect: Effect::Creature(2, 1),

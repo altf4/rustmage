@@ -37,17 +37,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticRuleGrant(KeywordGrant {
-            condition: Some(StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::StaticRuleGrant(
+            KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::AtLeast {
                 value: &StatValue::CardsDrawnThisTurn,
                 minimum: 2,
             }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        })],
+        )],
     }],
     ..CardRules::EMPTY
 };

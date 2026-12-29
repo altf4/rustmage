@@ -1,15 +1,11 @@
-const ZOMBIE_TOKEN_FLIGHT: KeywordGrant = KeywordGrant {
-    filter: CreatureFilter {
+const ZOMBIE_TOKEN_FLIGHT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Zombie"),
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    condition: None,
-    requires_life_gain: false,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::FLYING,
-};
+    Keywords::FLYING,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

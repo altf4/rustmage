@@ -55,17 +55,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: None,
-            requires_life_gain: false,
-            filter: CreatureFilter {
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
                 subtype: Some("Squirrel"),
                 ..CreatureFilter::OTHER_YOURS
             },
-            source_only: false,
-            own_turn: false,
-            keywords: Keywords::MENACE,
-        })],
+            Keywords::MENACE,
+        ))],
     }],
     ..CardRules::EMPTY
 };

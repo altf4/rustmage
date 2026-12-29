@@ -1,23 +1,19 @@
-const HUMAN_BOOST: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Human"),
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::StaticModifier(HUMAN_BOOST),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Human"),
+                    ..CreatureFilter::OTHER_YOURS
+                }],
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            },
             StaticAbilityFragment::ControlledPermanentWard {
                 filter: ControlledPermanentFilter {
                     subtype: Some("Human"),

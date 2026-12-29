@@ -37,8 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-            condition: Some(StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::LIFELINK).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -51,12 +51,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 minimum: 1,
             }),
-            requires_life_gain: false,
-            filter: CreatureFilter::YOURS,
-            source_only: true,
-            own_turn: false,
-            keywords: Keywords::LIFELINK,
-        })],
+        )],
     }],
     ..CardRules::EMPTY
 };

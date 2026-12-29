@@ -35,8 +35,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: 0,
                 },
             }),
-            StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: Some(StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::TRAMPLE).when(
+                StatValue::AtLeast {
                     value: &StatValue::Tokens(CountFilter {
                         zone: CountZone::Battlefield,
                         relation: 0,
@@ -48,13 +48,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         cards_only: false,
                     }),
                     minimum: 1,
-                }),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: true,
-                own_turn: false,
-                keywords: Keywords::TRAMPLE,
-            }),
+                },
+            )),
         ],
     }],
     ..CardRules::EMPTY

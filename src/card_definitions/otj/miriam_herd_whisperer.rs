@@ -1,16 +1,13 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
 const fn hexproof_on_your_turn(subtype: &'static str) -> KeywordGrant {
-    KeywordGrant {
-        condition: None,
-        requires_life_gain: false,
-        filter: CreatureFilter {
+    KeywordGrant::matching(
+        CreatureFilter {
             subtype: Some(subtype),
             ..CreatureFilter::YOURS
         },
-        source_only: false,
-        own_turn: true,
-        keywords: Keywords::HEXPROOF,
-    }
+        Keywords::HEXPROOF,
+    )
+    .during_your_turn()
 }
 const MOUNTS: KeywordGrant = hexproof_on_your_turn("Mount");
 const VEHICLES: KeywordGrant = hexproof_on_your_turn("Vehicle");

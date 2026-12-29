@@ -12,9 +12,11 @@ use rustmage_core::engine::*;
 const BONUSES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-        other: false,
-        kinds: 2,
+    fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+        filters: &[CreatureFilter {
+            required_kinds: 2,
+            ..CreatureFilter::YOURS
+        }],
         stats: Stats {
             power: 1,
             toughness: 1,

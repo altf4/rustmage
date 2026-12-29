@@ -1,18 +1,15 @@
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::OTHER_YOURS,
-    stats: Stats {
-        power: 0,
-        toughness: 1,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::OTHER_YOURS],
+            stats: Stats {
+                power: 0,
+                toughness: 1,
+            },
+        }],
     }],
     ..CardRules::EMPTY
 };

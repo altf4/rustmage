@@ -1,11 +1,4 @@
-const OWN_TURN: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::DEATHTOUCH,
-};
+const OWN_TURN: KeywordGrant = KeywordGrant::source(Keywords::DEATHTOUCH).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),

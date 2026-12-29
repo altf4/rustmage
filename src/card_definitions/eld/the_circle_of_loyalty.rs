@@ -17,15 +17,6 @@ const AFFINITY: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const ANTHEM: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 const KNIGHT: &[Instruction] = &[Instruction::create_tokens(Card::from_catalogue_id(5259), 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -39,7 +30,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(ANTHEM)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }],
         },
     ],
     triggers: &[TriggeredAbility {

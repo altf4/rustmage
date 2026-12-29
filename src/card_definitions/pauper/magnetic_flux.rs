@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::grant_group(
             BattlefieldGroup::Creatures(&[CreatureFilter {
-                artifact: true,
+                required_kinds: 16,
                 ..CreatureFilter::YOURS
             }]),
             Keywords::FLYING,

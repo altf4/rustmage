@@ -48,10 +48,16 @@ const OWN_TURN_SPACECRAFT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn {
-            subtype: "Spacecraft",
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Spacecraft"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HEXPROOF,
+            )
+            .during_your_turn(),
+        )],
     }],
     ..CardRules::EMPTY
 };

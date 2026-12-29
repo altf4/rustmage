@@ -1,11 +1,4 @@
-const FIRST_STRIKE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FIRST_STRIKE,
-};
+const FIRST_STRIKE: KeywordGrant = KeywordGrant::source(Keywords::FIRST_STRIKE).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

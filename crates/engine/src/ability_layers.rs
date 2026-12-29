@@ -550,8 +550,6 @@ pub enum StaticAbilityFragment {
     AttackExertOncePerTurn {
         trigger: Option<u16>,
     },
-    /// This creature may be declared blocking two distinct attackers.
-    CanBlockTwoAttackers,
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
     AdditionalTriggers {
@@ -808,47 +806,10 @@ pub enum StaticAbilityFragment {
     ChosenTypeKeywords(Keywords),
     /// Grant keywords to the chosen creature type while the source controller is blessed.
     ChosenTypeKeywordsWithCitysBlessing(Keywords),
-    /// Sample an earlier-layer quantity for each controlled creature's modifier.
-    ControlledCreatureScaling {
-        subtype: Option<&'static str>,
-        value: StatValue,
-        stats: Stats,
-    },
-    /// Evaluate the scaling quantity on each controlled creature receiving the bonus.
-    ControlledCreatureRecipientScaling {
-        value: StatValue,
-        stats: Stats,
-    },
     /// Any creature attacking an opponent player of this source controller.
     OpponentPlayerAttackerKeywords(Keywords),
     /// Creatures attacking the player enchanted by this Aura.
     EnchantedPlayerAttackerKeywords(Keywords),
-    /// Grant keywords to controlled battlefield permanents matching a live kind mask.
-    ControlledPermanentKeywords {
-        kinds: u16,
-        other: bool,
-        keywords: Keywords,
-    },
-    /// Grant keywords on the provider controller's turn to their permanents with any listed type.
-    ControlledPermanentKeywordsOnYourTurn {
-        kinds: u16,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled battlefield permanents that have every listed card type.
-    ControlledPermanentAllKindsKeywords {
-        kinds: u16,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled permanents with all listed types only while
-    /// this exact battlefield source has enough of the specified counter.
-    ControlledPermanentAllKindsKeywordsAtSourceCounters {
-        kinds: u16,
-        kind: CounterKind,
-        minimum: u64,
-        keywords: Keywords,
-    },
-    /// Other controlled creatures with any counter have these keywords.
-    ControlledOtherCounteredCreatureKeywords(Keywords),
     /// Replace destruction of another controlled creature with a +1/+1 counter.
     SaveOtherPlusOneCreatureFromDestruction,
     /// Replace destruction of the attached permanent with sacrificing this Aura and granting indestructible.
@@ -901,26 +862,11 @@ pub enum StaticAbilityFragment {
     SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.
     SourceEntryTurnLoyaltyAtInstantSpeed,
-    ControlledSubtypeKeywords {
-        subtype: &'static str,
-        keywords: Keywords,
-    },
     /// One continuous effect starts in layer six and modifies the same attackers in layer seven.
     ControlledAttackersWithoutSubtype {
         subtype: &'static str,
         keywords: Keywords,
         stats: Stats,
-    },
-    /// Grant to the controller's subtype permanents only during that player's turn.
-    ControlledSubtypeKeywordsOnYourTurn {
-        subtype: &'static str,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled permanents with both this card kind and subtype.
-    ControlledKindAndSubtypeKeywords {
-        kind: u16,
-        subtype: &'static str,
-        keywords: Keywords,
     },
     /// Grant to controlled creatures of this subtype with live Equipment attached.
     ControlledEquippedSubtypeKeywords {
@@ -1128,19 +1074,9 @@ pub enum StaticAbilityFragment {
     DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
     SourcePlusOnePlacedKeywords(Keywords),
-    /// Source-only ability grant whose earlier-layer condition remains live.
-    SourceConditionalKeywords {
-        condition: StatValue,
-        keywords: Keywords,
-    },
     /// Current matching recipients with exact +1/+1 placement history by this controller.
     PlusOnePlacedKeywords {
         filter: CountFilter,
-        keywords: Keywords,
-    },
-    SourceCounterKeywords {
-        kind: CounterKind,
-        minimum: u64,
         keywords: Keywords,
     },
     SourceCounterSubtype {
@@ -1446,11 +1382,10 @@ pub enum StaticAbilityFragment {
     ControlledFaceDownCreatureActivation(u16),
     KeywordGrant(KeywordGrant),
     StaticRuleGrant(KeywordGrant),
-    ControlledCreatureCounterRule {
-        kind: Option<CounterKind>,
-        keywords: Keywords,
-    },
-    StaticModifier(StaticModifier),
+    /// A removable ability such as trample.
+    CounterKeywords(CounterGrant),
+    /// A direct restriction such as a limit on the number of blockers.
+    CounterRule(CounterGrant),
     /// Choose the live layer-seven modifier using the recipient's current tap status.
     CreatureGroupTapStateBonus {
         filters: &'static [CreatureFilter],
@@ -1471,7 +1406,13 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         stats: Stats,
     },
-    /// Scale one live layer-7c effect across the union of its creature groups.
+    /// Evaluate the same quantity separately for each matching creature.
+    CreatureGroupRecipientScaling {
+        filters: &'static [CreatureFilter],
+        value: StatValue,
+        stats: Stats,
+    },
+    /// Evaluate the quantity on the provider once for the union of its groups.
     CreatureGroupScaling {
         filters: &'static [CreatureFilter],
         value: StatValue,
@@ -1499,39 +1440,9 @@ pub enum StaticAbilityFragment {
         value: StatValue,
         stats: Stats,
     },
-    /// A layer-7c bonus to controlled creatures with every listed card type.
-    /// With `other`, the provider is excluded even when it has all required types.
-    ControlledCreatureKindBonus {
-        kinds: u16,
-        other: bool,
-        stats: Stats,
-    },
-    /// Live earlier-layer predicate gates an ordinary creature-group bonus.
-    ConditionalCreatureModifier {
-        condition: StatValue,
-        modifier: StaticModifier,
-    },
-    /// Each recipient scales independently with its current quantity of this counter.
-    CreatureCounterScaling {
-        kind: CounterKind,
-        filter: CreatureFilter,
-        stats: Stats,
-    },
-    /// Live layer-7c bonus while the exact granting source meets its counter threshold.
-    SourceCounterBonus {
-        kind: CounterKind,
-        minimum: u64,
-        filter: CreatureFilter,
-        stats: Stats,
-    },
     ScalingModifier(ScalingModifier),
-    EnchantedModifier(EnchantedModifier),
-    CounterKeyword(CounterKind, Keywords),
-    /// Other controlled creatures with this counter have the keyword.
-    CounterKeywordOther(CounterKind, Keywords),
     /// One union effect: Skeletons and other Zombies, never twice for changeling.
     DeathBaronLord,
-    CounterKeywordOwnTurn(CounterKind, Keywords),
     DynamicStats(DynamicStats),
     BaseStatSetter(BaseStatSetter),
     LiveBase(u16, LiveStaticEffect),
@@ -1571,8 +1482,6 @@ pub enum StaticAbilityFragment {
     },
     TargetCostReduction(TargetSpellReduction),
     CombatRestriction(CombatRestriction),
-    /// The source cannot be the sole declared attacker or blocker.
-    CantAttackOrBlockAlone,
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
     /// The source cannot be the sole declared blocking creature.

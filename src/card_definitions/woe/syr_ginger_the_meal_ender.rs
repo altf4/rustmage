@@ -4,8 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Count(CountFilter {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(
+                Keywords::TRAMPLE
+                    .union(Keywords::HEXPROOF)
+                    .union(Keywords::HASTE),
+            )
+            .when(StatValue::Count(CountFilter {
                 zone: CountZone::Battlefield,
                 relation: 1,
                 kind: 64,
@@ -14,11 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 basic: false,
                 other: false,
                 cards_only: false,
-            }),
-            keywords: Keywords::TRAMPLE
-                .union(Keywords::HEXPROOF)
-                .union(Keywords::HASTE),
-        }],
+            })),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {

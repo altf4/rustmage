@@ -67,30 +67,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-                condition: StatValue::SourceClassLevelAtLeast(2),
-                modifier: StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: false,
-                    filter: CreatureFilter::YOURS,
-                    stats: Stats {
-                        power: 1,
-                        toughness: 0,
-                    },
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter::YOURS],
+                value: StatValue::SourceClassLevelAtLeast(2),
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
                 },
             }],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant {
-                condition: Some(StatValue::SourceClassLevelAtLeast(2)),
-                requires_life_gain: false,
-                filter: CreatureFilter::YOURS,
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::MENACE,
-            })],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::matching(CreatureFilter::YOURS, Keywords::MENACE)
+                    .when(StatValue::SourceClassLevelAtLeast(2)),
+            )],
         },
         StaticAbilityGroup {
             line: 2,

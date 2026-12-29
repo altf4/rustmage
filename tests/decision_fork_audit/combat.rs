@@ -163,7 +163,7 @@ fn defend_against_two_attackers(audit: &mut Audit) {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
         }],
         ..opener(80, 8)
     };
@@ -259,7 +259,7 @@ fn trample_over_a_shared_blocker(audit: &mut Audit) {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
         }],
         ..opener(1, 3)
     };

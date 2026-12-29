@@ -40,8 +40,12 @@ impl GrantRecipients {
                 | StaticAbilityFragment::StaticRuleGrant(grant)
                     if grant.keywords.contains(Keywords::RIOT) =>
                 {
-                    self.nontokens |= grant.filter.tokens != Some(true);
-                    self.tokens |= grant.filter.tokens != Some(false);
+                    let tokens = match grant.recipients {
+                        crate::cards::KeywordRecipients::Matching(filter) => filter.tokens,
+                        _ => None,
+                    };
+                    self.nontokens |= tokens != Some(true);
+                    self.tokens |= tokens != Some(false);
                 }
                 _ => {}
             }

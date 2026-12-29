@@ -89,11 +89,9 @@ const OTHER_PERMANENT_HEXPROOF_ROOM: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: u16::MAX,
-            other: true,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(u16::MAX, true, Keywords::HEXPROOF),
+        )],
     }],
     extras: &CardExtras {
         room: Some(&RoomSpec {

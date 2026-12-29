@@ -4,10 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 1 | 16,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: 16,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::INDESTRUCTIBLE,
+        ))],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_END_STEP,

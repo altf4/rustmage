@@ -147,15 +147,14 @@ impl Game {
                             .is_some_and(|ability| ability.mana_production().is_none()),
                         F::StartYourEngines
                         | F::DeathBaronLord
-                        | F::StaticModifier(..)
                         | F::ScalingModifier(..)
-                        | F::ControlledCreatureScaling { .. }
                         | F::ControlledLegendaryCreatureBonus(_)
                         | F::OtherControlledLegendaryCreatureBonus(_)
                         | F::ControlledMulticoloredCreatureBonus { .. }
                         | F::ControlledCreatureBonusPerSubtype { .. }
                         | F::CreatureGroupBonus { .. }
-                        | F::CreatureGroupScaling { .. } => true,
+                        | F::CreatureGroupScaling { .. }
+                        | F::CreatureGroupRecipientScaling { .. } => true,
                         _ => false,
                     })
                 });

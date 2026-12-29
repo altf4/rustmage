@@ -2,9 +2,8 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::CounterKeyword(
-        CounterKind::PlusOne,
-        Keywords::VIGILANCE,
+    fragments: &[StaticAbilityFragment::CounterKeywords(
+        CounterGrant::plus_one(Keywords::VIGILANCE),
     )],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {

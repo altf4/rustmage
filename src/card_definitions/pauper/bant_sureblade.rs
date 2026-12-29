@@ -21,8 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FIRST_STRIKE).when(
+                StatValue::AtLeast {
                     value: &StatValue::Sum(&[
                         StatValue::MulticoloredPermanentsYouControl,
                         StatValue::SourceColorCountMatches(ColorCount::Exactly(0)),
@@ -30,8 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ]),
                     minimum: 2,
                 },
-                keywords: Keywords::FIRST_STRIKE,
-            },
+            )),
         ],
     }],
     extras: &CardExtras {

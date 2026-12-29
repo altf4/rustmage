@@ -164,6 +164,87 @@ fn stat_work_scales_with_the_army() {
 }
 
 #[test]
+fn other_creature_bonuses_track_new_recipients_and_ability_loss_across_sets() {
+    let p = Player::P1;
+    for (name, body) in [
+        ("Bard's Company", (2, 3)),
+        ("Captain Jean-Luc Picard", (2, 3)),
+        ("Maja, Bretagard Protector", (2, 3)),
+        ("Benalish Marshal", (3, 3)),
+        ("Trostani Discordant", (1, 4)),
+    ] {
+        let mut game = scenario(p);
+        let ally = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let provider = put(&mut game, p, name, Zone::Battlefield);
+        let token = spawn(&mut game, p, GNOME, Zone::Battlefield);
+        let opponent = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let check = |game: &Game, increase: i128| {
+            assert_eq!(stats(game, ally), (2 + increase, 2 + increase), "{name}");
+            assert_eq!(stats(game, token), (1 + increase, 1 + increase), "{name}");
+            assert_eq!(stats(game, opponent), (2, 2), "{name}");
+        };
+        assert_eq!(stats(&game, provider), body, "{name}");
+        check(&game, 1);
+        let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(provider)));
+        settle(&mut game);
+        check(&game, 0);
+        game.move_object(aura, Zone::Graveyard);
+        check(&game, 1);
+        game.move_object(provider, Zone::Exile);
+        check(&game, 0);
+    }
+}
+
+#[test]
+fn counter_grants_follow_ability_timestamps_but_direct_block_limits_remain() {
+    let p = Player::P0;
+    for (name, keyword, direct_rule, any_kind) in [
+        ("Gnarlid Colony", Keywords::TRAMPLE, false, false),
+        ("Trollbred Guardian", Keywords::TRAMPLE, false, false),
+        ("Zegana, Utopian Speaker", Keywords::TRAMPLE, false, false),
+        ("Dominion Supervisor", Keywords::TRAMPLE, false, true),
+        ("Great Ugly-Looking Goblin", Keywords::MENACE, false, false),
+        ("Hagra Constrictor", Keywords::MENACE, false, false),
+        (
+            "Michelangelo, Mutant BFF",
+            Keywords::MAX_ONE_BLOCKER,
+            true,
+            true,
+        ),
+    ] {
+        let mut game = scenario(p);
+        let provider = put(&mut game, p, name, Zone::Battlefield);
+        let creature = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let enemy = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let plus_one = Counters::of(CounterKind::PlusOne, 1);
+        game.set_counters(provider, plus_one.clone());
+        game.set_counters(enemy, plus_one.clone());
+        game.set_counters(creature, Counters::of(CounterKind::Stun, 1));
+        assert_eq!(
+            game.keywords(creature).contains(keyword),
+            any_kind,
+            "{name}"
+        );
+        assert!(!game.keywords(enemy).contains(keyword), "{name}");
+        game.set_counters(creature, plus_one);
+        assert!(game.keywords(creature).contains(keyword), "{name}");
+        let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert_eq!(
+            game.keywords(creature).contains(keyword),
+            direct_rule,
+            "{name}"
+        );
+        game.move_object(aura, Zone::Graveyard);
+        assert!(game.keywords(creature).contains(keyword), "{name}");
+        game.move_object(provider, Zone::Exile);
+        assert!(!game.keywords(creature).contains(keyword), "{name}");
+    }
+}
+
+#[test]
 fn jetmir_counts_are_per_source_and_refresh_when_a_creature_leaves() {
     let p = Player::P0;
     let mut game = scenario(p);

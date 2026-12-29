@@ -1,16 +1,12 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const ZOMBIE_TOKENS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const ZOMBIE_TOKENS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Zombie"),
         tokens: Some(true),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE,
-};
+    Keywords::TRAMPLE,
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {

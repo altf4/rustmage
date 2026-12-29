@@ -1,15 +1,11 @@
 // Eggs qualify both when the combat ability triggers and when it resolves.
-const OTHER_DINOSAURS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const OTHER_DINOSAURS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Dinosaur"),
         ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+    Keywords::HASTE,
+);
 
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

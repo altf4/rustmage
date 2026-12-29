@@ -179,7 +179,7 @@ impl Game {
                     && filter
                         .tokens
                         .is_none_or(|tokens| facts.is_token() == tokens)
-                    && (!filter.artifact || facts.kinds & 16 != 0)
+                    && facts.kinds & filter.required_kinds == filter.required_kinds
                     && match qualification {
                         DamageQualification::Any => true,
                         DamageQualification::EnteredBattlefieldThisTurn => {

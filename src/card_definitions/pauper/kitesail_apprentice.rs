@@ -16,13 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ScalingModifier(BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::FLYING).when(
+                StatValue::AtLeast {
                     value: &StatValue::SourceEquipmentCount,
                     minimum: 1,
                 },
-                keywords: Keywords::FLYING,
-            },
+            )),
         ],
     }],
     ..CardRules::EMPTY

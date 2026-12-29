@@ -3,9 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::CounterKeyword(
-            CounterKind::PlusOne,
-            Keywords::TRAMPLE,
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::TRAMPLE),
         )],
     }],
     triggers: &[TriggeredAbility {

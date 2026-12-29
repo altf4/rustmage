@@ -1,17 +1,5 @@
 const TRIBES: &[&str] = &["Cat", "Elemental", "Nightmare", "Dinosaur", "Beast"];
 
-const fn other(subtype: &'static str) -> CreatureFilter {
-    CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: Some(subtype),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::VIGILANCE,
@@ -28,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[
-                    other(TRIBES[0]),
-                    other(TRIBES[1]),
-                    other(TRIBES[2]),
-                    other(TRIBES[3]),
-                    other(TRIBES[4]),
+                    CreatureFilter::OTHER_YOURS.with_subtype(TRIBES[0]),
+                    CreatureFilter::OTHER_YOURS.with_subtype(TRIBES[1]),
+                    CreatureFilter::OTHER_YOURS.with_subtype(TRIBES[2]),
+                    CreatureFilter::OTHER_YOURS.with_subtype(TRIBES[3]),
+                    CreatureFilter::OTHER_YOURS.with_subtype(TRIBES[4]),
                 ],
                 stats: Stats {
                     power: 1,

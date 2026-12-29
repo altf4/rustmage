@@ -13,16 +13,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-            condition: StatValue::DungeonsCompleted(None),
-            modifier: StaticModifier {
-                own_turn: false,
-                requires_life_gain: false,
-                filter: CreatureFilter::OTHER_YOURS,
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::OTHER_YOURS],
+            value: StatValue::AtLeast {
+                value: &StatValue::DungeonsCompleted(None),
+                minimum: 1,
+            },
+            stats: Stats {
+                power: 1,
+                toughness: 1,
             },
         }],
     }],

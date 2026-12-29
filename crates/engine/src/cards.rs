@@ -11699,6 +11699,7 @@ pub enum StatValue {
     /// Live condition for a provider's own end step, including projected control.
     ControllerEndStep,
     ControllerTurn,
+    ControllerGainedLife,
     /// The exact source is attached to a permanent controlled by the evaluating player.
     AttachedToYourPermanent,
     Fixed(u16),
@@ -11928,6 +11929,14 @@ pub enum StatValue {
     Sum(&'static [StatValue]),
 }
 impl StatValue {
+    pub const ATTACKING_ALONE: Self = Self::AtLeast {
+        value: &Self::Sum(&[
+            Self::SourceAttacking,
+            Self::Not(&Self::OtherAttackingCreatureCount),
+        ]),
+        minimum: 2,
+    };
+
     /// Current lands controlled by the evaluating player, including tokens.
     pub const CONTROLLER_LANDS: Self = Self::Count(CountFilter {
         zone: CountZone::Battlefield,
@@ -12000,11 +12009,21 @@ pub struct CreatureFilter {
     pub keyword: Keywords,
     pub attacking: bool,
     pub tokens: Option<bool>,
-    pub artifact: bool,
+    /// Additional card types that the recipient must have simultaneously.
+    pub required_kinds: u16,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CreatureFilter {
+    /// A subtype alone can match a Kindred permanent. For a grant printed
+    /// as “Sliver creatures”, also require the creature card type.
+    pub const fn with_subtype(self, subtype: &'static str) -> Self {
+        Self {
+            subtype: Some(subtype),
+            ..self
+        }
+    }
+
     pub const ANY: Self = Self {
         relation: -1,
         other: false,
@@ -12012,7 +12031,7 @@ impl CreatureFilter {
         keyword: Keywords::NONE,
         attacking: false,
         tokens: None,
-        artifact: false,
+        required_kinds: 0,
     };
     pub const YOURS: Self = Self {
         relation: 0,
@@ -12061,7 +12080,7 @@ impl CreatureFilter {
             _ => true,
         }) && (!self.other || !same)
             && self.tokens.is_none_or(|tokens| token == tokens)
-            && (!self.artifact || kinds & 16 != 0)
+            && (kinds & self.required_kinds == self.required_kinds)
             && (!self.attacking || attacking())
             && self
                 .subtype
@@ -12069,20 +12088,103 @@ impl CreatureFilter {
     }
 }
 
-/// Commuting positive layer-6 grants. Keyword-qualified recipients and ability
-/// removal/prohibition remain unsupported; no recursive dependency solver is implied.
+/// Grant a keyword or impose a rule on controlled creatures with counters.
+/// A missing kind accepts any counter, including one that does not modify stats.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct KeywordGrant {
-    pub condition: Option<StatValue>,
-    pub requires_life_gain: bool,
-    pub filter: CreatureFilter,
-    pub source_only: bool,
+pub struct CounterGrant {
+    pub kind: Option<CounterKind>,
+    pub other: bool,
     pub own_turn: bool,
     pub keywords: Keywords,
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl CounterGrant {
+    pub const fn any(keywords: Keywords) -> Self {
+        Self {
+            kind: None,
+            other: false,
+            own_turn: false,
+            keywords,
+        }
+    }
+
+    pub const fn plus_one(keywords: Keywords) -> Self {
+        Self {
+            kind: Some(CounterKind::PlusOne),
+            ..Self::any(keywords)
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeywordRecipients {
+    Source,
+    /// Creature groups, including Kindred permanents when only a subtype is requested.
+    Matching(CreatureFilter),
+    /// Any of the listed types, including noncreatures.
+    ControlledPermanents {
+        kinds: u16,
+        other: bool,
+    },
+}
+
+/// Positive grants use conditions from earlier layers. Ability removal and
+/// direct combat rules are evaluated separately by their printed groups.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KeywordGrant {
+    pub recipients: KeywordRecipients,
+    pub condition: Option<StatValue>,
+    pub own_turn: bool,
+    pub keywords: Keywords,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl KeywordGrant {
+    pub const fn source(keywords: Keywords) -> Self {
+        Self {
+            recipients: KeywordRecipients::Source,
+            condition: None,
+            own_turn: false,
+            keywords,
+        }
+    }
+
+    pub const fn matching(filter: CreatureFilter, keywords: Keywords) -> Self {
+        Self {
+            recipients: KeywordRecipients::Matching(filter),
+            ..Self::source(keywords)
+        }
+    }
+
+    pub const fn controlled(kinds: u16, other: bool, keywords: Keywords) -> Self {
+        Self {
+            recipients: KeywordRecipients::ControlledPermanents { kinds, other },
+            ..Self::source(keywords)
+        }
+    }
+
+    pub const fn when(self, condition: StatValue) -> Self {
+        Self {
+            condition: Some(condition),
+            ..self
+        }
+    }
+
+    pub const fn during_your_turn(self) -> Self {
+        Self {
+            own_turn: true,
+            ..self
+        }
+    }
+
+    pub const fn source_only(self) -> bool {
+        matches!(self.recipients, KeywordRecipients::Source)
+    }
+
     // Borrowed actual/virtual characteristics are passed without allocating a view.
     #[allow(clippy::too_many_arguments)]
     #[doc(hidden)]
@@ -12123,33 +12225,27 @@ impl KeywordGrant {
         attacking: impl FnOnce() -> bool,
         own_turn: bool,
     ) -> bool {
-        assert_eq!(
-            self.filter.keyword,
-            Keywords::NONE,
-            "keyword-dependent layer-6 filter"
-        );
-        (!self.own_turn || own_turn)
-            && (!self.source_only || same)
-            // A tribal noun may also describe a noncreature kindred permanent.
-            && (self.filter.subtype.is_some() || kinds & 1 != 0)
-            && self.filter.matches_characteristics_with(card, token, kinds, added, yours, same, attacking)
+        if self.own_turn && !own_turn {
+            return false;
+        }
+        match self.recipients {
+            KeywordRecipients::Source => same,
+            KeywordRecipients::ControlledPermanents { kinds: mask, other } => {
+                yours && (!same || !other) && kinds & mask != 0
+            }
+            KeywordRecipients::Matching(filter) => {
+                assert_eq!(
+                    filter.keyword,
+                    Keywords::NONE,
+                    "keyword-dependent layer-6 filter"
+                );
+                (filter.subtype.is_some() || kinds & 1 != 0)
+                    && filter.matches_characteristics_with(
+                        card, token, kinds, added, yours, same, attacking,
+                    )
+            }
+        }
     }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct StaticModifier {
-    pub own_turn: bool,
-    pub requires_life_gain: bool,
-    pub filter: CreatureFilter,
-    pub stats: Stats,
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct EnchantedModifier {
-    pub filter: CreatureFilter,
-    pub stats: Stats,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

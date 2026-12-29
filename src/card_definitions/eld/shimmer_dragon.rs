@@ -4,8 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::AtLeast {
                 value: &StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,
                     relation: 0,
@@ -17,9 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     cards_only: false,
                 }),
                 minimum: 4,
-            },
-            keywords: Keywords::HEXPROOF,
-        }],
+            }),
+        )],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

@@ -503,11 +503,14 @@ fn a_kind_and_subtype_keyword_grant_excludes_kindred_until_animation() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledKindAndSubtypeKeywords {
-                kind: 1,
-                subtype: "Noble",
-                keywords: Keywords::LIFELINK,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Noble"),
+                    required_kinds: 1,
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::LIFELINK,
+            ))],
         }],
         ..CardRules::EMPTY
     };
@@ -516,10 +519,13 @@ fn a_kind_and_subtype_keyword_grant_excludes_kindred_until_animation() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Noble",
-                keywords: Keywords::DEATHTOUCH,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Noble"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::DEATHTOUCH,
+            ))],
         }],
         ..CardRules::EMPTY
     };

@@ -24,10 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::SourceConditionalKeywords {
-                    condition: MAX_SPEED,
-                    keywords: Keywords::VIGILANCE,
-                },
+                StaticAbilityFragment::KeywordGrant(
+                    KeywordGrant::source(Keywords::VIGILANCE).when(MAX_SPEED),
+                ),
                 StaticAbilityFragment::ScalingModifier(BOOST),
             ],
         },

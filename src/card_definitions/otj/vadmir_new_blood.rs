@@ -3,11 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-            kind: CounterKind::PlusOne,
-            minimum: 4,
-            keywords: Keywords::MENACE.union(Keywords::LIFELINK),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::MENACE.union(Keywords::LIFELINK)).when(
+                StatValue::AtLeast {
+                    value: &StatValue::SourceCounters(CounterKind::PlusOne),
+                    minimum: 4,
+                },
+            ),
+        )],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),

@@ -2,14 +2,7 @@ const OTHER_SATYRS: CreatureFilter = CreatureFilter {
     subtype: Some("Satyr"),
     ..CreatureFilter::OTHER_YOURS
 };
-const HASTE: KeywordGrant = KeywordGrant {
-    filter: OTHER_SATYRS,
-    condition: None,
-    requires_life_gain: false,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+const HASTE: KeywordGrant = KeywordGrant::matching(OTHER_SATYRS, Keywords::HASTE);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,

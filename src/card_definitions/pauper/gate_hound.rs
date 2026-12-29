@@ -1,11 +1,5 @@
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceEnchanted),
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE,
-};
+const GRANT: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::VIGILANCE)
+    .when(StatValue::SourceEnchanted);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {

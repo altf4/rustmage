@@ -1,14 +1,10 @@
-const ATTACKERS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    source_only: false,
-    own_turn: false,
-    filter: CreatureFilter {
+const ATTACKERS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         attacking: true,
         ..CreatureFilter::YOURS
     },
-    keywords: Keywords::DOUBLE_STRIKE,
-};
+    Keywords::DOUBLE_STRIKE,
+);
 const fn hybrid(red: u32) -> ManaCost {
     ManaCost {
         generic: 0,

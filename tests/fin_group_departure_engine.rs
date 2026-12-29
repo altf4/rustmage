@@ -26,7 +26,7 @@ const ARTIFICER_BONUS: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[
                 CreatureFilter {
-                    artifact: true,
+                    required_kinds: 16,
                     ..CREATURES
                 },
                 CreatureFilter {

@@ -1,12 +1,5 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const FLIGHT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter::YOURS,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FLYING,
-};
+const FLIGHT: KeywordGrant = KeywordGrant::source(Keywords::FLYING).during_your_turn();
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: &[StaticAbilityGroup {

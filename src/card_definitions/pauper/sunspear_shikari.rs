@@ -3,13 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
-                value: &StatValue::SourceEquipmentCount,
-                minimum: 1,
-            },
-            keywords: Keywords::FIRST_STRIKE.union(Keywords::LIFELINK),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FIRST_STRIKE.union(Keywords::LIFELINK)).when(
+                StatValue::AtLeast {
+                    value: &StatValue::SourceEquipmentCount,
+                    minimum: 1,
+                },
+            ),
+        )],
     }],
     ..CardRules::EMPTY
 };

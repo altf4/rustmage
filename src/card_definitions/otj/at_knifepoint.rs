@@ -1,15 +1,12 @@
 const fn first_strike(subtype: &'static str) -> KeywordGrant {
-    KeywordGrant {
-        condition: None,
-        requires_life_gain: false,
-        filter: CreatureFilter {
+    KeywordGrant::matching(
+        CreatureFilter {
             subtype: Some(subtype),
             ..CreatureFilter::YOURS
         },
-        source_only: false,
-        own_turn: true,
-        keywords: Keywords::FIRST_STRIKE,
-    }
+        Keywords::FIRST_STRIKE,
+    )
+    .during_your_turn()
 }
 const GRANTS: &[KeywordGrant] = &[
     first_strike(OUTLAW_SUBTYPES[0]),

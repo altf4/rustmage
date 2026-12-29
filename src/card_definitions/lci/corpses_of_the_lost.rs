@@ -6,10 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Skeleton",
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Skeleton"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HASTE,
+            )),
             StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
                     subtype: Some("Skeleton"),

@@ -341,10 +341,10 @@ fn battle_attack_history_and_trigger_survive_defender_departure_for_the_same_att
         static_groups: &[StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceAttackedBattleThisTurn,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::INDESTRUCTIBLE)
+                    .when(StatValue::SourceAttackedBattleThisTurn),
+            )],
         }],
         ..CardRules::EMPTY
     };

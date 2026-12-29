@@ -1,15 +1,3 @@
-const TOKEN_BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        tokens: Some(true),
-        ..CreatureFilter::YOURS
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 const fn hybrid(white: u32) -> ManaCost {
     ManaCost {
         generic: 0,
@@ -21,7 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(TOKEN_BONUS)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                tokens: Some(true),
+                ..CreatureFilter::YOURS
+            }],
+            stats: Stats {
+                power: 1,
+                toughness: 1,
+            },
+        }],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(

@@ -1,23 +1,20 @@
 // Complete Oracle obligations; see paired full-source provenance.
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        subtype: Some("Bear"),
-        ..CreatureFilter::OTHER_YOURS
-    },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::TRAMPLE,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::StaticModifier(BONUS)],
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                subtype: Some("Bear"),
+                ..CreatureFilter::OTHER_YOURS
+            }],
+            stats: Stats {
+                power: 2,
+                toughness: 2,
+            },
+        }],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,

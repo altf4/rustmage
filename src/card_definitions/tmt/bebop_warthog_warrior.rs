@@ -1,15 +1,11 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const RHINOS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
+const RHINOS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Rhino"),
         ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,

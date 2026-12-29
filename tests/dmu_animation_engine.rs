@@ -44,10 +44,13 @@ fn animation_retains_types_and_uses_live_mana_value_after_copy_and_cleanup() {
 const FLYING_LANDS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-        kinds: 1 | 2,
-        keywords: Keywords::FLYING,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+        CreatureFilter {
+            required_kinds: 2,
+            ..CreatureFilter::YOURS
+        },
+        Keywords::FLYING,
+    ))],
 }];
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

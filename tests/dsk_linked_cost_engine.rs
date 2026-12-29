@@ -300,10 +300,9 @@ const EXILE_COUNT: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THRESHOLD,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(THRESHOLD),
+            ),
             StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
