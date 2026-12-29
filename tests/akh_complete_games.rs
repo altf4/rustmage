@@ -160,7 +160,10 @@ impl AmonkhetMechanics {
             .triggers()
             .get(usize::from(ability))
             .is_some_and(|trigger| {
-                trigger.condition.event() == TriggerCondition::SubtypeEntersYou("Cartouche")
+                trigger.condition.event()
+                    == TriggerCondition::enters_you(rustmage_core::cards::EntryPredicate::subtypes(
+                        &["Cartouche"],
+                    ))
                     && trigger
                         .program
                         .contains(&Instruction::ReturnSourceToHand(TargetZone::Battlefield))

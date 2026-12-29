@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(3), Instruction::discard(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&[
-                "Cartouche",
-            ])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
         },

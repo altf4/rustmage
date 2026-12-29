@@ -29,7 +29,7 @@ const LANDS: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithCounter(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
             CounterKind::PlusOne,
         )),
         targets: TargetPlan::NONE,

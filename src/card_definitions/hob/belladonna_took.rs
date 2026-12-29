@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::Token),
+        condition: TriggerCondition::enters_you(EntryPredicate::TOKEN),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },

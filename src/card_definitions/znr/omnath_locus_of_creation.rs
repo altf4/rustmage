@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },

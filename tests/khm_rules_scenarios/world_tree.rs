@@ -67,7 +67,7 @@ const BOUNCE_LAND: CardRules = CardRules {
 const GOD: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

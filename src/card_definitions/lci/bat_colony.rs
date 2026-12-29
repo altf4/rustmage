@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Cave"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cave"])),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,

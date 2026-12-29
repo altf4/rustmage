@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::KindOrSubtype {
+        condition: TriggerCondition::other_enters_you(EntryPredicate::KindOrSubtype {
             kinds: 16,
             subtype: "Villain",
         }),

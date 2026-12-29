@@ -22,7 +22,7 @@ const TAX: CardRules = CardRules {
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],
     }],

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::ManifestDread],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::FaceDown),
+            condition: TriggerCondition::enters_you(EntryPredicate::FaceDown),
             targets: TargetPlan::NONE,
             program: &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,

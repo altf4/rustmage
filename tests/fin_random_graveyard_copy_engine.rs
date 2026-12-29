@@ -51,7 +51,7 @@ const RANDOM_FREE_COPY: CardRules = CardRules {
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -75,9 +75,10 @@ const ENTERING_CREATURE: CardRules = CardRules {
 const OPPOSING_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Opponent,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(7)],

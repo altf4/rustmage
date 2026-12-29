@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenSubtype("Zombie")),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken_subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateCopyToken {
             subject: Subject::Entering,

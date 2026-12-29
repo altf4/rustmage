@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureWithColor(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithColor(
             ChoiceColor::Green,
         )),
         targets: TargetPlan::NONE,

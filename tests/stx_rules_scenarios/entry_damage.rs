@@ -7,7 +7,7 @@ const EMBLEM: Card = Card::from_catalogue_id(5338);
 const WATCH: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[Instruction::EventObjectPowerDamage],
     }],

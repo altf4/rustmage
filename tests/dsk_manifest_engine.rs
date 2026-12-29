@@ -784,7 +784,7 @@ fn an_entry_only_observer_ignores_face_up_entries_and_turning_a_permanent_up() {
     const ENTRY_ONLY: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::FaceDown),
+            condition: TriggerCondition::enters_you(EntryPredicate::FaceDown),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

@@ -8,9 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::gain_life(3), Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(
-                EntryPredicate::CreaturePowerAtLeast(4),
-            ),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(3), Instruction::draw(1)],
         },

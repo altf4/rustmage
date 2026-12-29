@@ -54,7 +54,7 @@ const LANDFALL: CardRules = CardRules {
     static_groups: FLYING_LANDS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::LandEntersYou,
+            event: &TriggerCondition::LANDFALL,
             guard: StepGuard::Expression {
                 value: StatValue::Count(CountFilter {
                     zone: CountZone::Battlefield,

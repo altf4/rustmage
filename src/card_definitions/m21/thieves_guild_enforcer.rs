@@ -25,7 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherSubtypeEntersYou("Rogue"),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Rogue"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(2))],
     }],

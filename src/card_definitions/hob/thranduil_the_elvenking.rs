@@ -7,9 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::BorrowGraveyardActivations("Elf")],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::LegendarySubtype(
-            "Elf",
-        )),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::LegendarySubtype("Elf")),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(2), Instruction::discard(1)],
     }],

@@ -7,9 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CantGainLife],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::DamageEventObjectController(1)],

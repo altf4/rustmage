@@ -2,12 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: false,
-            subtype: None,
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+            1,
+        ))),
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::EnteredBattlefieldThisTurn,

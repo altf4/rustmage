@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::SubtypeEntersYou("Zombie"),
+            event: &TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
         },
         targets: TargetPlan::NONE,
         program: &[

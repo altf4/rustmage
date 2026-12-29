@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: AWARD_ENERGY,
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherArtifactEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS,
             targets: TargetPlan::NONE,
             program: AWARD_ENERGY,
         },

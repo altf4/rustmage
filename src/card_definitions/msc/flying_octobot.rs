@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::OtherSubtypeEntersYou(
-            "Villain",
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::other_enters_you(
+            EntryPredicate::subtypes(&["Villain"]),
         )),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(

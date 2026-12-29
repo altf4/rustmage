@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Angel"])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Angel"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(4)],
         },

@@ -337,7 +337,7 @@ fn capped_graveyard_return_enters_as_one_nonland_permanent_batch() {
     const WITNESS: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         }],

@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::EnchantmentEntersYou,
+            event: &TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         },
         targets: TargetPlan::NONE,
         program: &[

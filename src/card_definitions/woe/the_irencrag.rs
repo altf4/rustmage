@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
+        condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayIfSourceOnBattlefield { skip: 1 },

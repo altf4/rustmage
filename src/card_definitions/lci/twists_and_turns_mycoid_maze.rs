@@ -19,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::LandEntersYou,
+                event: &TriggerCondition::LANDFALL,
                 guard: StepGuard::Expression {
                     value: StatValue::Count(CountFilter {
                         zone: CountZone::Battlefield,

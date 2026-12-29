@@ -2,12 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Kavu"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Kavu"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
     }],

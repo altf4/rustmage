@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
+            condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_CREATURES,

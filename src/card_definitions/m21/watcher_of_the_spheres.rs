@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureWithKeyword(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithKeyword(
             Keywords::FLYING,
         )),
         targets: TargetPlan::NONE,

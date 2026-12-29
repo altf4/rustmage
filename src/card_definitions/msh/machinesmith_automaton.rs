@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherArtifactEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

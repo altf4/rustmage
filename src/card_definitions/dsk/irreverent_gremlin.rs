@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },

@@ -4,12 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Dragon"),
-                include_source: false,
-            },
+            event: &TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dragon"])),
         },
         targets: TargetPlan::NONE,
         program: &[

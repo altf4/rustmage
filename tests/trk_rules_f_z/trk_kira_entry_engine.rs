@@ -40,7 +40,7 @@ const ENTRANT: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(8)],
     }],

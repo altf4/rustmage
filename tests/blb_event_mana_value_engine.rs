@@ -28,10 +28,7 @@ const DEATH_OBSERVER: CardRules = CardRules {
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
-            relation: CastRelation::You,
-            other: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
                 base: &TargetRule::YOUR_CREATURE,

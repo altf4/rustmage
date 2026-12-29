@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::create_tokens(ZOMBIE_ROGUE, 1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Zombie"])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::PutCounters {
                 subject: Subject::Entering,

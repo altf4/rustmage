@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(
-            EntryPredicate::CreaturePowerEqualsToughness,
-        ),
+        condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerEqualsToughness),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayMana {

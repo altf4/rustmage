@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Dinosaur"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dinosaur"])),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },

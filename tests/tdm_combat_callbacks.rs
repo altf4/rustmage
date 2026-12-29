@@ -994,7 +994,7 @@ const ATTACKING_SOURCE_COPY: CardRules = CardRules {
 const SMALL_ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

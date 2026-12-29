@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::AirbendTargets],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureEntersYou,
+            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

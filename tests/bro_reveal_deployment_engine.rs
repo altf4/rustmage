@@ -13,9 +13,10 @@ const DEPLOY: CardRules = CardRules {
 const WATCH_OPPONENT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Opponent,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

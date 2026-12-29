@@ -4,9 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH.union(Keywords::FLASH),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(
-                EntryPredicate::CreatureWithoutSubtype("Human"),
-            ),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithoutSubtype(
+                "Human",
+            )),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::May { skip: 1 },

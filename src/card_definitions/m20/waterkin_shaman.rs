@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithKeyword(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithKeyword(
             Keywords::FLYING,
         )),
         targets: TargetPlan::NONE,

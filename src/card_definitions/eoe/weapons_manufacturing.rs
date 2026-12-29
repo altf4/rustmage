@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5538), 1)],
     }],

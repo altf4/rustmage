@@ -22,7 +22,7 @@ const fn loyalty(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreaturePowerAtLeast(4)),
+        condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::OpponentSpellsTargetingSourceLifeCost(3)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: one(TargetRule::Any),
         program: &[Instruction::Damage(AmountValue::EnteringPower)],
     }],

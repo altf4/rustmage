@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Source, 1, 0)],
         },

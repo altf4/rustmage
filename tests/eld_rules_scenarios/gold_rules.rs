@@ -15,7 +15,7 @@ const ADD: Instruction =
 const COLOR_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureWithColor(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithColor(
             ChoiceColor::Green,
         )),
         targets: TargetPlan::NONE,
@@ -713,7 +713,7 @@ fn random_trigger_excludes_modes_that_lack_a_required_target() {
 #[test]
 fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() {
     const ENTRY: TriggeredAbility = TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),

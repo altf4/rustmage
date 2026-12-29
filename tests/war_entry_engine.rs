@@ -113,7 +113,7 @@ const RETURN_FOR_COUNTER: CardRules = CardRules {
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],
     }],

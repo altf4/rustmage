@@ -193,7 +193,7 @@ fn enchantment_only_effect_can_enchant_an_aura_and_retains_its_enchant_restricti
 const RETAIN: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantmentEntersYou,
+        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         targets: one(TargetRule::OTHER_CREATURE),
         program: &[
             Instruction::May { skip: 1 },

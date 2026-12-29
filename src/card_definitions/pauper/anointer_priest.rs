@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureToken),
+        condition: TriggerCondition::enters_you(EntryPredicate::CREATURE_TOKEN),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

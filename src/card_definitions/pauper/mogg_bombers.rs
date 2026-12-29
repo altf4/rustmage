@@ -1,9 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: one(TargetRule::Union(&[
             TargetRule::PLAYER,

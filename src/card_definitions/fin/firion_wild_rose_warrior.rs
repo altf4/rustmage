@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenEquipment),
+        condition: TriggerCondition::enters_you(EntryPredicate::NONTOKEN_EQUIPMENT),
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyEnteringWithEquipDiscount(2)],
     }],

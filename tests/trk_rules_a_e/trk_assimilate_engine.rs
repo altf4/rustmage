@@ -42,7 +42,7 @@ const CUBE_ACTION: CardRules = CardRules {
 const BORG_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Borg"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Borg"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],
     }],

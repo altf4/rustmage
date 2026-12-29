@@ -65,7 +65,7 @@ const RETURN: CardRules = CardRules {
 const ENTRY_WITNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Angel"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Angel"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(3)],
     }],
@@ -390,7 +390,7 @@ const TOKEN_BATCH_WITNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::Token,
+            predicate: EntryPredicate::TOKEN,
             other: false,
         },
         targets: TargetPlan::NONE,

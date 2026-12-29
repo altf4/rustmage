@@ -30,12 +30,12 @@ const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ArtifactEntersYou,
+            condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureEntersYou,
+            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

@@ -15,7 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherSubtypeEntersYou("Human"),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Human"]),
+        )),
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
         program: &[Instruction::ExileGraveTargets],
     }],

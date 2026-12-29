@@ -92,7 +92,7 @@ const COMMUNICATOR: CardRules = CardRules {
 const ENTERING_EXPLORES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::Explore(Subject::Entering)],
     }],

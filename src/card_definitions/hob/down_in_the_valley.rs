@@ -34,7 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: ELF_BOOST,
         },
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::LandEntersYou),
+            condition: TriggerCondition::Granted(&TriggerCondition::LANDFALL),
             targets: TargetPlan::NONE,
             program: &[Instruction::create_tokens(Card(5297), 1)],
         },

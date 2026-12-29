@@ -18,14 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Mount"])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Mount"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::MarkSaddled(Subject::Entering)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&[
-                "Vehicle",
-            ])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vehicle"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::AnimateSubject {
                 subject: Subject::Entering,

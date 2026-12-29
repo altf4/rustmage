@@ -11,12 +11,9 @@ const EQUIPPED: LiveStaticEffect = LiveStaticEffect {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Cat"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Cat"]),
+        )),
         targets: TargetPlan::up_to(
             1,
             TargetRule::Filtered {

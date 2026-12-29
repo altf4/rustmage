@@ -38,12 +38,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(7),
                 maximum: None,
             },
-            event: &TriggerCondition::PermanentEntersYou {
-                kinds: 2,
-                nontoken: false,
-                subtype: None,
-                include_source: true,
-            },
+            event: &TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+                2,
+            ))),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],

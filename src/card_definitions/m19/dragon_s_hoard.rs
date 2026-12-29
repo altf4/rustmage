@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Dragon"])),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

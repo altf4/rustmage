@@ -251,7 +251,7 @@ fn damage_player_creatures_preserves_players_and_other_controllers() {
 const ENTER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
     }],

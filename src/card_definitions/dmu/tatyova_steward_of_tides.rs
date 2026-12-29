@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: Some(7),
                 maximum: None,
             },
-            event: &TriggerCondition::LandEntersYou,
+            event: &TriggerCondition::LANDFALL,
         },
         targets: TargetPlan::up_to(1, TargetRule::your_permanent(2)),
         program: &[Instruction::AnimateTargets(AnimationSpec {

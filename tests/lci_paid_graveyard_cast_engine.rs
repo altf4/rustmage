@@ -374,7 +374,7 @@ const WATCHER: CardRules = CardRules {
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Vampire"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vampire"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2)],
         },

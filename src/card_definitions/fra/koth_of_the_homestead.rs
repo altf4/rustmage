@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Plains"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Plains"])),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,

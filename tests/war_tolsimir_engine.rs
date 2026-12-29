@@ -6,7 +6,7 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const ON_WOLF: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Wolf"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Wolf"])),
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::OPPOSING_CREATURE,
             min: 0,

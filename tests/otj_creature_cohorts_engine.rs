@@ -40,7 +40,7 @@ const GIVE_STRIKE: CardRules = CardRules {
 const BRAWLER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCounters {
             subject: Subject::Entering,

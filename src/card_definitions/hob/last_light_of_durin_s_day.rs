@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Mountain"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Mountain"])),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),

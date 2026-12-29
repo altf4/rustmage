@@ -17,7 +17,7 @@ const WATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::NontokenEquipment,
+            predicate: EntryPredicate::NONTOKEN_EQUIPMENT,
             other: true,
         },
         targets: TargetPlan::NONE,

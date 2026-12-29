@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },

@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOrSubtypeAny(&[
-            "Elf", "Faerie",
-        ])),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Elf", "Faerie"]),
+        )),
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ExileTargetLibraryLinked(2)],
     }],

@@ -433,7 +433,7 @@ impl Game {
                     TriggerCondition::SelfEnters => {
                         can_inherit_grant && grant.recipient == entered.reference
                     }
-                    TriggerCondition::LandEntersYou => {
+                    TriggerCondition::LANDFALL => {
                         land_entry
                             && self.on_battlefield(grant.recipient.card)
                             && self.object_ref(grant.recipient.card) == grant.recipient

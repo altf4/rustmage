@@ -181,7 +181,7 @@ fn private_filtered_placement_taps_the_basic_and_checks_its_snow_supertype() {
     const WATCHER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::Snow),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::Snow),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         }],

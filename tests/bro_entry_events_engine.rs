@@ -7,14 +7,16 @@ const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(
-                EntryPredicate::CreaturePowerEqualsToughness,
-            ),
+            condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerEqualsToughness),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersOpponent(EntryPredicate::NonbasicLand),
+            condition: TriggerCondition::Enters {
+                relation: CastRelation::Opponent,
+                other: false,
+                predicate: EntryPredicate::NonbasicLand,
+            },
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },

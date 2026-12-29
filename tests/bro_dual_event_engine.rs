@@ -6,7 +6,11 @@ use rustmage_core::{cards::*, engine::*};
 const WORLD_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersAny(EntryPredicate::Kinds(2)),
+        condition: TriggerCondition::Enters {
+            relation: CastRelation::Any,
+            other: false,
+            predicate: EntryPredicate::kinds(2),
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

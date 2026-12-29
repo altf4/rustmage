@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const REPLICATE: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayMana {

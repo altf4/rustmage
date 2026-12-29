@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::SourceInYourGraveyard,
-                    event: &TriggerCondition::LandEntersYou,
+                    event: &TriggerCondition::LANDFALL,
                 },
             },
         },

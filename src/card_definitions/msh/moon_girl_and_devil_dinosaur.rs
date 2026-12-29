@@ -21,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::ArtifactEntersYou),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::YOUR_ARTIFACT_ENTERS),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

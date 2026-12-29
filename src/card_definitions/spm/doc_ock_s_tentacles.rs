@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(
-            EntryPredicate::CreatureManaValueAtLeast(5),
-        ),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureManaValueAtLeast(5)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::May { skip: 1 },

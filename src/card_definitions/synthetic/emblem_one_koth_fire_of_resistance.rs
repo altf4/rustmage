@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
+        condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
             kinds: 2,
-            nontoken: false,
-            subtype: Some("Mountain"),
-            include_source: false,
-        },
+            subtypes: &["Mountain"],
+            tokens: None,
+        }),
         targets: one(TargetRule::Any),
         program: &[Instruction::damage(4)],
     }],

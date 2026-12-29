@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Knight"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Knight"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::UntapSource],
     }],

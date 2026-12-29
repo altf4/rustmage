@@ -86,9 +86,7 @@ fn graveyard_power_uses_characteristic_defining_power_and_only_own_creature_card
 const LARGE_CREATURES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(
-            EntryPredicate::CreatureManaValueAtLeast(4),
-        ),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureManaValueAtLeast(4)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(2)],
     }],

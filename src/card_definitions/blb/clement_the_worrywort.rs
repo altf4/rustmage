@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
-            relation: CastRelation::You,
-            other: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::up_to(
             1,
             TargetRule::Filtered {

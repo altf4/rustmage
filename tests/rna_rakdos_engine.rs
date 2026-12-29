@@ -1610,7 +1610,7 @@ const COIN_COPIES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
+            condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
             targets: TargetPlan::NONE,
             program: &[Instruction::FlipUntilLossCopyEnteringCreature { ability: 1 }],
         },

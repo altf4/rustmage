@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SubtypeAny(&["Detective"]),
+            entry: EntryPredicate::subtypes(&["Detective"]),
             other_on_entry: true,
             face_up_subtype: "Detective",
         },

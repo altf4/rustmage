@@ -121,7 +121,7 @@ fn attack_and_entry_observers_preserve_each_static_fragment() {
     const ENTRY: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::Granted(
-                &TriggerCondition::CreatureEntersYou,
+                &TriggerCondition::YOUR_CREATURE_ENTERS,
             )),
             ..BENEFIT
         }],

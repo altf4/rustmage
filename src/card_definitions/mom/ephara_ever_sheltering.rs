@@ -23,12 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: PROTECTION,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 32,
-            nontoken: false,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(32)),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],

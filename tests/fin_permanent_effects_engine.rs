@@ -21,7 +21,7 @@ const TAP_OPPOSING_LANDS: CardRules = CardRules {
 const DOUBLE_ON_LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[Instruction::DoubleSourcePower],
     }],

@@ -20,9 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::SubtypeAny(&[
-                "Shrine",
-            ])),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

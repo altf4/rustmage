@@ -552,19 +552,18 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
         effect: Effect::Permanent,
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithColor(
+                condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithColor(
                     ChoiceColor::Black,
                 )),
                 targets: TargetPlan::NONE,
                 program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
-                condition: TriggerCondition::PermanentEntersYou {
+                condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
                     kinds: 1,
-                    subtype: Some("Zombie"),
-                    nontoken: false,
-                    include_source: false,
-                },
+                    subtypes: &["Zombie"],
+                    tokens: None,
+                }),
                 targets: TargetPlan::NONE,
                 program: &[Instruction::gain_life(2)],
             },
@@ -1104,12 +1103,7 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
-                event: &TriggerCondition::PermanentEntersYou {
-                    kinds: 0,
-                    nontoken: false,
-                    subtype: Some("Dragon"),
-                    include_source: false,
-                },
+                event: &TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dragon"])),
             },
             targets: TargetPlan::NONE,
             program: &[

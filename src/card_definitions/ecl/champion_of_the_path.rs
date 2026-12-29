@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Elemental"),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Elemental"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
         },

@@ -2,7 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherSubtypeEntersYou("Vampire"),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Vampire"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileEachTopWithCollectionCounter],
     }],

@@ -1186,12 +1186,11 @@ fn zero_mana_value_link_still_creates_a_zero_spirit_and_token_replacements_use_o
     const ENTRY: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
+            condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
                 kinds: 1,
-                nontoken: false,
-                subtype: Some("Spirit"),
-                include_source: false,
-            },
+                subtypes: &["Spirit"],
+                tokens: None,
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         }],

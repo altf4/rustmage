@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::create_tokens(Card(5238), 1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

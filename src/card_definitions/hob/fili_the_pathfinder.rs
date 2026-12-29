@@ -24,12 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: true,
-            subtype: Some("Dwarf"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::nontoken_subtypes(&["Dwarf"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5407), 1)],
     }],

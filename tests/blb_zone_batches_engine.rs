@@ -62,7 +62,7 @@ const OTHER_SUBTYPE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Bat", "Bird", "Rabbit", "Mouse"]),
+            predicate: EntryPredicate::subtypes(&["Bat", "Bird", "Rabbit", "Mouse"]),
             other: true,
         },
         targets: TargetPlan::NONE,

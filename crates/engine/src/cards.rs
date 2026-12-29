@@ -13982,7 +13982,13 @@ pub enum DamageHistorySource {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryPredicate {
     SourceOr(&'static EntryPredicate),
-    Kinds(u16),
+    /// A permanent matching all specified properties. An empty type or
+    /// subtype list imposes no condition on that property.
+    Permanent {
+        kinds: u16,
+        subtypes: &'static [&'static str],
+        tokens: Option<bool>,
+    },
     /// The actual entrant is a creature with this effective rules name.
     CreatureNamed(&'static str),
     /// A creature whose effective colors at entry include this color.
@@ -13993,16 +13999,8 @@ pub enum EntryPredicate {
     CreatureToughnessGreaterThanPower,
     CreaturePowerEqualsToughness,
     SourceChosenCreatureType,
-    SourceOrSubtypeAny(&'static [&'static str]),
-    /// A predicate on each actual entrant, distinct from batch token-entry events.
-    Token,
-    CreatureToken,
     FaceDown,
     NoncreatureNonland,
-    NontokenArtifact,
-    NontokenCreature,
-    NontokenEquipment,
-    NontokenSubtype(&'static str),
     Snow,
     LegendaryCreature,
     LegendarySubtype(&'static str),
@@ -14012,11 +14010,56 @@ pub enum EntryPredicate {
     CreatureManaValueAtMost(u32),
     CreaturePowerAtMost(i32),
     CreaturePowerAtLeast(i32),
-    SubtypeAny(&'static [&'static str]),
     KindOrSubtype {
         kinds: u16,
         subtype: &'static str,
     },
+}
+
+impl EntryPredicate {
+    pub const fn kinds(kinds: u16) -> Self {
+        Self::Permanent {
+            kinds,
+            subtypes: &[],
+            tokens: None,
+        }
+    }
+    pub const fn subtypes(subtypes: &'static [&'static str]) -> Self {
+        Self::Permanent {
+            kinds: 0,
+            subtypes,
+            tokens: None,
+        }
+    }
+    pub const fn nontoken(kinds: u16) -> Self {
+        Self::Permanent {
+            kinds,
+            subtypes: &[],
+            tokens: Some(false),
+        }
+    }
+    pub const fn nontoken_subtypes(subtypes: &'static [&'static str]) -> Self {
+        Self::Permanent {
+            kinds: 0,
+            subtypes,
+            tokens: Some(false),
+        }
+    }
+    pub const TOKEN: Self = Self::Permanent {
+        kinds: 0,
+        subtypes: &[],
+        tokens: Some(true),
+    };
+    pub const CREATURE_TOKEN: Self = Self::Permanent {
+        kinds: 1,
+        subtypes: &[],
+        tokens: Some(true),
+    };
+    pub const NONTOKEN_EQUIPMENT: Self = Self::Permanent {
+        kinds: 16,
+        subtypes: &["Equipment"],
+        tokens: Some(false),
+    };
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -15165,24 +15208,18 @@ pub enum TriggerCondition {
         guard: StepGuard,
     },
     SelfEntersOrAttacks,
-    /// Explicit self entry OR another owned permanent satisfying all filters.
-    /// The self arm bypasses the other-permanent filters; it is never counted twice.
-    PermanentEntersYou {
-        kinds: u16,
-        nontoken: bool,
-        subtype: Option<&'static str>,
-        include_source: bool,
+    /// One trigger per qualifying entrant. Use SourceOr for "this or
+    /// another" when the source itself need not satisfy the predicate.
+    Enters {
+        relation: CastRelation,
+        other: bool,
+        predicate: EntryPredicate,
     },
     /// One event for each token this player creates with this effective subtype.
     YouCreateTokenWithSubtype(&'static str),
-    OtherFilteredEntersYou(EntryPredicate),
-    FilteredEntersYou(EntryPredicate),
     /// The nontoken entrant has no shared name with another controlled creature
     /// or a creature card in the controller's graveyard, also checked at resolution.
     NontokenCreatureEntersYouWithoutSameName,
-    FilteredEntersOpponent(EntryPredicate),
-    /// Each matching entrant, regardless of its controller.
-    FilteredEntersAny(EntryPredicate),
     /// One trigger per simultaneous group of qualifying entrants you control.
     FilteredEntersBatchYou {
         predicate: EntryPredicate,
@@ -15191,34 +15228,21 @@ pub enum TriggerCondition {
     TokensEnterYou,
     /// One event for a simultaneous batch containing any tokens under an opponent's control.
     TokensEnterOpponent,
-    OtherCreatureEntersYou,
     CreatureEntersUnderEnchantedPlayer,
     OtherCreatureEntersYouIfGreaterStats,
     /// Another creature you control enters or dies and its power exceeds this permanent's power.
     /// The exact event creature's power is checked again when the ability resolves.
     OtherControlledCreatureEntersOrDiesIfGreaterPower,
-    CreatureEnters {
-        relation: CastRelation,
-        other: bool,
-    },
-    OtherSubtypeEntersYou(&'static str),
-    SelfOrOtherSubtypeEntersYou(&'static str),
-    SubtypeEntersYou(&'static str),
     /// The entrant must match, and the intervening threshold excludes its exact incarnation.
     SubtypeEntersYouWithOthers {
         subtype: &'static str,
         minimum: u16,
     },
-    ArtifactEntersYou,
-    EnchantmentEntersYou,
     /// Enchantment entry under your control or completion of a Room you unlock.
     Eerie,
     SelfDoorUnlocked(RoomDoor),
     /// Entry under your control of an actual spell cast by you.
     CreatureEntersYouIfCast,
-    CreatureEntersYou,
-    OtherArtifactEntersYou,
-    LandEntersYou,
     /// Binds the opponent receiving the land and requires another land entry
     /// under that player's control this turn, both at trigger time and resolution.
     OpponentLandEntersAfterAnother,
@@ -15233,6 +15257,29 @@ pub enum TriggerLimit {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TriggerCondition {
+    pub const fn enters_you(predicate: EntryPredicate) -> Self {
+        Self::Enters {
+            relation: CastRelation::You,
+            other: false,
+            predicate,
+        }
+    }
+
+    pub const fn other_enters_you(predicate: EntryPredicate) -> Self {
+        Self::Enters {
+            relation: CastRelation::You,
+            other: true,
+            predicate,
+        }
+    }
+
+    pub const LANDFALL: Self = Self::enters_you(EntryPredicate::kinds(2));
+    pub const YOUR_CREATURE_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(1));
+    pub const YOUR_ARTIFACT_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(16));
+    pub const YOUR_OTHER_ARTIFACT_ENTERS: Self = Self::other_enters_you(EntryPredicate::kinds(16));
+    pub const YOUR_ENCHANTMENT_ENTERS: Self = Self::enters_you(EntryPredicate::kinds(32));
+    pub const YOUR_OTHER_CREATURE_ENTERS: Self = Self::other_enters_you(EntryPredicate::kinds(1));
+
     /// The actual second main phase is a trigger-time qualification. The
     /// tapped intervening-if also checks the source at resolution.
     pub const SURVIVAL: Self = Self::When {

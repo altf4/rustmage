@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Vampire"),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vampire"])),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 1, 1)],
         },

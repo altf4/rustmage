@@ -2,7 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            event: &TriggerCondition::FilteredEntersAny(EntryPredicate::Kinds(2)),
+            event: &TriggerCondition::Enters {
+                relation: CastRelation::Any,
+                other: false,
+                predicate: EntryPredicate::kinds(2),
+            },
             guard: StepGuard::YourTurn,
         },
         targets: TargetPlan::NONE,

@@ -333,7 +333,7 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
     const DEALER: CardRules = CardRules {
         effect: Effect::Creature(2, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::DamageToEventObject {

@@ -1,9 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Opponent,
             other: false,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],

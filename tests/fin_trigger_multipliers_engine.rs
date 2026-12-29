@@ -117,12 +117,7 @@ const WATCHER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 1 | 2,
-                nontoken: true,
-                subtype: None,
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1 | 2)),
             ..END_TRIGGER
         },
         TriggeredAbility {
@@ -222,9 +217,10 @@ const ENTRY_MULTIPLIER_AND_PROHIBITION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const ANY_CREATURE_ENTERS: TriggerCondition = TriggerCondition::CreatureEnters {
+const ANY_CREATURE_ENTERS: TriggerCondition = TriggerCondition::Enters {
     relation: CastRelation::Any,
     other: false,
+    predicate: EntryPredicate::kinds(1),
 };
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -391,7 +387,7 @@ const SIMULTANEOUS_ENTRY_OBSERVER: CardRules = CardRules {
         ENTRY_OBSERVER.triggers[0],
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersBatchYou {
-                predicate: EntryPredicate::Kinds(1),
+                predicate: EntryPredicate::kinds(1),
                 other: false,
             },
             ..END_TRIGGER

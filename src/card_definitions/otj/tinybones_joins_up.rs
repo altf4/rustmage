@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
+            condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
             targets: PLAYERS,
             program: &[
                 Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),

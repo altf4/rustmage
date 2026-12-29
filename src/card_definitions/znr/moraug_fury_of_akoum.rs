@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::YourMainPhase,
-                event: &TriggerCondition::LandEntersYou,
+                event: &TriggerCondition::LANDFALL,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability: 1 }],

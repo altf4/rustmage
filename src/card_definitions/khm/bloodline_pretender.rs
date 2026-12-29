@@ -11,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(
-            EntryPredicate::SourceChosenCreatureType,
-        ),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::SourceChosenCreatureType),
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

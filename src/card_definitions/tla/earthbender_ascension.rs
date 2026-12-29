@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[Instruction::PutSourceCounterReflexive {
                 kind: CounterKind::Quest,

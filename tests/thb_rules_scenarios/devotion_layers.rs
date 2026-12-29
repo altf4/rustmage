@@ -44,7 +44,7 @@ const ENTRY: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

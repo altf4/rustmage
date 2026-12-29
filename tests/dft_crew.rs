@@ -95,22 +95,12 @@ const ENTRY_DESIGNATIONS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Mount"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Mount"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::MarkSaddled(Subject::Entering)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Vehicle"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vehicle"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::AnimateSubject {
                 subject: Subject::Entering,

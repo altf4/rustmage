@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

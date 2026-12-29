@@ -19,12 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
+            condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
                 kinds: 2,
-                nontoken: false,
-                subtype: Some("Gate"),
-                include_source: false,
-            },
+                subtypes: &["Gate"],
+                tokens: None,
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

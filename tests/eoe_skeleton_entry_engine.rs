@@ -67,7 +67,7 @@ const OBSERVER: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Skeleton"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Skeleton"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::draw(1)],
     }],
@@ -204,7 +204,7 @@ const RETURN_TWO_WITH_TYPE: CardRules = CardRules {
 const OBSERVE_PEER_RETURN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Phyrexian"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Phyrexian"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],
@@ -223,7 +223,7 @@ const OBSERVE_TYPED_ENTRY_BATCH: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(ADDITIONAL_SUBTYPE),
+            predicate: EntryPredicate::subtypes(ADDITIONAL_SUBTYPE),
             other: false,
         },
         targets: TargetPlan::NONE,

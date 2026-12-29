@@ -16,12 +16,7 @@ const BREACH: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Dragon"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dragon"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
         },

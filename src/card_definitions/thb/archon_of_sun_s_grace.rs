@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantmentEntersYou,
+        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(10345), 1)],
     }],

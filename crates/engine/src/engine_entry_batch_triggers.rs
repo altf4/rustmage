@@ -523,7 +523,16 @@ impl Game {
         }
         match predicate {
             EntryPredicate::SourceOr(_) => unreachable!(),
-            EntryPredicate::Kinds(kinds) => entered.kinds & kinds != 0,
+            EntryPredicate::Permanent {
+                kinds,
+                subtypes,
+                tokens,
+            } => {
+                (kinds == 0 || entered.kinds & kinds != 0)
+                    && tokens.is_none_or(|tokens| entered.is_token() == tokens)
+                    && (subtypes.is_empty()
+                        || subtypes.iter().any(|subtype| entered.has_subtype(subtype)))
+            }
             EntryPredicate::CreatureNamed(name) => {
                 entered.is_creature() && crate::card_names::same_name(entered.name(), name)
             }
@@ -546,20 +555,7 @@ impl Game {
             EntryPredicate::SourceChosenCreatureType => {
                 matches!(source.entry_choice, Some(EntryChoiceValue::CreatureType(typ)) if entered.has_subtype(typ.name()))
             }
-            EntryPredicate::SourceOrSubtypeAny(subtypes) => {
-                same || subtypes.iter().any(|typ| entered.has_subtype(typ))
-            }
-            EntryPredicate::Token => entered.is_token(),
-            EntryPredicate::CreatureToken => entered.is_token() && entered.is_creature(),
             EntryPredicate::FaceDown => self.is_face_down(entered.reference),
-            EntryPredicate::NontokenArtifact => !entered.is_token() && entered.kinds & 16 != 0,
-            EntryPredicate::NontokenCreature => !entered.is_token() && entered.is_creature(),
-            EntryPredicate::NontokenSubtype(subtype) => {
-                !entered.is_token() && entered.has_subtype(subtype)
-            }
-            EntryPredicate::NontokenEquipment => {
-                !entered.is_token() && entered.kinds & 16 != 0 && entered.has_subtype("Equipment")
-            }
             EntryPredicate::Snow => entered.snow,
             EntryPredicate::LegendaryCreature => entered.is_creature() && entered.is_legendary(),
             EntryPredicate::LegendarySubtype(subtype) => {
@@ -582,9 +578,6 @@ impl Game {
             }
             EntryPredicate::CreaturePowerAtMost(maximum) => {
                 entered.is_creature() && entered.power <= i128::from(maximum)
-            }
-            EntryPredicate::SubtypeAny(subtypes) => {
-                subtypes.iter().any(|subtype| entered.has_subtype(subtype))
             }
             EntryPredicate::KindOrSubtype { kinds, subtype } => {
                 entered.kinds & kinds != 0 || entered.has_subtype(subtype)

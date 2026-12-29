@@ -30,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: Some(1),
                     maximum: None,
                 },
-                event: &TriggerCondition::OtherCreatureEntersYou,
+                event: &TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::RemoveSourceCounterIfAny {

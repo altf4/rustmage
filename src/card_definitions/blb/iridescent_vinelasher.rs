@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::damage(1)],
         },

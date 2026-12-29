@@ -1,12 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: true,
-            subtype: Some("Cat"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::nontoken_subtypes(&["Cat"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card(5261), 1)],
     }],

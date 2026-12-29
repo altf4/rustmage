@@ -72,7 +72,7 @@ const LAND_MULTIPLIER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const LANDFALL: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::LandEntersYou,
+    condition: TriggerCondition::LANDFALL,
     targets: TargetPlan::NONE,
     program: &[Instruction::gain_life(1)],
 };
@@ -86,7 +86,7 @@ const MULTIPLE_EVENTS: CardRules = CardRules {
     triggers: &[
         LANDFALL,
         TriggeredAbility {
-            condition: TriggerCondition::CreatureEntersYou,
+            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
             program: &[Instruction::gain_life(2)],
             ..LANDFALL
         },

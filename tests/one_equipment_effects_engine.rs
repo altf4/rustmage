@@ -19,12 +19,9 @@ const EQUIPMENT: TargetRule = TargetRule::Filtered {
 const ATTACH_ON_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Cat"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Cat"]),
+        )),
         targets: TargetPlan::Single(TargetSpec {
             rule: EQUIPMENT,
             min: 0,

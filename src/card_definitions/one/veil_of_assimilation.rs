@@ -1,12 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 16,
-            nontoken: false,
-            subtype: None,
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+            16,
+        ))),
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::grow(Subject::Targets, 1, 1),

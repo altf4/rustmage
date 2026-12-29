@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Villain"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Villain"])),
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),

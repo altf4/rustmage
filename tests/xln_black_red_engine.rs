@@ -13,9 +13,10 @@ fn pass_pair(game: &mut Game) {
 const OTHER_ENTRANT_CONTROLLER_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::DamageEventObjectController(1)],

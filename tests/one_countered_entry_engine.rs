@@ -18,7 +18,7 @@ const OBSERVER: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithCounter(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
             CounterKind::Charge,
         )),
         targets: TargetPlan::NONE,

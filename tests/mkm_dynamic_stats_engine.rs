@@ -138,7 +138,7 @@ fn attachment_base_stats_follow_the_same_static_groups_layer_six_availability() 
 const ENTRANT_THRESHOLD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfResolvedStatAtLeast {

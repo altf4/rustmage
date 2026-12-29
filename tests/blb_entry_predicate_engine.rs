@@ -9,14 +9,14 @@ const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
+            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
                 &EntryPredicate::CreatureWithKeyword(Keywords::FLYING),
             )),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
+            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
                 &EntryPredicate::CreatureToughnessGreaterThanPower,
             )),
             targets: TargetPlan::NONE,

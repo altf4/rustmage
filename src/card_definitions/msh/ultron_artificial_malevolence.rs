@@ -2,12 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 16,
-            nontoken: true,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayMana {

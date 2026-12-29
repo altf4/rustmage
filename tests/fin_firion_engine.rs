@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const FIRION: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenEquipment),
+        condition: TriggerCondition::enters_you(EntryPredicate::NONTOKEN_EQUIPMENT),
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyEnteringWithEquipDiscount(2)],
     }],

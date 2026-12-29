@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::scry(2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherArtifactEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::AnimateSubject {
                 subject: Subject::Source,

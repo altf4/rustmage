@@ -301,7 +301,7 @@ fn counter_amount_survives_departure_and_only_acceptance_uses_the_turn_allowance
 const NONTOKEN_ARTIFACT_ENTRIES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

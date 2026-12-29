@@ -426,7 +426,7 @@ const ELF_OR_ELEMENTAL: LibrarySelectionFilter = LibrarySelectionFilter::AnyOf(&
 const ORDINAL_LOOK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::gain_life(1),

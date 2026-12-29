@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::AttachSource],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Attached, 2, 2)],
         },

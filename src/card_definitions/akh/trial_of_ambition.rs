@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Cartouche"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
         },

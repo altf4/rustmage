@@ -8,7 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersAny(EntryPredicate::Kinds(16)),
+        condition: TriggerCondition::Enters {
+            relation: CastRelation::Any,
+            other: false,
+            predicate: EntryPredicate::kinds(16),
+        },
         targets: TargetPlan::NONE,
         program: &[Instruction::May { skip: 1 }, Instruction::UntapSource],
     }],

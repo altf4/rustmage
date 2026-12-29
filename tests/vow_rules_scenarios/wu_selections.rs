@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const COPY_ZOMBIES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenSubtype("Zombie")),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken_subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateCopyToken {
             subject: Subject::Entering,

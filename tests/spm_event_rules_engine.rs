@@ -58,8 +58,8 @@ const COMBAT_COPY: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
-                &EntryPredicate::Kinds(32),
+            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+                &EntryPredicate::kinds(32),
             )),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(1)],

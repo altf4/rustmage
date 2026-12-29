@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureWithKeyword(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithKeyword(
             Keywords::FLYING,
         )),
         targets: TargetPlan::NONE,

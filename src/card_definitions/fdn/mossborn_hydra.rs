@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         lore: 0,
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
         program: &[Instruction::DoubleCounterKind {
             subject: Subject::Source,

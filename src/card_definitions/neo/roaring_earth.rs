@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
         program: &[Instruction::put_counters(
             Subject::Targets,

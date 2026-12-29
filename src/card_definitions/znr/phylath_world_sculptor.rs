@@ -23,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Plant"),

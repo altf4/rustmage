@@ -9,7 +9,7 @@ const POWER_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[Instruction::Damage(AmountValue::EnteringPower)],
     }],

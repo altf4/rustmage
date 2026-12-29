@@ -69,12 +69,7 @@ const SOURCE_BRANCH: CardRules = CardRules {
 const ENTRY_BRANCH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Vehicle"),
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vehicle"])),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSubjectSubtype {

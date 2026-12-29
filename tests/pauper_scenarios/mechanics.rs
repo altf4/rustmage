@@ -161,7 +161,7 @@ fn creature_tokens_trigger_per_object_but_treasures_do_not() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureToken),
+            condition: TriggerCondition::enters_you(EntryPredicate::CREATURE_TOKEN),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         }],

@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithCounter(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
             CounterKind::Oil,
         )),
         targets: TargetPlan::NONE,

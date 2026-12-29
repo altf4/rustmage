@@ -46,7 +46,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::Kinds(1),
+            predicate: EntryPredicate::kinds(1),
             other: false,
         },
         targets: TargetPlan::NONE,

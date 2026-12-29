@@ -11,9 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(
-                EntryPredicate::CreaturePowerAtLeast(4),
-            ),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

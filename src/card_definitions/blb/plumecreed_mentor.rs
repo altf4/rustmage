@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
             &EntryPredicate::CreatureWithKeyword(Keywords::FLYING),
         )),
         targets: one(TargetRule::Filtered {

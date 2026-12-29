@@ -2,12 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1 | 64,
-            nontoken: false,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(1 | PLANESWALKER_KIND)),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

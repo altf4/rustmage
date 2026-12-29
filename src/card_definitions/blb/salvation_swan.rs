@@ -2,9 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOrSubtypeAny(&[
-            "Bird",
-        ])),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Bird"]),
+        )),
         targets: TargetPlan::up_to(
             1,
             TargetRule::Filtered {

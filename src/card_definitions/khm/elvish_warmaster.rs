@@ -1,7 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::OtherSubtypeEntersYou("Elf")),
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::other_enters_you(
+            EntryPredicate::subtypes(&["Elf"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::create_tokens(Card::from_catalogue_id(5310), 1)],
     }],

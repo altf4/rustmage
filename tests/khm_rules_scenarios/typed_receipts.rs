@@ -20,7 +20,7 @@ const SECOND_CAST: CardRules = CardRules {
 const ENTERING_TOUGHNESS: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::SubtypeAny(&[
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&[
             "Angel", "Cleric",
         ])),
         targets: TargetPlan::NONE,

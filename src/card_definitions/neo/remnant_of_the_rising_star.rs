@@ -28,12 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 1,
-                nontoken: false,
-                subtype: None,
-                include_source: false,
-            },
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::PayXReflexiveForEntrant { ability: 1 }],
         },

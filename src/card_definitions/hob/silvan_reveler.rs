@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
-                event: &TriggerCondition::LandEntersYou,
+                event: &TriggerCondition::LANDFALL,
             },
             targets: TargetPlan::NONE,
             program: &[

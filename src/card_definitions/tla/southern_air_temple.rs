@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Shrine"),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_CREATURES,

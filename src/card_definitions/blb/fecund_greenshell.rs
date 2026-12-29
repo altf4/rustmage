@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
             &EntryPredicate::CreatureToughnessGreaterThanPower,
         )),
         targets: TargetPlan::NONE,

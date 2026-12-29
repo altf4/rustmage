@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ArtifactEntersYou,
+            condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
             targets: TargetPlan::NONE,
             program: &[Instruction::put_counters(
                 Subject::Source,

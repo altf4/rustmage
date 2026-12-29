@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const BEAR_ENTRY: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureNamed(
-        "Grizzly Bears",
-    )),
+    condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureNamed("Grizzly Bears")),
     targets: TargetPlan::NONE,
     program: &[Instruction::draw(1)],
 };
@@ -17,7 +15,7 @@ const BEAR_OBSERVER: CardRules = CardRules {
 };
 const ALIAS_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureNamed(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureNamed(
             "Hargilde, Kindly Runechanter",
         )),
         ..BEAR_ENTRY

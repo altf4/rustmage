@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantmentEntersYou,
+        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::scry(1)],
     }],

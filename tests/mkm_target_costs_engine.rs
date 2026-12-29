@@ -50,7 +50,7 @@ const INCUBATOR_BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Incubator"]),
+            predicate: EntryPredicate::subtypes(&["Incubator"]),
             other: true,
         },
         targets: TargetPlan::NONE,
@@ -82,7 +82,7 @@ const CLUE_BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Clue"]),
+            predicate: EntryPredicate::subtypes(&["Clue"]),
             other: true,
         },
         targets: TargetPlan::NONE,

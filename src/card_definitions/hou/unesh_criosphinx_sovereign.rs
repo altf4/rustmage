@@ -14,7 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherSubtypeEntersYou("Sphinx"),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Sphinx"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::OpponentPartitionsRevealedLibraryPiles(
             AmountValue::Fixed(4),

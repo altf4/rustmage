@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(DRAGON_DISCOUNT)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Dragon"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayIfSourceOnBattlefield { skip: 1 },

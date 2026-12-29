@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Rabbit", "Bat", "Bird", "Mouse"]),
+            predicate: EntryPredicate::subtypes(&["Rabbit", "Bat", "Bird", "Mouse"]),
             other: true,
         },
         targets: TargetPlan::NONE,

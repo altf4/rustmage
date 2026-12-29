@@ -10,9 +10,7 @@ const LAND: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(
-            EntryPredicate::CreaturePowerEqualsToughness,
-        ),
+        condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerEqualsToughness),
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

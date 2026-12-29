@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ArtifactEntersYou,
+        condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::put_counters(
             Subject::Source,

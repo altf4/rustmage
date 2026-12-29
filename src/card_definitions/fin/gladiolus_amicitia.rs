@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ))],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[
                 Instruction::grow(Subject::Targets, 2, 2),

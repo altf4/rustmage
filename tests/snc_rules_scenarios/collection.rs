@@ -6,7 +6,9 @@ use rustmage_core::engine::*;
 const COLLECTION_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherSubtypeEntersYou("Vampire"),
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Vampire"]),
+        )),
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileEachTopWithCollectionCounter],
     }],

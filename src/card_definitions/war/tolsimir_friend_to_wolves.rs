@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Wolf"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Wolf"])),
             targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
             program: &[
                 Instruction::gain_life(3),

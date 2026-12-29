@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Equipment"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::draw(1)],
         },

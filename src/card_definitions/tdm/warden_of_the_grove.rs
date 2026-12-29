@@ -16,12 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 1,
-                nontoken: true,
-                subtype: None,
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1)),
             targets: TargetPlan::NONE,
             program: &[Instruction::Endure {
                 recipient: EndureRecipient::Entering,

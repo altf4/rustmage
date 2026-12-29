@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Changeling],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureNamed(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureNamed(
             "Gladewalker Ritualist",
         )),
         targets: TargetPlan::NONE,

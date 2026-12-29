@@ -38,7 +38,7 @@ const COPY_INCUBATOR_TEST: authored::CardRules = authored::CardRules {
 const OBSERVE_INCUBATOR_CREATURE_ENTRY: authored::CardRules = authored::CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::gain_life(1)],
     }],

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-                entry: EntryPredicate::SubtypeAny(&["Detective"]),
+                entry: EntryPredicate::subtypes(&["Detective"]),
                 other_on_entry: false,
                 face_up_subtype: "Detective",
             },

@@ -14,12 +14,7 @@ const ENDURE: &[Instruction] = &[Instruction::Endure {
 const WARDEN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: true,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1)),
         targets: TargetPlan::NONE,
         program: ENDURE,
     }],

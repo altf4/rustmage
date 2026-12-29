@@ -25,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ArtifactEntersYou,
+        condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::UntapSource],
     }],

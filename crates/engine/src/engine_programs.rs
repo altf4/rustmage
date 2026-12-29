@@ -1574,7 +1574,7 @@ impl Game {
         for provider in sources {
             for (index, ability) in provider.trigger_templates() {
                 let granted = if ability.condition.is_granted() {
-                    if ability.condition.event() != TriggerCondition::CreatureEntersYou {
+                    if ability.condition.event() != TriggerCondition::YOUR_CREATURE_ENTERS {
                         continue;
                     }
                     let Some(grant) = self.attachment_trigger_source(provider, index) else {
@@ -2126,35 +2126,9 @@ impl Game {
                     | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. }
                     | TriggerCondition::AtStepWithLinkedExile { .. } => false,
-                    TriggerCondition::PermanentEntersYou {
-                        kinds,
-                        nontoken,
-                        subtype,
-                        include_source,
-                    } => {
-                        yours
-                            && if same {
-                                include_source
-                            } else {
-                                (kinds == 0 || entered.kinds & kinds != 0)
-                                    && (!nontoken || entered.token.is_none())
-                                    && subtype.is_none_or(|t| entered.has_subtype(t))
-                            }
-                    }
-                    TriggerCondition::FilteredEntersAny(predicate) => {
-                        self.entry_predicate_matches(predicate, source, &entered)
-                    }
-                    TriggerCondition::FilteredEntersOpponent(predicate) => {
-                        !yours && self.entry_predicate_matches(predicate, source, &entered)
-                    }
-                    TriggerCondition::OtherFilteredEntersYou(predicate)
-                    | TriggerCondition::FilteredEntersYou(predicate) => {
-                        yours
-                            && (!same
-                                || matches!(
-                                    ability.condition.event(),
-                                    TriggerCondition::FilteredEntersYou(_)
-                                ))
+                    TriggerCondition::Enters { relation, other, predicate } => {
+                        relation.matches(source.controller, entered.controller)
+                            && (!other || !same)
                             && self.entry_predicate_matches(predicate, source, &entered)
                     }
                     TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
@@ -2195,27 +2169,6 @@ impl Game {
                         entered.is_creature()
                             && source.attached_to_player == Some(entered.controller)
                     }
-                    TriggerCondition::OtherCreatureEntersYou => {
-                        yours && !same && entered.is_creature()
-                    }
-                    TriggerCondition::CreatureEnters { relation, other } => {
-                        entered.is_creature()
-                            && (!other || !same)
-                            && match relation {
-                                CastRelation::You => yours,
-                                CastRelation::Opponent => !yours,
-                                CastRelation::Any => true,
-                            }
-                    }
-                    TriggerCondition::OtherSubtypeEntersYou(subtype) => {
-                        yours && !same && entered.has_subtype(subtype)
-                    }
-                    TriggerCondition::SelfOrOtherSubtypeEntersYou(subtype) => {
-                        same || yours && entered.has_subtype(subtype)
-                    }
-                    TriggerCondition::SubtypeEntersYou(subtype) => {
-                        yours && entered.has_subtype(subtype)
-                    }
                     TriggerCondition::SubtypeEntersYouWithOthers { subtype, minimum } => {
                         yours
                             && entered.has_subtype(subtype)
@@ -2226,8 +2179,7 @@ impl Game {
                                 minimum,
                             )
                     }
-                    TriggerCondition::ArtifactEntersYou => yours && entered.kinds & 16 != 0,
-                    TriggerCondition::EnchantmentEntersYou | TriggerCondition::Eerie => {
+                    TriggerCondition::Eerie => {
                         yours && entered.kinds & 32 != 0
                     }
                     TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou => {
@@ -2243,18 +2195,13 @@ impl Game {
                                 .as_ref()
                                 .is_some_and(|cast| cast.controller == source.controller)
                     }
-                    TriggerCondition::CreatureEntersYou => yours && entered.is_creature(),
                     TriggerCondition::ControlledCreatureAttacksOrEntersAttacking => {
                         yours && entered.is_creature() && entered.attacking
                     }
-                    TriggerCondition::LandEntersYou => yours && entered.kinds & 2 != 0,
                     TriggerCondition::OpponentLandEntersAfterAnother => {
                         !yours
                             && entered.kinds & 2 != 0
                             && self.land_entered_after_another_this_turn(entered.controller)
-                    }
-                    TriggerCondition::OtherArtifactEntersYou => {
-                        yours && !same && entered.kinds & 16 != 0
                     }
                 };
                 if !matched
@@ -2395,7 +2342,7 @@ impl Game {
                         packet.entry_kicker_count = std::num::NonZeroU8::new(event.kicker_count);
                     }
                     let bind_controller = match ability.condition.event() {
-                        TriggerCondition::CreatureEnters { .. } => {
+                        TriggerCondition::Enters { .. } => {
                             // Entry bookkeeping may already have recorded the entrant's
                             // identity. Keep its controller too, for live and last-known queries.
                             packet.event_object.as_ref().is_none_or(|v| {

@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Zombie"])),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCounters {
             subject: Subject::Entering,

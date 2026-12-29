@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Gate"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Gate"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Source,

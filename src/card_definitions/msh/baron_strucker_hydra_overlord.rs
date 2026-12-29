@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Villain"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Villain"])),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },

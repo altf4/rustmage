@@ -600,7 +600,7 @@ const DEFENDER_OBSERVER: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithKeyword(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithKeyword(
             Keywords::DEFENDER,
         )),
         targets: TargetPlan::NONE,

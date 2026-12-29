@@ -10,7 +10,7 @@ const COUNTER_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SubtypeAny(DETECTIVES),
+            entry: EntryPredicate::subtypes(DETECTIVES),
             other_on_entry: false,
             face_up_subtype: "Detective",
         },
@@ -30,7 +30,7 @@ const OTHER_ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SubtypeAny(DETECTIVES),
+            entry: EntryPredicate::subtypes(DETECTIVES),
             other_on_entry: true,
             face_up_subtype: "Detective",
         },
@@ -43,7 +43,7 @@ const SELF_OR_OTHER_ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SourceOrSubtypeAny(DETECTIVES),
+            entry: EntryPredicate::SourceOr(&EntryPredicate::subtypes(DETECTIVES)),
             other_on_entry: false,
             face_up_subtype: "Detective",
         },

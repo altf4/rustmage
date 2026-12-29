@@ -216,7 +216,7 @@ fn distinct_zombie_recipes_arrive_together_and_observe_each_others_entry() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Zombie"),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Zombie"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::grow(Subject::Source, 1, 1)],
         }],

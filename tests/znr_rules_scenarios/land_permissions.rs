@@ -9,7 +9,7 @@ const EXPLORATION: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ExileTopLibraryRememberLinked {
@@ -50,7 +50,7 @@ const SHADE: CardRules = CardRules {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::SourceInYourGraveyard,
-                    event: &TriggerCondition::LandEntersYou,
+                    event: &TriggerCondition::LANDFALL,
                 },
             },
         },

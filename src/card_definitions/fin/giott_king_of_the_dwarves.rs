@@ -4,16 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     // A Dwarf Equipment entering satisfies both "whenever" clauses.
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOrSubtypeAny(&[
-                "Dwarf",
-            ])),
+            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+                &EntryPredicate::subtypes(&["Dwarf"]),
+            )),
             targets: TargetPlan::NONE,
             program: &[Instruction::discard_up_to_draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&[
-                "Equipment",
-            ])),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::discard_up_to_draw(1)],
         },
