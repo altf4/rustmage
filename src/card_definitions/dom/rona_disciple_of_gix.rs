@@ -21,9 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tap: true,
             ..ActivationCost::mana(generic(4))
         },
-        &[Instruction::ExileTopLibraryRememberLinked {
+        &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Link,
         }],
     )],
     ..CardRules::EMPTY

@@ -11,7 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        &[Instruction::ExileTopPlayUntilSourceExilesAnother],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::UntilSourceExilesAnother,
+        )],
     )],
     ..CardRules::EMPTY
 };

@@ -10,13 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             own_turn: false,
         },
         targets: one(TargetRule::PLAYER),
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Targeted,
-                amount: AmountValue::SacrificeEventManaValue,
-            },
-            Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep,
-        ],
+        program: &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Targeted,
+            amount: AmountValue::SacrificeEventManaValue,
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+            }),
+        }],
     }],
     activated: &[ActivatedAbility {
         once_per_turn: true,

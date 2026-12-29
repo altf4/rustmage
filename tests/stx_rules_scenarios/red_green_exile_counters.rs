@@ -9,9 +9,10 @@ const STUDY_TOP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfExiledLibraryCard {
                 land: true,
@@ -31,9 +32,10 @@ const RESEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
+                result: LibraryExile::Remember,
             },
             Instruction::PutCountersOnRememberedExiles {
                 kind: MARK,

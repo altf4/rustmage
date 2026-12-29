@@ -16,7 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         SpellMode::untargeted(
             "Exile your top three cards and play them until your next end step",
-            &[Instruction::ExileTopPlayUntilNextEndStep(3)],
+            &[Instruction::exile_for_play(
+                AmountValue::Fixed(3),
+                ExileWindow::UntilNextEndStep,
+            )],
         ),
         SpellMode {
             text: "Exile target player's graveyard",

@@ -8,15 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_UPKEEP,
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::IfExiledLibraryCard {
                     land: false,
                     skip: 1,
                 },
-                Instruction::GrantExiledResultCastThisTurn,
+                Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThisTurn)),
             ],
         ),
         TriggeredAbility::untargeted(

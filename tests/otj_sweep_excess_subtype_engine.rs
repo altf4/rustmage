@@ -87,14 +87,18 @@ const FOREIGN_GRANT: CardRules = CardRules {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
                     subtype: Some("Mercenary"),
                     ..CountFilter::controlled(0)
                 })),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     }],
     ..CardRules::EMPTY

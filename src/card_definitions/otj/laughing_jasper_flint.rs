@@ -21,19 +21,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: one(TargetRule::OPPONENT),
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Targeted,
-                amount: AmountValue::Stat(StatValue::CountUnion(&[
-                    controlled_subtype("Assassin"),
-                    controlled_subtype("Mercenary"),
-                    controlled_subtype("Pirate"),
-                    controlled_subtype("Rogue"),
-                    controlled_subtype("Warlock"),
-                ])),
-            },
-            Instruction::GrantExiledResultFlexibleCast,
-        ],
+        program: &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Targeted,
+            amount: AmountValue::Stat(StatValue::CountUnion(&[
+                controlled_subtype("Assassin"),
+                controlled_subtype("Mercenary"),
+                controlled_subtype("Pirate"),
+                controlled_subtype("Rogue"),
+                controlled_subtype("Warlock"),
+            ])),
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
+        }],
     }],
     ..CardRules::EMPTY
 };

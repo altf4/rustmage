@@ -538,7 +538,10 @@ const KEEP_CAST: CardRules = CardRules {
         one(TargetRule::OPPONENT),
         &[
             Instruction::ExileNonlandFromRevealedHandOrGraveyard,
-            Instruction::GrantExiledResultAnyColorCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     ),
     ..CardRules::EMPTY

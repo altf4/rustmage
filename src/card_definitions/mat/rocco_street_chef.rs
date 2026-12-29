@@ -3,7 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
-            &[Instruction::ExileEachTopPlayUntilControllersNextEndStep],
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Each,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+                }),
+            }],
         ),
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayedBy(

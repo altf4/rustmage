@@ -49,11 +49,15 @@ const VEHICLE_OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::DamageEventAmount,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultLandPlayWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::Lands,
+                ..ExileGrant::play(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY

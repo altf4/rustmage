@@ -4,11 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         sorcery: true,
         ..ActivatedAbility::tap(&[
             Instruction::damage_players(PlayerSet::Controller, 2),
-            Instruction::ExileTopLibraryRememberLinked {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Link,
             },
-            Instruction::GrantExiledResultPlay { next_turn: false },
+            Instruction::GrantExiled(ExileGrant::play(ExileWindow::ThisTurn)),
         ])
     }],
     triggers: &[TriggeredAbility::untargeted(

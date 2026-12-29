@@ -5047,6 +5047,94 @@ pub enum OptionalCondition {
     CopyRelatedTriggeredAbility,
 }
 
+/// Who may use an exiled card. Each player's own card and the controller's
+/// permission to play someone else's card are independent of the library chosen.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExileRecipient {
+    Owner,
+    Player(PlayerSet),
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExileAccess {
+    Play,
+    Lands,
+    Cast,
+    CastMatching(ExileCastColor),
+}
+
+/// Any color still requires colorless mana for a colorless symbol.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExilePayment {
+    Normal,
+    AnyColor,
+    AnyType,
+    LifeInsteadOfMana,
+    FreeForSubtype(&'static str),
+}
+
+/// A relative deadline is bound to the turn and controller at resolution.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExileWindow {
+    ThisTurn,
+    ThroughNextTurn,
+    UntilNextEndStep,
+    WhileExiled,
+    AfterCastingSpell,
+    AfterAttackingWith(&'static str),
+    WhileControlling(&'static str),
+    WhileSourceControlled,
+    UntilSourceExilesAnother,
+    SourceLoreTurns,
+}
+
+/// Permission for each exact exile. Limited shared allowances and casting
+/// during resolution have separate rules.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExileGrant {
+    pub recipient: ExileRecipient,
+    pub access: ExileAccess,
+    pub payment: ExilePayment,
+    pub window: ExileWindow,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl ExileGrant {
+    pub const fn play(window: ExileWindow) -> Self {
+        Self {
+            recipient: ExileRecipient::Player(PlayerSet::Controller),
+            access: ExileAccess::Play,
+            payment: ExilePayment::Normal,
+            window,
+        }
+    }
+
+    pub const fn cast(window: ExileWindow) -> Self {
+        Self {
+            access: ExileAccess::Cast,
+            ..Self::play(window)
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LibraryExile {
+    Only,
+    Remember,
+    Append,
+    /// Also record successful exiles against this exact source and ability.
+    Link,
+    Grant(ExileGrant),
+    /// The controller may play each card this turn without paying its mana cost.
+    PlayFreeThisTurn,
+}
+
 /// Optional bookkeeping for a single exile-until-leaves transaction.
 /// The normal return always belongs to the exact source and ability origin.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5535,38 +5623,10 @@ pub enum Instruction {
     ExileHandCardCopy,
     /// Exile the current hand and draw its frozen size, retaining exact exile results.
     ExileHandDraw,
-    /// Grant ordinary paid plays for the preceding exact exile results after draws finish.
-    GrantExiledResultPlay {
-        next_turn: bool,
-    },
-    /// Allow paid plays of the remembered exiles through cleanup, with a free
-    /// alternative for spell faces of the given subtype.
-    GrantExiledResultPlayWithFreeSubtype(&'static str),
-    /// Play the remembered exact exile results this turn without paying spell mana costs.
-    GrantExiledResultFreePlayThisTurn,
-    /// Only cast matching spell faces of the exact remembered exiles this turn.
-    GrantExiledResultSpellColorCount(ColorCount),
-    GrantExiledResultCastColor(ExileCastColor),
-    /// Allow ordinary plays of the preceding exact exile results through cleanup.
-    GrantExiledResultFlexiblePlay,
-    GrantExiledResultAnyColorPlayTo(PlayerSet),
-    /// Only spells may be cast. Specific colorless costs still require colorless mana.
-    GrantExiledResultAnyColorCastTo(PlayerSet),
-    /// The controller may cast the remembered cards for as long as they stay
-    /// exiled, spending mana as though it were mana of any color.
-    GrantExiledResultAnyColorCastWhileExiled,
-    /// Cast the remembered exact exiles while exiled, using mana of any type.
-    GrantExiledResultAnyTypeCastWhileExiled,
+    /// A later instruction grants permission for the remembered, still-exiled cards.
+    GrantExiled(ExileGrant),
     /// Use this ability's exact, still-exiled source cohort as the next exile result.
     RememberSourceLinkedExiles,
-    /// Land faces of the remembered cards may be played while those exact cards remain exiled.
-    GrantExiledResultLandPlayWhileExiled,
-    /// Allow ordinary plays of the remembered cards while their exact exile incarnations remain.
-    GrantRememberedExilePlayWhileExiled,
-    /// Allow casting the preceding exact exile results until the end of your next turn.
-    GrantExiledResultCastUntilEndOfNextTurn,
-    /// Allow ordinary casting of the exact remembered exiles through this cleanup.
-    GrantExiledResultCastThisTurn,
     /// Allow a single ordinary instant or sorcery cast from the exact remembered
     /// exiles through the end of the controller's next turn.
     GrantRememberedExileSpellAllowance,
@@ -5586,40 +5646,20 @@ pub enum Instruction {
         next_turn: bool,
         life_instead_of_mana: bool,
     },
-    /// Allow playing the preceding exact exile results with any type of mana until
-    /// your next end step begins.
-    GrantExiledResultFlexiblePlayUntilNextEndStep,
-    /// Ordinary paid play of the remembered exile results until your next end step.
-    GrantExiledResultPlayUntilNextEndStep,
-    /// Allow paid spells only from the preceding exact exiles through cleanup.
-    GrantExiledResultFlexibleCast,
-    /// The exact exiled cards may be cast by their owners after another spell this turn.
-    GrantExiledResultCastAfterCastingSpell,
-    /// Paid, spell-only permission during turns this controller attacked with that subtype.
-    GrantExiledResultCastAfterSubtypeAttack(&'static str),
-    /// Exile from the selected player's library and grant them ordinary paid plays.
-    ExileTopPlay {
-        player: PlayerSet,
-        amount: AmountValue,
-        next_turn: bool,
-    },
     /// Each affected player's next draw this turn exiles their top card with play permission.
     ReplaceNextDrawWithTopExilePlay(PlayerSet),
     ExileEachTopWithCollectionCounter,
-    /// Exile that many cards from each indicated player's library, with no play permission.
+    /// Exile one batch from the indicated libraries. Only successful exiles
+    /// can become remembered results, linked cards or play permissions.
     ExileTopLibrary {
         players: PlayerSet,
         amount: AmountValue,
+        result: LibraryExile,
     },
     /// Branch on an actual land or nonland exile in the remembered library batch.
     IfExiledLibraryCard {
         land: bool,
         skip: usize,
-    },
-    /// Keep exact successful exiles from these libraries for a later instruction.
-    ExileTopLibraryRemember {
-        players: PlayerSet,
-        amount: AmountValue,
     },
     /// Put counters on the physical cards still in the exact exile batch remembered by this effect.
     PutCountersOnRememberedExiles {
@@ -5631,19 +5671,9 @@ pub enum Instruction {
     ReturnOwnedCounteredExileToHand(CounterKind),
     /// Reveal the top two, then an opponent chooses which enters the hand.
     OpponentChoosesRevealedTopTwo(CounterKind),
-    /// Append the actual top-card exiles to the earlier exact exiles of this resolution.
-    AppendTopLibraryToRememberedExile {
-        players: PlayerSet,
-        amount: AmountValue,
-    },
     /// Choose one of these public exiles to play with color flexibility through the end of your next turn.
     ChooseExileForAnyColorPlayThroughNextTurn {
         owner: PlayerSet,
-    },
-    /// Also link the successful exiles to this exact source and ability acquisition.
-    ExileTopLibraryRememberLinked {
-        players: PlayerSet,
-        amount: AmountValue,
     },
     /// Branch on the first exact remembered exile's card types in exile.
     IfRememberedExileCardKind {
@@ -6328,7 +6358,7 @@ pub enum Instruction {
     ExileTopMayCastPaid,
     /// Exile the specified player's top card, then offer the controller one cast.
     ExileTopMayCastPaidFrom(PlayerSet),
-    /// Immediately play any of the exact cards from ExileTopLibraryRemember.
+    /// Immediately play any exact remembered library exiles.
     PlayRememberedExilePaid,
     /// Exile an exact targeted graveyard card, then offer a paid cast of its copy
     /// from the public zone the original is in, including after a prevented move.
@@ -7426,20 +7456,6 @@ pub enum Instruction {
     /// Choose current exact riders without targeting. Repeat the instruction
     /// for an independent choice from the same paid history.
     ChooseSaddleRiders(SaddleRiderEffect),
-    /// Exile cards with paid play permission until the controller next begins an end step.
-    ExileTopPlayUntilNextEndStep(u16),
-    /// Exile together; each player may play their own result until the controller's next end step.
-    ExileEachTopPlayUntilControllersNextEndStep,
-    /// Exile the controller's top card for normal play on turns they put lore
-    /// on this exact source.
-    ExileTopPlayOnSourceLoreTurns,
-    /// Exile the controller's top card and allow ordinary plays while they
-    /// retain continuous control of this exact source.
-    ExileTopPlayWhileSourceControlled,
-    ExileTopPlayUntilSourceExilesAnother,
-    /// Grant the exact face-up exiled top card while the beneficiary controls
-    /// a permanent of this subtype.
-    ExileTopPlayWhileControlSubtype(&'static str),
     /// Exiled creatures in the last result may be cast while the player
     /// controls a planeswalker of this subtype. Eligibility is fixed at exile.
     GrantExiledCreatureCastWhileControlPlaneswalker(&'static str),
@@ -7473,12 +7489,6 @@ pub enum Instruction {
     /// This turn the target opponent cannot cast, and the controller may look at and
     /// play the top of that library, spending mana as any color for those spells.
     GrantTargetOpponentLibraryTopPlayUntilEndTurn,
-    ExileTargetLibraryPlayLife {
-        amount: AmountValue,
-    },
-    ExileTargetLibraryPlay {
-        amount: u16,
-    },
     Forage {
         skip: usize,
     },
@@ -8342,10 +8352,6 @@ pub enum Instruction {
     /// Inspect a targeted player's hand privately and optionally exile a nonland
     /// card from it while the exact source remains on the battlefield.
     LookTargetHandMayExileUntilSourceLeaves,
-    /// The targeted player chooses and exiles one card from their own hand.
-    TargetPlayerExilesHandCard,
-    /// The opponent privately chooses the required number, then exiles them together.
-    OpponentExilesHandCards(u16),
     /// Return a permanent, then have its owner choose a card to exile from hand.
     ReturnToHandThenOwnerExilesCard,
     /// Optionally reveal one card of this subtype from the controller's hand.
@@ -9356,7 +9362,6 @@ pub enum Instruction {
     /// Exile the opponent's top X cards; this ability's controller chooses one
     /// opponent-owned land among those exact results to play while exiled.
     ExileOpponentTopChooseLandPlayWhileExiled(AmountValue),
-    ExileDeathCounterTotalUntilNextEnd,
     /// Each legal targeted player searches privately for one card, then shuffles
     /// their library and puts the selected card on top without revealing it.
     EachTargetedPlayerSearchesToTop,
@@ -10760,6 +10765,17 @@ impl Instruction {
         Self::Mill(players, MillAmount::Amount(AmountValue::Fixed(amount)))
     }
 
+    /// Each affected player privately chooses cards from their own hand, then exiles them together.
+    pub const fn exile_from_hand(players: PlayerSet, amount: u16) -> Self {
+        Self::ChooseObjects {
+            kind: EffectChoiceKind::ExileFromHand,
+            players,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(amount),
+            optional_skip: None,
+        }
+    }
+
     pub const fn scry(amount: u16) -> Self {
         Self::ArrangeLibrary {
             player: PlayerSet::Controller,
@@ -10818,20 +10834,20 @@ impl Instruction {
         }
     }
 
-    pub const fn exile_and_play_this_turn(amount: u16) -> Self {
-        Self::ExileTopPlay {
-            player: PlayerSet::Controller,
-            amount: AmountValue::Fixed(amount),
-            next_turn: false,
+    pub const fn exile_for_play(amount: AmountValue, window: ExileWindow) -> Self {
+        Self::ExileTopLibrary {
+            players: PlayerSet::Controller,
+            amount,
+            result: LibraryExile::Grant(ExileGrant::play(window)),
         }
     }
 
+    pub const fn exile_and_play_this_turn(amount: u16) -> Self {
+        Self::exile_for_play(AmountValue::Fixed(amount), ExileWindow::ThisTurn)
+    }
+
     pub const fn exile_and_play_through_next_turn(amount: u16) -> Self {
-        Self::ExileTopPlay {
-            player: PlayerSet::Controller,
-            amount: AmountValue::Fixed(amount),
-            next_turn: true,
-        }
+        Self::exile_for_play(AmountValue::Fixed(amount), ExileWindow::ThroughNextTurn)
     }
 
     /// Keep creation separate so replacement choices finish before the Army is chosen.
@@ -11036,7 +11052,6 @@ impl Instruction {
             | Self::AdditionalUpkeepsAfterCombat(value)
             | Self::Amass { amount: value, .. }
             | Self::AnimateSearchResultWithCounters { amount: value, .. }
-            | Self::AppendTopLibraryToRememberedExile { amount: value, .. }
             | Self::CastHandFreeUpTo(value)
             | Self::CastHandFreeUpToOfType { maximum: value, .. }
             | Self::CastHandPermanentFreeAtManaValue(value)
@@ -11125,14 +11140,10 @@ impl Instruction {
             | Self::ExileOpponentTopChooseLandPlayWhileExiled(value)
             | Self::ExileOwnCardsOrControlledPermanentsRepeated(value)
             | Self::ExileSourceAndMatchingBattlefieldAndGraveyards { maximum: value, .. }
-            | Self::ExileTargetLibraryPlayLife { amount: value }
             | Self::ExileTargetTopPlayFree(value)
             | Self::ExileTopCastFree { amount: value, .. }
             | Self::ExileTopChoosePlay { amount: value, .. }
             | Self::ExileTopLibrary { amount: value, .. }
-            | Self::ExileTopLibraryRemember { amount: value, .. }
-            | Self::ExileTopLibraryRememberLinked { amount: value, .. }
-            | Self::ExileTopPlay { amount: value, .. }
             | Self::ExileUntilNonlandCastBelowOrHand(value)
             | Self::ExileUntilPermanents { amount: value, .. }
             | Self::ExploreRepeated { amount: value, .. }

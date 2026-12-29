@@ -7,11 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(generic(2))
             },
             &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantExiledResultPlay { next_turn: false },
+                Instruction::exile_and_play_this_turn(1),
                 Instruction::put_counters(Subject::Source, CounterKind::Brick, 1),
             ],
         ),
@@ -20,13 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Brick,
                 minimum: 3,
             },
-            ..ActivatedAbility::tap(&[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantExiledResultFreePlayThisTurn,
-            ])
+            ..ActivatedAbility::tap(&[Instruction::ExileTopLibrary {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::PlayFreeThisTurn,
+            }])
         },
     ],
     ..CardRules::EMPTY

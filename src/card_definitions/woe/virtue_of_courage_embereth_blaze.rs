@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::may(1),
-            Instruction::ExileTopPlay {
-                player: PlayerSet::Controller,
-                amount: AmountValue::DamageEventAmount,
-                next_turn: false,
-            },
+            Instruction::exile_for_play(AmountValue::DamageEventAmount, ExileWindow::ThisTurn),
         ],
     )],
     extras: &CardExtras {

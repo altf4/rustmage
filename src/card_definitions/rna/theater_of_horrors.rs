@@ -8,9 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::YOUR_UPKEEP,
-        &[Instruction::ExileTopLibraryRememberLinked {
+        &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Link,
         }],
     )],
     activated: &[ActivatedAbility::battlefield(

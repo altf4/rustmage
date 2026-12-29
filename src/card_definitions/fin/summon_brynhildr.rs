@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 1 },
-            &[Instruction::ExileTopPlayOnSourceLoreTurns],
+            &[Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::SourceLoreTurns,
+            )],
         ),
         TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, GESTALT_MODE),
         TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, GESTALT_MODE),

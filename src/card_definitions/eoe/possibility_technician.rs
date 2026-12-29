@@ -5,7 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
             "Kavu",
         ]))),
-        &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileControlling("Kavu"),
+        )],
     )],
     extras: &CardExtras {
         warp_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),

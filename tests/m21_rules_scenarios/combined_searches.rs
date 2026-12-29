@@ -20,7 +20,7 @@ const EXILE_SEARCH: CardRules = CardRules {
                 kinds: 4 | 8,
                 colors: 1 << 3,
             }),
-            Instruction::GrantExiledResultCastThisTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThisTurn)),
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 6, 0, 0])),
         ],
     ),

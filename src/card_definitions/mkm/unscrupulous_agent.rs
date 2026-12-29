@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::TargetPlayerExilesHandCard],
+        program: &[Instruction::exile_from_hand(PlayerSet::Targeted, 1)],
     }],
     ..CardRules::EMPTY
 };

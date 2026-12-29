@@ -353,10 +353,10 @@ fn unscrupulous_agent_lets_the_opponent_privately_choose_a_land_to_exile() {
     target_player(&mut game, opponent);
     pass_pair(&mut game);
     assert_eq!(game.actor(), Some(opponent));
-    assert!(game.observe(player).hand_choice.is_none());
-    reject(&mut game, Action::ChooseHandCard { object: None });
-    let object = Some(game.object_ref(land));
-    act(&mut game, Action::ChooseHandCard { object });
+    assert!(game.observe(player).effect_choice.is_none());
+    reject(&mut game, Action::DeclineEffectPayment);
+    let object = game.object_ref(land);
+    act(&mut game, Action::SelectResolutionExile { object });
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Exile);
     assert_eq!(game.object_view(keep).zone, Zone::Hand);

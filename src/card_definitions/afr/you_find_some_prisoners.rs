@@ -9,9 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Interrogate Them",
             targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Targeted,
                     amount: AmountValue::Fixed(3),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::ChooseExileForAnyColorPlayThroughNextTurn {
                     owner: PlayerSet::Targeted,

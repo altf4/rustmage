@@ -415,9 +415,10 @@ const REMEMBER_TOP_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
             Instruction::IfRememberedExileCardKind {

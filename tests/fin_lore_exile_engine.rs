@@ -11,7 +11,10 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayOnSourceLoreTurns],
+            program: &[Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::SourceLoreTurns,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },

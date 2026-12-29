@@ -6,6 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         Instruction::ExileTopLibrary {
             players: PlayerSet::Opponent,
             amount: AmountValue::Fixed(3),
+            result: LibraryExile::Only,
         },
     ])],
     activated: &[ActivatedAbility::cycling_with(

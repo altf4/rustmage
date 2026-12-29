@@ -19,13 +19,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantExiledResultCastAfterCastingSpell,
-            ],
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::cast(ExileWindow::AfterCastingSpell)
+                }),
+            }],
         ),
     ],
     activated: &[

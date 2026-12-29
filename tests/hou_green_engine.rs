@@ -165,7 +165,10 @@ const FREE_EXILED_NONLAND_THIS_TURN: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE_TWO_HAND_CARDS: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::OpponentExilesHandCards(2)]),
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::exile_from_hand(PlayerSet::Opponent, 2)],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -254,24 +257,24 @@ fn opposing_hand_exile_chooses_privately_then_moves_both_cards_together() {
                 assert_eq!(game.state.pending, Pending::Priority);
                 continue;
             }
-            let view = game.observe(opponent).hand_choice.unwrap();
-            assert_eq!(view.required, count.min(2));
-            assert!(game.observe(player).hand_choice.is_none());
-            let selection = |card| Action::ChooseHandCard {
-                object: Some(game.object_ref(card)),
+            let view = game.observe(opponent).effect_choice.unwrap();
+            assert_eq!(view.required[opponent.index()] as usize, count.min(2));
+            assert!(game.observe(player).effect_choice.is_none());
+            let selection = |card| Action::SelectResolutionExile {
+                object: game.object_ref(card),
             };
             let first = selection(cards[0]);
             let second = cards.get(1).map(|&card| selection(card));
-            reject(&mut game, Action::ChooseHandCard { object: None });
+            reject(&mut game, Action::DeclineEffectPayment);
             act(&mut game, first.clone());
             if let Some(second) = second {
                 assert_eq!(game.object_view(cards[0]).zone, Zone::Hand);
                 assert_eq!(game.object_view(cards[1]).zone, Zone::Hand);
                 assert_eq!(
-                    game.observe(opponent).hand_choice.unwrap().selected.len(),
+                    game.observe(opponent).effect_choice.unwrap().selected[opponent.index()].len(),
                     1
                 );
-                assert!(game.observe(player).hand_choice.is_none());
+                assert!(game.observe(player).effect_choice.is_none());
                 reject(&mut game, first);
                 act(&mut game, second);
                 assert_eq!(game.object_view(cards[1]).zone, Zone::Exile);

@@ -31,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     kinds: INSTANT_OR_SORCERY,
                     colors: colors::RED,
                 }),
-                Instruction::GrantExiledResultCastThisTurn,
+                Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThisTurn)),
                 Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 6)),
             ],
             ..LOYALTY

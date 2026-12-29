@@ -35,11 +35,15 @@ const MONK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultCastAfterCastingSpell,
+            Instruction::GrantExiled(ExileGrant {
+                recipient: ExileRecipient::Owner,
+                ..ExileGrant::cast(ExileWindow::AfterCastingSpell)
+            }),
         ],
     ),
     ..CardRules::EMPTY

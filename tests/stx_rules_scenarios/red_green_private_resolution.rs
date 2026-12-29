@@ -8,11 +8,15 @@ const FOREIGN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Opponent,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY

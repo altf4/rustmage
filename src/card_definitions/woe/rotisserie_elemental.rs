@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Source, CounterKind::Skewer, 1),
             Instruction::RememberCount(AmountValue::SourceCounterQuantity(CounterKind::Skewer)),
             Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
-            Instruction::ExileTopPlay {
-                player: PlayerSet::Controller,
-                amount: AmountValue::MovedCount,
-                next_turn: false,
-            },
+            Instruction::exile_for_play(AmountValue::MovedCount, ExileWindow::ThisTurn),
         ],
     )],
     ..CardRules::EMPTY

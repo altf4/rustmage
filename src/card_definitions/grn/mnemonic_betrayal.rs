@@ -8,7 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::Any,
                 ability: 0,
             },
-            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
             Instruction::ExileResolvingSpell,
         ],
     ),

@@ -70,9 +70,10 @@ const ONE_PLAY: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep,
         ],
@@ -85,11 +86,15 @@ const COLOR_FILTERED_PLAY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultSpellColorCount(THREE_COLORS),
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::CastMatching(ExileCastColor::SpellColorCount(THREE_COLORS)),
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed(MANA.colored),
                 quality: &ManaQuality {

@@ -555,39 +555,13 @@ impl Game {
                     timestamp,
                 });
         }
-        if self.object_ref(source.card) == source
-            && self.state.objects[source.card as usize].zone == Zone::Exile
-        {
-            let index = self
-                .state
-                .exile_permissions
-                .partition_point(|row| row.object.card < source.card);
-            self.state.exile_permissions.insert(
-                index,
-                ExilePlayPermission {
-                    source: None,
-                    object: source,
-                    player: item.controller,
-                    expiry: ExilePlayExpiry::WhileExiled,
-                    spend_any_mana: false,
-                    spend_any_color: false,
-                    cast_only: true,
-                    land_only: false,
-                    exile_on_graveyard: false,
-                    bottom_on_graveyard: false,
-                    life_instead_of_mana: false,
-                    without_paying_mana_cost: false,
-                    free_cast_subtype: None,
-                    airbend: false,
-                    waterbend: false,
-                    requires_subtype: None,
-                    provider_kinds: None,
-                    spell_color_count: None,
-                    spell_color: None,
-                    spell_kinds: None,
-                    play_surcharge: None,
-                },
-            );
+        if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+            item.controller,
+            source,
+            None,
+            ExilePlayExpiry::WhileExiled,
+        ) {
+            permission.cast_only = true;
         }
     }
     pub(super) fn expire_land_mana_on_exile_cast(&mut self, item: &SpellView) {

@@ -2,7 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ExileTopPlayUntilNextEndStep(2)],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(2),
+            ExileWindow::UntilNextEndStep,
+        )],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card::from_catalogue_id(3310)),

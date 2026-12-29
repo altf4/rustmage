@@ -351,9 +351,10 @@ mod room_effects {
     const EXILE_PLAY: CardRules = chamber(&[room(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
             Instruction::PlayRememberedExilePaid,
         ],

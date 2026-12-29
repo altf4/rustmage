@@ -20,9 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL))
         },
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(5),
+                result: LibraryExile::Remember,
             },
             Instruction::CastRememberedExileFreeUpTo(OFFICERS),
         ],

@@ -16,9 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
                 Instruction::IfRememberedExileCardKind {

@@ -12,7 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::ExileTargetLibraryPlay { amount: 3 }],
+            program: &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Targeted,
+                amount: AmountValue::Fixed(3),
+                result: LibraryExile::Grant(ExileGrant::play(ExileWindow::ThisTurn)),
+            }],
         },
     ],
     ..CardRules::EMPTY

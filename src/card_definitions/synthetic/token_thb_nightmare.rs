@@ -5,6 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ExileTopLibrary {
             players: PlayerSet::Opponent,
             amount: AmountValue::Fixed(2),
+            result: LibraryExile::Only,
         }],
     )],
     deck_limit: None,

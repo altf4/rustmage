@@ -5,9 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::may_sacrifice(
                 SacrificeFilter {
@@ -16,7 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             ),
-            Instruction::GrantExiledResultFlexiblePlay,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     )],
     ..CardRules::EMPTY

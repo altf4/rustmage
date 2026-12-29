@@ -7,13 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ])],
     activated: &[ActivatedAbility {
         cost: ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL)),
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Controller,
-                amount: AmountValue::Fixed(3),
-            },
-            Instruction::GrantExiledResultFreePlayThisTurn,
-        ],
+        program: &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Controller,
+            amount: AmountValue::Fixed(3),
+            result: LibraryExile::PlayFreeThisTurn,
+        }],
         ..ACTIVATION
     }],
     ..CardRules::EMPTY

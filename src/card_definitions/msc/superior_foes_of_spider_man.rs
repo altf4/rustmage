@@ -13,7 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
-            Instruction::ExileTopPlayUntilSourceExilesAnother,
+            Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::UntilSourceExilesAnother,
+            ),
         ],
     )],
     ..CardRules::EMPTY

@@ -160,19 +160,19 @@ fn a_stolen_permanent_returns_before_its_owner_privately_chooses() {
     start(&mut g, p, Some(Target::Card(stolen)));
     assert_eq!(g.actor(), Some(p.other()));
     assert_eq!(g.object_view(stolen).zone, Zone::Hand);
-    assert!(g.observe(p).hand_choice.is_none());
+    assert!(g.observe(p).effect_choice.is_none());
     assert!(!g.observe(p).objects.iter().any(|o| o.id == secret));
     assert_eq!(
-        g.observe(p.other()).hand_choice.unwrap().candidates.len(),
+        g.observe(p.other()).effect_choice.unwrap().candidates.len(),
         2
     );
-    reject(&mut g, Action::ChooseHandCard { object: None });
+    reject(&mut g, Action::DeclineEffectPayment);
     for chosen in [secret, stolen] {
         let mut child = g.clone();
         branch(
             &mut child,
-            Action::ChooseHandCard {
-                object: Some(g.object_ref(chosen)),
+            Action::SelectResolutionExile {
+                object: g.object_ref(chosen),
             },
         );
         settle(&mut child);

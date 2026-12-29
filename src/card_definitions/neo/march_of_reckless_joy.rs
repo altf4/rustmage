@@ -2,9 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
+                result: LibraryExile::Remember,
             },
             Instruction::GrantLimitedExilePlays {
                 limit: 2,

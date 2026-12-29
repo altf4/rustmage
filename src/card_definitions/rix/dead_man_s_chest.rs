@@ -11,13 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::DepartureOwner,
-                amount: AmountValue::DeathEventPower,
-            },
-            Instruction::GrantExiledResultAnyTypeCastWhileExiled,
-        ],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::DepartureOwner,
+            amount: AmountValue::DeathEventPower,
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
+        }],
     )],
     ..CardRules::EMPTY
 };

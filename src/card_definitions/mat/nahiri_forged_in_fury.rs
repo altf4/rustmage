@@ -16,13 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::ControlledEquippedCreatureAttacks,
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Controller,
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Equipment"),
-        ],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Controller,
+            amount: AmountValue::Fixed(1),
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Equipment"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
+        }],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,

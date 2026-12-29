@@ -12,11 +12,12 @@ const EXPLORATION: CardRules = CardRules {
             condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ExileTopLibraryRememberLinked {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Link,
                 },
-                Instruction::GrantRememberedExilePlayWhileExiled,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::WhileExiled)),
             ],
         },
         TriggeredAbility {

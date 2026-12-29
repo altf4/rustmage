@@ -13,13 +13,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer,
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::DamagedPlayer,
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::GrantExiledResultAnyColorPlayTo(PlayerSet::EventObjectController),
-        ],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::DamagedPlayer,
+            amount: AmountValue::Fixed(1),
+            result: LibraryExile::Grant(ExileGrant {
+                recipient: ExileRecipient::Player(PlayerSet::EventObjectController),
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
+        }],
     )],
     ..CardRules::EMPTY
 };

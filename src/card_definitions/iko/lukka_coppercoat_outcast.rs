@@ -14,9 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::loyalty(1),
             program: &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(3),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::GrantExiledCreatureCastWhileControlPlaneswalker("Lukka"),
             ],

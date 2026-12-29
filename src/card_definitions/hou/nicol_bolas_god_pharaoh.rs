@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(1),
-                &[Instruction::OpponentExilesHandCards(2)],
+                &[Instruction::exile_from_hand(PlayerSet::Opponent, 2)],
             )
         },
         ActivatedAbility {

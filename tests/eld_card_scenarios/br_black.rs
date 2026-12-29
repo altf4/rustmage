@@ -886,7 +886,7 @@ fn specters_shriek_prices_the_actual_exile_and_keeps_unselected_own_cards_privat
     let black = put(&mut g, P0, "Bloodtithe Harvester", Zone::Hand);
     cast(&mut g, shriek, Some(Target::Player(P0)));
     pass_pair(&mut g);
-    let [free, taxed, cost] = [black, other, spare].map(|id| Action::ChooseHandCard {
+    let [free, taxed] = [black, other].map(|id| Action::ChooseHandCard {
         object: Some(g.object_ref(id)),
     });
     let mut exempt = g.clone();
@@ -896,8 +896,9 @@ fn specters_shriek_prices_the_actual_exile_and_keeps_unselected_own_cards_privat
     assert_eq!(exempt.object_view(spare).zone, Zone::Hand);
     branch(&mut g, taxed);
     assert_eq!(g.actor(), Some(P1));
-    assert!(g.observe(P0).hand_choice.is_none());
-    branch(&mut g, cost);
+    assert!(g.observe(P0).effect_choice.is_none());
+    let object = g.object_ref(spare);
+    branch(&mut g, Action::SelectResolutionExile { object });
     settle(&mut g);
     assert_eq!(g.object_view(other).zone, Zone::Exile);
     assert_eq!(g.object_view(spare).zone, Zone::Exile);

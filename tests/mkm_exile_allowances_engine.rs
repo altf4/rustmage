@@ -14,9 +14,10 @@ const GRANT: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(5),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantRememberedExileSpellAllowance,
         ],

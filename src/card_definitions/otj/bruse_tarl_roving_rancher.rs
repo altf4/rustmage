@@ -11,9 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfEntersOrAttacks,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfExiledLibraryCard {
                 land: true,
@@ -24,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 land: false,
                 skip: 1,
             },
-            Instruction::GrantExiledResultCastUntilEndOfNextTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThroughNextTurn)),
         ],
     )],
     ..CardRules::EMPTY

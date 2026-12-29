@@ -1,9 +1,10 @@
 // Complete pinned DeepSpace9.java and Oracle: each trigger moves one exact
 // top-four batch to exile, then puts only its still-exiled permanents in play.
 const ARRIVAL: &[Instruction] = &[
-    Instruction::ExileTopLibraryRemember {
+    Instruction::ExileTopLibrary {
         players: PlayerSet::Controller,
         amount: AmountValue::Fixed(4),
+        result: LibraryExile::Remember,
     },
     Instruction::PutRememberedExiledPermanentsOntoBattlefield,
 ];

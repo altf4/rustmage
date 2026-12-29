@@ -291,7 +291,10 @@ fn a_targeted_copy_uses_its_own_controller_and_bottoms_every_exile_when_no_card_
 const GRAVE_CARDS: SacrificeFilter = SacrificeFilter::ANY;
 const CAST_CHAPTER: &[Instruction] = &[
     Instruction::RememberSourceLinkedExiles,
-    Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+    Instruction::GrantExiled(ExileGrant {
+        payment: ExilePayment::AnyColor,
+        ..ExileGrant::cast(ExileWindow::ThisTurn)
+    }),
 ];
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,

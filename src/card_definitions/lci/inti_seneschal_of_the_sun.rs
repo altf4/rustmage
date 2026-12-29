@@ -34,7 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 relation: CastRelation::You,
                 one_or_more: true,
             },
-            &[Instruction::ExileTopPlayUntilNextEndStep(1)],
+            &[Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::UntilNextEndStep,
+            )],
         ),
     ],
     ..CardRules::EMPTY

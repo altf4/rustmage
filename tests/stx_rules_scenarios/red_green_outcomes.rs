@@ -45,9 +45,10 @@ const STUDIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(4),
+                result: LibraryExile::Remember,
             },
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,

@@ -234,9 +234,10 @@ const MATCH_EXILE: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AllOf(&[
@@ -245,7 +246,7 @@ const MATCH_EXILE: CardRules = CardRules {
                 ]),
                 skip: 1,
             },
-            Instruction::GrantExiledResultCastUntilEndOfNextTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThroughNextTurn)),
         ],
     }],
     ..CardRules::EMPTY

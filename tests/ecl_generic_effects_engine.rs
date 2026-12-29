@@ -332,7 +332,10 @@ const COUNTER_DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDeathCounterTotalUntilNextEnd],
+        program: &[Instruction::exile_for_play(
+            AmountValue::DeathEventCounterTotal,
+            ExileWindow::UntilNextEndStep,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -491,13 +494,7 @@ fn hand_exile_keeps_apnap_selections_private_until_the_simultaneous_move() {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ExileFromHand,
-                players: PlayerSet::Each,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: None,
-            }],
+            &[Instruction::exile_from_hand(PlayerSet::Each, 1)],
         ),
         ..CardRules::EMPTY
     };

@@ -29,11 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(artifact_taps(2)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::ExileTopPlay {
-                player: PlayerSet::Controller,
-                amount: AmountValue::Fixed(1),
-                next_turn: false,
-            }],
+            program: &[Instruction::exile_and_play_this_turn(1)],
             ..ABILITY
         },
     ],

@@ -1225,8 +1225,8 @@ impl Game {
                 Instruction::May {
                     player: PlayerSet::EventObjectController,
                     ..
-                } | Instruction::ExileTopPlay {
-                    player: PlayerSet::EventObjectController,
+                } | Instruction::ExileTopLibrary {
+                    players: PlayerSet::EventObjectController,
                     ..
                 }
             )
@@ -1334,9 +1334,20 @@ impl Game {
                     Instruction::MayPayLife {
                         payer: crate::cards::LifePayer::DamageDealer,
                         ..
-                    } | Instruction::GrantExiledResultAnyColorPlayTo(
-                        PlayerSet::EventObjectController
-                    )
+                    } | Instruction::GrantExiled(crate::cards::ExileGrant {
+                        recipient: crate::cards::ExileRecipient::Player(
+                            PlayerSet::EventObjectController
+                        ),
+                        ..
+                    }) | Instruction::ExileTopLibrary {
+                        result: crate::cards::LibraryExile::Grant(crate::cards::ExileGrant {
+                            recipient: crate::cards::ExileRecipient::Player(
+                                PlayerSet::EventObjectController
+                            ),
+                            ..
+                        }),
+                        ..
+                    }
                 )
             })
         {

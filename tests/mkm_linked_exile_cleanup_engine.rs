@@ -46,10 +46,13 @@ const DAMAGE_PLAY: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may_for(PlayerSet::EventObjectController, 1),
-            Instruction::ExileTopPlay {
-                player: PlayerSet::EventObjectController,
+            Instruction::ExileTopLibrary {
+                players: PlayerSet::EventObjectController,
                 amount: AmountValue::DamageReceivedAmount,
-                next_turn: true,
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::ThroughNextTurn)
+                }),
             },
         ],
     }],

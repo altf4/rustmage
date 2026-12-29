@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             ..ActivationCost::TAP
         },
-        &[Instruction::ExileTopPlay {
-            player: PlayerSet::Controller,
-            amount: AmountValue::SacrificeCostManaValueWithBonus(1),
-            next_turn: false,
-        }],
+        &[Instruction::exile_for_play(
+            AmountValue::SacrificeCostManaValueWithBonus(1),
+            ExileWindow::ThisTurn,
+        )],
     )],
     ..CardRules::EMPTY
 };

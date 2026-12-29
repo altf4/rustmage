@@ -15,9 +15,10 @@ const EXILE_CAST: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::CastRememberedExileFreeUpTo(OFFICERS),
         ],

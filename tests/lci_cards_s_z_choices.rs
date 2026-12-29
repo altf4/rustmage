@@ -150,20 +150,18 @@ fn skullcap_snail_leaves_the_exile_choice_private_and_mandatory() {
     }
     settle(&mut empty);
     assert_eq!(empty.hand_count(opponent), 0);
-    assert!(empty.observe(opponent).hand_choice.is_none());
+    assert!(empty.observe(opponent).effect_choice.is_none());
 
-    advance(&mut game, |g| g.observe(opponent).hand_choice.is_some());
+    advance(&mut game, |g| g.observe(opponent).effect_choice.is_some());
     assert_eq!(stats(&game, snail), (1, 1));
     assert_eq!(game.actor(), Some(opponent));
-    assert!(game.observe(player).hand_choice.is_none());
-    assert!(!game.observe(opponent).hand_choice.unwrap().optional);
-    reject(&mut game, Action::ChooseHandCard { object: None });
+    assert!(game.observe(player).effect_choice.is_none());
+    assert!(!game.observe(opponent).effect_choice.unwrap().optional);
+    reject(&mut game, Action::DeclineEffectPayment);
     let land_ref = game.object_ref(land);
     act(
         &mut game,
-        Action::ChooseHandCard {
-            object: Some(land_ref),
-        },
+        Action::SelectResolutionExile { object: land_ref },
     );
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Exile);

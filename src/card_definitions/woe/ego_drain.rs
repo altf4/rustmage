@@ -16,13 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 skip: 1,
             },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ExileFromHand,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: None,
-            },
+            Instruction::exile_from_hand(PlayerSet::Controller, 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::ExileTopPlayUntilNextEndStep(1),
+            Instruction::exile_for_play(AmountValue::Fixed(1), ExileWindow::UntilNextEndStep),
         ],
     )],
     ..CardRules::EMPTY

@@ -73,11 +73,12 @@ const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultPlay { next_turn: false },
+            Instruction::GrantExiled(ExileGrant::play(ExileWindow::ThisTurn)),
             Instruction::IfExiledLibraryCard {
                 land: true,
                 skip: 1,

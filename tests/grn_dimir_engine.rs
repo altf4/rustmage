@@ -753,7 +753,10 @@ const BORROW_OPPOSING_GRAVEYARD: CardRules = CardRules {
                 relation: CastRelation::Any,
                 ability: 0,
             },
-            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
             Instruction::ExileResolvingSpell,
         ],
     ),

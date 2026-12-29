@@ -1,6 +1,9 @@
 const CAST_CHAPTER: &[Instruction] = &[
     Instruction::RememberSourceLinkedExiles,
-    Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+    Instruction::GrantExiled(ExileGrant {
+        payment: ExilePayment::AnyColor,
+        ..ExileGrant::cast(ExileWindow::ThisTurn)
+    }),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

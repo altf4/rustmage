@@ -6,13 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
             guard: StepGuard::OpponentHasMoreCardsInHand,
         },
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Opponent,
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::GrantExiledResultCastAfterSubtypeAttack("Rogue"),
-        ],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Opponent,
+            amount: AmountValue::Fixed(1),
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::AfterAttackingWith("Rogue"))
+            }),
+        }],
     )],
     ..CardRules::EMPTY
 };

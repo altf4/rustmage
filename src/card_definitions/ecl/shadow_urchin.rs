@@ -14,7 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: DepartureCounters::Any,
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            &[Instruction::ExileDeathCounterTotalUntilNextEnd],
+            &[Instruction::exile_for_play(
+                AmountValue::DeathEventCounterTotal,
+                ExileWindow::UntilNextEndStep,
+            )],
         ),
     ],
     extras: &CardExtras {

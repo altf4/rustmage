@@ -670,7 +670,7 @@ impl Game {
             || program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::ExileTopLibraryRemember {
+                    Instruction::ExileTopLibrary {
                         players: PlayerSet::DepartureOwner,
                         ..
                     }
@@ -710,11 +710,10 @@ impl Game {
         } else if program.iter().any(|instruction| {
             matches!(
                 instruction,
-                Instruction::ExileDeathCounterTotalUntilNextEnd
-                    | Instruction::PutSavedCounters {
-                        from: crate::cards::TriggerObject::Event,
-                        ..
-                    }
+                Instruction::PutSavedCounters {
+                    from: crate::cards::TriggerObject::Event,
+                    ..
+                }
             ) || instruction.reads_amount(|value| {
                 matches!(
                     value,

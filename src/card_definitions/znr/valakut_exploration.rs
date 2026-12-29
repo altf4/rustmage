@@ -4,11 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::LANDFALL,
             &[
-                Instruction::ExileTopLibraryRememberLinked {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Link,
                 },
-                Instruction::GrantRememberedExilePlayWhileExiled,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::WhileExiled)),
             ],
         ),
         TriggeredAbility::untargeted(

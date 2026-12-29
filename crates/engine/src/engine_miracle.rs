@@ -319,7 +319,7 @@ impl Game {
                 1
             }
         };
-        self.exile_top_play_from(player, player, u128::from(amount), false);
+        self.exile_for_draw(player, u128::from(amount));
     }
     fn start_draw_look(&mut self, player: Player) {
         let cards = exile::top_library_cards(self, player, 3);

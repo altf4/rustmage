@@ -385,11 +385,7 @@ fn hou_eternalize_forks() {
 fn hou_search_forks() {
     let mut audit = Audit::default();
     hou_green::exercise(&mut audit);
-    audit.check(&[
-        K::EffectSearch,
-        K::HandCardChoice,
-        K::EffectLibrarySelection,
-    ]);
+    audit.check(&[K::EffectSearch, K::EffectChoice, K::EffectLibrarySelection]);
 }
 
 #[test]

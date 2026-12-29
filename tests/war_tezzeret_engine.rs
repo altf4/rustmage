@@ -18,9 +18,10 @@ const LOYALTY: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(10),
+                result: LibraryExile::Remember,
             },
             Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(MilledFilter::Kinds(
                 16,

@@ -14,13 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::DamagedPlayer,
-                amount: AmountValue::DamageEventAmount,
-            },
-            Instruction::GrantExiledResultLandPlayWhileExiled,
-        ],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::DamagedPlayer,
+            amount: AmountValue::DamageEventAmount,
+            result: LibraryExile::Grant(ExileGrant {
+                access: ExileAccess::Lands,
+                ..ExileGrant::play(ExileWindow::WhileExiled)
+            }),
+        }],
     )],
     activated: &[ActivatedAbility::crew::<1>()],
     ..CardRules::EMPTY

@@ -53,9 +53,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -8,
             TargetPlan::NONE,
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(10),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(
                     MilledFilter::Kinds(ARTIFACT_KIND),

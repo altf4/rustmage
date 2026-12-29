@@ -17,13 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Controller,
-                amount: AmountValue::Fixed(2),
-            },
-            Instruction::GrantExiledResultPlay { next_turn: false },
-        ],
+        &[Instruction::exile_and_play_this_turn(2)],
     )],
     activated: &[
         ActivatedAbility {

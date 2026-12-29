@@ -19,9 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..DepartureRule::DIES
         }),
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AllOf(&[
@@ -30,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 skip: 1,
             },
-            Instruction::GrantExiledResultCastUntilEndOfNextTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThroughNextTurn)),
         ],
     )],
     ..CardRules::EMPTY

@@ -4,13 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::enters(&[Instruction::Exploit]),
         TriggeredAbility::untargeted(
             TriggerCondition::SelfExploits,
-            &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ExileFromHand,
-                players: PlayerSet::Opponent,
-                amount: AmountValue::Fixed(1),
-                optional_skip: None,
-                filter: SacrificeFilter::ANY,
-            }],
+            &[Instruction::exile_from_hand(PlayerSet::Opponent, 1)],
         ),
     ],
     ..CardRules::EMPTY

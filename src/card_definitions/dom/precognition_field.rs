@@ -20,6 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Only,
         }],
     )],
     ..CardRules::EMPTY

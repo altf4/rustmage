@@ -16,7 +16,10 @@ const INSPECT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(OPPONENT, &[Instruction::TargetPlayerExilesHandCard]),
+    effect: Effect::Spell(
+        OPPONENT,
+        &[Instruction::exile_from_hand(PlayerSet::Targeted, 1)],
+    ),
     ..CardRules::EMPTY
 };
 const REVEAL: CardRules = CardRules {
@@ -59,7 +62,10 @@ fn hand_card(game: &Game, card: CardId) -> Action {
 
 fn advance_to_hand(game: &mut Game, target: Option<Player>) {
     for _ in 0..24 {
-        if matches!(game.state.pending, Pending::HandCardChoice { .. }) {
+        if matches!(
+            game.state.pending,
+            Pending::HandCardChoice { .. } | Pending::EffectChoice { .. }
+        ) {
             return;
         }
         choose(game, |action| {
@@ -148,10 +154,12 @@ fn victim_can_exile_a_land_without_disclosing_other_hand_cards() {
     cast(&mut game, spell, Some(Target::Player(victim)));
     advance_to_hand(&mut game, None);
     assert_eq!(game.actor(), Some(victim));
-    assert!(game.observe(player).hand_choice.is_none());
-    assert!(!game.observe(victim).hand_choice.unwrap().optional);
-    reject(&mut game, Action::ChooseHandCard { object: None });
-    let action = hand_card(&game, land);
+    assert!(game.observe(player).effect_choice.is_none());
+    assert!(!game.observe(victim).effect_choice.unwrap().optional);
+    reject(&mut game, Action::DeclineEffectPayment);
+    let action = Action::SelectResolutionExile {
+        object: game.object_ref(land),
+    };
     act(&mut game, action);
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Exile);

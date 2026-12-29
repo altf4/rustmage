@@ -6,9 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(2),
                 &[
-                    Instruction::ExileTopLibraryRemember {
+                    Instruction::ExileTopLibrary {
                         players: PlayerSet::Each,
                         amount: AmountValue::Fixed(1),
+                        result: LibraryExile::Remember,
                     },
                     Instruction::GrantRememberedExilesToEntryEmblem,
                 ],

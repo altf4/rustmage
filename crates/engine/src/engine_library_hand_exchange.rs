@@ -422,7 +422,7 @@ impl Game {
             };
             true
         } else {
-            self.grant_exiled_result_flexible_play(item.controller, true);
+            self.grant_flexible_cast(item);
             false
         }
     }
@@ -449,16 +449,17 @@ impl Game {
                 );
             }
         } else {
-            self.grant_exiled_result_flexible_play(item.controller, true);
+            self.grant_flexible_cast(&item);
         }
     }
-    pub(super) fn grant_exiled_result_flexible_play(&mut self, player: Player, cast_only: bool) {
-        self.grant_remembered_exile_permission(
-            player,
-            ExilePlayExpiry::Turn(self.state.turn),
-            cast_only,
-            true,
-            None,
+    fn grant_flexible_cast(&mut self, item: &SpellView) {
+        use crate::cards::{ExileGrant, ExilePayment, ExileWindow};
+        self.grant_remembered_exiles(
+            item,
+            ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            },
         );
     }
 }

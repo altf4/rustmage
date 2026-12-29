@@ -23,15 +23,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             sorcery: true,
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(1),
-                &[
-                    Instruction::ExileTopLibraryRemember {
-                        players: PlayerSet::Controller,
-                        amount: AmountValue::Fixed(1),
-                    },
-                    Instruction::GrantExiledResultCastColor(ExileCastColor::ExiledCard(
-                        ChoiceColor::Red,
-                    )),
-                ],
+                &[Instruction::ExileTopLibrary {
+                    players: PlayerSet::Controller,
+                    amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Grant(ExileGrant {
+                        access: ExileAccess::CastMatching(ExileCastColor::ExiledCard(
+                            ChoiceColor::Red,
+                        )),
+                        ..ExileGrant::cast(ExileWindow::ThisTurn)
+                    }),
+                }],
             )
         },
         ActivatedAbility {
@@ -39,13 +40,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ActivatedAbility::untargeted(
                 ActivationCost::loyalty(-7),
                 &[
-                    Instruction::ExileTopLibraryRemember {
+                    Instruction::ExileTopLibrary {
                         players: PlayerSet::Controller,
                         amount: AmountValue::Fixed(5),
+                        result: LibraryExile::Grant(ExileGrant {
+                            access: ExileAccess::CastMatching(ExileCastColor::Spell(
+                                ChoiceColor::Red,
+                            )),
+                            ..ExileGrant::cast(ExileWindow::ThisTurn)
+                        }),
                     },
-                    Instruction::GrantExiledResultCastColor(ExileCastColor::Spell(
-                        ChoiceColor::Red,
-                    )),
                     Instruction::CreateEmblem(Card::from_catalogue_id(7809)),
                 ],
             )

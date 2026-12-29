@@ -10,7 +10,10 @@ const LIGHTNING: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: PLAYER_COMBAT_DAMAGE,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayWhileSourceControlled],
+        program: &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileSourceControlled,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -20,9 +23,10 @@ const RENO: CardRules = CardRules {
         condition: PLAYER_COMBAT_DAMAGE,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::may_sacrifice(
                 SacrificeFilter {
@@ -31,7 +35,10 @@ const RENO: CardRules = CardRules {
                 },
                 1,
             ),
-            Instruction::GrantExiledResultFlexiblePlay,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     }],
     ..CardRules::EMPTY
@@ -43,16 +50,20 @@ const TRIAD: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const REMEMBER_TOP_EXILE: Instruction = Instruction::ExileTopLibraryRemember {
+const REMEMBER_TOP_EXILE: Instruction = Instruction::ExileTopLibrary {
     players: PlayerSet::Controller,
     amount: AmountValue::Fixed(1),
+    result: LibraryExile::Remember,
 };
 const EXILE_WITH_FREE_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             REMEMBER_TOP_EXILE,
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Equipment"),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Equipment"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -62,7 +73,10 @@ const EXILE_WITH_FREE_GIANT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             REMEMBER_TOP_EXILE,
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Giant"),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Giant"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -373,13 +387,11 @@ fn a_free_exile_play_batch_allows_ordinary_land_plays_and_exact_free_casts() {
     const EXILE_AND_PLAY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(3),
-                },
-                Instruction::GrantExiledResultFreePlayThisTurn,
-            ],
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(3),
+                result: LibraryExile::PlayFreeThisTurn,
+            }],
         ),
         ..CardRules::EMPTY
     };

@@ -9,9 +9,10 @@ const CAST_BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantExiledCreatureCastWhileControlPlaneswalker("Liliana"),
         ],

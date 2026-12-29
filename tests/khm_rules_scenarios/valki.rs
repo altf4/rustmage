@@ -257,9 +257,10 @@ const WALKER_RULES: CardRules = CardRules {
             2,
             TargetPlan::NONE,
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Each,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::GrantRememberedExilesToEntryEmblem,
             ],

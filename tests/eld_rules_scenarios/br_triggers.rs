@@ -202,11 +202,15 @@ fn attack_based_cast_permission_survives_the_source_and_reopens_after_a_later_ma
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Opponent,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
-                Instruction::GrantExiledResultCastAfterSubtypeAttack("Rogue"),
+                Instruction::GrantExiled(ExileGrant {
+                    payment: ExilePayment::AnyColor,
+                    ..ExileGrant::cast(ExileWindow::AfterAttackingWith("Rogue"))
+                }),
             ],
         }],
         ..CardRules::EMPTY

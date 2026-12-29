@@ -6,19 +6,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::SelfEntersOrAttacks,
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
                         minimum: 4,
                         other: false,
                     }),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::ScheduleStepWithExiledResult {
                     step: TriggerStep::End,
                     relation: CastRelation::You,
                     ability: 1,
                 },
-                Instruction::GrantExiledResultPlayUntilNextEndStep,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::UntilNextEndStep)),
             ],
         ),
         TriggeredAbility::untargeted(

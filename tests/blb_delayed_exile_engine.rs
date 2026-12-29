@@ -123,19 +123,20 @@ fn chosen_exile_batch_returns_on_the_controllers_upkeep_under_each_owner() {
 }
 
 const EXILE: &[Instruction] = &[
-    Instruction::ExileTopLibraryRemember {
+    Instruction::ExileTopLibrary {
         players: PlayerSet::Controller,
         amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
             minimum: 4,
             other: false,
         }),
+        result: LibraryExile::Remember,
     },
     Instruction::ScheduleStepWithExiledResult {
         step: TriggerStep::End,
         relation: CastRelation::You,
         ability: 1,
     },
-    Instruction::GrantExiledResultPlayUntilNextEndStep,
+    Instruction::GrantExiled(ExileGrant::play(ExileWindow::UntilNextEndStep)),
 ];
 const HAWK: CardRules = CardRules {
     effect: Effect::Creature(5, 5),

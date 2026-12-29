@@ -8,9 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         &[
             Instruction::ActivationX,
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
+                result: LibraryExile::Remember,
             },
             Instruction::PutCountersOnRememberedExiles {
                 kind: CounterKind::Study,

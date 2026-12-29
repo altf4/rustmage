@@ -5,15 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::ward::<1>(),
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_UPKEEP,
-            &[Instruction::ExileTopPlay {
-                player: PlayerSet::Controller,
-                amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {
+            &[Instruction::exile_for_play(
+                AmountValue::Stat(StatValue::CardTypes(CountFilter {
                     exclude: LAND_KIND,
                     other: true,
                     ..CountFilter::controlled(0)
                 })),
-                next_turn: false,
-            }],
+                ExileWindow::ThisTurn,
+            )],
         ),
     ],
     ..CardRules::EMPTY

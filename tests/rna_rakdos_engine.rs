@@ -352,9 +352,10 @@ const LINKED_PLAY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+        program: &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Link,
         }],
     }],
     ..CardRules::EMPTY

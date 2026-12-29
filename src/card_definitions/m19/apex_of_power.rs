@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(7),
+                result: LibraryExile::Grant(ExileGrant::cast(ExileWindow::ThisTurn)),
             },
-            Instruction::GrantExiledResultCastThisTurn,
             Instruction::IfCastFromOwnHand { skip: 1 },
             Instruction::AddMana(ManaProduction::any_color(10)),
         ],

@@ -14,9 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
             },
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::IfExiledLibraryCard {
                     land: false,

@@ -3,13 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_UPKEEP,
-            &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Opponent,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
-            ],
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Opponent,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    payment: ExilePayment::AnyColor,
+                    ..ExileGrant::cast(ExileWindow::ThisTurn)
+                }),
+            }],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {

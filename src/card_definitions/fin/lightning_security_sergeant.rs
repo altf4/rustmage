@@ -3,7 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        &[Instruction::ExileTopPlayWhileSourceControlled],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileSourceControlled,
+        )],
     )],
     ..CardRules::EMPTY
 };

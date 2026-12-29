@@ -139,10 +139,9 @@ fn private_followup_requires_an_actual_nonblack_exile() {
     let land = put(&mut g, P0, "Plains", Zone::Hand);
     cast(&mut g, source, Some(Target::Player(P0)));
     resolve(&mut g);
-    let [denied, free, taxed, payment] =
-        [land, black, target, spare].map(|id| Action::ChooseHandCard {
-            object: Some(g.object_ref(id)),
-        });
+    let [denied, free, taxed] = [land, black, target].map(|id| Action::ChooseHandCard {
+        object: Some(g.object_ref(id)),
+    });
     assert!(g.observe(P1).known_hand.contains(&g.object_ref(land)));
     reject(&mut g, denied);
     let mut declined = g.clone();
@@ -157,9 +156,10 @@ fn private_followup_requires_an_actual_nonblack_exile() {
     branch(&mut g, taxed);
     assert_eq!(g.object_view(target).zone, Zone::Exile);
     assert_eq!(g.actor(), Some(P1));
-    assert!(g.observe(P0).hand_choice.is_none());
-    reject(&mut g, Action::ChooseHandCard { object: None });
-    branch(&mut g, payment);
+    assert!(g.observe(P0).effect_choice.is_none());
+    reject(&mut g, Action::DeclineEffectPayment);
+    let object = g.object_ref(spare);
+    branch(&mut g, Action::SelectResolutionExile { object });
     settle(&mut g);
     assert_eq!(g.object_view(spare).zone, Zone::Exile);
     assert!(!g.observe(P0).known_hand.contains(&g.object_ref(other)));

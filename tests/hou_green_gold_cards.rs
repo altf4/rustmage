@@ -367,20 +367,28 @@ fn god_pharaoh_plays_all_four_distinct_loyalty_abilities() {
     pass_pair(&mut exile);
     let first = exile.object_ref(cards[0]);
     let second = exile.object_ref(cards[1]);
-    act(
-        &mut exile,
-        Action::ChooseHandCard {
-            object: Some(first),
-        },
-    );
+    assert_eq!(exile.actor(), Some(p.other()));
+    let original = exile.clone();
+    act(&mut exile, Action::SelectResolutionExile { object: first });
     assert_eq!(exile.object_view(cards[0]).zone, Zone::Hand);
-    assert!(exile.observe(p).hand_choice.is_none());
-    act(
-        &mut exile,
-        Action::ChooseHandCard {
-            object: Some(second),
-        },
+    assert!(exile.observe(p).effect_choice.is_none());
+    assert!(
+        exile
+            .observe(p)
+            .objects
+            .iter()
+            .all(|object| !cards.contains(&object.id))
     );
+    let [a, b, c] = cards.map(|card| Action::SelectResolutionExile {
+        object: original.object_ref(card),
+    });
+    assert_eq!(
+        exile.legal_actions(),
+        [Action::Concede, b.clone(), c.clone()]
+    );
+    assert_eq!(original.legal_actions(), [Action::Concede, a, b, c]);
+    assert_eq!(original.object_view(cards[0]).zone, Zone::Hand);
+    act(&mut exile, Action::SelectResolutionExile { object: second });
     assert_eq!(exile.object_view(cards[0]).zone, Zone::Exile);
     assert_eq!(exile.object_view(cards[1]).zone, Zone::Exile);
     assert_eq!(exile.object_view(cards[2]).zone, Zone::Hand);

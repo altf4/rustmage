@@ -49,7 +49,6 @@ hand_cases! {
     LookDiscard() => [LookTargetHandDiscard],
     DiscardRevealedNonlandOrMoveExile() => [RevealTargetHandDiscardOrMoveExileToGraveyard],
     LookMayExileUntilSourceLeaves() => [LookTargetHandMayExileUntilSourceLeaves],
-    ExileOwn() => [TargetPlayerExilesHandCard],
     ExileOwnWithCountdown(kinds, counter, amount, generic_reduction) => [
         MayExileHandCardWithCountdown {
             kinds: 1,
@@ -124,8 +123,9 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
             expected
         );
         t.pick(|action| matches!(action, Action::ChooseHandCard { object: Some(_) }));
-        assert!(t.game().observe(P1).hand_choice.is_none());
-        respond(&mut t, "ExileOwn");
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.pick(|action| matches!(action, Action::SelectResolutionExile { .. }));
         return;
     }
     respond(&mut t, expected);

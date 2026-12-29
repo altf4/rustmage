@@ -38,7 +38,10 @@ fn mixed_named_search(audit: &mut Audit) {
 
 fn simultaneous_hand_exile(audit: &mut Audit) {
     const EXILE: CardRules = CardRules {
-        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::OpponentExilesHandCards(2)]),
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::exile_from_hand(PlayerSet::Opponent, 2)],
+        ),
         ..CardRules::EMPTY
     };
     let mut trial = Deal::new(&["Opt"])
@@ -48,15 +51,13 @@ fn simultaneous_hand_exile(audit: &mut Audit) {
     let first = trial.id("Hill Giant");
     let second = trial.id("Shock");
     trial.resolve("Opt");
-    assert_eq!(trial.kind(), K::HandCardChoice);
+    assert_eq!(trial.kind(), K::EffectChoice);
     assert_eq!(trial.game().actor(), Some(P1));
-    let choice = |object| Action::ChooseHandCard {
-        object: Some(object),
-    };
+    let choice = |object| Action::SelectResolutionExile { object };
     let first_choice = choice(trial.game().object_ref(first));
     let second_choice = choice(trial.game().object_ref(second));
     trial.act(first_choice.clone());
-    assert!(trial.game().observe(P0).hand_choice.is_none());
+    assert!(trial.game().observe(P0).effect_choice.is_none());
     assert_eq!(trial.game().object_view(first).zone, Zone::Hand);
     trial.reject(first_choice);
     trial.act(second_choice);

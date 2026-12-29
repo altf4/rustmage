@@ -10,7 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[
             Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberResult),
-            Instruction::GrantExiledResultAnyTypeCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY

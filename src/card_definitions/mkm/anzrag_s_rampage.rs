@@ -9,11 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 BattlefieldGroupEffect::Destroy,
             ),
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Stat(
                     StatValue::ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn,
                 ),
+                result: LibraryExile::Remember,
             },
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Kinds(CREATURE_KIND),

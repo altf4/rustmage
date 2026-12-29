@@ -415,6 +415,24 @@ fn elderspell_counts_destroyed_walkers_and_gives_twice_that_loyalty_to_one() {
 fn fire_artisan_deals_the_loyalty_paid_even_when_the_cost_kills_her() {
     let mut game = scenario(P);
     let chandra = walker(&mut game, P, "Chandra, Fire Artisan", 7);
+    let mut plus = game.clone();
+    let land = put(&mut plus, P, "Mountain", Zone::Library);
+    activate(&mut plus, chandra, 0, None);
+    pay_open_costs(&mut plus);
+    settle(&mut plus);
+    let permissions = plus.observe(P).exile_permissions;
+    assert_eq!(permissions.len(), 1);
+    assert_eq!(permissions[0].object, plus.object_ref(land));
+    assert_eq!(
+        permissions[0].expiry,
+        ExilePlayExpiry::Turn(plus.state.turn)
+    );
+    let mut later = plus.clone();
+    later.finish_cleanup();
+    assert!(later.observe(P).exile_permissions.is_empty());
+    act(&mut plus, Action::PlayLand { card: land });
+    assert_eq!(plus.object_view(land).zone, Zone::Battlefield);
+
     activate(&mut game, chandra, 1, None);
     pay_open_costs(&mut game);
     assert_eq!(game.object_view(chandra).zone, Zone::Graveyard);
@@ -427,6 +445,12 @@ fn fire_artisan_deals_the_loyalty_paid_even_when_the_cost_kills_her() {
     settle(&mut game);
     assert_eq!(game.state.players[1].life, 13);
     assert_eq!(game.state.players[0].library.len(), 1);
+    let grants = game.observe(P).exile_permissions;
+    assert_eq!(grants.len(), 7);
+    assert!(grants.iter().all(|grant| grant.player == P
+        && grant.expiry == ExilePlayExpiry::Turn(game.state.turn)
+        && !grant.cast_only
+        && !grant.without_paying_mana_cost));
 }
 
 #[test]

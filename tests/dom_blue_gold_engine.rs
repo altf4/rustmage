@@ -668,9 +668,10 @@ const RONA_LINKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+        program: &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(2),
+            result: LibraryExile::Link,
         }],
     }],
     ..CardRules::EMPTY

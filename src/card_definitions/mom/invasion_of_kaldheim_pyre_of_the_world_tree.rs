@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::enters(&[
         Instruction::ExileHandDraw,
-        Instruction::GrantExiledResultPlay { next_turn: true },
+        Instruction::GrantExiled(ExileGrant::play(ExileWindow::ThroughNextTurn)),
     ])],
     ..CardRules::EMPTY
 };

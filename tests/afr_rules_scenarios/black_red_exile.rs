@@ -11,9 +11,10 @@ const SKULL: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileDepartedSourceRememberOrSkip(2),
-            Instruction::AppendTopLibraryToRememberedExile {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Append,
             },
             Instruction::GrantLimitedExilePlays {
                 limit: 1,
@@ -28,9 +29,10 @@ const PRISONERS: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::ChooseExileForAnyColorPlayThroughNextTurn {
                 owner: PlayerSet::Targeted,

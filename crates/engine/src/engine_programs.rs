@@ -4,7 +4,7 @@ use super::*;
 use crate::cards::DrainGain;
 use crate::cards::{CapturedSpellModification, OptionalCondition};
 use crate::cards::{
-    CastFilter, CastTarget, CreatureCastQualifier, ExileCastColor, LibraryPickDestination,
+    CastFilter, CastTarget, CreatureCastQualifier, LibraryExile, LibraryPickDestination,
     ReturnSpec, SearchFilter, StaticAbilityFragment, TargetMove, TriggerLimit, TurnCallbackEvent,
 };
 use crate::cards::{LibraryArrangement, SacrificeValue};
@@ -11305,62 +11305,7 @@ impl Game {
                 Instruction::GrantMilledPlay => self.grant_milled_play(item.controller),
                 Instruction::ExileDiscardedWithStash => self.exile_discarded_with_stash(&item),
                 Instruction::ExileHandDraw => self.exile_hand_draw(&item),
-                Instruction::GrantExiledResultPlay { next_turn } => {
-                    self.grant_exiled_result_play(item.controller, next_turn, None);
-                }
-                Instruction::GrantExiledResultLandPlayWhileExiled => {
-                    self.grant_remembered_exile_land_play(item.controller);
-                }
-                Instruction::GrantRememberedExilePlayWhileExiled => {
-                    self.grant_remembered_exile_permission(
-                        item.controller,
-                        ExilePlayExpiry::WhileExiled,
-                        false,
-                        false,
-                        None,
-                    );
-                }
-                Instruction::GrantExiledResultPlayWithFreeSubtype(subtype) => {
-                    self.grant_exiled_result_play(item.controller, false, Some(subtype));
-                }
-                Instruction::GrantExiledResultFreePlayThisTurn => {
-                    self.grant_remembered_exile_free_play_this_turn(item.controller);
-                }
-                Instruction::GrantExiledResultSpellColorCount(count) => {
-                    self.grant_remembered_exile_cast_color(
-                        item.controller,
-                        ExileCastColor::SpellColorCount(count),
-                    );
-                }
-                Instruction::GrantExiledResultCastColor(condition) => {
-                    self.grant_remembered_exile_cast_color(item.controller, condition);
-                }
-                Instruction::GrantExiledResultAnyColorPlayTo(beneficiary)
-                | Instruction::GrantExiledResultAnyColorCastTo(beneficiary) => {
-                    if let Some(player) = self.program_players(beneficiary, &item).next() {
-                        self.grant_exiled_result_any_color_play(
-                            player,
-                            matches!(instruction, Instruction::GrantExiledResultAnyColorCastTo(_)),
-                            ExilePlayExpiry::Turn(self.state.turn),
-                        );
-                    }
-                }
-                Instruction::GrantExiledResultAnyColorCastWhileExiled => {
-                    self.grant_exiled_result_any_color_play(
-                        item.controller,
-                        true,
-                        ExilePlayExpiry::WhileExiled,
-                    );
-                }
-                Instruction::GrantExiledResultAnyTypeCastWhileExiled => {
-                    self.grant_remembered_exile_permission(
-                        item.controller,
-                        ExilePlayExpiry::WhileExiled,
-                        true,
-                        true,
-                        None,
-                    );
-                }
+                Instruction::GrantExiled(grant) => self.grant_remembered_exiles(&item, grant),
                 Instruction::RememberSourceLinkedExiles => {
                     let linked = self.linked_exile_for_item(&item);
                     self.state
@@ -11368,29 +11313,6 @@ impl Game {
                         .as_mut()
                         .ok_or("active resolution")?
                         .milled = linked.into();
-                }
-                Instruction::GrantExiledResultCastAfterCastingSpell => {
-                    self.grant_remembered_exile_permission(
-                        item.controller,
-                        ExilePlayExpiry::WhileExiledAfterCastingSpell,
-                        true,
-                        false,
-                        None,
-                    );
-                }
-                Instruction::GrantExiledResultCastAfterSubtypeAttack(subtype) => {
-                    self.grant_exiled_result_any_color_play(
-                        item.controller,
-                        true,
-                        ExilePlayExpiry::WhileExiledAfterAttackingWithSubtype(subtype),
-                    );
-                }
-                Instruction::GrantExiledResultFlexiblePlay
-                | Instruction::GrantExiledResultFlexibleCast => {
-                    self.grant_exiled_result_flexible_play(
-                        item.controller,
-                        instruction == Instruction::GrantExiledResultFlexibleCast,
-                    );
                 }
                 Instruction::GrantRememberedExileSpellAllowance
                 | Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep => {
@@ -11463,31 +11385,6 @@ impl Game {
                         expiry,
                         limit,
                         life_instead_of_mana,
-                    );
-                }
-                Instruction::GrantExiledResultCastUntilEndOfNextTurn
-                | Instruction::GrantExiledResultCastThisTurn => {
-                    let expiry = if instruction == Instruction::GrantExiledResultCastThisTurn {
-                        ExilePlayExpiry::Turn(self.state.turn)
-                    } else {
-                        ExilePlayExpiry::EndOfNextTurn
-                    };
-                    self.grant_remembered_exile_permission(
-                        item.controller,
-                        expiry,
-                        true,
-                        false,
-                        None,
-                    );
-                }
-                Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep
-                | Instruction::GrantExiledResultPlayUntilNextEndStep => {
-                    self.grant_remembered_exile_permission(
-                        item.controller,
-                        ExilePlayExpiry::StartOfNextEndStep(item.controller),
-                        false,
-                        instruction == Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep,
-                        None,
                     );
                 }
                 Instruction::MayExileDiscardedPlay { .. } => {
@@ -12333,23 +12230,6 @@ impl Game {
                 }
                 Instruction::LookTargetHandMayExileUntilSourceLeaves => {
                     if self.start_private_hand_exile_until_source_leaves(&item) {
-                        return Ok(());
-                    }
-                }
-                Instruction::TargetPlayerExilesHandCard => {
-                    let victim = self.program_players(PlayerSet::Targeted, &item).next();
-                    if victim
-                        .is_some_and(|victim| self.start_player_exiles_hand_card(&item, victim))
-                    {
-                        return Ok(());
-                    }
-                }
-                Instruction::OpponentExilesHandCards(amount) => {
-                    if self.start_player_exiles_hand_cards(
-                        &item,
-                        item.controller.other(),
-                        usize::from(amount),
-                    ) {
                         return Ok(());
                     }
                 }
@@ -16499,33 +16379,32 @@ impl Game {
                 }
                 Instruction::ExileTopChoosePlay { amount, next_turn } => {
                     let count = self.item_amount(amount, &item);
-                    if self.exile_top_choose_play(item.controller, count, next_turn) {
+                    self.exile_library_batch(&item, PlayerSet::Controller, count, LibraryExile::Remember);
+                    if self.start_milled_selection(MilledSelectionSpec {
+                        filter: MilledFilter::Any,
+                        count: MilledCount::Range { minimum: 1, maximum: 1 },
+                        destination: MilledDestination::PlayPermission { next_turn },
+                    }) {
                         return Ok(());
                     }
                 }
                 Instruction::ExileOpponentTopChooseLandPlayWhileExiled(amount) => {
                     let count = self.item_amount(amount, &item);
-                    if self.exile_opponent_top_choose_land_play_while_exiled(item.controller, count)
-                    {
+                    self.exile_library_batch(&item, PlayerSet::Opponent, count, LibraryExile::Remember);
+                    if self.start_milled_selection_for_chooser(
+                        item.controller.other(),
+                        item.controller,
+                        MilledSelectionSpec {
+                            filter: MilledFilter::Kinds(2),
+                            count: MilledCount::Range { minimum: 1, maximum: 1 },
+                            destination: MilledDestination::PlayPermissionWhileExiled,
+                        },
+                    ) {
                         return Ok(());
                     }
                 }
-                Instruction::ExileDeathCounterTotalUntilNextEnd => {
-                    let amount = self.item_amount(AmountValue::DeathEventCounterTotal, &item);
-                    self.exile_top_play_until_next_end_step(item.controller, amount);
-                }
                 Instruction::RandomLinkedExileToBattlefield => {
                     self.random_linked_exile_to_battlefield(&item)
-                }
-                Instruction::ExileTopPlay {
-                    player,
-                    amount,
-                    next_turn,
-                } => {
-                    if let Some(player) = self.program_players(player, &item).next() {
-                        let count = self.item_amount(amount, &item);
-                        self.exile_top_play(player, count, next_turn);
-                    }
                 }
                 Instruction::ReplaceNextDrawWithTopExilePlay(players) => {
                     let source = item.source.ok_or("draw replacement source")?.object;
@@ -16536,43 +16415,9 @@ impl Game {
                 Instruction::ExileEachTopWithCollectionCounter => {
                     self.exile_each_top_with_collection_counter(item.controller);
                 }
-                Instruction::ExileTopLibrary { players, amount }
-                | Instruction::AppendTopLibraryToRememberedExile { players, amount }
-                | Instruction::ExileTopLibraryRemember { players, amount }
-                | Instruction::ExileTopLibraryRememberLinked { players, amount } => {
+                Instruction::ExileTopLibrary { players, amount, result } => {
                     let count = self.item_amount(amount, &item);
-                    let ids = self
-                        .program_players(players, &item)
-                        .flat_map(|player| exile::top_library_cards(self, player, count))
-                        .collect::<Vec<_>>();
-                    let events = self.move_objects_raw(&ids, Zone::Exile);
-                    if matches!(
-                        instruction,
-                        Instruction::ExileTopLibraryRememberLinked { .. }
-                    ) {
-                        self.remember_linked_exile_events(&item, &events);
-                    }
-                    if !matches!(instruction, Instruction::ExileTopLibrary { .. }) {
-                        let resolution =
-                            self.state.resolving.as_mut().ok_or("active resolution")?;
-                        let actual = events
-                            .iter()
-                            .filter(|event| event.moved && event.destination == Zone::Exile);
-                        resolution.exiled_library_land =
-                            actual.clone().any(|event| event.before.kinds & 2 != 0);
-                        resolution.exiled_library_nonland =
-                            actual.clone().any(|event| event.before.kinds & 2 == 0);
-                        if !matches!(
-                            instruction,
-                            Instruction::AppendTopLibraryToRememberedExile { .. }
-                        ) {
-                            resolution.milled.clear();
-                        }
-                        resolution
-                            .milled
-                            .extend(actual.flat_map(|event| event.objects_after()));
-                    }
-                    self.finish_zone_events(&events, &[]);
+                    self.exile_library_batch(&item, players, count, result);
                 }
                 Instruction::ChooseExileForAnyColorPlayThroughNextTurn { owner } => {
                     if let Some(owner) = self.program_players(owner, &item).next()
@@ -16646,21 +16491,6 @@ impl Game {
                 Instruction::ExileEachTopPlayOwnAndLesserFree => {
                     self.exile_each_top_play_own_and_lesser_free(item.controller);
                 }
-                Instruction::ExileEachTopPlayUntilControllersNextEndStep => {
-                    self.exile_each_top_play_until_next_end_step(item.controller);
-                }
-                Instruction::ExileTopPlayUntilNextEndStep(amount) => {
-                    self.exile_top_play_until_next_end_step(item.controller, u128::from(amount));
-                }
-                Instruction::ExileTopPlayOnSourceLoreTurns => {
-                    self.exile_top_play_on_source_lore_turns(&item);
-                }
-                Instruction::ExileTopPlayUntilSourceExilesAnother => {
-                    self.exile_top_play_until_source_exiles_another(&item);
-                }
-                Instruction::ExileTopPlayWhileSourceControlled => {
-                    self.exile_top_play_while_source_controlled(&item);
-                }
                 Instruction::GrantExiledCreatureCastWhileControlPlaneswalker(subtype) => {
                     self.grant_exiled_creature_cast_while_control_planeswalker(
                         item.controller,
@@ -16673,9 +16503,6 @@ impl Game {
                         self.item_amount(amount, &item),
                         nonland,
                     );
-                }
-                Instruction::ExileTopPlayWhileControlSubtype(subtype) => {
-                    self.exile_top_play_while_control_subtype(item.controller, subtype);
                 }
                 Instruction::ExileUntilNonlandCastThisTurn
                 | Instruction::ExileUntilNonlandPlayThisTurn => {
@@ -16722,22 +16549,6 @@ impl Game {
                 }
                 Instruction::GrantLibraryTopLifePlayUntilEndTurn => {
                     self.state.players[item.controller.index()].library_top_life_play = true;
-                }
-                Instruction::ExileTargetLibraryPlayLife { amount } => {
-                    let count = self.item_amount(amount, &item);
-                    for player in self.program_players(PlayerSet::Targeted, &item) {
-                        self.exile_top_play_life(player, item.controller, count);
-                    }
-                }
-                Instruction::ExileTargetLibraryPlay { amount } => {
-                    for player in self.program_players(PlayerSet::Targeted, &item) {
-                        self.exile_top_play_from(
-                            player,
-                            item.controller,
-                            u128::from(amount),
-                            false,
-                        );
-                    }
                 }
                 Instruction::UpToTargets(_) => (), // Bound before announcing targets.
                 Instruction::IfAmountParity { value, odd, skip } => {

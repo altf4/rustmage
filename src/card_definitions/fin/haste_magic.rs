@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::ExileTopPlayUntilNextEndStep(1),
+            Instruction::exile_for_play(AmountValue::Fixed(1), ExileWindow::UntilNextEndStep),
         ],
     ),
     ..CardRules::EMPTY

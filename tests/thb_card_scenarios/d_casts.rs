@@ -152,16 +152,18 @@ fn muse_returns_nonlands_then_the_owner_exiles_even_if_the_permanent_was_stolen(
     passes(&mut g);
     assert_eq!(g.actor(), Some(Q));
     assert_eq!(g.object_view(stolen).zone, Zone::Hand);
-    assert!(g.observe(P).hand_choice.is_none());
+    assert!(g.observe(P).effect_choice.is_none());
     assert!(!g.observe(P).objects.iter().any(|o| o.id == secret));
-    assert_eq!(g.observe(Q).hand_choice.unwrap().candidates.len(), 2);
-    reject(&mut g, Action::ChooseHandCard { object: None });
+    let choice = g.observe(Q).effect_choice.unwrap();
+    assert_eq!(choice.candidates.len(), 2);
+    assert!(!choice.optional);
+    reject(&mut g, Action::DeclineEffectPayment);
     for chosen in [stolen, secret] {
         let mut child = g.clone();
         branch(
             &mut child,
-            Action::ChooseHandCard {
-                object: Some(g.object_ref(chosen)),
+            Action::SelectResolutionExile {
+                object: g.object_ref(chosen),
             },
         );
         settle(&mut child);
@@ -178,10 +180,10 @@ fn muse_returning_a_token_still_makes_its_owner_exile_a_real_card() {
     let card = put(&mut g, Q, "Forest", Zone::Hand);
     use_ability(&mut g, id, 1, &[Target::Card(token)]);
     passes(&mut g);
-    if g.observe(Q).hand_choice.is_some() {
-        let object = Some(g.object_ref(card));
-        branch(&mut g, Action::ChooseHandCard { object });
-    }
+    let object = g.object_ref(card);
+    assert_eq!(g.observe(Q).effect_choice.unwrap().candidates, [object]);
+    assert!(g.observe(P).effect_choice.is_none());
+    branch(&mut g, Action::SelectResolutionExile { object });
     settle(&mut g);
     assert_eq!(g.object_view(card).zone, Zone::Exile);
     assert_eq!(g.hand_count(Q), 0);

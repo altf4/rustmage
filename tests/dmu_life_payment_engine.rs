@@ -233,9 +233,24 @@ fn x_life_and_mana_value_alternatives_allow_only_zero_while_restricted() {
         assert_eq!(branch.state.players[player.index()].life, 20);
     }
 
-    let instant = put(&mut game, player, "Opt", Zone::Library);
-    let zero = put(&mut game, player, "Mox Jasper", Zone::Library);
-    game.exile_top_play_life(player, player, 2);
+    let owner = player.other();
+    let instant = put(&mut game, owner, "Opt", Zone::Library);
+    let zero = put(&mut game, owner, "Mox Jasper", Zone::Library);
+    let steal = put(&mut game, player, "Inside Information", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: steal });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(owner),
+        },
+    );
+    finish_costs(&mut game);
+    settle(&mut game);
+    for card in [instant, zero] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+        assert!(game.has_exile_life_permission(player, card));
+    }
     let exile_cast = |card| Action::AnnounceExileLife {
         card,
         face: CastFace::Normal,

@@ -10,7 +10,6 @@ pub enum HandChoiceKind {
     LookDiscard,
     DiscardRevealedNonlandOrMoveExile,
     LookMayExileUntilSourceLeaves,
-    ExileOwn,
     ExileOwnWithCountdown {
         kinds: u16,
         counter: CounterKind,
@@ -446,31 +445,19 @@ impl Game {
         item: &SpellView,
         victim: Player,
     ) -> bool {
-        self.start_player_exiles_hand_cards(item, victim, 1)
-    }
-
-    pub(super) fn start_player_exiles_hand_cards(
-        &mut self,
-        item: &SpellView,
-        victim: Player,
-        amount: usize,
-    ) -> bool {
-        let candidates = self.exact_hand(victim);
-        let required = candidates.len().min(amount);
-        if required == 0 {
-            return false;
-        }
-        self.set_hand_interaction(HandInteraction {
-            kind: HandChoiceKind::ExileOwn,
-            actor: victim,
-            controller: item.controller,
-            victim: Some(victim),
-            source: item.source.or_rollback("hand exile source").object,
-            required,
-            selected: Default::default(),
-            candidates: candidates.into(),
-        });
-        true
+        let players = if victim == item.controller {
+            PlayerSet::Controller
+        } else {
+            PlayerSet::Opponent
+        };
+        self.start_effect_choice(
+            item,
+            EffectChoiceKind::ExileFromHand,
+            players,
+            SacrificeFilter::ANY,
+            1,
+            None,
+        )
     }
 
     pub(super) fn start_exile_hand_countdown(
@@ -983,7 +970,6 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             }
             HandChoiceKind::LookDiscardDraw
             | HandChoiceKind::LookDiscard
-            | HandChoiceKind::ExileOwn
             | HandChoiceKind::DiscardNonlandReflexive { .. }
             | HandChoiceKind::DiscardAnyReflexive { .. }
             | HandChoiceKind::RevealSubset
@@ -1276,23 +1262,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                     resolution.pc += skip_if_chosen;
                     self.discard_batch_caused(&[object.card], None, Some(interaction.controller));
                 }
-                HandChoiceKind::ExileOwn if interaction.required > 1 => {
-                    interaction.selected.push(object);
-                    if interaction.selected.len() < interaction.required {
-                        self.set_hand_interaction(*interaction);
-                        return;
-                    }
-                    let cards = interaction
-                        .selected
-                        .iter()
-                        .filter(|&&reference| self.hand_choice_matches(&interaction, reference))
-                        .map(|reference| reference.card)
-                        .collect::<Vec<_>>();
-                    let events = self.move_objects_raw(&cards, Zone::Exile);
-                    self.finish_zone_events(&events, &[]);
-                }
                 HandChoiceKind::ExileRevealedKinds { .. }
-                | HandChoiceKind::ExileOwn
                 | HandChoiceKind::ExileRevealedNonlandOrAnyGraveyardCard
                 | HandChoiceKind::ExileRevealedNonland => {
                     self.move_object(object.card, Zone::Exile);

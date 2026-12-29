@@ -1,7 +1,10 @@
 //! Face-up exile and the paired one-shot returns of CR610.3.
 use super::*;
 use crate::SearchFilter;
-use crate::cards::ExileFollowUp;
+use crate::cards::{
+    ExileAccess, ExileCastColor, ExileFollowUp, ExileGrant, ExilePayment, ExileRecipient,
+    ExileWindow, LibraryExile,
+};
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Default)]
 pub(super) struct ExileCastModifiers {
@@ -280,25 +283,6 @@ impl Game {
         self.can_play_exiled_land_independently(player, card)
             || self.linked_exile_play(player, card).is_some()
     }
-    pub(super) fn grant_remembered_exile_land_play(&mut self, player: Player) {
-        let cards = std::mem::take(&mut self.state.active_resolution_mut().milled);
-        for object in cards {
-            let card = self.state.objects[object.card as usize].card;
-            let has_land_face = card.is_land()
-                || !card.transforming_double_face()
-                    && card.back_face().is_some_and(|back| back.is_land());
-            if has_land_face
-                && let Some(permission) = self.grant_exile_play_permission_with_expiry(
-                    player,
-                    object,
-                    None,
-                    ExilePlayExpiry::WhileExiled,
-                )
-            {
-                permission.land_only = true;
-            }
-        }
-    }
     pub(super) fn can_play_exiled_land_independently(&self, player: Player, card: CardId) -> bool {
         self.can_play_foreign_stash(player, card)
             || self.can_play_owned_countered_exile(player, card)
@@ -430,9 +414,6 @@ impl Game {
             }
         }
         self.finish_zone_events(&events, &[]);
-    }
-    pub(super) fn exile_top_play(&mut self, player: Player, amount: u128, next_turn: bool) {
-        self.exile_top_play_from(player, player, amount, next_turn);
     }
     pub(super) fn exile_random_hand_card_remember(&mut self, players: PlayerSet, item: &SpellView) {
         self.state.active_resolution_mut().milled.clear();
@@ -591,52 +572,209 @@ impl Game {
         }
     }
 
-    pub(super) fn exile_top_play_from(
+    pub(super) fn grant_exiled_cards(
         &mut self,
-        library_owner: Player,
-        player: Player,
-        amount: u128,
-        next_turn: bool,
+        item: &SpellView,
+        grant: ExileGrant,
+        cards: impl IntoIterator<Item = ObjectRef>,
     ) {
-        let ids = top_library_cards(self, library_owner, amount);
-        if ids.is_empty() {
-            return;
-        }
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile {
-                self.grant_exile_play_permission(player, event.after, next_turn);
+        let recipient = match grant.recipient {
+            ExileRecipient::Owner => None,
+            ExileRecipient::Player(players) => {
+                let Some(player) = self.program_players(players, item).next() else {
+                    return;
+                };
+                Some(player)
+            }
+        };
+        let mut replaced = [false; 2];
+        for object in cards {
+            let current = &self.state.objects[object.card as usize];
+            if current.zone != Zone::Exile || self.object_ref(object.card) != object {
+                continue;
+            }
+            let player = recipient.unwrap_or(current.owner);
+            match grant.access {
+                ExileAccess::Lands => {
+                    let card = current.card;
+                    if !card.is_land()
+                        && (card.transforming_double_face()
+                            || !card.back_face().is_some_and(|back| back.is_land()))
+                    {
+                        continue;
+                    }
+                }
+                ExileAccess::CastMatching(ExileCastColor::ExiledCard(color))
+                    if ability_world::CharacteristicWorld::colors(self, object.card)
+                        & (1 << color.index())
+                        == 0 =>
+                {
+                    continue;
+                }
+                _ => {}
+            }
+
+            let mut linked = None;
+            let expiry = match grant.window {
+                ExileWindow::ThisTurn => ExilePlayExpiry::Turn(self.state.turn),
+                ExileWindow::ThroughNextTurn => ExilePlayExpiry::EndOfNextTurn,
+                ExileWindow::UntilNextEndStep => {
+                    ExilePlayExpiry::StartOfNextEndStep(item.controller)
+                }
+                ExileWindow::WhileExiled | ExileWindow::WhileControlling(_) => {
+                    ExilePlayExpiry::WhileExiled
+                }
+                ExileWindow::AfterCastingSpell => ExilePlayExpiry::WhileExiledAfterCastingSpell,
+                ExileWindow::AfterAttackingWith(subtype) => {
+                    ExilePlayExpiry::WhileExiledAfterAttackingWithSubtype(subtype)
+                }
+                ExileWindow::UntilSourceExilesAnother => {
+                    let Some(source) = item.source else {
+                        continue;
+                    };
+                    let expiry = ExilePlayExpiry::UntilSourceExilesAnother(source.object);
+                    // Replace the previous batch only after an actual exile.
+                    if !std::mem::replace(&mut replaced[player.index()], true) {
+                        self.state
+                            .exile_permissions
+                            .retain(|row| row.player != player || row.expiry != expiry);
+                    }
+                    expiry
+                }
+                ExileWindow::WhileSourceControlled => {
+                    let Some(source) = item.source else {
+                        continue;
+                    };
+                    if !self.on_battlefield(source.id)
+                        || self.object_ref(source.id) != source.object
+                        || self.state.objects[source.id as usize].controller != player
+                    {
+                        continue;
+                    }
+                    linked = Some(source.object);
+                    ExilePlayExpiry::WhileExiled
+                }
+                ExileWindow::SourceLoreTurns => {
+                    let source = item
+                        .source
+                        .or_rollback("lore permission has a source")
+                        .object;
+                    if !(self.on_battlefield(source.card) && self.object_ref(source.card) == source)
+                        && !counter_placement_history::lore_placed(
+                            &self.state.counter_placement_history,
+                            source,
+                            player,
+                        )
+                    {
+                        continue;
+                    }
+                    linked = Some(source);
+                    ExilePlayExpiry::SourceLoreTurns
+                }
+            };
+            let cast_only = matches!(
+                grant.access,
+                ExileAccess::Cast | ExileAccess::CastMatching(_)
+            );
+            let Some(permission) =
+                self.grant_exile_play_permission_with_expiry(player, object, linked, expiry)
+            else {
+                continue;
+            };
+            permission.cast_only = cast_only;
+            permission.land_only = grant.access == ExileAccess::Lands;
+            if let ExileAccess::CastMatching(condition) = grant.access {
+                match condition {
+                    ExileCastColor::ExiledCard(_) => {}
+                    ExileCastColor::Spell(color) => permission.spell_color = Some(color),
+                    ExileCastColor::SpellColorCount(count) => {
+                        permission.spell_color_count = Some(count)
+                    }
+                }
+            }
+            if let ExileWindow::WhileControlling(subtype) = grant.window {
+                permission.requires_subtype = Some(subtype);
+            }
+            match grant.payment {
+                ExilePayment::Normal => {}
+                ExilePayment::AnyColor => permission.spend_any_color = true,
+                ExilePayment::AnyType => permission.spend_any_mana = true,
+                ExilePayment::LifeInsteadOfMana => permission.life_instead_of_mana = true,
+                ExilePayment::FreeForSubtype(subtype) => {
+                    permission.free_cast_subtype = Some(subtype)
+                }
             }
         }
-        self.finish_zone_events(&events, &[]);
+    }
+    pub(super) fn grant_remembered_exiles(&mut self, item: &SpellView, grant: ExileGrant) {
+        let cards = std::mem::take(&mut self.state.active_resolution_mut().milled);
+        self.grant_exiled_cards(item, grant, cards);
     }
 
-    fn exile_batch_play_until_next_end_step(&mut self, cards: &[CardId], controller: Player) {
-        let events = self.move_objects_raw(cards, Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile {
-                self.grant_exile_play_permission_with_expiry(
-                    event.before.owner,
-                    event.after,
-                    None,
-                    ExilePlayExpiry::StartOfNextEndStep(controller),
+    pub(super) fn exile_library_batch(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        amount: u128,
+        result: LibraryExile,
+    ) {
+        let ids = self
+            .program_players(players, item)
+            .flat_map(|player| top_library_cards(self, player, amount))
+            .collect::<Vec<_>>();
+        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let actual = events
+            .iter()
+            .filter(|event| event.moved && event.destination == Zone::Exile);
+        match result {
+            LibraryExile::Only => {}
+            LibraryExile::PlayFreeThisTurn => {
+                for object in actual.flat_map(|event| event.objects_after()) {
+                    self.grant_exile_free_permission_with_expiry(
+                        item.controller,
+                        object,
+                        ExilePlayExpiry::Turn(self.state.turn),
+                        false,
+                        false,
+                    );
+                }
+            }
+            LibraryExile::Grant(grant) => {
+                self.grant_exiled_cards(
+                    item,
+                    grant,
+                    actual.flat_map(|event| event.objects_after()),
                 );
             }
+            LibraryExile::Remember | LibraryExile::Link | LibraryExile::Append => {
+                if result == LibraryExile::Link {
+                    self.remember_linked_exile_events(item, &events);
+                }
+                let resolution = self.state.active_resolution_mut();
+                resolution.exiled_library_land =
+                    actual.clone().any(|event| event.before.kinds & 2 != 0);
+                resolution.exiled_library_nonland =
+                    actual.clone().any(|event| event.before.kinds & 2 == 0);
+                if result != LibraryExile::Append {
+                    resolution.milled.clear();
+                }
+                resolution
+                    .milled
+                    .extend(actual.flat_map(|event| event.objects_after()));
+            }
         }
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn exile_top_play_until_next_end_step(&mut self, player: Player, amount: u128) {
+    pub(super) fn exile_for_draw(&mut self, player: Player, amount: u128) {
         let cards = top_library_cards(self, player, amount);
-        self.exile_batch_play_until_next_end_step(&cards, player);
-    }
-
-    pub(super) fn exile_each_top_play_until_next_end_step(&mut self, controller: Player) {
-        let cards = [self.state.active, self.state.active.other()]
-            .into_iter()
-            .filter_map(|player| self.top_library_card(player))
-            .collect::<Vec<_>>();
-        self.exile_batch_play_until_next_end_step(&cards, controller);
+        let events = self.move_objects_raw(&cards, Zone::Exile);
+        for event in &events {
+            if event.moved && event.destination == Zone::Exile {
+                self.grant_exile_play_permission(player, event.after, false);
+            }
+        }
+        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn put_counters_on_remembered_exiles(&mut self, kind: CounterKind, amount: u16) {
@@ -714,43 +852,6 @@ impl Game {
             })
     }
 
-    pub(super) fn exile_top_play_until_source_exiles_another(&mut self, item: &SpellView) {
-        let player = item.controller;
-        let (Some(source), Some(card)) = (item.source, self.top_library_card(player)) else {
-            return;
-        };
-        let event = self.move_object(card, Zone::Exile);
-        if event.moved && event.destination == Zone::Exile {
-            let expiry = ExilePlayExpiry::UntilSourceExilesAnother(source.object);
-            self.state
-                .exile_permissions
-                .retain(|row| row.player != player || row.expiry != expiry);
-            self.grant_exile_play_permission_with_expiry(player, event.after, None, expiry);
-        }
-    }
-
-    pub(super) fn exile_top_play_while_source_controlled(&mut self, item: &SpellView) {
-        let player = item.controller;
-        let Some(card) = self.top_library_card(player) else {
-            return;
-        };
-        let event = self.move_object(card, Zone::Exile);
-        if event.moved
-            && event.destination == Zone::Exile
-            && let Some(source) = item.source
-            && self.on_battlefield(source.id)
-            && self.object_ref(source.id) == source.object
-            && self.state.objects[source.id as usize].controller == player
-        {
-            self.grant_exile_play_permission_with_expiry(
-                player,
-                event.after,
-                Some(source.object),
-                ExilePlayExpiry::WhileExiled,
-            );
-        }
-    }
-
     pub(super) fn exile_each_top_play_own_and_lesser_free(&mut self, player: Player) {
         let cards: Vec<_> = [self.state.active, self.state.active.other()]
             .into_iter()
@@ -778,34 +879,6 @@ impl Game {
             }
         }
         self.finish_zone_events(&events, &[]);
-    }
-
-    pub(super) fn exile_top_play_on_source_lore_turns(&mut self, item: &SpellView) {
-        let player = item.controller;
-        let Some(id) = self.top_library_card(player) else {
-            return;
-        };
-        let event = self.move_object(id, Zone::Exile);
-        if event.moved && event.destination == Zone::Exile {
-            let source = item
-                .source
-                .or_rollback("lore permission has a source")
-                .object;
-            if (self.on_battlefield(source.card) && self.object_ref(source.card) == source)
-                || counter_placement_history::lore_placed(
-                    &self.state.counter_placement_history,
-                    source,
-                    player,
-                )
-            {
-                self.grant_exile_play_permission_with_expiry(
-                    player,
-                    event.after,
-                    Some(source),
-                    ExilePlayExpiry::SourceLoreTurns,
-                );
-            }
-        }
     }
 
     pub(super) fn grant_exile_play_permission(
@@ -984,31 +1057,6 @@ impl Game {
             }
         }
         self.state.active_resolution_mut().milled = hits.into();
-    }
-
-    pub(super) fn exile_top_play_while_control_subtype(
-        &mut self,
-        player: Player,
-        subtype: &'static str,
-    ) {
-        let Some(top) = self.top_library_card(player) else {
-            return;
-        };
-        let events = self.move_objects_raw(&[top], Zone::Exile);
-        for event in &events {
-            if event.moved
-                && event.destination == Zone::Exile
-                && let Some(permission) = self.grant_exile_play_permission_with_expiry(
-                    player,
-                    event.after,
-                    None,
-                    ExilePlayExpiry::WhileExiled,
-                )
-            {
-                permission.requires_subtype = Some(subtype);
-            }
-        }
-        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn exile_until_nonland_this_turn(&mut self, player: Player, cast_only: bool) {
@@ -1238,58 +1286,6 @@ impl Game {
         }
         Self::configure_taxed_exile_cast(&mut item, surcharge.get());
         self.open_payment_announcement(item, Counters::default(), None);
-    }
-
-    pub(super) fn exile_top_choose_play(
-        &mut self,
-        player: Player,
-        amount: u128,
-        next_turn: bool,
-    ) -> bool {
-        let ids = top_library_cards(self, player, amount);
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        self.state.active_resolution_mut().milled = events
-            .iter()
-            .filter(|e| e.moved && e.destination == Zone::Exile)
-            .map(|e| e.after)
-            .collect();
-        self.finish_zone_events(&events, &[]);
-        self.start_milled_selection(MilledSelectionSpec {
-            filter: MilledFilter::Any,
-            count: MilledCount::Range {
-                minimum: 1,
-                maximum: 1,
-            },
-            destination: MilledDestination::PlayPermission { next_turn },
-        })
-    }
-
-    pub(super) fn exile_opponent_top_choose_land_play_while_exiled(
-        &mut self,
-        chooser: Player,
-        amount: u128,
-    ) -> bool {
-        let owner = chooser.other();
-        let ids = top_library_cards(self, owner, amount);
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        self.state.active_resolution_mut().milled = events
-            .iter()
-            .filter(|event| event.moved && event.destination == Zone::Exile)
-            .map(|event| event.after)
-            .collect();
-        self.finish_zone_events(&events, &[]);
-        self.start_milled_selection_for_chooser(
-            owner,
-            chooser,
-            MilledSelectionSpec {
-                filter: MilledFilter::Kinds(2),
-                count: MilledCount::Range {
-                    minimum: 1,
-                    maximum: 1,
-                },
-                destination: MilledDestination::PlayPermissionWhileExiled,
-            },
-        )
     }
 
     pub(super) fn exile_until_source_leaves(&mut self, item: &SpellView, follow_up: ExileFollowUp) {
@@ -1887,19 +1883,6 @@ impl Game {
             false,
         );
     }
-    pub(super) fn grant_remembered_exile_free_play_this_turn(&mut self, player: Player) {
-        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
-        for object in objects {
-            self.grant_exile_free_permission_with_expiry(
-                player,
-                object,
-                ExilePlayExpiry::Turn(self.state.turn),
-                false,
-                false,
-            );
-        }
-    }
-
     pub(super) fn grant_exile_free_permission_until_end(
         &mut self,
         player: Player,
@@ -1956,36 +1939,13 @@ impl Game {
             existing.cast_only &= cast_only;
             return;
         }
-        let at = self
-            .state
-            .exile_permissions
-            .partition_point(|p| p.object.card < object.card);
-        self.state.exile_permissions.insert(
-            at,
-            ExilePlayPermission {
-                source: None,
-                object,
-                player,
-                expiry,
-                spend_any_mana: false,
-                spend_any_color: false,
-                cast_only,
-                land_only: false,
-                exile_on_graveyard: false,
-                bottom_on_graveyard,
-                life_instead_of_mana: false,
-                without_paying_mana_cost: true,
-                free_cast_subtype: None,
-                airbend: false,
-                waterbend: false,
-                requires_subtype: None,
-                provider_kinds: None,
-                spell_color_count: None,
-                spell_color: None,
-                spell_kinds: None,
-                play_surcharge: None,
-            },
-        );
+        if let Some(permission) =
+            self.grant_exile_play_permission_with_expiry(player, object, None, expiry)
+        {
+            permission.without_paying_mana_cost = true;
+            permission.bottom_on_graveyard = bottom_on_graveyard;
+            permission.cast_only = cast_only;
+        }
     }
     pub(super) fn visit_exile_free_casts(
         &self,
@@ -2194,36 +2154,14 @@ impl Game {
             // Look access belongs to the captured player, independently of the
             // source and the condition on future plays. Reuse exact hidden rows.
             self.remember_face_down_exile(event.after, 1 << item.controller.index(), None);
-            let at = self
-                .state
-                .exile_permissions
-                .partition_point(|p| p.object.card < event.after.card);
-            self.state.exile_permissions.insert(
-                at,
-                ExilePlayPermission {
-                    source: None,
-                    object: event.after,
-                    player: item.controller,
-                    expiry: ExilePlayExpiry::WhileExiled,
-                    spend_any_mana: false,
-                    spend_any_color: false,
-                    cast_only: false,
-                    land_only: false,
-                    exile_on_graveyard: false,
-                    bottom_on_graveyard: false,
-                    life_instead_of_mana: false,
-                    without_paying_mana_cost: false,
-                    free_cast_subtype: None,
-                    airbend: false,
-                    waterbend: false,
-                    requires_subtype: Some(subtype),
-                    provider_kinds: None,
-                    spell_color_count: None,
-                    spell_color: None,
-                    spell_kinds: None,
-                    play_surcharge: None,
-                },
-            );
+            if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+                item.controller,
+                event.after,
+                None,
+                ExilePlayExpiry::WhileExiled,
+            ) {
+                permission.requires_subtype = Some(subtype);
+            }
         }
         self.finish_zone_events(&events, &[]);
     }
@@ -2430,36 +2368,15 @@ impl Game {
         if self.has_airbend_permission(player, object.card) {
             return;
         }
-        let at = self
-            .state
-            .exile_permissions
-            .partition_point(|row| row.object.card < object.card);
-        self.state.exile_permissions.insert(
-            at,
-            ExilePlayPermission {
-                source: None,
-                object,
-                player,
-                expiry: ExilePlayExpiry::WhileExiled,
-                spend_any_mana: false,
-                spend_any_color: false,
-                cast_only: true,
-                land_only: false,
-                exile_on_graveyard: false,
-                bottom_on_graveyard: false,
-                life_instead_of_mana: false,
-                without_paying_mana_cost: false,
-                free_cast_subtype: None,
-                airbend: true,
-                waterbend: false,
-                requires_subtype: None,
-                provider_kinds: None,
-                spell_color_count: None,
-                spell_color: None,
-                spell_kinds: None,
-                play_surcharge: None,
-            },
-        );
+        if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+            player,
+            object,
+            None,
+            ExilePlayExpiry::WhileExiled,
+        ) {
+            permission.cast_only = true;
+            permission.airbend = true;
+        }
     }
     pub(super) fn visit_airbend_casts(
         &self,

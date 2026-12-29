@@ -342,6 +342,15 @@ fn oracle_vault_keeps_exact_exiled_results_for_each_printed_price() {
     assert_eq!(paid.object_view(spell).zone, Zone::Exile);
     reject(&mut paid, Action::AnnounceExile { card: excluded });
     reject(&mut paid, free.clone());
+
+    let mut returned = paid.clone();
+    let original = returned.object_ref(spell);
+    returned.move_object(spell, Zone::Hand);
+    returned.move_object(spell, Zone::Exile);
+    assert_ne!(returned.object_ref(spell), original);
+    reject(&mut returned, Action::AnnounceExile { card: spell });
+    reject(&mut returned, free.clone());
+
     act(&mut paid, Action::AnnounceExile { card: spell });
     finish_price(&mut paid);
     settle(&mut paid);

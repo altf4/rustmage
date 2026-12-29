@@ -347,11 +347,10 @@ const VAULT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            player: PlayerSet::Controller,
-            amount: AmountValue::SacrificeCostManaValueWithBonus(1),
-            next_turn: false,
-        }],
+        program: &[Instruction::exile_for_play(
+            AmountValue::SacrificeCostManaValueWithBonus(1),
+            ExileWindow::ThisTurn,
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

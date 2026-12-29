@@ -130,11 +130,15 @@ const SACRIFICE_EXILE: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::SacrificeEventManaValue,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+            }),
         ],
     }],
     ..CardRules::EMPTY

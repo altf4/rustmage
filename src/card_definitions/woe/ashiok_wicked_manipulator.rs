@@ -54,6 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         CastRelation::You,
                         0,
                     ))),
+                    result: LibraryExile::Only,
                 }],
             )
         },

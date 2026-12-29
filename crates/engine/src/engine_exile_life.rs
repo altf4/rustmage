@@ -89,48 +89,4 @@ impl Game {
         }
         false
     }
-    pub(super) fn exile_top_play_life(
-        &mut self,
-        library_owner: Player,
-        player: Player,
-        amount: u128,
-    ) {
-        let ids = exile::top_library_cards(self, library_owner, amount);
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile {
-                let at = self
-                    .state
-                    .exile_permissions
-                    .partition_point(|p| p.object.card < event.after.card);
-                self.state.exile_permissions.insert(
-                    at,
-                    ExilePlayPermission {
-                        source: None,
-                        object: event.after,
-                        player,
-                        expiry: ExilePlayExpiry::Turn(self.state.turn),
-                        spend_any_mana: false,
-                        spend_any_color: false,
-                        cast_only: false,
-                        land_only: false,
-                        exile_on_graveyard: false,
-                        bottom_on_graveyard: false,
-                        life_instead_of_mana: true,
-                        without_paying_mana_cost: false,
-                        free_cast_subtype: None,
-                        airbend: false,
-                        waterbend: false,
-                        requires_subtype: None,
-                        provider_kinds: None,
-                        spell_color_count: None,
-                        spell_color: None,
-                        spell_kinds: None,
-                        play_surcharge: None,
-                    },
-                );
-            }
-        }
-        self.finish_zone_events(&events, &[]);
-    }
 }

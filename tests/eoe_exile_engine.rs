@@ -45,7 +45,10 @@ const DRAW: CardRules = CardRules {
 const SUBTYPE_PLAY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileControlling("Kavu"),
+        )],
     ),
     ..CardRules::EMPTY
 };

@@ -36,11 +36,15 @@ const DEATH_EXILE: CardRules = CardRules {
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DepartureOwner,
                 amount: AmountValue::DeathEventPower,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultAnyTypeCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY

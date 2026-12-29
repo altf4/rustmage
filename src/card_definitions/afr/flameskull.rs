@@ -3,9 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility::dies(&[
         Instruction::ExileDepartedSourceRememberOrSkip(2),
-        Instruction::AppendTopLibraryToRememberedExile {
+        Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Append,
         },
         Instruction::GrantLimitedExilePlays {
             limit: 1,

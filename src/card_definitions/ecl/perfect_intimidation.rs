@@ -1,11 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const EXILE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::ExileFromHand,
-    players: PlayerSet::Targeted,
-    filter: SacrificeFilter::ANY,
-    amount: AmountValue::Fixed(2),
-    optional_skip: None,
-};
+const EXILE: Instruction = Instruction::exile_from_hand(PlayerSet::Targeted, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

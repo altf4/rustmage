@@ -571,7 +571,14 @@ const GROUP_PLAY: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileEachTopPlayUntilControllersNextEndStep],
+            program: &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Each,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+                }),
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayedBy(
