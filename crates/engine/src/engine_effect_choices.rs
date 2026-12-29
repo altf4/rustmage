@@ -5014,11 +5014,7 @@ impl Game {
                     Some(Instruction::Reflexive { .. })
                 );
                 let selected = choice.selected[player.index()].first().copied();
-                let paid = selected
-                    .and_then(|object| self.paid_sacrifice(player, object))
-                    // "If you do" checks payment (CR 118.12). A "when you do"
-                    // trigger needs the sacrifice event itself (CR 603.12).
-                    .filter(|event| !reflexive || event.sacrificed_by.is_some());
+                let paid = selected.and_then(|object| self.paid_sacrifice(player, object));
                 let active = self.state.active_resolution_mut();
                 let Some(event) = paid else {
                     active.pc = choice.skip_to.or_rollback("optional sacrifice cost");
@@ -5951,15 +5947,25 @@ impl Game {
         }
     }
 
-    fn paid_sacrifice(&mut self, player: Player, object: ObjectRef) -> Option<ZoneChange> {
+    pub(super) fn paid_sacrifice(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+    ) -> Option<ZoneChange> {
         if self.object_ref(object.card) != object {
             return None;
         }
-        // Under CR 118.11–12 a replacement may change or prevent the movement
-        // without undoing a legally chosen and committed resolution cost.
-        self.sacrifice_cost_batch_events(&[(player, object.card)])?
-            .into_iter()
-            .next()
+        // “If you do” checks payment (CR 118.12). “When you do” needs the
+        // actual sacrifice (CR 603.12), even if a replacement changes its destination.
+        let event = self
+            .sacrifice_cost_batch_events(&[(player, object.card)])?
+            .pop()?;
+        let resolution = self.state.active_resolution();
+        let reflexive = matches!(
+            resolution.program.get(resolution.pc),
+            Some(Instruction::Reflexive { .. })
+        );
+        (!reflexive || event.sacrificed_by.is_some()).then_some(event)
     }
 
     pub(super) fn decline_effect_payment(&mut self) {

@@ -703,9 +703,10 @@ fn last_stand_and_lena_use_a_real_sacrifice_and_current_exact_cohort() {
     stand.prepare_triggers();
     pass_pair(&mut stand);
     let mut decline = stand.clone();
-    act(&mut decline, Action::ChooseOptional { accept: false });
+    act(&mut decline, Action::DeclineEffectPayment);
     assert_eq!(decline.object_view(enchantment).zone, Zone::Battlefield);
-    act(&mut stand, Action::ChooseOptional { accept: true });
+    let object = stand.object_ref(enchantment);
+    act(&mut stand, Action::Sacrifice { object });
     settle_white(&mut stand);
     assert_eq!(stand.object_view(enchantment).zone, Zone::Graveyard);
     assert_eq!(factory_count(&stand, P, 11892), 1);

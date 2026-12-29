@@ -9,13 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::IfSubjectControlledBy {
-                    subject: Subject::Source,
-                    controller: PlayerSet::Controller,
-                    skip: 3,
-                },
-                Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 2),
-                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
                 Instruction::create_tokens(Card::from_catalogue_id(11892), 1),
             ],
         },

@@ -158,11 +158,12 @@ fn intruder_targets_only_after_sacrifice_and_welcome_home_creates_three_green_be
     assert_eq!(g.state.players[1].life, 19);
     pass_pair(&mut g);
     let mut declined = g.clone();
-    branch(&mut declined, Action::ChooseOptional { accept: false });
+    branch(&mut declined, Action::DeclineEffectPayment);
     settle(&mut declined);
     assert!(declined.on_battlefield(card));
     assert!(declined.on_battlefield(artifact));
-    branch(&mut g, Action::ChooseOptional { accept: true });
+    let object = g.object_ref(card);
+    branch(&mut g, Action::Sacrifice { object });
     assert_eq!(g.object_view(card).zone, Zone::Graveyard);
     reject(
         &mut g,

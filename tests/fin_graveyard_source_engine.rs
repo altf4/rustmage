@@ -41,7 +41,8 @@ const EDEN: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-                Instruction::MaySacrificeSourceReflexive { ability: 0 },
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+                Instruction::Reflexive { ability: 0 },
             ],
             sorcery: false,
             once_per_turn: false,
@@ -131,12 +132,12 @@ fn the_post_sacrifice_trigger_excludes_its_physical_card_and_can_return_a_namesa
     let activation = game.state.stack[0].id;
     assert_eq!(game.object_view(creature).zone, Zone::Library);
     pass_pair(&mut game);
-    assert!(matches!(game.state.pending, Pending::EffectOptional { .. }));
+    assert!(matches!(game.state.pending, Pending::EffectChoice { .. }));
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
     assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
     reject(&mut game, target(creature));
 
-    let accept = Action::ChooseOptional { accept: true };
+    let accept = Action::Sacrifice { object: exact };
     let index = game
         .legal_actions()
         .iter()
@@ -145,7 +146,7 @@ fn the_post_sacrifice_trigger_excludes_its_physical_card_and_can_return_a_namesa
     let revision = game.revision();
     let saved = game.snapshot();
     let mut raw = game.clone();
-    act(&mut raw, accept);
+    act(&mut raw, accept.clone());
     game.apply_index(player, revision, index).unwrap();
     for branch in [&mut raw, &mut game] {
         assert_eq!(branch.state.pending, Pending::Targets { player });
@@ -168,7 +169,7 @@ fn the_post_sacrifice_trigger_excludes_its_physical_card_and_can_return_a_namesa
     assert_eq!(raw.snapshot(), game.snapshot());
 
     raw.restore(&saved).unwrap();
-    act(&mut raw, Action::ChooseOptional { accept: true });
+    act(&mut raw, accept);
     choose_return(&mut raw, creature);
     let target = raw.object_ref(creature);
     raw.move_object(creature, Zone::Exile);
@@ -189,8 +190,9 @@ fn milling_commits_before_decline_or_a_successful_sacrifice_with_no_legal_target
     begin(&mut game, player, source);
     pass_pair(&mut game);
     let mut decline = game.clone();
-    act(&mut decline, Action::ChooseOptional { accept: false });
-    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut decline, Action::DeclineEffectPayment);
+    let object = game.object_ref(source);
+    act(&mut game, Action::Sacrifice { object });
     for branch in [&decline, &game] {
         assert_eq!(branch.object_view(first).zone, Zone::Graveyard);
         assert_eq!(branch.object_view(second).zone, Zone::Graveyard);
@@ -224,21 +226,13 @@ fn stale_stolen_and_sacrifice_prohibited_sources_still_mill_and_offer_no_payment
         assert!(branch.state.stack.is_empty());
         assert_eq!(branch.object_view(source).zone, Zone::Battlefield);
         assert_eq!(branch.object_view(creature).zone, Zone::Graveyard);
-        reject(branch, Action::ChooseOptional { accept: true });
+        reject(branch, Action::Sacrifice { object: exact });
     }
 }
 
 #[test]
 fn a_replaced_sacrifice_still_triggers_but_a_prevented_move_does_not() {
-    struct ResetPrevention;
-    impl Drop for ResetPrevention {
-        fn drop(&mut self) {
-            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
-        }
-    }
-
     let _rules = fixture_rules::activate(&[(eden(), &EDEN)]);
-    let _reset = ResetPrevention;
     let player = Player::P0;
     let mut game = scenario(player);
     let source = spawn(&mut game, player, eden(), Zone::Battlefield);
@@ -252,17 +246,19 @@ fn a_replaced_sacrifice_still_triggers_but_a_prevented_move_does_not() {
     begin(&mut game, player, source);
     pass_pair(&mut game);
     let mut blocked = game.clone();
-    act(&mut game, Action::ChooseOptional { accept: true });
+    let object = game.object_ref(source);
+    act(&mut game, Action::Sacrifice { object });
     assert_eq!(game.object_view(source).zone, Zone::Exile);
     choose_return(&mut game, target);
     settle(&mut game);
     assert_eq!(game.object_view(target).zone, Zone::Hand);
 
     let exact = blocked.object_ref(source);
-    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(exact)));
     // Remove the competing exile replacement to exercise the prevented move.
     blocked.move_object(rest, Zone::Exile);
-    act(&mut blocked, Action::ChooseOptional { accept: true });
+    with_prevented_zone_move(exact, || {
+        act(&mut blocked, Action::Sacrifice { object: exact })
+    });
     assert_eq!(blocked.state.pending, Pending::Priority);
     assert!(blocked.state.stack.is_empty());
     assert_eq!(blocked.object_ref(source), exact);

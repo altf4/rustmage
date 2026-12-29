@@ -235,11 +235,12 @@ fn silence_names_taxes_and_may_sacrifice_for_a_draw() {
     assert_eq!(g.state.players[0].mana, [0; 6]);
     resolve_top(&mut g);
     let mut decline = g.clone();
-    act(&mut decline, Action::ChooseOptional { accept: false });
+    act(&mut decline, Action::DeclineEffectPayment);
     settle(&mut decline);
     assert_eq!(decline.object_view(aura).zone, Zone::Battlefield);
     assert_eq!(decline.hand_count(p), 0);
-    act(&mut g, Action::ChooseOptional { accept: true });
+    let object = g.object_ref(aura);
+    act(&mut g, Action::Sacrifice { object });
     settle(&mut g);
     assert_eq!(g.object_view(aura).zone, Zone::Graveyard);
     assert_eq!(g.hand_count(p), 1);

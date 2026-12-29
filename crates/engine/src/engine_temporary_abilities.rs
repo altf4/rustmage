@@ -1,12 +1,6 @@
 //! Sparse exact-incarnation grants reuse static programs and owned trigger packets.
 use super::*;
 
-fn reads_departure_mana_value(program: &[Instruction]) -> bool {
-    linear::reads_amount(program, |value| {
-        matches!(value, AmountValue::DepartureManaValue)
-    })
-}
-
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct TemporaryAbilityView {
@@ -571,29 +565,6 @@ impl Game {
         }
     }
 
-    pub(super) fn granted_departure_mana_value(&self, before: &ObjectView) -> u64 {
-        let needs_mana_value = self.state.temporary_abilities.as_ref().is_some_and(|rows| {
-            rows.iter().any(|grant| {
-                grant.recipient == before.reference
-                    && (grant.permanent || grant.expires_turn == self.state.turn)
-                    && reads_departure_mana_value(
-                        grant.granting_card.triggers()[usize::from(grant.ability)].program,
-                    )
-                    && before.grant_available(
-                        grant.grantor,
-                        grant.granting_card,
-                        grant.ability,
-                        Some(grant.timestamp),
-                    )
-            })
-        });
-        if needs_mana_value {
-            self.object_mana_value(before.id)
-        } else {
-            0
-        }
-    }
-
     pub(super) fn temporary_departure_triggers(&mut self, event: &ZoneChange) {
         if event.before.zone != Zone::Battlefield || !event.moved {
             return;
@@ -642,21 +613,9 @@ impl Game {
             ) {
                 continue;
             }
-            let captured = self.capture_token_entry_departure_facts(event, ability.program);
+            self.capture_battlefield_departure_facts(event, ability.program);
             if let Some(filter) = return_death {
                 self.capture_return_death(event, filter);
-            } else if !captured && reads_departure_mana_value(ability.program) {
-                self.state
-                    .pending_trigger_mut()
-                    .set_event_object(EventObjectView {
-                        object: event.before.reference,
-                        facts: EventObjectFacts::DepartureManaValue(
-                            event.granted_departure_mana_value,
-                        ),
-                        semantic_objects: None,
-                        conniver_creature: None,
-                        subtype_lki: None,
-                    });
             }
         }
         // Dispatch before erasing the exact old incarnation, including each

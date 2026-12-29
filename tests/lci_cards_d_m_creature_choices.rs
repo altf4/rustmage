@@ -190,18 +190,9 @@ fn glorifier_sacrifices_another_eligible_permanent_then_puts_a_counter_on_each_t
         object: game.object_ref(artifact),
     };
     let mut prevented = game.clone();
-    {
-        struct Restore;
-        impl Drop for Restore {
-            fn drop(&mut self) {
-                zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
-            }
-        }
-        let _restore = Restore;
-        zone_replacements::TEST_PREVENT_ZONE_MOVE
-            .with(|cell| cell.set(Some(game.object_ref(artifact))));
-        act(&mut prevented, payment.clone());
-    }
+    with_prevented_zone_move(game.object_ref(artifact), || {
+        act(&mut prevented, payment.clone())
+    });
     assert_eq!(prevented.object_ref(artifact), game.object_ref(artifact));
     assert_eq!(prevented.state.pending, Pending::Priority);
     assert!(prevented.state.stack.is_empty());

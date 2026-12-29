@@ -1026,7 +1026,7 @@ impl Game {
         } else if event.before.zone == Zone::Battlefield {
             (
                 event.before.reference,
-                EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value),
+                EventObjectFacts::DepartureManaValue(event.before.source_mana_value),
             )
         } else {
             return;

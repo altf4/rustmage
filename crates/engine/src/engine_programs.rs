@@ -1279,7 +1279,7 @@ impl Game {
                 if ability.condition.event() == TriggerCondition::SelfLeaves
                     && self.queue_zone_trigger(source, index, event)
                 {
-                    self.capture_token_entry_departure_facts(event, ability.program);
+                    self.capture_battlefield_departure_facts(event, ability.program);
                 }
             }
         }
@@ -9091,19 +9091,11 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::MayTapSourceReflexive { .. }
-                | Instruction::MaySacrificeSourceReflexive { .. } => {
-                    let skip_to = resolution.pc;
-                    let can_pay =
-                        if matches!(instruction, Instruction::MayTapSourceReflexive { .. }) {
-                            self.exact_source_can_tap(&item)
-                        } else {
-                            self.exact_source_can_sacrifice(&item)
-                        };
-                    if can_pay {
+                Instruction::MayTapSourceReflexive { .. } => {
+                    if self.exact_source_can_tap(&item) {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
-                            skip_to,
+                            skip_to: self.state.active_resolution().pc,
                         };
                         return Ok(());
                     }
@@ -15000,12 +14992,9 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeSourceOrSkip { skip } => {
-                    if !self.try_sacrifice_exact_source(&item) {
-                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    if item.source.and_then(|source| self.paid_sacrifice(item.controller, source.object)).is_none() {
+                        self.state.active_resolution_mut().pc += skip;
                     }
-                }
-                Instruction::SacrificeSourceReflexive { ability } => {
-                    self.sacrifice_source_reflexive(&item, ability);
                 }
                 Instruction::ExileAndCopyGraveyardCard | Instruction::ExileAndCopyNightmare => {
                     let exceptions = if instruction == Instruction::ExileAndCopyNightmare {

@@ -4,8 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SourceCombatDamageToPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::may(2),
-            Instruction::SacrificeSourceOrSkip { skip: 1 },
+            Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
             Instruction::damage_players(PlayerSet::DamagedPlayer, 3),
         ],
     }],

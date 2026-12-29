@@ -17,9 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Bloodstain)),
                     minimum: 5,
-                    skip: 1,
+                    skip: 2,
                 },
-                Instruction::SacrificeSourceReflexive { ability: 2 },
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 2 },
             ],
         },
         TriggeredAbility {

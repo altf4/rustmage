@@ -59,7 +59,7 @@ impl Game {
                 if let Some(filter) = return_filter {
                     self.capture_return_death(event, filter);
                 } else {
-                    self.capture_token_entry_departure_facts(event, trigger.program);
+                    self.capture_battlefield_departure_facts(event, trigger.program);
                 }
             }
         }

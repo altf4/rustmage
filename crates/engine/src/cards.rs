@@ -6765,17 +6765,10 @@ pub enum Instruction {
     SacrificeEntryChosenPermanent,
     /// Grant a keyword this turn to the exact permanent selected as the source entered.
     GrantEntryChosenPermanentKeywords(Keywords),
-    /// Continue in this resolution only if sacrificing the exact source succeeds.
+    /// Pay a mandatory source sacrifice. A following Reflexive needs the
+    /// actual sacrifice event, just as for MaySacrifice.
     SacrificeSourceOrSkip {
         skip: usize,
-    },
-    /// Queue a separate trigger only after successfully sacrificing this exact source.
-    SacrificeSourceReflexive {
-        ability: u16,
-    },
-    /// Offer an exact source sacrifice and queue its separate trigger on success.
-    MaySacrificeSourceReflexive {
-        ability: u16,
     },
     /// A sacrifice cost paid by the ability's controller. For an attachment
     /// grant the filter's "this" and "other" refer to the grantor, even if it
@@ -6786,13 +6779,13 @@ pub enum Instruction {
         relative_to_grantor: bool,
         skip_if_unpaid: usize,
     },
-    /// Offer a tap of the exact untapped source; queue only after the actual tap.
     Train,
     PutSourceCounterReflexive {
         kind: CounterKind,
         amount: u64,
         ability: u16,
     },
+    /// Offer a tap of the exact untapped source, then trigger on the actual tap.
     MayTapSourceReflexive {
         ability: u16,
     },

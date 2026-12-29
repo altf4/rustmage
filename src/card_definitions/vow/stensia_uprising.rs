@@ -25,9 +25,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         minimum: Some(13),
                         maximum: Some(13),
                     },
-                    skip: 1,
+                    skip: 2,
                 },
-                Instruction::MaySacrificeSourceReflexive { ability: 1 },
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+                Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {

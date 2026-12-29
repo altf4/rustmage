@@ -19,7 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 threshold: 7,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceReflexive { ability: 2 }],
+            program: &[
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 2 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

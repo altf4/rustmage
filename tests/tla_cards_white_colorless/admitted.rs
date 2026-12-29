@@ -97,6 +97,14 @@ fn iceberg_flashes_in_exiles_then_waterbends_to_free_the_card_and_scry() {
     drain(&mut departed);
     assert!(departed.observe(player).library_choice.is_none());
 
+    // A legal cost is still paid if a replacement prevents the move.
+    let mut prevented = game.clone();
+    with_prevented_zone_move(game.object_ref(iceberg), || pass_pair(&mut prevented));
+    assert_eq!(prevented.object_view(iceberg).zone, Zone::Battlefield);
+    assert_eq!(prevented.object_view(captured).zone, Zone::Exile);
+    assert!(prevented.observe(player).library_choice.is_some());
+    keep_top(&mut prevented, 2);
+
     pass_pair(&mut game);
     assert_eq!(game.object_view(iceberg).zone, Zone::Graveyard);
     assert_eq!(game.object_view(captured).zone, Zone::Battlefield);

@@ -68,6 +68,7 @@ pub(super) fn triggered(g: &mut Game, targets: &[Target]) {
                     Action::PutTrigger { .. }
                         | Action::FinishTargets
                         | Action::ChooseOptional { accept: true }
+                        | Action::Sacrifice { .. }
                         | Action::Discard { .. }
                         | Action::ChooseEffectObject { .. }
                         | Action::ChooseHandCard { object: Some(_) }

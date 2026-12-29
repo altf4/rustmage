@@ -4,7 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceReflexive { ability: 1 }],
+            program: &[
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

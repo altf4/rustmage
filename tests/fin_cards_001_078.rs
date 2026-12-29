@@ -181,7 +181,9 @@ fn eden_mills_before_its_reflexive_trigger_and_cannot_return_itself() {
 
     act(&mut game, announce_ability(land, 1));
     pay(&mut game);
-    let sacrifice = Action::ChooseOptional { accept: true };
+    let sacrifice = Action::Sacrifice {
+        object: game.object_ref(land),
+    };
     reach(&mut game, |a| *a == sacrifice);
     assert_eq!(game.object_view(permanent).zone, Zone::Graveyard);
     assert_eq!(game.object_view(land).zone, Zone::Battlefield);

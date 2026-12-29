@@ -32,7 +32,7 @@ pub(super) struct DestructionReplacements {
 pub(super) struct DestructionProtection {
     aura: ObjectRef,
     host: ObjectRef,
-    sacrifice: Option<(Player, u64)>,
+    sacrifice: Option<Player>,
 }
 
 impl DestructionReplacements {
@@ -151,7 +151,7 @@ impl Game {
                 let sacrifice = (!CharacteristicWorld::sacrifice_prohibited(self, aura.card)
                     && (!by_effect
                         || !self.resolution_discard_or_sacrifice_prohibited(controller)))
-                .then(|| (controller, self.object_mana_value(aura.card)));
+                .then_some(controller);
                 replacements.attachments.push(DestructionProtection {
                     aura,
                     host,
@@ -187,14 +187,13 @@ impl Game {
             self.move_objects_raw(&deaths, Zone::Graveyard)
         };
         for protection in protections {
-            if let Some((actor, mana_value)) = protection.sacrifice
+            if let Some(actor) = protection.sacrifice
                 && !exiles.contains(&Some(protection.aura.card))
                 && let Some(event) = events
                     .iter_mut()
                     .find(|e| e.before.reference == protection.aura && e.moved)
             {
                 event.sacrificed_by = Some(actor);
-                event.granted_departure_mana_value = mana_value;
             }
             if self.object_ref(protection.host.card) == protection.host
                 && self.on_battlefield(protection.host.card)

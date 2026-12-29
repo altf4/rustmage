@@ -157,7 +157,6 @@ pub(super) struct DepartureObservers {
     sources: Vec<DepartureObserver>,
     general_sources: Vec<usize>,
     attachment_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
-    mana_values: Vec<(ObjectRef, u64)>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
 }
@@ -194,12 +193,6 @@ impl DepartureObservers {
             }?;
             Some(&self.sources[*index])
         })
-    }
-
-    pub(super) fn mana_value(&self, object: ObjectRef) -> Option<u64> {
-        self.mana_values
-            .iter()
-            .find_map(|&(reference, value)| (object == reference).then_some(value))
     }
 }
 
@@ -437,30 +430,10 @@ impl Game {
                 })
             })
             .collect();
-        let delayed = self
-            .state
-            .delayed_target_events
-            .as_deref()
-            .map_or(&[][..], |rows| rows.as_slice());
-        let delayed_mana = delayed
-            .iter()
-            .any(DelayedTargetTriggerView::reads_departure_mana_value);
         let suppress_creature_deaths = self.creature_death_triggers_suppressed();
-        if sources.is_empty() && !delayed_mana && !suppress_creature_deaths {
+        if sources.is_empty() && !suppress_creature_deaths {
             return None;
         }
-        let reads_mana_value = sources.iter().any(|observer| {
-            observer.source.trigger_templates().any(|(_, trigger)| {
-                matches!(
-                    trigger.condition.event(),
-                    TriggerCondition::BattlefieldDeparture(_)
-                        | TriggerCondition::BattlefieldDepartureBatch(_)
-                ) && (trigger.targets.reads_event_mana_value()
-                    || trigger
-                        .program
-                        .contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue))
-            })
-        });
         // Capture the entire attachment relation before moving any member of
         // the batch. This includes Auras and observers leaving simultaneously.
         let mut aura_counts = std::collections::BTreeMap::new();
@@ -488,22 +461,13 @@ impl Game {
                     == TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
             })
         });
-        let mut mana_values = Vec::new();
         let mut equipped_creatures = Vec::new();
-        if reads_mana_value || reads_equipment || delayed_mana {
+        if reads_equipment {
             for object in departing {
                 if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
                     continue;
                 }
-                if reads_mana_value
-                    || delayed_mana
-                        && delayed
-                            .iter()
-                            .any(|row| row.subject == object && row.reads_departure_mana_value())
-                {
-                    mana_values.push((object, self.object_mana_value(object.card)));
-                }
-                if reads_equipment && self.is_creature(object.card) {
+                if self.is_creature(object.card) {
                     let equipment: Vec<_> = self.source_equipment_refs(object).collect();
                     if !equipment.is_empty() {
                         equipped_creatures.push((object, equipment));
@@ -511,15 +475,11 @@ impl Game {
                 }
             }
         }
-        if sources.is_empty() && mana_values.is_empty() && !suppress_creature_deaths {
-            return None;
-        }
         Some(Arc::new(DepartureObservers {
             suppress_creature_deaths,
             sources,
             general_sources,
             attachment_sources,
-            mana_values,
             equipped_creatures,
             aura_counts,
         }))
@@ -715,10 +675,11 @@ impl Game {
                 .copied()
                 .unwrap_or_default();
             EventObjectFacts::DepartureAuras(counts)
-        } else if program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
+        } else if linear::reads_amount(program, |value| value == AmountValue::DepartureManaValue)
+            || program.contains(&Instruction::SearchCreatureBelowDepartureManaValueTapped)
             || program.contains(&Instruction::ReturnGraveyardCreatureBelowDepartureManaValue)
         {
-            EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
+            EventObjectFacts::DepartureManaValue(event.before.source_mana_value)
         } else if event.destination == Zone::Graveyard
             && event.was_card
             && program.contains(&Instruction::ReturnDepartedPermanentFaceDown)
@@ -747,7 +708,7 @@ impl Game {
                 value == AmountValue::SacrificeEventManaValue
             })
         {
-            EventObjectFacts::DepartureManaValue(event.granted_departure_mana_value)
+            EventObjectFacts::DepartureManaValue(event.before.source_mana_value)
         } else if self.state.pending_triggers.last().is_some_and(|packet| {
             packet.triggered_ability().condition.event()
                 == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
@@ -766,7 +727,7 @@ impl Game {
         self.bind_battlefield_departure_facts(event, facts);
     }
 
-    pub(super) fn capture_token_entry_departure_facts(
+    fn capture_token_entry_departure_facts(
         &mut self,
         event: &ZoneChange,
         program: &[Instruction],
@@ -785,6 +746,7 @@ impl Game {
                         | AmountValue::DeathEventPower
                         | AmountValue::DeathEventToughness
                         | AmountValue::SacrificeEventManaValue
+                        | AmountValue::DepartureManaValue
                 )
             })
         }) {
@@ -802,7 +764,7 @@ impl Game {
                 creature: CreatureComparisonFacts::from_view(&event.before),
                 owner: event.before.owner,
                 counters: event.before.counters.clone(),
-                mana_value: event.granted_departure_mana_value,
+                mana_value: event.before.source_mana_value,
                 sacrificed: event.sacrificed_by.is_some(),
                 arrival,
                 graveyard_companion: arrival

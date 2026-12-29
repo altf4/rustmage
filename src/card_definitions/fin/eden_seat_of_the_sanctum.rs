@@ -18,7 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-                Instruction::MaySacrificeSourceReflexive { ability: 0 },
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+                Instruction::Reflexive { ability: 0 },
             ],
             sorcery: false,
             once_per_turn: false,

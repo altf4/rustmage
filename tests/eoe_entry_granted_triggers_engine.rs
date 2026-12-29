@@ -130,6 +130,40 @@ fn private_placement_grants_to_one_incarnation_and_departure_uses_copied_mana_va
 }
 
 #[test]
+fn a_printed_departure_uses_the_same_copied_mana_value_as_a_grant() {
+    const PRINTED: CardRules = CardRules {
+        effect: Effect::Creature(10, 10),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfLeaves,
+            ..PLACEMENT.triggers[0]
+        }],
+        ..CardRules::EMPTY
+    };
+    let _fixture =
+        fixture_rules::activate(&[(Card::from_name("Gigantosaurus").unwrap(), &PRINTED)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let recipient = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+    let large = put(&mut game, p.other(), "Gigantosaurus", Zone::Battlefield);
+    let entered = game.object_ref(recipient);
+    let blueprint = game.copiable_recipe(game.object_ref(large));
+    game.apply_temporary_copy(entered, blueprint, CopyDeadline::EndOfTurn);
+    assert_eq!(game.object_mana_value(recipient), 5);
+    let bounce = put(&mut game, p, "Unsummon", Zone::Hand);
+    cast(&mut game, bounce, Some(Target::Card(recipient)));
+    resolve_top(&mut game);
+    assert_eq!(game.object_mana_value(recipient), 2);
+    let packet = game.state.stack.last().unwrap();
+    assert_eq!(packet.source.unwrap().object, entered);
+    assert_eq!(
+        packet.event_object.as_ref().map(|event| &event.facts),
+        Some(&EventObjectFacts::DepartureManaValue(5))
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(large).damage, 5);
+}
+
+#[test]
 fn artifact_grant_uses_the_live_controller_on_their_later_end_step() {
     let _fixture = fixture_rules::activate(&[(Card::from_name("Divination").unwrap(), &PLACEMENT)]);
     let p = Player::P1;

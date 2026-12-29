@@ -185,6 +185,11 @@ fn snc_search_lands_sacrifice_then_search_only_their_three_basic_types() {
             let enemy = put(&mut game, p.other(), types[0], Zone::Library);
             act(&mut game, Action::PlayLand { card: fetch });
             assert!(!game.object_view(fetch).tapped, "{name}");
+            let mut prevented = game.clone();
+            with_prevented_zone_move(game.object_ref(fetch), || pass_pair(&mut prevented));
+            assert_eq!(prevented.object_view(fetch).zone, Zone::Battlefield);
+            assert!(prevented.state.stack.is_empty());
+            assert!(prevented.observe(p).search_choice.is_none());
             pass_pair(&mut game);
             assert_eq!(game.object_view(fetch).zone, Zone::Graveyard, "{name}");
             assert_eq!(game.state.players[p.index()].life, 20);

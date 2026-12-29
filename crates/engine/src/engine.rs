@@ -3857,7 +3857,6 @@ pub struct ZoneChange {
     /// Whether the departing object was represented by a physical card.
     pub(super) was_card: bool,
     pub(super) was_face_down: bool,
-    pub(super) granted_departure_mana_value: u64,
     /// Additional life gain from the exact chosen death replacement.
     pub(super) linked_exile_life: Option<(Player, u8)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
@@ -12887,7 +12886,7 @@ impl Game {
                         .ok_or(Error::InvalidState("active resolution"))?
                         .pc = skip_to;
                 } else {
-                    self.complete_optional_source_reflexive();
+                    self.complete_optional_source_tap();
                     self.complete_optional_source_counters(skip_to);
                     self.complete_optional_player_counters(skip_to);
                     self.complete_optional_discard_exile_play();
@@ -13237,13 +13236,14 @@ impl Game {
         &mut self,
         moves: &[(ObjectRef, Zone)],
     ) -> Option<Vec<(ObjectView, zone_replacements::Plan)>> {
-        if moves.iter().enumerate().any(|(i, &(reference, _))| {
+        let mut seen = linear::IdSet::default();
+        if moves.iter().any(|&(reference, destination)| {
             self.state
                 .objects
                 .get(reference.card as usize)
                 .is_none_or(|o| o.generation != reference.generation)
-                || moves[..i].iter().any(|&(other, _)| other == reference)
-                || (moves[i].1 == Zone::Exile
+                || (moves.len() > 1 && !seen.insert(reference.card))
+                || (destination == Zone::Exile
                     && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         reference.card,
@@ -13505,11 +13505,10 @@ impl Game {
         from_white_spell: bool,
     ) -> Option<Vec<ZoneChange>> {
         self.refresh_continuous_designations();
-        if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
+        if sacrifices.iter().any(|&(actor, id)| {
             let object = &self.state.objects[id as usize];
             object.zone != Zone::Battlefield
                 || object.controller != actor
-                || sacrifices[..i].iter().any(|&(_, prior)| prior == id)
                 || ability_world::CharacteristicWorld::sacrifice_prohibited(self, id)
         }) {
             return None;
@@ -13520,10 +13519,6 @@ impl Game {
             .map(|&(_, id)| (self.object_ref(id), Zone::Graveyard))
             .collect();
         let plans = self.plan_atomic_zone_cost(&moves)?;
-        let mana_values: Vec<_> = plans
-            .iter()
-            .map(|(before, _)| self.object_mana_value(before.id))
-            .collect();
         self.capture_event_object_facts(plans.iter().map(|(view, _)| view));
         self.capture_source_quantities(plans.iter().map(|(view, _)| view));
         let graveyard_observers = self.freeze_exile_batch_observers();
@@ -13547,11 +13542,9 @@ impl Game {
                 )
             })
             .collect();
-        for ((event, &(actor, _)), mana_value) in events.iter_mut().zip(sacrifices).zip(mana_values)
-        {
+        for (event, &(actor, _)) in events.iter_mut().zip(sacrifices) {
             if event.moved {
                 event.sacrificed_by = Some(actor);
-                event.granted_departure_mana_value = mana_value;
             }
         }
         self.refresh_controllers_after(Some(control_watch));
@@ -14448,7 +14441,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14512,7 +14504,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14551,7 +14542,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14582,16 +14572,9 @@ impl Game {
                 evidence_collected: false,
             };
         }
-        let granted_departure_mana_value =
-            if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
-                self.capture_copiable_resolution_target(before.reference);
-                battlefield_departure_observers
-                    .as_ref()
-                    .and_then(|observers| observers.mana_value(before.reference))
-                    .unwrap_or_else(|| self.granted_departure_mana_value(&before))
-            } else {
-                0
-            };
+        if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+            self.capture_copiable_resolution_target(before.reference);
+        }
         if before.zone == Zone::Library
             && destination == Zone::Graveyard
             && !self.state.objects[id as usize].is_spell_copy()
@@ -15349,7 +15332,6 @@ impl Game {
         ZoneChange {
             was_card,
             was_face_down,
-            granted_departure_mana_value,
             linked_exile_life,
             melded_after,
             merged_after,

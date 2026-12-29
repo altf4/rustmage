@@ -9,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeSourceReflexive { ability: 1 }],
+            program: &[
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
