@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0; 6],
-                },
+                cost: generic(1),
                 skip: 1,
             },
             Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),

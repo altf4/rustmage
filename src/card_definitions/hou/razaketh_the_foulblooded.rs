@@ -9,20 +9,13 @@ const TUTOR: Instruction = Instruction::search_required(SearchSpec {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            life: 2,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+            life: 2,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[TUTOR],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[TUTOR],
+    )],
     ..CardRules::EMPTY
 };

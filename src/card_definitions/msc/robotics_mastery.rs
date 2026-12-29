@@ -1,19 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5262), 2)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5262),
+        2,
+    )])],
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {

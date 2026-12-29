@@ -10,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantUntilEndTurn { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDamaged),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDamaged),
+        &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::DamageReceivedAmount,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

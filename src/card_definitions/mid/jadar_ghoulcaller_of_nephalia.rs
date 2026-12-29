@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(
                 StatValue::ControlledCreatureKeywordCount(Keywords::DECAYED),
                 0,
             ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(8111), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(8111), 1)],
+    )],
     ..CardRules::EMPTY
 };

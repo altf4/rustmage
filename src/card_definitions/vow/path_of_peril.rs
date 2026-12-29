@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 4,
-                colored: [1, 0, 1, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(4, &[ChoiceColor::White, ChoiceColor::Black]),
             x_symbols: 0,
             targets: TargetPlan::NONE,
             program: &[Instruction::affect_group(

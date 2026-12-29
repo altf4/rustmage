@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..GREEN.cost
             },
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 0, 0, 6, 0]),
+                production: &ManaProduction::colored(ChoiceColor::Green, 6),
                 quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellsOrActivations),
             })],
             ..GREEN

@@ -2,27 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_through_next_turn(1)],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::exile_and_play_through_next_turn(1),
+    ])],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        exhaust: false,
         sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateSourceCopyWithDelayedSacrifice],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
+            },
+            &[Instruction::CreateSourceCopyWithDelayedSacrifice],
+        )
     }],
     ..CardRules::EMPTY
 };

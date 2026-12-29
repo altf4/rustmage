@@ -1,33 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::discard(1), Instruction::draw(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::discard(1), Instruction::draw(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_most(
                     StatValue::ControllerHandSize,
                     0,
                 )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[Instruction::SolveSource],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::SourceSolved,
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::DiscardHand(PlayerSet::Controller),
                 Instruction::draw(2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

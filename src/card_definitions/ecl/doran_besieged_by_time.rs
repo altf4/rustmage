@@ -13,11 +13,10 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowEventPowerToughnessDifference],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacksOrBlocks,
+        &[Instruction::GrowEventPowerToughnessDifference],
+    )],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

@@ -18,30 +18,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::KeywordGrant(KNIGHT_FLYING),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5236), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5236),
+        1,
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [2, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White; 2]))
+            },
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

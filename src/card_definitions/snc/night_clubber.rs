@@ -2,20 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
-                BattlefieldGroup::OPPOSING_CREATURES,
-                -1,
-                -1,
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::grow_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            -1,
+            -1,
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfDies),
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -31,10 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        blitz: Some(&BlitzSpec::fixed(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        })),
+        blitz: Some(&BlitzSpec::fixed(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Black],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

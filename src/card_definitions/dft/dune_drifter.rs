@@ -10,17 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         x_symbols: 1,
         vehicle_stats: Some(Stats {

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        beam_me_up_cost: Some(ManaCost {
-            generic: 2,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        beam_me_up_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

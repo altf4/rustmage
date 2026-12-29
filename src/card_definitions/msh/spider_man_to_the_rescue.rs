@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::REACH)
         .union(Keywords::VIGILANCE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayTapSourceReflexive { ability: 1 }],
-        },
+        TriggeredAbility::enters(&[Instruction::MayTapSourceReflexive { ability: 1 }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
@@ -23,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

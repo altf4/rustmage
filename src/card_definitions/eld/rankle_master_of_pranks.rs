@@ -6,51 +6,30 @@ const SACRIFICE: Instruction = Instruction::EachPlayerSacrificesCreatures(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::optional_modes(&[
-            SpellMode {
-                text: "Choose no modes.",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
-            SpellMode {
-                text: "Each player discards a card.",
-                targets: TargetPlan::NONE,
-                program: &[DISCARD],
-            },
-            SpellMode {
-                text: "Each player loses 1 life and draws a card.",
-                targets: TargetPlan::NONE,
-                program: &[LOSE, DRAW],
-            },
-            SpellMode {
-                text: "Each player discards a card, loses 1 life and draws a card.",
-                targets: TargetPlan::NONE,
-                program: &[DISCARD, LOSE, DRAW],
-            },
-            SpellMode {
-                text: "Each player sacrifices a creature.",
-                targets: TargetPlan::NONE,
-                program: &[SACRIFICE],
-            },
-            SpellMode {
-                text: "Each player discards a card and sacrifices a creature.",
-                targets: TargetPlan::NONE,
-                program: &[DISCARD, SACRIFICE],
-            },
-            SpellMode {
-                text: "Each player loses 1 life, draws a card and sacrifices a creature.",
-                targets: TargetPlan::NONE,
-                program: &[LOSE, DRAW, SACRIFICE],
-            },
-            SpellMode {
-                text: "Each player discards a card, loses 1 life, draws a card and sacrifices a creature.",
-                targets: TargetPlan::NONE,
-                program: &[DISCARD, LOSE, DRAW, SACRIFICE],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose no modes."),
+            SpellMode::untargeted("Each player discards a card.", &[DISCARD]),
+            SpellMode::untargeted("Each player loses 1 life and draws a card.", &[LOSE, DRAW]),
+            SpellMode::untargeted(
+                "Each player discards a card, loses 1 life and draws a card.",
+                &[DISCARD, LOSE, DRAW],
+            ),
+            SpellMode::untargeted("Each player sacrifices a creature.", &[SACRIFICE]),
+            SpellMode::untargeted(
+                "Each player discards a card and sacrifices a creature.",
+                &[DISCARD, SACRIFICE],
+            ),
+            SpellMode::untargeted(
+                "Each player loses 1 life, draws a card and sacrifices a creature.",
+                &[LOSE, DRAW, SACRIFICE],
+            ),
+            SpellMode::untargeted(
+                "Each player discards a card, loses 1 life, draws a card and sacrifices a creature.",
+                &[DISCARD, LOSE, DRAW, SACRIFICE],
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

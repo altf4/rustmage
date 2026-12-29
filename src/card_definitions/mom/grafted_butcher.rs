@@ -1,24 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
-            BattlefieldGroup::Matching(&[BattlefieldFilter {
-                subtype: Some("Phyrexian"),
-                ..BattlefieldFilter::YOURS
-            }]),
-            Keywords::MENACE,
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::grant_group(
+        BattlefieldGroup::Matching(&[BattlefieldFilter {
+            subtype: Some("Phyrexian"),
+            ..BattlefieldFilter::YOURS
+        }]),
+        Keywords::MENACE,
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Phyrexian"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Phyrexian")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -26,23 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            additional: Some(AdditionalCost::sacrifice(
-                SacrificeFilter::ARTIFACT_OR_CREATURE,
-            )),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        exhaust: false,
-        cycling: false,
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(
+                    SacrificeFilter::ARTIFACT_OR_CREATURE,
+                )),
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black]))
+            },
+            &[Instruction::ReturnSource(ReturnSpec::OWNER)],
+        )
     }],
     ..CardRules::EMPTY
 };

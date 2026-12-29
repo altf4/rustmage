@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target Wolf you control.",
                 targets: one(TargetRule::Filtered {
@@ -18,12 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 )],
             },
-            SpellMode {
-                text: "Create a Treasure token.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::create_tokens(Card(5302), 1)],
-            },
+            SpellMode::untargeted(
+                "Create a Treasure token.",
+                &[Instruction::create_tokens(Card(5302), 1)],
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

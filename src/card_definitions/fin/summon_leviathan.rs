@@ -6,30 +6,19 @@ const ATTACKS_THIS_TURN: &[Instruction] =
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnCreaturesWithoutSubtypes(SEA_CREATURES)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: ATTACKS_THIS_TURN,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: ATTACKS_THIS_TURN,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedCreatureAttacksSubtypeAny(SEA_CREATURES),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::ReturnCreaturesWithoutSubtypes(SEA_CREATURES)],
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, ATTACKS_THIS_TURN),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, ATTACKS_THIS_TURN),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedCreatureAttacksSubtypeAny(SEA_CREATURES),
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterUnlessPayCosts {
                 subject: CounterSubject::Related,
                 costs: &[ResolutionCost {
                     mana: ManaCost {
@@ -40,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 exile: false,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

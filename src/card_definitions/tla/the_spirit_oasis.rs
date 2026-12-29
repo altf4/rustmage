@@ -2,22 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
-                PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter {
-                    subtype: Some("Shrine"),
-                    ..CountFilter::controlled(0)
-                })),
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::Draw(
+            PlayerSet::Controller,
+            AmountValue::Stat(StatValue::Count(CountFilter {
+                subtype: Some("Shrine"),
+                ..CountFilter::controlled(0)
+            })),
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

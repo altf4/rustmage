@@ -2,17 +2,16 @@ const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search your library for a creature or land card, reveal it, and put it onto the battlefield tapped if it's a land or into your hand otherwise. Then shuffle.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec {
+        SpellMode::untargeted(
+            "Search your library for a creature or land card, reveal it, and put it onto the battlefield tapped if it's a land or into your hand otherwise. Then shuffle.",
+            &[Instruction::search(SearchSpec {
                 filter: SearchFilter::Kinds(CREATURE_KIND | LAND_KIND),
                 maximum: 1,
                 destination: SearchDestination::BattlefieldIfLandElseHand,
                 tapped: true,
                 reveal: true,
             })],
-        },
+        ),
         SpellMode {
             text: "Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
             targets: TargetPlan::Groups(&[

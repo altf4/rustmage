@@ -21,10 +21,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetControlLostWhileAttached,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UnattachEventObject],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetControlLostWhileAttached,
+        &[Instruction::UnattachEventObject],
+    )],
     ..CardRules::EMPTY
 };

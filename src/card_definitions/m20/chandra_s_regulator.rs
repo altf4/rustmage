@@ -1,23 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype("Chandra"),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype("Chandra"),
+        &[
             Instruction::MayPayMana {
                 cost: generic(1),
                 skip: 1,
             },
             Instruction::CopyCapturedActivatedAbility,
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            tap: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Discard,
@@ -28,14 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,42 +1,14 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[],
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(4))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5296), 1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::create_tokens(Card(5296), 1)],
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

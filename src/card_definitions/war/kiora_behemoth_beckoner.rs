@@ -6,10 +6,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         cycling: false,
@@ -21,11 +18,10 @@ const fn loyalty(
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
+        &[Instruction::draw(1)],
+    )],
     activated: &[loyalty(
         -1,
         one(TargetRule::PERMANENT),

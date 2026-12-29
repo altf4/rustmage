@@ -22,13 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::PhaseOut(Subject::Targets)],
         },
     ]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::Draw(
             PlayerSet::EventPlayer,
             AmountValue::Fixed(1),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

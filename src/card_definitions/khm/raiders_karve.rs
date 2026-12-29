@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::attacks(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(LAND_KIND),
@@ -15,19 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTapped,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 3 }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        },
+    )])],
+    activated: &[ActivatedAbility::crew::<3>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

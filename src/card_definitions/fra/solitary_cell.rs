@@ -10,32 +10,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 1,
-            alternatives: &[],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardLegendary,
                 filter: SacrificeFilter::ANY,
             }),
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

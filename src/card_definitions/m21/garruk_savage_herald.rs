@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
     sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -38,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::Grouped {
@@ -53,10 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
             program: &[
                 Instruction::GrantControlledCreatureSelfAbilityUntilEndOfTurn(
                     crate::engine::SelfGrantedAbilityKind::CombatDamageAsUnblocked,

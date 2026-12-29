@@ -42,10 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
 const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets: TargetPlan::NONE,
         program,
         guard: ActivationGuard::Always,

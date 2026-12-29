@@ -12,22 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

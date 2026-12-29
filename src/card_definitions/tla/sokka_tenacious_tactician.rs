@@ -1,8 +1,5 @@
 const MENACE: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Ally"),
-        ..CreatureFilter::OTHER_YOURS
-    },
+    CreatureFilter::OTHER_YOURS.with_subtype("Ally"),
     Keywords::MENACE,
 );
 const NONCREATURE_CAST: TriggerCondition = TriggerCondition::SpellCast {
@@ -16,21 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: NONCREATURE_CAST,
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&NONCREATURE_CAST),
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
-        TriggeredAbility {
-            condition: NONCREATURE_CAST,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5272), 1)],
-        },
+        TriggeredAbility::untargeted(NONCREATURE_CAST, PROWESS),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&NONCREATURE_CAST), PROWESS),
+        TriggeredAbility::untargeted(
+            NONCREATURE_CAST,
+            &[Instruction::create_tokens(Card(5272), 1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

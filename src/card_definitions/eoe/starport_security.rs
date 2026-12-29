@@ -13,22 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White]))
         },
-        targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::Tap(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

@@ -11,10 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterUnlessPayCosts {
                 subject: CounterSubject::Related,
                 costs: &[ResolutionCost {
                     life: Some(AmountValue::Fixed(2)),
@@ -22,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 exile: false,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,

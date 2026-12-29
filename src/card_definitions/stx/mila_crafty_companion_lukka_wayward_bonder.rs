@@ -1,20 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OpponentAttacksYourPlaneswalkers,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::OpponentAttacksYourPlaneswalkers,
+            &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_PLANESWALKERS,
                 CounterKind::Loyalty,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OpponentTargetsControlledPermanent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::may(1), Instruction::draw(1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::OpponentTargetsControlledPermanent,
+            &[Instruction::may(1), Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

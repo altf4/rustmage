@@ -1,65 +1,24 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            sorcery: false,
             once_per_turn: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(generic(1)),
+                &[Instruction::AddMana(ManaProduction::any_color(1))],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
             origin: ActivationOrigin::Graveyard,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: true,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::EXILE],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    exile_self: true,
+                    ..ActivationCost::mana(generic(2))
+                },
+                one(TargetRule::graveyard(0, TargetRelation::Any)),
+                &[Instruction::EXILE],
+            )
         },
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -1,14 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 1, 0, 0, 0, 0],
-                },
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
                 skip: 1,
             },
             Instruction::CreateCopyToken {
@@ -16,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             },
         ],
-    }],
+    )],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

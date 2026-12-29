@@ -1,11 +1,9 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Opponent,
@@ -16,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::CounterRelated,
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -30,15 +28,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -16,13 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::mill(PlayerSet::Controller, 4),
-            Instruction::ReturnOwnedGraveyardLandsTapped,
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Controller, 4),
+        Instruction::ReturnOwnedGraveyardLandsTapped,
+    ])],
     ..CardRules::EMPTY
 };

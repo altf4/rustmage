@@ -12,29 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::ReturnEventCardToHand],
+    )],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::White],
+    ))],
     ..CardRules::EMPTY
 };

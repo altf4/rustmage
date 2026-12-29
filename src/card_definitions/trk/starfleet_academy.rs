@@ -3,25 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddManaChosenScaled {
+            &[Instruction::AddManaChosenScaled {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::DistinctControlledCreatureTypesExcept("Borg")),
             }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::GrantGraveyardEscape(3)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_END_STEP,
+        &[Instruction::SacrificeSource],
+    )],
     ..CardRules::EMPTY
 };

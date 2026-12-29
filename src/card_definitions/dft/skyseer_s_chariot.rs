@@ -7,17 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::NamedActivationGenericIncrease(2)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonlandCardName),
         vehicle_stats: Some(Stats {

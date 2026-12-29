@@ -16,16 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: WARD,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: WARD,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Ward, WARD),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&TriggerCondition::Ward), WARD),
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::YOUR_CREATURE),
@@ -37,14 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[
                 Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
                 Instruction::BlinkCombatDamageDealer,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

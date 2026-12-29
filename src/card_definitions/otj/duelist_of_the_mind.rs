@@ -16,14 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[
             Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

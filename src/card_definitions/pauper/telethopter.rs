@@ -1,24 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::FLYING,
         }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

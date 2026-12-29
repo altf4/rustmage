@@ -5,22 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            tap: false,
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::TransformSource],
-        sorcery: false,
         once_per_turn: true,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            },
+            &[Instruction::draw(1), Instruction::TransformSource],
+        )
     }],
     ..CardRules::EMPTY
 };

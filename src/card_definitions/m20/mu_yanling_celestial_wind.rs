@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::TargetStatsUntilNextTurn {
                 power: -5,
@@ -30,19 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
             program: &[Instruction::RETURN_TO_HAND],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
 
             program: &[Instruction::grow_group(
                 BattlefieldGroup::Creatures(&[CreatureFilter {

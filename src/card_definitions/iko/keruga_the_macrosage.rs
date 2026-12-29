@@ -1,24 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
-            PlayerSet::Controller,
-            AmountValue::OtherControlledPermanentsManaValueAtLeast(3),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Draw(
+        PlayerSet::Controller,
+        AmountValue::OtherControlledPermanentsManaValueAtLeast(3),
+    )])],
     extras: &CardExtras {
         companion: Some(CompanionCondition::MinimumNonlandManaValue(3)),
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 3,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 3,
-            },
+            ManaCost::with_symbols(3, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]),
         ],
         ..CardExtras::EMPTY
     },

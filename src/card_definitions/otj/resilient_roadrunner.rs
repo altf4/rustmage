@@ -7,23 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ProtectionFromSubtype("Coyote")],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(3)),
+        &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::ONLY_HASTE_BLOCKERS,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

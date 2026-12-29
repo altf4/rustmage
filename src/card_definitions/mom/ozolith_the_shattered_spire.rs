@@ -16,42 +16,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
-            program: &[Instruction::put_counters(
-                Subject::Targets,
-                CounterKind::PlusOne,
-                1,
-            )],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+                },
+                one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Hand,
-            cycling: true,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::cycling(generic(2)),
     ],
     ..CardRules::EMPTY
 };

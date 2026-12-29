@@ -19,36 +19,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(1),
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(2),
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     static_groups: &[

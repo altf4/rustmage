@@ -15,22 +15,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 3)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::GrantInstantSorceryFromAnyGraveyardThisTurn,
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

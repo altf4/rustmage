@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CannotBeBlockedBySubtype("Glimmer")],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SURVIVAL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SURVIVAL,
+        &[
             Instruction::may(1),
             Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
@@ -18,6 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

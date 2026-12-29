@@ -1,28 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::SourceOrControlledInstantSorcerySpell,
             combat_only: false,
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_this_turn(1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(1)],
-    }],
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Any),
+        &[Instruction::damage(1)],
+    )],
     ..CardRules::EMPTY
 };

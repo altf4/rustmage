@@ -13,10 +13,8 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamageEachPlayerPerNonbasicLand],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::DamageEachPlayerPerNonbasicLand,
+    ])],
     ..CardRules::EMPTY
 };

@@ -5,15 +5,13 @@ const GIANT_DISCOUNT: Instruction = Instruction::ReduceNextSubtypeSpellCostThisT
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::scry(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::draw(1),
                 Instruction::MayRevealHandSubtype {
                     subtype: "Giant",
@@ -21,12 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 3 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[GIANT_DISCOUNT],
-        },
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, &[GIANT_DISCOUNT]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Union(&[

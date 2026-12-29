@@ -1,17 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 1, 0],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::CaptureSearchResult,
             Instruction::SearchCreatureExactManaValueWithoutShuffle(
                 AmountValue::SourceCounterQuantity(CounterKind::Harmony),
@@ -20,18 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             Instruction::ShuffleAfterSearches,
         ],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::may(1),
             Instruction::put_counters(Subject::Source, CounterKind::Harmony, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

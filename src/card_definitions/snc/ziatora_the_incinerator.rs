@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::may_sacrifice_remembering(
                     SacrificeFilter::OTHER_CREATURE,
                     SacrificeValue::Power { double_for: None },
@@ -13,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),

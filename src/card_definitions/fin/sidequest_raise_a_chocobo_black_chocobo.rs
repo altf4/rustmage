@@ -2,13 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5269), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5269), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
                     StatValue::Count(CountFilter {
                         subtype: Some("Bird"),
@@ -18,9 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 event: &TriggerCondition::YOUR_FIRST_MAIN,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

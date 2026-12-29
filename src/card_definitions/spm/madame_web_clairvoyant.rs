@@ -14,13 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YouAttack,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[
             Instruction::may(1),
             Instruction::mill(PlayerSet::Controller, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

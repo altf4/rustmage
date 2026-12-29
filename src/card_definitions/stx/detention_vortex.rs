@@ -21,18 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::OpponentBattlefieldAsSorcery,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
         sorcery: true,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroySource],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[Instruction::DestroySource],
+        )
     }],
     ..CardRules::EMPTY
 };

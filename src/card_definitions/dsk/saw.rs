@@ -9,10 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EquippedAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EquippedAttacks,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeExceptAttackingAttachment,
                 players: PlayerSet::Controller,
@@ -25,21 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(2))],
     ..CardRules::EMPTY
 };

@@ -1,13 +1,12 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureExploresYou,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureExploresYou,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::gain_life(3),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

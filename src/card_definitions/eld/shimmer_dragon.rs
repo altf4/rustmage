@@ -11,22 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
                 filter: SacrificeFilter::ARTIFACT,
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

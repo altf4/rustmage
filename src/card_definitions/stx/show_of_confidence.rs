@@ -9,10 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn],
+    )],
     ..CardRules::EMPTY
 };

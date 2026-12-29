@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
         prepared_identity: Some("@prepare/vigorbloom_vanguard_seed_suture"),
         ..CardExtras::EMPTY
     },

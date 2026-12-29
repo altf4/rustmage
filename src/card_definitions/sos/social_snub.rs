@@ -8,13 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::gain_life(1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::Count(CountFilter::controlled(CREATURE_KIND)), 1),
             event: &TriggerCondition::SelfCast,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::COPY_SPELL],
-    }],
+        &[Instruction::may(1), Instruction::COPY_SPELL],
+    )],
     ..CardRules::EMPTY
 };

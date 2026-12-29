@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5314), 3)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5314),
+        3,
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
@@ -15,25 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
-            power: 1,
-            toughness: 1,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(generic(1))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::Grow {
+                subject: Subject::Targets,
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+                power: 1,
+                toughness: 1,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

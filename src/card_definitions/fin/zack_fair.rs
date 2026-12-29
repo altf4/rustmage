@@ -4,19 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 1,
         ..CardRules::EMPTY.enters
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
+        one(TargetRule::YOUR_CREATURE),
+        &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,
@@ -24,8 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::PutSourceCountersOnTargets,
             Instruction::AttachPriorSourceEquipment { recipient: 0 },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

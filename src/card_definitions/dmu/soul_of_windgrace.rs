@@ -5,11 +5,8 @@ const DISCARD_LAND: AdditionalCost = AdditionalCost {
 const fn ability(colored: Mana, generic: u32, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         cost: ActivationCost {
-            colored,
-            generic,
-            mana_component: true,
             additional: Some(DISCARD_LAND),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost { generic, colored })
         },
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
@@ -23,11 +20,10 @@ const fn ability(colored: Mana, generic: u32, program: &'static [Instruction]) -
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MayChooseAnyGraveyardLandReturn { tapped: true }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::MayChooseAnyGraveyardLandReturn { tapped: true }],
+    )],
     activated: &[
         ability([0, 0, 0, 0, 1, 0], 0, &[Instruction::gain_life(3)]),
         ability([0, 0, 0, 1, 0, 0], 1, &[Instruction::draw(1)]),

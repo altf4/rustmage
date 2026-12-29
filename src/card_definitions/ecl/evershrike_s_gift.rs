@@ -11,31 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::BlightCost(2),
-                filter: SacrificeFilter::CREATURE,
-            }),
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::BlightCost(2),
+                    filter: SacrificeFilter::CREATURE,
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+            },
+            &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        )
     }],
     ..CardRules::EMPTY
 };

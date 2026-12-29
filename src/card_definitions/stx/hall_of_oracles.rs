@@ -2,39 +2,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 1),
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
-                Subject::Targets,
-                CounterKind::PlusOne,
-                1,
-            )],
+            ..ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(TargetRule::CREATURE),
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

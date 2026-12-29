@@ -14,10 +14,9 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: STATIC_GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+        &[
             Instruction::DamageToEventObject {
                 amount: AmountValue::Fixed(2),
                 remember_subtype: Some("Dinosaur"),
@@ -25,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
             Instruction::grow(Subject::Source, 2, 0),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

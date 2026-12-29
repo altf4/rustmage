@@ -19,11 +19,10 @@ const SACRIFICE: Instruction =
 const DRAW: Instruction = Instruction::draw(2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create a Spirit and strengthen your creatures",
-            targets: TargetPlan::NONE,
-            program: &[SPIRIT, RALLY],
-        },
+        SpellMode::untargeted(
+            "Create a Spirit and strengthen your creatures",
+            &[SPIRIT, RALLY],
+        ),
         SpellMode {
             text: "Create a Spirit, deal damage and grant life",
             targets: TWO_TARGETS,
@@ -35,11 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LIFE,
             ],
         },
-        SpellMode {
-            text: "Create a Spirit, sacrifice and draw",
-            targets: TargetPlan::NONE,
-            program: &[SPIRIT, SACRIFICE, DRAW],
-        },
+        SpellMode::untargeted(
+            "Create a Spirit, sacrifice and draw",
+            &[SPIRIT, SACRIFICE, DRAW],
+        ),
         SpellMode {
             text: "Strengthen your creatures, deal damage and grant life",
             targets: TWO_TARGETS,
@@ -51,11 +49,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LIFE,
             ],
         },
-        SpellMode {
-            text: "Strengthen your creatures, sacrifice and draw",
-            targets: TargetPlan::NONE,
-            program: &[RALLY, SACRIFICE, DRAW],
-        },
+        SpellMode::untargeted(
+            "Strengthen your creatures, sacrifice and draw",
+            &[RALLY, SACRIFICE, DRAW],
+        ),
         SpellMode {
             text: "Deal damage, grant life, sacrifice and draw",
             targets: TWO_TARGETS,

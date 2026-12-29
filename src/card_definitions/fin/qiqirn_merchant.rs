@@ -2,39 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 7,
-                mana_component: true,
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(7))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(3)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(3)],
+        ),
     ],
     extras: &CardExtras {
         activation_subtype_discounts: &[(1, "Town")],

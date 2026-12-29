@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

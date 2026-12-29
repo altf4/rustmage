@@ -2,35 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfCast,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::COPY_SPELL],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(TriggerCondition::SelfCast, &[Instruction::COPY_SPELL]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::OtherControlledCreatureWithAttachedSubtype("Communicator"),
                 event: &TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::cannot_be_blocked(Subject::Source)],
-        },
+            &[Instruction::cannot_be_blocked(Subject::Source)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(2))],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

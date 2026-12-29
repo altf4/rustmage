@@ -2,40 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::PermanentLeftBattlefieldThisTurn,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5490), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-            alternatives: &[],
+        &[Instruction::create_tokens(Card(5490), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 tokens: Some(true),
                 ..SacrificeFilter::ANY
             })),
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

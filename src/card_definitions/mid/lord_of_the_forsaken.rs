@@ -2,45 +2,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
-                tap: false,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
             },
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::mill(PlayerSet::Targeted, 3)],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
+            one(TargetRule::PLAYER),
+            &[Instruction::mill(PlayerSet::Targeted, 3)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
+            &[Instruction::AddMana(ManaProduction::Tagged {
+                production: &ManaProduction::colorless(1),
                 quality: &ManaQuality::restricted(ManaRestriction::CastFromOwnGraveyard),
             })],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

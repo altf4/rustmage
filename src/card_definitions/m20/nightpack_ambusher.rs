@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                CreatureFilter {
-                    subtype: Some("Wolf"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Werewolf"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
+                CreatureFilter::OTHER_YOURS.with_subtype("Wolf"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Werewolf"),
             ],
             stats: Stats {
                 power: 1,
@@ -21,13 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
+    )],
     ..CardRules::EMPTY
 };

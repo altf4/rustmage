@@ -4,18 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         entry_choice: Some(EntryChoiceKind::CreatureType),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::SourceChosenCreatureType,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
+        &[Instruction::CopyCapturedSpell {
             count: SpellCopyCount::Fixed(1),
             retarget: false,
             modification: CapturedSpellModification::None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

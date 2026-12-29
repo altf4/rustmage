@@ -7,19 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 0, 0, 0, 0, 0],
-                },
+                cost: generic(1),
                 skip: 1,
             },
             Instruction::Untap(Subject::Source),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

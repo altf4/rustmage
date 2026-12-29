@@ -1,8 +1,8 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
             guard: StepGuard::at_most(
                 StatValue::NamedCount {
@@ -12,8 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 0,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5534), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5534), 1)],
+    )],
     ..CardRules::EMPTY
 };

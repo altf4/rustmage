@@ -9,34 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 2,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::crew::<2>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

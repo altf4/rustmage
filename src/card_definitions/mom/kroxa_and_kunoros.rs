@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::MENACE)
         .union(Keywords::LIFELINK),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),

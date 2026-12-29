@@ -1,24 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::DEFENDER,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::GrantKeywords {
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::INDESTRUCTIBLE,
         }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,41 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::SourceChosenCreatureType),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::SourceChosenCreatureType),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Charge,
                 1,
             )],
-        },
+        ),
         TriggeredAbility::DELAYED_SPELL_COPY,
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Charge), 3)),
-            loyalty: None,
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyNextInstantSorcery { ability: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::CopyNextInstantSorcery { ability: 1 }],
+    )],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
         ..CardExtras::EMPTY

@@ -1,27 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_CREATURES,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::ControlledCreatureDiedThisTurn, 1),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+            &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter::CREATURE,
                 1,
             )],
-        },
+        ),
     ],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Abzan", "Mardu"])),

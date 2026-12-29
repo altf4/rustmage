@@ -7,31 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SourceNegativePowerCombatDamage],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::THRESHOLD,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
-                kinds: CREATURE_KIND | PLANESWALKER_KIND,
-                ..SacrificeFilter::OTHER_CREATURE
-            })),
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, -2, 0)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
+                })),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::grow(Subject::Source, -2, 0)],
+        )
     }],
     ..CardRules::EMPTY
 };

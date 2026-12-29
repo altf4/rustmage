@@ -10,16 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: DESTROY,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDamaged,
-            targets: TargetPlan::NONE,
-            program: DESTROY,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::AttachedCreatureBecomesTapped, DESTROY),
+        TriggeredAbility::untargeted(TriggerCondition::AttachedCreatureDamaged, DESTROY),
     ],
     ..CardRules::EMPTY
 };

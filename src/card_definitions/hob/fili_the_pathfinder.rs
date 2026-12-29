@@ -19,12 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(
             &EntryPredicate::nontoken_subtypes(&["Dwarf"]),
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5407), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5407), 1)],
+    )],
     ..CardRules::EMPTY
 };

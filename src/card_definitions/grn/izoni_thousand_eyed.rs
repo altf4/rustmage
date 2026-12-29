@@ -1,34 +1,23 @@
 // Typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            players: PlayerSet::Controller,
-            token: Card::from_catalogue_id(11679),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
-                CREATURE_KIND,
-            ))),
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 0, 1, 0, 1, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::CreateTokens {
+        players: PlayerSet::Controller,
+        token: Card::from_catalogue_id(11679),
+        amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+            CREATURE_KIND,
+        ))),
+        tapped: false,
+    }])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1), Instruction::draw(1)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::gain_life(1), Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

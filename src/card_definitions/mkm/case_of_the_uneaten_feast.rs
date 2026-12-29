@@ -2,43 +2,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_ENTERS,
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::UnsolvedLifeGainedAtLeast(5),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::SourceSolved,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCreatureGraveyardCast],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::GrantCreatureGraveyardCast],
+        )
     }],
     ..CardRules::EMPTY
 };

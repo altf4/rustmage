@@ -19,23 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(
             StatValue::NamedCounterRemovedOrPermanentSentToGraveyard(CounterKind::Oil),
             1,
         ),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5343), 1)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(generic(2))
+            },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5343), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

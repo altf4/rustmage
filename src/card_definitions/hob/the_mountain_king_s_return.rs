@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Recruit { token: Card(5241) }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::Recruit { token: Card(5241) }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::Object(ObjectTarget {

@@ -1,24 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            generic: 0,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,

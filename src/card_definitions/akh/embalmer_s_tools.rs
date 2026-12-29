@@ -7,10 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
@@ -20,12 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::PLAYER),
-        program: &[Instruction::mill(PlayerSet::Targeted, 1)],
-        sorcery: false,
-        cycling: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::PLAYER),
+        &[Instruction::mill(PlayerSet::Targeted, 1)],
+    )],
     ..CardRules::EMPTY
 };

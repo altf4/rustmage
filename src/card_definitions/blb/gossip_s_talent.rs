@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_ENTERS,
+            &[Instruction::surveil(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
@@ -20,50 +19,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
                 Instruction::BlinkCombatDamageDealer,
             ],
-        },
+        ),
     ],
     activated: &[
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

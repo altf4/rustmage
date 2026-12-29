@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorceryOrdinal(1),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::COPY_SPELL],
-    }],
+        &[Instruction::COPY_SPELL],
+    )],
     ..CardRules::EMPTY
 };

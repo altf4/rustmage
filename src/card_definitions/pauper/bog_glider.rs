@@ -1,16 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
+        &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::AllOf(&[
                 SearchFilter::Subtype("Mercenary"),
                 SearchFilter::KindsManaValue {
@@ -22,10 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             false,
         ))],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

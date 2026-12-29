@@ -12,25 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Filtered {
             base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::Subtype("Dinosaur"),
         }),
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::HASTE,
         }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

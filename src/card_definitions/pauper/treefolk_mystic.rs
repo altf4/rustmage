@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyAurasOnEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
+        &[Instruction::DestroyAurasOnEventPermanent],
+    )],
     ..CardRules::EMPTY
 };

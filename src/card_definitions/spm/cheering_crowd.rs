@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Main1,
             relation: CastRelation::Any,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::IfSourceCanReceiveCounters { skip: 3 },
             Instruction::may_for(PlayerSet::Active, 2),
             Instruction::PaySourceCounterPlacement {
@@ -16,12 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::AddColorlessScaledFor(PlayerSet::Active, AmountValue::SourceTotalCounters),
         ],
-    }],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

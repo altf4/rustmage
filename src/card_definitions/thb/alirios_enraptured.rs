@@ -11,10 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(10347), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(10347),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

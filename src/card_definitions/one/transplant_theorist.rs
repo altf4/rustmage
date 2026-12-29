@@ -1,30 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
             ARTIFACT_KIND,
         ))),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::in_your_graveyard(0)),
-        program: &[Instruction::BottomLibrary],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(2)),
+        one(TargetRule::in_your_graveyard(0)),
+        &[Instruction::BottomLibrary],
+    )],
     ..CardRules::EMPTY
 };

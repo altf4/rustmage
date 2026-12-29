@@ -2,25 +2,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::LAND),
-        program: &[Instruction::GrantLandManaChoiceUntilSourceCast { colors: 25 }],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(generic(2))
+            },
+            one(TargetRule::LAND),
+            &[Instruction::GrantLandManaChoiceUntilSourceCast {
+                colors: colors::WHITE | colors::RED | colors::GREEN,
+            }],
+        )
     }],
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(7240), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(7240),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

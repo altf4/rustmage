@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
             ManaRecipients::Controlled(CREATURE_KIND),
-            ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
+            ManaProduction::colored(ChoiceColor::Green, 2),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(6016), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(6016),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

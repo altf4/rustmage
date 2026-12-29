@@ -14,22 +14,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(FORESTS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfTurnedFaceUp,
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::AllOf(&[SearchFilter::Land, SearchFilter::Subtype("Forest")]),
             maximum: 2,
             destination: SearchDestination::BattlefieldThenHand { battlefield: 1 },
             tapped: true,
             reveal: true,
         })],
-    }],
+    )],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            4,
+            &[ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

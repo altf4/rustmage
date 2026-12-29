@@ -6,19 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
-            },
-            Instruction::draw(2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::Discard,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(1),
+        },
+        Instruction::draw(2),
+    ])],
     ..CardRules::EMPTY
 };

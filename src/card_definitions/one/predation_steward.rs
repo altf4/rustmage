@@ -1,22 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            remove: Some((Some(CounterKind::Oil), 1)),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::grow(Subject::Targets, 2, 2)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                remove: Some((Some(CounterKind::Oil), 1)),
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, 2, 2)],
+        )
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

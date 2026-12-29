@@ -10,39 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cycling: true,
-            cost: ActivationCost {
-                generic: 1,
-                discard: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::cycling(generic(1)),
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
             }],
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

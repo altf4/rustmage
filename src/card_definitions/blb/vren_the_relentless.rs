@@ -5,21 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::EACH_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::EACH_END_STEP,
+            &[Instruction::CreateTokens {
                 players: PlayerSet::Controller,
                 token: Card(5483),
                 amount: AmountValue::OpponentCreaturesExiledThisTurn,
                 tapped: false,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

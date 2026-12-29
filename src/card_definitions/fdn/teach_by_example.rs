@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility::DELAYED_SPELL_COPY],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Red]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

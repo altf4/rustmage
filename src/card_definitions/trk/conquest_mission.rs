@@ -1,10 +1,9 @@
 // Pinned Oracle and complete XMage class: only actual nontoken artifact entrants count.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::nontoken(ARTIFACT_KIND)),
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Quest)),
@@ -15,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::create_tokens(Card(6007), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

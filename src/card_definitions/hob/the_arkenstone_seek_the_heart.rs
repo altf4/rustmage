@@ -12,11 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         adventure_identity: Some("The Arkenstone // Seek the Heart"),
         adventure_spell: Some(Card(5411)),

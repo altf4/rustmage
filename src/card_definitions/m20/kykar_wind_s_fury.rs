@@ -1,33 +1,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+        &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 subtype: Some("Spirit"),
                 ..SacrificeFilter::ANY
             })),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 1, 0, 0,
-        ]))],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::AddMana(ManaProduction::colored(
+            ChoiceColor::Red,
+            1,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

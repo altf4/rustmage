@@ -1,65 +1,25 @@
 // Reverified complete typed behavior against pinned DFT Oracle and full XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 3,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(3))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::damage(3)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 6,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+            one(TargetRule::CREATURE),
+            &[Instruction::damage(3)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(6))
             },
-            targets: one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
-            program: &[Instruction::DESTROY],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
+            &[Instruction::DESTROY],
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

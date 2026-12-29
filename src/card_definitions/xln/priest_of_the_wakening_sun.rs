@@ -1,35 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::MayRevealHandSubtype {
                 subtype: "Dinosaur",
                 skip: 1,
             },
             Instruction::gain_life(2),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [2, 0, 0, 0, 0, 0],
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2]))
         },
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::Subtype("Dinosaur"),
             1,
         ))],
-        targets: TargetPlan::NONE,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,19 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            mana: ManaCost::with_symbols(0, &[ChoiceColor::White; 2]),
             alternatives: &[
-                ManaCost {
-                    colored: [1, 1, 0, 0, 0, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 2, 0, 0, 0, 0],
-                    generic: 0,
-                },
+                ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Blue]),
+                ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
             ],
             modifier: DisguiseCostModifier::None,
         }),

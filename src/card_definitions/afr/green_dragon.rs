@@ -2,20 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleTurnTrigger {
-                event: TurnCallbackEvent::OpponentCreatureDealtDamage,
-                ability: 1,
-                once: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
-        },
+        TriggeredAbility::enters(&[Instruction::ScheduleTurnTrigger {
+            event: TurnCallbackEvent::OpponentCreatureDealtDamage,
+            ability: 1,
+            once: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::DestroyEventPermanent],
+        ),
     ],
     ..CardRules::EMPTY
 };

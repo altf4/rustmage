@@ -1,8 +1,7 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
                     subtype: Some("Elf"),
@@ -13,18 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5310), 1)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+        &[Instruction::create_tokens(Card(5310), 1)],
+    )],
     ..CardRules::EMPTY
 };

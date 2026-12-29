@@ -1,16 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost {
-        loyalty: Some(0),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::loyalty(0), &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -25,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([0, 0, 0, 1, 1, 0]),
                 quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellsOrActivations),
@@ -36,18 +23,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-1),
             program: &[Instruction::create_tokens(Card(6681), 1)],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-4),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-4),
             targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::DamageDivided {
                 total: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),

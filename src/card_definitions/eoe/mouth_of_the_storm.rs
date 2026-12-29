@@ -2,20 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreatureStatsUntilNextTurn {
-                filter: CreatureFilter::OPPONENTS,
-                power: -3,
-                toughness: 0,
-            }],
-        },
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::enters(&[Instruction::CreatureStatsUntilNextTurn {
+            filter: CreatureFilter::OPPONENTS,
+            power: -3,
+            toughness: 0,
+        }]),
     ],
     ..CardRules::EMPTY
 };

@@ -2,37 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Filtered {
                 base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::PowerAtMost(2),
             }),
-            program: &[Instruction::GrantKeywords {
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::LIFELINK.union(Keywords::CANT_BE_BLOCKED),
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::crew::<3>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

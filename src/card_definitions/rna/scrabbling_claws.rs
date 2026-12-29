@@ -1,22 +1,9 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::TAP,
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
@@ -29,10 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::EXILE, Instruction::draw(1)],

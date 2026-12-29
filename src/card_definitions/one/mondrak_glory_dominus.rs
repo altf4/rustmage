@@ -8,15 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
@@ -24,16 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
             Instruction::put_counters(Subject::Source, CounterKind::Indestructible, 1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

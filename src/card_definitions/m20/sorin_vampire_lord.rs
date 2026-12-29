@@ -1,14 +1,4 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -18,30 +8,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, 2, 0)],
             sorcery: true,
             ..ACTIVATION
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             targets: one(TargetRule::Any),
             program: &[Instruction::damage(4), Instruction::gain_life(4)],
             sorcery: true,
             ..ACTIVATION
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-8),
             program: &[
                 Instruction::GrantControlledSubtypeActivationUntilEndOfTurn {
                     subtype: "Vampire",
@@ -52,10 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ACTIVATION
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::TAP,
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::GainControl {
                 subject: Subject::Targets,

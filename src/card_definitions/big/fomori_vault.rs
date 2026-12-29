@@ -3,27 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 3,
-                alternatives: &[],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost::DISCARD),
-                mana_component: true,
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::Stat(StatValue::Count(
                     CountFilter::controlled(ARTIFACT_KIND),
                 ))),
@@ -35,9 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

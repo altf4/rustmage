@@ -5,15 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        TriggeredAbility::ward::<3>(),
+        TriggeredAbility::enters(
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -23,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

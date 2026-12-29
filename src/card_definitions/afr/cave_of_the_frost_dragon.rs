@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::IfOtherLandsAtLeast(2),
     activated: &[
         ActivatedAbility::TAP_WHITE,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColored(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White])),
+            &[Instruction::AnimateSourceColored(
                 AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
@@ -23,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             )],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

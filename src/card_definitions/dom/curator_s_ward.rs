@@ -12,13 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::HEXPROOF,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::HistoricAttachedToSource,
             ..DepartureRule::ANY
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2)],
-    }],
+        &[Instruction::draw(2)],
+    )],
     ..CardRules::EMPTY
 };

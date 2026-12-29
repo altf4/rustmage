@@ -4,30 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 3,
-                alternatives: &[],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnToHand,
                     filter: SacrificeFilter::SOURCE,
                 }),
-                mana_component: true,
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::search(SearchSpec::to_battlefield(
                     SearchFilter::Subtype("Gate"),
                     1,
@@ -38,9 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 10,
                 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

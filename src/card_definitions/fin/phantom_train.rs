@@ -2,20 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
@@ -25,9 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             }),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

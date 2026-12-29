@@ -1,30 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    keywords: Keywords::NONE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::at_most(StatValue::ControllerTurn, 0),
                 event: &TriggerCondition::SelfAttacksOrBlocks,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
+            &[Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Fixed(1),
                 power: 1,
                 toughness: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesBlocked,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesBlocked,
+            &[Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Fixed(1),
                 power: 1,
                 toughness: 1,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

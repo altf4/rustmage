@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
                     tokens: Some(false),
@@ -13,20 +12,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5296), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card(5296), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::may_sacrifice(SacrificeFilter::ARTIFACT_OR_CREATURE, 1),
                 Instruction::create_tokens(Card(6012), 2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

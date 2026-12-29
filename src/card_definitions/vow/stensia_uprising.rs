@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::create_tokens(Card::from_catalogue_id(7804), 1),
                 Instruction::If {
                     guard: StepGuard::exactly(StatValue::Count(CountFilter::controlled(0)), 13),
@@ -13,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),

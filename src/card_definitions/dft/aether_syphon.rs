@@ -6,32 +6,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::StartYourEngines],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+        &[Instruction::draw(1)],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
             event: &TriggerCondition::CardDrawn {
                 relation: CastRelation::You,
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Opponent, 2)],
-    }],
+        &[Instruction::mill(PlayerSet::Opponent, 2)],
+    )],
     ..CardRules::EMPTY
 };

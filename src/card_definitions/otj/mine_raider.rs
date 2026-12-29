@@ -15,8 +15,8 @@ const fn other_outlaw(subtype: &'static str) -> CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
                 StatValue::CountUnion(&[
                     other_outlaw("Assassin"),
@@ -29,8 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5302), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

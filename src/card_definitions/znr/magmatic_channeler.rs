@@ -14,23 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopChoosePlay {
+        &[Instruction::ExileTopChoosePlay {
             amount: AmountValue::Fixed(2),
             next_turn: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

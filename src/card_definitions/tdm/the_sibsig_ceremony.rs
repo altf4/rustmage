@@ -14,13 +14,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYouIfCast,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureEntersYouIfCast,
+        &[
             Instruction::DestroyEntering,
             Instruction::create_tokens(Card(5290), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

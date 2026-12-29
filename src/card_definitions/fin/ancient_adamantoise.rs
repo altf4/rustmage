@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 20),
     keywords: Keywords::VIGILANCE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterUnlessPayCosts {
                 subject: CounterSubject::Related,
                 costs: &[ResolutionCost {
                     mana: generic(3),
@@ -15,15 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 exile: false,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileDepartedSource,
-                Instruction::create_tapped_tokens(Card(5302), 10),
-            ],
-        },
+        ),
+        TriggeredAbility::dies(&[
+            Instruction::ExileDepartedSource,
+            Instruction::create_tapped_tokens(Card(5302), 10),
+        ]),
     ],
     static_groups: &[
         StaticAbilityGroup {

@@ -12,13 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
-    }],
+        &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
+    )],
     ..CardRules::EMPTY
 };

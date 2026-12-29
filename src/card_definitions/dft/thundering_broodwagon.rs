@@ -12,33 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DESTROY],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Hand,
-            cycling: true,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::crew::<3>(),
+        ActivatedAbility::cycling(generic(2)),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

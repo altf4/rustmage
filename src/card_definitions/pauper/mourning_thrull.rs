@@ -1,19 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamage,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceDealtDamage,
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DamageEventAmount,
         )],
-    }],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

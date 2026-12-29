@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::BlightCost(2),
             filter: SacrificeFilter::CREATURE,
         }),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue; 2])],
         mana_alternative_replaces_additional: true,
         ..CardExtras::EMPTY
     },

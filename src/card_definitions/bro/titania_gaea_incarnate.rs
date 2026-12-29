@@ -23,22 +23,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         meld_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnOwnedGraveyardLandsTapped],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            generic: 3,
-            colored: [0, 0, 0, 0, 1, 0],
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ReturnOwnedGraveyardLandsTapped,
+    ])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,
@@ -48,11 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::Permanent,
             }),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     deck_limit: None,
     ..CardRules::EMPTY
 };

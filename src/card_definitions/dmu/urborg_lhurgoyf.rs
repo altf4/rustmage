@@ -20,14 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         independent_kicker_costs: Some([
-            ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Black]),
         ]),
         entry_mill_per_kick: 3,
         ..CardExtras::EMPTY

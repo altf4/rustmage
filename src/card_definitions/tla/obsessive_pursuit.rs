@@ -6,16 +6,8 @@ const CLUE: &[Instruction] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: CLUE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: CLUE,
-        },
+        TriggeredAbility::enters(CLUE),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, CLUE),
         TriggeredAbility {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {

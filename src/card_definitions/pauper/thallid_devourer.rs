@@ -1,48 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Spore,
             1,
         )],
-    }],
+    )],
 
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Spore), 3)),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+            &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                     subtype: Some("Saproling"),
                     ..SacrificeFilter::ANY
                 })),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 2)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+            &[Instruction::grow(Subject::Source, 1, 2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

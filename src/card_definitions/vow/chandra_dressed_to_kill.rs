@@ -6,79 +6,49 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(
-                1,
-                TargetRule::Union(&[TargetRule::PLAYER, TargetRule::PLANESWALKER]),
-            ),
-            program: &[
-                Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
-                Instruction::damage(1),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(
+                    1,
+                    TargetRule::Union(&[TargetRule::PLAYER, TargetRule::PLANESWALKER]),
+                ),
+                &[
+                    Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
+                    Instruction::damage(1),
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantExiledResultCastColor(ExileCastColor::ExiledCard(
-                    ChoiceColor::Red,
-                )),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::ExileTopLibraryRemember {
+                        players: PlayerSet::Controller,
+                        amount: AmountValue::Fixed(1),
+                    },
+                    Instruction::GrantExiledResultCastColor(ExileCastColor::ExiledCard(
+                        ChoiceColor::Red,
+                    )),
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(5),
-                },
-                Instruction::GrantExiledResultCastColor(ExileCastColor::Spell(ChoiceColor::Red)),
-                Instruction::CreateEmblem(Card::from_catalogue_id(7809)),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-7),
+                &[
+                    Instruction::ExileTopLibraryRemember {
+                        players: PlayerSet::Controller,
+                        amount: AmountValue::Fixed(5),
+                    },
+                    Instruction::GrantExiledResultCastColor(ExileCastColor::Spell(
+                        ChoiceColor::Red,
+                    )),
+                    Instruction::CreateEmblem(Card::from_catalogue_id(7809)),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

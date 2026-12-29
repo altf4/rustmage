@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::scry(1), Instruction::draw(1)],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CountUnion(&[
                     CountFilter::controlled(PLANESWALKER_KIND),
@@ -40,6 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 modification: CapturedSpellModification::None,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(0),
-                predicate: &TargetPredicate::Colors(1 << 2),
+                predicate: &TargetPredicate::Colors(colors::BLACK),
             },
         ),
         program: &[

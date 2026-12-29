@@ -1,30 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
             ReturnDeathFilter::SourceWithoutCounter(CounterKind::MinusOne),
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(2)),
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::Colors(1),
+            predicate: &TargetPredicate::Colors(colors::WHITE),
         }),
-        program: &[Instruction::GrantUntilEndTurn { ability: 0 }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        &[Instruction::GrantUntilEndTurn { ability: 0 }],
+    )],
     ..CardRules::EMPTY
 };

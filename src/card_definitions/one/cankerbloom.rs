@@ -1,18 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Destroy target artifact.",
                 targets: one(TargetRule::ARTIFACT),
@@ -23,14 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: one(TargetRule::ENCHANTMENT),
                 program: &[Instruction::DESTROY],
             },
-            SpellMode {
-                text: "Proliferate.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
-            },
+            SpellMode::untargeted(
+                "Proliferate.",
+                &[Instruction::Proliferate(AmountValue::Fixed(1))],
+            ),
         ])],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

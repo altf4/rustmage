@@ -1,28 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-    }],
+    triggers: &[TriggeredAbility::ward::<2>()],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
         guard: ActivationGuard::at_least(
             StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
             1,
         ),
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::cannot_be_blocked(Subject::Source)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2])),
+            &[Instruction::cannot_be_blocked(Subject::Source)],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::draw(1), Instruction::lose_life(1)],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCastAfterRangedSacrifice,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::copy_spell(SpellCopyCount::RangedSacrifices)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCastAfterRangedSacrifice,
+        &[Instruction::copy_spell(SpellCopyCount::RangedSacrifices)],
+    )],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeRange { minimum: 0 },

@@ -1,20 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 2,
-                    colored: [0, 0, 0, 0, 0, 0],
-                },
+                cost: generic(2),
                 skip: 1,
             },
             Instruction::Skip(1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

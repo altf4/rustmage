@@ -12,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 },
-                discount: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
+                discount: generic(2),
             },
         )],
     }],

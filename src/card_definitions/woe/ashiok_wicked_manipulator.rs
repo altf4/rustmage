@@ -18,55 +18,44 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Any,
-                    optional: false,
-                    reveal: false,
-                    remainder: LibraryRemainder::Hand,
-                },
-                look: LibraryLook::Fixed(2),
-                destination: LibraryPickDestination::Exile,
-                public: false,
-                maximum_mana_value: None,
-            })],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::SelectLibrary(LibrarySelectionEffect {
+                    spec: LibrarySelectionSpec {
+                        count: LibrarySelectionCount::Fixed(1),
+                        filter: LibrarySelectionFilter::Any,
+                        optional: false,
+                        reveal: false,
+                        remainder: LibraryRemainder::Hand,
+                    },
+                    look: LibraryLook::Fixed(2),
+                    destination: LibraryPickDestination::Exile,
+                    public: false,
+                    maximum_mana_value: None,
+                })],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-2),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5478), 2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-2),
+                &[Instruction::create_tokens(Card(5478), 2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-7),
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::ExileTopLibrary {
-                players: PlayerSet::Targeted,
-                amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter::exile(
-                    CastRelation::You,
-                    0,
-                ))),
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(-7),
+                one(TargetRule::PLAYER),
+                &[Instruction::ExileTopLibrary {
+                    players: PlayerSet::Targeted,
+                    amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter::exile(
+                        CastRelation::You,
+                        0,
+                    ))),
+                }],
+            )
         },
     ],
     ..CardRules::EMPTY

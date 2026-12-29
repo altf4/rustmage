@@ -11,57 +11,42 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::damage_players(PlayerSet::Opponent, 2),
             Instruction::gain_life(2),
         ],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5472), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(1), &[Instruction::create_tokens(Card(5472), 1)])
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-3),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discover(AmountValue::Fixed(4))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-3),
+                &[Instruction::Discover(AmountValue::Fixed(4))],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-6),
-            targets: TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
-            program: &[
-                Instruction::ExileTargetsPlay { next_turn: false },
-                Instruction::AddManaScaled {
-                    color: ChoiceColor::Red,
-                    amount: AmountValue::MovedCount,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(-6),
+                TargetPlan::up_to(usize::MAX, TargetRule::in_your_graveyard(0)),
+                &[
+                    Instruction::ExileTargetsPlay { next_turn: false },
+                    Instruction::AddManaScaled {
+                        color: ChoiceColor::Red,
+                        amount: AmountValue::MovedCount,
+                    },
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

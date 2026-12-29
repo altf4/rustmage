@@ -19,13 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(OWN_GRAVEYARD_CARDS, 7),
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(OWN_GRAVEYARD_CARDS),
                 minimum: 7,
@@ -33,6 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::ExileAttached,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

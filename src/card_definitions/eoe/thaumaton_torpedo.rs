@@ -14,22 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 6,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(6))
         },
-        targets: one(TargetRule::NONLAND_PERMANENT),
-        program: &[Instruction::DESTROY],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::NONLAND_PERMANENT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

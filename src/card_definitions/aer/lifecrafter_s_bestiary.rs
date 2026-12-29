@@ -1,29 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, &[Instruction::scry(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Creature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 0, 0, 1, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
                     skip: 1,
                 },
                 Instruction::draw(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

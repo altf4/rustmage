@@ -11,13 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
             ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Cleric",
@@ -27,6 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
             Instruction::lose_life(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

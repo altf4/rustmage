@@ -9,22 +9,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::White]),
                 skip: 1,
             },
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

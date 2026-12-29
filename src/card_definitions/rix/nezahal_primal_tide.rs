@@ -1,15 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     extras: &CardExtras {
@@ -21,15 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::NoMaximumHandSize],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             additional: Some(AdditionalCost {

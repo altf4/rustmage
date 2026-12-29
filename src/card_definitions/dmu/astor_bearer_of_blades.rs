@@ -1,21 +1,9 @@
-const GRANTED: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    exhaust: false,
-    cycling: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const GRANTED: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(7),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -27,15 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-        ))],
-    }],
+        ),
+    )])],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(generic(1)),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
             sorcery: true,

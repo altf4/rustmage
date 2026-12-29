@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PlayLandFromGraveyard],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantGraveyardSpellsAndExileCardsThisTurn],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+        &[Instruction::GrantGraveyardSpellsAndExileCardsThisTurn],
+    )],
     extras: &CardExtras {
         room: Some(&RoomSpec {
             halves: [Card::from_catalogue_id(5667), Card::from_catalogue_id(5668)],

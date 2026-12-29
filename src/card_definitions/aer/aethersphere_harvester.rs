@@ -1,14 +1,4 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -20,15 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutPlayerCountersScaled {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::PutPlayerCountersScaled {
             players: PlayerSet::Controller,
             kind: PlayerCounterKind::Energy,
             amount: AmountValue::Fixed(2),
-        }],
-    }],
+        },
+    ])],
     activated: &[
         ActivatedAbility {
             program: &[

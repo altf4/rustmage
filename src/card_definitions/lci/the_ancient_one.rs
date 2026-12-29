@@ -16,25 +16,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
+        &[
             Instruction::draw(1),
             Instruction::DiscardOneReflexiveManaValue(0),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::PLAYER),

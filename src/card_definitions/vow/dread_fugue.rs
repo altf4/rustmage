@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 2,
-                colored: [0, 0, 1, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
             x_symbols: 0,
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::RevealHandDiscard {

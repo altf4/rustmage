@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
                     subtype: Some("Ral"),
@@ -12,14 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+        &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::ControllerHandSize),
             power: 1,
             toughness: 0,
         }],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

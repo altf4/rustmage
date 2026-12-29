@@ -1,26 +1,13 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::RevealHandDiscard {

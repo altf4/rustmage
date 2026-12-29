@@ -6,27 +6,9 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2])),
+        &[
             Instruction::ActivationX,
             Instruction::PutCounters {
                 subject: Subject::Source,
@@ -34,9 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: GROUPS,
     extras: &CardExtras {
         power_up_abilities: &[0],

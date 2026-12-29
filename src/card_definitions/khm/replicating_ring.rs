@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Night, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Night),
@@ -18,6 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Night),
             Instruction::create_tokens(Card::from_catalogue_id(9304), 8),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

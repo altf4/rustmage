@@ -1,19 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
         },
-        targets: TargetPlan::Groups(&[
+        TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::OPPONENT),
         ]),
-        program: &[
+        &[
             Instruction::PreventNextDamageToTarget {
                 amount: AmountValue::Fixed(2),
             },
@@ -21,10 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_for(PlayerSet::Targeted, 1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

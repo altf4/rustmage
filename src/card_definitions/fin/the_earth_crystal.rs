@@ -3,7 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Any,
-        mask: 16,
+        mask: colors::GREEN,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
@@ -32,25 +32,16 @@ const STATIC: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 4,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
         },
-        targets: TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
-        program: &[Instruction::DistributeCounters {
+        TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
+        &[Instruction::DistributeCounters {
             total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

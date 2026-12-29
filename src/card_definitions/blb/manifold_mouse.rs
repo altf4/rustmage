@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfOffspring,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfOffspring,
+            &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,
                 amount: 1,
                 exceptions: CopyExceptions {
@@ -13,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CopyExceptions::NONE
                 },
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::Filtered {
@@ -27,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        offspring_cost: Some(ManaCost {
-            colored: [0; 6],
-            generic: 2,
-        }),
+        offspring_cost: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

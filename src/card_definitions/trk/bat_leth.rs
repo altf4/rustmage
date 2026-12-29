@@ -11,21 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::grow(Subject::Targets, -2, -2)],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-    }],
+    activated: &[ActivatedAbility::equip(generic(2))],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

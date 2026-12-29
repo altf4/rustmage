@@ -17,29 +17,20 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             nontoken: true,
             ..DepartureRule::YOUR_CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateSizedTokenFromDeathBatchPower { token: Card(5572) }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+        &[Instruction::CreateSizedTokenFromDeathBatchPower { token: Card(5572) }],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::double_power(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::double_power(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

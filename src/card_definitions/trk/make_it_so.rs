@@ -12,14 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
-        SpellMode {
-            text: "Create an Officer and draw two cards.",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Create an Officer and draw two cards.",
+            &[
                 Instruction::create_tokens(Card::from_catalogue_id(6008), 1),
                 Instruction::draw(2),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

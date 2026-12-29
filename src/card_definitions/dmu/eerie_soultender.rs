@@ -1,26 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Controller, 3)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::mill(
+        PlayerSet::Controller,
+        3,
+    )])],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 4,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        targets: one(TargetRule::other_in_your_graveyard(CREATURE_KIND)),
-        program: &[Instruction::RETURN_TO_HAND],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black]))
+            },
+            one(TargetRule::other_in_your_graveyard(CREATURE_KIND)),
+            &[Instruction::RETURN_TO_HAND],
+        )
     }],
     ..CardRules::EMPTY
 };

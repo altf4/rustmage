@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksDefendingPlayer,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnControllerGraveyardToHandRememberManaValue(
                     SearchFilter::Nonland,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: 0,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -13,10 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(LEGENDARY_DISCOUNT)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::ExileGraveyardCards(2),
@@ -26,12 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantLegendaryGraveyardPlayThisTurn],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::GrantLegendaryGraveyardPlayThisTurn],
+    )],
     ..CardRules::EMPTY
 };

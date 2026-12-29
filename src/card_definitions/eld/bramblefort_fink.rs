@@ -1,7 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::at_least(
             StatValue::Count(CountFilter {
                 subtype: Some("Oko"),
@@ -9,21 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             1,
         ),
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SetBaseStats {
-            subject: Subject::Source,
-            power: Some(10),
-            toughness: Some(10),
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(8)),
+            &[Instruction::SetBaseStats {
+                subject: Subject::Source,
+                power: Some(10),
+                toughness: Some(10),
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

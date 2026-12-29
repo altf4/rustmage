@@ -5,71 +5,50 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::COPY_SPELL],
-    }],
+        &[Instruction::COPY_SPELL],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Combination {
-                mask: 31,
-                amount: 2,
-            })],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(2),
+                &[Instruction::AddMana(ManaProduction::Combination {
+                    mask: colors::ALL,
+                    amount: 2,
+                })],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(5),
-                },
-                Instruction::GrantRememberedExileSpellAllowance,
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::ExileTopLibraryRemember {
+                        players: PlayerSet::Controller,
+                        amount: AmountValue::Fixed(5),
+                    },
+                    Instruction::GrantRememberedExileSpellAllowance,
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(2, TargetRule::Any),
-            program: &[
-                Instruction::SourceCounterCost {
-                    kind: CounterKind::Loyalty,
-                },
-                Instruction::Damage(AmountValue::ChosenX),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(0),
+                TargetPlan::up_to(2, TargetRule::Any),
+                &[
+                    Instruction::SourceCounterCost {
+                        kind: CounterKind::Loyalty,
+                    },
+                    Instruction::Damage(AmountValue::ChosenX),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -7,55 +7,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
-                Subject::Targets,
-                CounterKind::MinusOne,
-                1,
-            )],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(2),
+                TargetPlan::up_to(1, TargetRule::CREATURE),
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::MinusOne,
+                    1,
+                )],
+            )
         },
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
-            }),
-            program: &[Instruction::DESTROY],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
+                }),
+                &[Instruction::DESTROY],
+            )
         },
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(
-                CREATURE_KIND,
-            )],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-10),
+                &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(
+                    CREATURE_KIND,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

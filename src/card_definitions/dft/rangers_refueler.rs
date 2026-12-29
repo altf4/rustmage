@@ -1,47 +1,28 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ExhaustAbilityActivated,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ExhaustAbilityActivated,
+        &[Instruction::draw(1)],
+    )],
     activated: &[
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                }),
-                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            ],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(generic(4)),
+                &[
+                    Instruction::AnimateSource(AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Unchanged,
+                        base: None,
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    }),
+                    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                ],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::crew::<2>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

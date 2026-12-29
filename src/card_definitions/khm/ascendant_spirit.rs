@@ -6,19 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-            cost: ActivationCost {
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[
                 Instruction::SetCreatureTypes {
                     subject: Subject::Source,
                     types: &["Spirit", "Warrior"],
@@ -29,20 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: Some(3),
                 },
             ],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-            cost: ActivationCost {
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[
                 Instruction::IfSourceCreatureSubtype {
                     subtype: "Warrior",
                     skip: 3,
@@ -58,20 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: Some(4),
                 },
             ],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-            cost: ActivationCost {
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[
                 Instruction::IfSourceCreatureSubtype {
                     subtype: "Angel",
                     skip: 2,
@@ -79,12 +49,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
                 Instruction::GrantSourcePermanentTrigger(0),
             ],
-        },
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

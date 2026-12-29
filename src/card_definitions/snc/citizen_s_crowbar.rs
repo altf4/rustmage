@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::JobSelect {
-            token: Card::from_catalogue_id(7240),
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::JobSelect {
+        token: Card::from_catalogue_id(7240),
+    }])],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
@@ -23,37 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::equip(generic(2)),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
             },
-            targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
-            program: &[Instruction::DESTROY],
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        ),
     ],
     extras: &CardExtras {
         attachment_activation_sacrifice_costs: &[1],

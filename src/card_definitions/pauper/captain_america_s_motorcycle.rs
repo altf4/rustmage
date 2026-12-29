@@ -11,19 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     keywords: Keywords::FLASH,
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

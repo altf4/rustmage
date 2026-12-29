@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
     sorcery: true,
-    once_per_turn: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
                 Instruction::exile_and_play_this_turn(3),
@@ -29,26 +19,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: one(TargetRule::Any),
             program: &[Instruction::damage(2)],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-9),
             program: &[
                 Instruction::SearchLibraryAndGraveyardToExile(SearchFilter::KindsSharingColors {
                     kinds: INSTANT_OR_SORCERY,
-                    colors: 1 << 3,
+                    colors: colors::RED,
                 }),
                 Instruction::GrantExiledResultCastThisTurn,
-                Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 6, 0, 0])),
+                Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 6)),
             ],
             ..LOYALTY
         },

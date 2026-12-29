@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(
-                Card::from_catalogue_id(11423),
-                1,
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+        TriggeredAbility::enters(&[Instruction::create_tokens(
+            Card::from_catalogue_id(11423),
+            1,
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::PutControlledPermanentCounterBatchWithOthers {
                 all: &[(
                     ControlledPermanentFilter {
                         subtype: Some("Ooze"),
@@ -23,26 +18,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )],
                 other: &[],
             }],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 3, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green; 3])),
+        &[Instruction::create_tokens(
             Card::from_catalogue_id(11423),
             1,
         )],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

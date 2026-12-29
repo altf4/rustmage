@@ -4,69 +4,45 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::You,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
             sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(ActivationCost::loyalty(0), &[Instruction::draw(1)])
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(6968), 1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
             sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-2),
+                &[Instruction::create_tokens(Card(6968), 1)],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-12),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::OPPONENT),
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ReturnToHand,
-                    players: PlayerSet::Targeted,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: None,
-                },
-                Instruction::ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet::Targeted),
-            ],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
             sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-12),
+                one(TargetRule::OPPONENT),
+                &[
+                    Instruction::ChooseObjects {
+                        kind: EffectChoiceKind::ReturnToHand,
+                        players: PlayerSet::Targeted,
+                        filter: SacrificeFilter::ANY,
+                        amount: AmountValue::Fixed(1),
+                        optional_skip: None,
+                    },
+                    Instruction::ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet::Targeted),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

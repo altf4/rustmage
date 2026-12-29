@@ -2,20 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Creature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

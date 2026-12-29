@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
-        beam_me_up_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 3,
-        }),
+        beam_me_up_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

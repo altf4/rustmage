@@ -1,10 +1,8 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const FOOD_COST: ActivationCost = ActivationCost {
-    generic: 2,
-    mana_component: true,
     tap: true,
     sacrifice: true,
-    ..ActivationCost::ZERO
+    ..ActivationCost::mana(generic(2))
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -22,31 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: FOOD_COST,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: FOOD_COST,
-            targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::LoseLife(
+        ActivatedAbility::untargeted(FOOD_COST, &[Instruction::gain_life(3)]),
+        ActivatedAbility::battlefield(
+            FOOD_COST,
+            one(TargetRule::OPPONENT),
+            &[Instruction::LoseLife(
                 PlayerSet::Targeted,
                 AmountValue::Fixed(3),
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

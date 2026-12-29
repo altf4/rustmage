@@ -14,13 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OpponentTargetsController,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentTargetsController,
+        &[Instruction::counter_unless_pay(
             CounterSubject::RelatedAbilityController,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

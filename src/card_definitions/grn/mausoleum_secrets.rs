@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchColorsAtMostManaValue {
-            colors: 4,
+            colors: colors::BLACK,
             maximum: AmountValue::Stat(GRAVEYARD_CREATURES),
         }],
     ),

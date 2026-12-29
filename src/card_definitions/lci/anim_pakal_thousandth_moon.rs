@@ -2,10 +2,9 @@ const GNOME: Card = Card::from_catalogue_id(5267);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::attack_with(1, AttackerFilter::WithoutSubtype("Gnome")),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::attack_with(1, AttackerFilter::WithoutSubtype("Gnome")),
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::CreateTokensAttacking {
                 token: GNOME,
@@ -13,6 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

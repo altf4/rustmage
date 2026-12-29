@@ -14,13 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(MOUNTAIN_BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstAttackWithTotalPowerAtLeast(12),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstAttackWithTotalPowerAtLeast(12),
+        &[
             Instruction::affect_group(BattlefieldGroup::ATTACKERS, BattlefieldGroupEffect::UNTAP),
             Instruction::AdditionalCombat,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

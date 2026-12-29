@@ -4,17 +4,11 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Ability,
     fragments: &[
         StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Mount"),
-                ..CreatureFilter::YOURS
-            },
+            CreatureFilter::YOURS.with_subtype("Mount"),
             Keywords::HASTE,
         )),
         StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Vehicle"),
-                ..CreatureFilter::YOURS
-            },
+            CreatureFilter::YOURS.with_subtype("Vehicle"),
             Keywords::HASTE,
         )),
     ],
@@ -23,15 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Mount"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MarkSaddled(Subject::Entering)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vehicle"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSubject {
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Mount"])),
+            &[Instruction::MarkSaddled(Subject::Entering)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vehicle"])),
+            &[Instruction::AnimateSubject {
                 subject: Subject::Entering,
                 spec: AnimationSpec {
                     artifact: true,
@@ -41,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     duration: AnimationDuration::EndOfTurn,
                 },
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

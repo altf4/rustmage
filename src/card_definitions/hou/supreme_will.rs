@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::SPELL),
             program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
         },
-        SpellMode {
-            text: "Look at the top four cards",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        SpellMode::untargeted(
+            "Look at the top four cards",
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(4),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -18,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomAny,
                 },
             ))],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

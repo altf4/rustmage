@@ -31,46 +31,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(2),
-                Instruction::If {
-                    guard: StepGuard::CommittedCrimeThisTurn,
-                    skip: 2,
-                },
-                Instruction::discard(1),
-                Instruction::Skip(1),
-                Instruction::discard(2),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[
+                    Instruction::draw(2),
+                    Instruction::If {
+                        guard: StepGuard::CommittedCrimeThisTurn,
+                        skip: 2,
+                    },
+                    Instruction::discard(1),
+                    Instruction::Skip(1),
+                    Instruction::discard(2),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5474), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-1),
+                &[Instruction::create_tokens(Card(5474), 1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-5),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyOtherControlledNonlands],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(-5), &[Instruction::CopyOtherControlledNonlands])
         },
     ],
     ..CardRules::EMPTY

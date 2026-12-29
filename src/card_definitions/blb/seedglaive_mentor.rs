@@ -1,23 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstTargetedByController,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstTargetedByController,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    )],
     keywords: Keywords::HASTE.union(Keywords::VIGILANCE),
     ..CardRules::EMPTY
 };

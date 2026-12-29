@@ -2,59 +2,39 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Each,
-                    amount: AmountValue::Fixed(1),
-                },
-                Instruction::GrantRememberedExilesToEntryEmblem,
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(2),
+                &[
+                    Instruction::ExileTopLibraryRemember {
+                        players: PlayerSet::Each,
+                        amount: AmountValue::Fixed(1),
+                    },
+                    Instruction::GrantRememberedExilesToEntryEmblem,
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[
-                Instruction::ExileTargetsRemember,
-                Instruction::GrantRememberedExilesToEntryEmblem,
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::ARTIFACT_OR_CREATURE),
+                &[
+                    Instruction::ExileTargetsRemember,
+                    Instruction::GrantRememberedExilesToEntryEmblem,
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileGraveyardRememberCards(PlayerSet::Each),
-                Instruction::GrantRememberedExilesToEntryEmblem,
-                Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 3, 0, 0])),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-8),
+                &[
+                    Instruction::ExileGraveyardRememberCards(PlayerSet::Each),
+                    Instruction::GrantRememberedExilesToEntryEmblem,
+                    Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 3)),
+                ],
+            )
         },
     ],
     extras: &CardExtras {

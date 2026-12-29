@@ -3,11 +3,8 @@ const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
@@ -15,19 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CREATURE
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::up_to(2, TargetRule::PLAYER),
-        program: &[
+        TargetPlan::up_to(2, TargetRule::PLAYER),
+        &[
             Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::sacrifice(PlayerSet::Targeted, CREATURE, 1),
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 2, 0, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 2)),
             Instruction::draw(1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

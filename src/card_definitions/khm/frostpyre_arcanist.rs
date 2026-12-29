@@ -12,13 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::InstantOrSorceryNameInOwnGraveyard,
-            1,
-        ))],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(SearchFilter::InstantOrSorceryNameInOwnGraveyard, 1),
+    )])],
     ..CardRules::EMPTY
 };

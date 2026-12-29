@@ -6,41 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SpendManaAsAnyColor],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::colorless(5))]),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 5,
-            ]))],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Colors(CountFilter::controlled(0))),
             )],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

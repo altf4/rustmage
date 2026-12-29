@@ -1,25 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(2),
-                filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::PlusOne,
-            1,
-        )],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(2),
+                    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

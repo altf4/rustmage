@@ -17,11 +17,7 @@ const fn life_mode(generic: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search for a card and put it on top",
-            targets: TargetPlan::NONE,
-            program: &[TUTOR],
-        },
+        SpellMode::untargeted("Search for a card and put it on top", &[TUTOR]),
         SpellMode {
             text: "Target player draws three and loses 3 life",
             targets: PLAYER,

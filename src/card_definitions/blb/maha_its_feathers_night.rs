@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Ward,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Opponent,
@@ -14,16 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::CounterRelated,
         ],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    )],
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
     static_groups: &[StaticAbilityGroup {
         line: 2,

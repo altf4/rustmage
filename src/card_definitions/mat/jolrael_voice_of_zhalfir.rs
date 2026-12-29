@@ -6,13 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargetsScaled {
                 creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                colors: 2 | 16,
+                colors: colors::BLUE | colors::GREEN,
                 size: AmountValue::Stat(StatValue::ControllerHandSize),
                 keywords: Keywords::FLYING.union(Keywords::HASTE),
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::AllKinds(LAND_KIND),
@@ -21,9 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

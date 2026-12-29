@@ -1,14 +1,4 @@
-const ACTIVATE: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ACTIVATE: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -21,12 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White])),
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Object(ObjectTarget {
                     other: true,

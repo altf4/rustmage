@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::CopyNextInstantSorcery { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
+    )],
     extras: &CardExtras {
         has_convoke: true,
         ..CardExtras::EMPTY

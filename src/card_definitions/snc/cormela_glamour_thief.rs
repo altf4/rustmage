@@ -1,25 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::HASTE,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+        &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::Fixed([0, 1, 1, 1, 0, 0]),
             quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
         })],
-    }],
+    )],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),

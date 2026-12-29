@@ -7,22 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(ATTACK_BONUS)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 4,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::INDESTRUCTIBLE,
         }],
-        targets: TargetPlan::NONE,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

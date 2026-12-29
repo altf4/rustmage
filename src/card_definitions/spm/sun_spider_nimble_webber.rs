@@ -7,22 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(FLIGHT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(
             SearchFilter::AnyOf(&[
                 SearchFilter::Subtype("Aura"),
                 SearchFilter::Subtype("Equipment"),
             ]),
             1,
-        ))],
-    }],
+        ),
+    )])],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

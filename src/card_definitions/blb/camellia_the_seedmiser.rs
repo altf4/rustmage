@@ -1,34 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FoodsSacrificed,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5304), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FoodsSacrificed,
+        &[Instruction::create_tokens(Card(5304), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Forage,
                 filter: SacrificeFilter::ANY,
             }),
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+        &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[
                 TargetPredicate::OtherThanSource,
@@ -40,26 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remember: false,
             },
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    )],
     keywords: Keywords::MENACE,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Squirrel"),
-                ..CreatureFilter::OTHER_YOURS
-            },
+            CreatureFilter::OTHER_YOURS.with_subtype("Squirrel"),
             Keywords::MENACE,
         ))],
     }],

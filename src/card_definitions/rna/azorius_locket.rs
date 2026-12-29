@@ -1,14 +1,4 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const fn hybrid(white: u32, blue: u32) -> ManaCost {
     ManaCost {
@@ -21,24 +11,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::TAP,
             program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 3,
+                mask: colors::WHITE | colors::BLUE,
                 amount: 1,
             })],
             ..ACTIVATION
         },
         ActivatedAbility {
             cost: ActivationCost {
-                colored: hybrid(4, 0).colored,
                 alternatives: &[hybrid(3, 1), hybrid(2, 2), hybrid(1, 3), hybrid(0, 4)],
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost {
+                    generic: 0,
+                    colored: hybrid(4, 0).colored,
+                })
             },
             program: &[Instruction::draw(2)],
             ..ACTIVATION

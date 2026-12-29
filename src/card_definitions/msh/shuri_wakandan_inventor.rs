@@ -16,41 +16,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Groups(&[ARTIFACT, ARTIFACT]),
-        program: &[Instruction::BecomeCopy(InPlaceCopySpec {
-            recipient_group: Some(0),
-            blueprint_group: 1,
-            overrides: crate::engine::CopyOverrides {
-                name: None,
-                legendary: Some(false),
-                kinds: None,
-                types: None,
-                keywords: Keywords::NONE,
-            },
-            add_kinds: 0,
-            base: None,
-            next_turn: false,
-        })],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(generic(1))
+            },
+            TargetPlan::Groups(&[ARTIFACT, ARTIFACT]),
+            &[Instruction::BecomeCopy(InPlaceCopySpec {
+                recipient_group: Some(0),
+                blueprint_group: 1,
+                overrides: crate::engine::CopyOverrides {
+                    name: None,
+                    legendary: Some(false),
+                    kinds: None,
+                    types: None,
+                    keywords: Keywords::NONE,
+                },
+                add_kinds: 0,
+                base: None,
+                next_turn: false,
+            })],
+        )
     }],
     ..CardRules::EMPTY
 };

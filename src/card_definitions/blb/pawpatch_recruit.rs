@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfOffspring,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfOffspring,
+            &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,
                 amount: 1,
                 exceptions: CopyExceptions {
@@ -14,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CopyExceptions::NONE
                 },
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControlledCreature,
             targets: one(TargetRule::OtherThanEventObject {
@@ -29,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        offspring_cost: Some(ManaCost {
-            colored: [0; 6],
-            generic: 2,
-        }),
+        offspring_cost: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

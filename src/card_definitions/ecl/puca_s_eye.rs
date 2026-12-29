@@ -1,42 +1,24 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::draw(1),
-            Instruction::ChooseColor,
-            Instruction::SetColors {
-                subject: Subject::Source,
-                colors: ColorValue::Chosen,
-                duration: AnimationDuration::Permanent,
-            },
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::ControlColorsAtLeast(5),
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::draw(1),
+        Instruction::ChooseColor,
+        Instruction::SetColors {
+            subject: Subject::Source,
+            colors: ColorValue::Chosen,
+            duration: AnimationDuration::Permanent,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
+    ])],
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::ControlColorsAtLeast(5),
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(generic(3))
+            },
+            &[Instruction::draw(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

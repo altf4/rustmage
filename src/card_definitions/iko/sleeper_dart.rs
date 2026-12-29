@@ -1,24 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::PreventNextControllerUntap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

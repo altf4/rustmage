@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP,
         ActivatedAbility {
-            cost: ActivationCost {
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(ManaCost::ZERO),
             program: &[Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::All,

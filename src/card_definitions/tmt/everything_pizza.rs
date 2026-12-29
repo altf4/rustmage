@@ -1,39 +1,21 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::BasicLand,
-            1,
-        ))],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 1, 1, 1, 1, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1),
+    )])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL))
         },
-        targets: TargetPlan::Groups(&[
+        TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::PLAYER),
             TargetSpec::one(TargetRule::Any),
             TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
-        program: &[
+        &[
             Instruction::SelectGroup(0),
             Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
@@ -43,8 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SelectGroup(2),
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

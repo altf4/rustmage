@@ -5,25 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    activated: &[ActivatedAbility::cycling_with(
+        ManaCost::with_symbols(1, &[ChoiceColor::Red]),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::BasicLand,
             1,
         ))],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

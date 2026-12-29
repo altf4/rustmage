@@ -9,25 +9,19 @@ const COUNTERS: &[Instruction] = &[Instruction::put_group_counters(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(AmountValue::SourcePower)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::SourcePower)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: COUNTERS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledPermanentEntersFrom(Zone::Exile),
-            targets: TargetPlan::NONE,
-            program: COUNTERS,
-        },
+            COUNTERS,
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledPermanentEntersFrom(Zone::Exile),
+            COUNTERS,
+        ),
     ],
     ..CardRules::EMPTY
 };

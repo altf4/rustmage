@@ -7,15 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::HasX,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::cannot_be_blocked(Subject::Source)],
-        },
+            &[Instruction::cannot_be_blocked(Subject::Source)],
+        ),
     ],
     ..CardRules::EMPTY
 };

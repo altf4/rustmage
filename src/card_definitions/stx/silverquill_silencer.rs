@@ -4,13 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         entry_choice: Some(EntryChoiceKind::NonlandCardName),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OpponentCastsChosenName,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentCastsChosenName,
+        &[
             Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(3)),
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

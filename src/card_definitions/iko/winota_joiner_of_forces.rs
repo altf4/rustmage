@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacks {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Human",
             exclude: true,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::CaptureEntryResult,
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
@@ -29,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 permanent: false,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -15,16 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::MshDoombotToken, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::lose_life(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::MshDoombotToken, 2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -5,24 +5,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter::SOURCE,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleNextEndStepWithDepartedSource { ability: 1 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedObjectsTransformed],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(2)],
-        },
+            &[Instruction::ScheduleNextEndStepWithDepartedSource { ability: 1 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedObjectsTransformed],
+        ),
+        TriggeredAbility::enters(&[Instruction::scry(2)]),
     ],
     keywords: Keywords::DEFENDER,
     ..CardRules::EMPTY

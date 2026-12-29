@@ -18,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileControlledPermanentsRemember,
                     players: PlayerSet::Controller,
@@ -38,12 +37,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ability: 1,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedExiledPermanentsToOwners],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedExiledPermanentsToOwners],
+        ),
     ],
     ..CardRules::EMPTY
 };

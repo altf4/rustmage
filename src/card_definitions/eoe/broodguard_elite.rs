@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_entry_counters: true,
         warp: Some(&WarpSpec {
             x_symbols: 1,
-            ..WarpSpec::fixed(ManaCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 1, 0],
-            })
+            ..WarpSpec::fixed(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
         }),
         ..CardExtras::EMPTY
     },

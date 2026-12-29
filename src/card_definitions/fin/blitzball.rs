@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::OpponentWasDealtLegendaryCombatDamageThisTurn,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2)],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    sacrifice: true,
+                    ..ActivationCost::TAP
+                },
+                &[Instruction::draw(2)],
+            )
         },
     ],
     ..CardRules::EMPTY

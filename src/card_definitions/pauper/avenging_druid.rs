@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DAMAGE_TO_OPPONENT,
+        &[
             Instruction::may(1),
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

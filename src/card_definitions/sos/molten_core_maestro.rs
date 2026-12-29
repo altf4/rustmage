@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 0,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -12,8 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpent,
@@ -25,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::SourcePower,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

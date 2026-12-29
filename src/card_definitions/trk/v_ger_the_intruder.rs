@@ -3,25 +3,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Look at target opponent's hand, then draw a card",
                 targets: one(TargetRule::OPPONENT),
                 program: &[Instruction::LookTargetHand, Instruction::draw(1)],
             },
-            SpellMode {
-                text: "Creatures your opponents control get -1/-0 until your next turn",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::CreatureStatsUntilNextTurn {
+            SpellMode::untargeted(
+                "Creatures your opponents control get -1/-0 until your next turn",
+                &[Instruction::CreatureStatsUntilNextTurn {
                     filter: CreatureFilter::OPPONENTS,
                     power: -1,
                     toughness: 0,
                 }],
-            },
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -5,10 +5,7 @@ const fn loyalty(
 ) -> ActivatedAbility {
     ActivatedAbility {
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         exhaust: false,

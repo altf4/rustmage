@@ -16,14 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::ExileTopPlay {
             player: PlayerSet::Controller,
             amount: AmountValue::DamageEventAmount,
             next_turn: true,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

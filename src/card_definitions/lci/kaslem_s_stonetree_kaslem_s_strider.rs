@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(LAND_KIND),
@@ -15,32 +13,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTapped,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 5,
-            mana_component: true,
-            exile_self: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ExileControlledOrGraveyard,
-                filter: SacrificeFilter {
-                    other: true,
-                    subtype: Some("Cave"),
-                    ..SacrificeFilter::ANY
-                },
-            }),
-            ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnCraftedSourceTransformed],
+    )])],
+    activated: &[ActivatedAbility {
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ExileControlledOrGraveyard,
+                    filter: SacrificeFilter {
+                        other: true,
+                        subtype: Some("Cave"),
+                        ..SacrificeFilter::ANY
+                    },
+                }),
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Green]))
+            },
+            &[Instruction::ReturnCraftedSourceTransformed],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

@@ -14,18 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::DynamicStats(TOUGHNESS)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(
-                DepartureRule::YOUR_OTHER_CREATURE_DIES,
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+            &[Instruction::gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

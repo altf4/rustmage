@@ -1,23 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Any,
-                    optional: false,
-                    reveal: false,
-                    remainder: LibraryRemainder::BottomRandom,
-                },
-                look: LibraryLook::Fixed(5),
-                destination: LibraryPickDestination::Hideaway,
-                public: false,
-                maximum_mana_value: None,
-            })],
-        },
+        TriggeredAbility::enters(&[Instruction::SelectLibrary(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+            look: LibraryLook::Fixed(5),
+            destination: LibraryPickDestination::Hideaway,
+            public: false,
+            maximum_mana_value: None,
+        })]),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::YOUR_CREATURE),

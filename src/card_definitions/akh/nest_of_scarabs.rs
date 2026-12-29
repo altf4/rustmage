@@ -1,18 +1,17 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CounterPlacedByYou {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CounterPlacedByYou {
             kind: CounterKind::MinusOne,
             filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(17522),
             amount: AmountValue::CounterPlacementAmount,
             tapped: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

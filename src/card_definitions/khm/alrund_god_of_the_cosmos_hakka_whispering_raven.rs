@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(SIZE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::ChooseCardType,
             Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
@@ -32,6 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

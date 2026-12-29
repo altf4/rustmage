@@ -1,18 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::EXILE],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[Instruction::EXILE],
+    )],
     ..CardRules::EMPTY
 };

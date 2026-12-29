@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 0, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::ZERO),
         kicker_additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificePermanents(2),
             filter: SacrificeFilter::LAND,

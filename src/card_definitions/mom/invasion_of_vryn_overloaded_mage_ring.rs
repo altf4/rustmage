@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(3), Instruction::discard(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::draw(3),
+        Instruction::discard(1),
+    ])],
     ..CardRules::EMPTY
 };

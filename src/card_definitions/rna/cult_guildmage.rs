@@ -3,45 +3,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::Discard(
-                PlayerSet::Targeted,
-                AmountValue::Fixed(1),
-            )],
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black]))
+                },
+                one(TargetRule::PLAYER),
+                &[Instruction::Discard(
+                    PlayerSet::Targeted,
+                    AmountValue::Fixed(1),
+                )],
+            )
         },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 0,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Union(&[
+            one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
                 TargetRule::PLANESWALKER,
             ])),
-            program: &[Instruction::damage(1)],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::damage(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
             ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MayPayLifeExileDeathAndCopy {
+        &[Instruction::MayPayLifeExileDeathAndCopy {
             life: 2,
             exceptions: &CopyExceptions {
                 base: Some((1, 1)),
@@ -15,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..CopyExceptions::NONE
             },
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

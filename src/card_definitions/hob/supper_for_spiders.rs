@@ -8,29 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         self_granted_activation_templates: &[0],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(3)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::gain_life(3)],
+    )],
     ..CardRules::EMPTY
 };

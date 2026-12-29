@@ -6,14 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Madness,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OfferMadnessCast(ManaCost {
-                generic: 3,
-                colored: [0, 0, 0, 1, 0, 0],
-            })],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Madness,
+            &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Red],
+            ))],
+        ),
     ],
     ..CardRules::EMPTY
 };

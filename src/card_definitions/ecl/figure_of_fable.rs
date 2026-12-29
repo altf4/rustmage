@@ -2,76 +2,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 0,
-                alternatives: &[ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 0,
-                }],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+        ActivatedAbility::untargeted(
+            ActivationCost {
+                alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::White])],
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
+            &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Kithkin", "Scout"]),
                 base: Some((2, 3)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::Permanent,
             })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 1,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 alternatives: &[
-                    ManaCost {
-                        colored: [1, 0, 0, 0, 1, 0],
-                        generic: 1,
-                    },
-                    ManaCost {
-                        colored: [2, 0, 0, 0, 0, 0],
-                        generic: 1,
-                    },
+                    ManaCost::with_symbols(1, &[ChoiceColor::White, ChoiceColor::Green]),
+                    ManaCost::with_symbols(1, &[ChoiceColor::White; 2]),
                 ],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green; 2]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EvolveSource {
+            &[Instruction::EvolveSource {
                 required: "Scout",
                 types: &["Kithkin", "Soldier"],
                 stats: Some(Stats {
@@ -81,43 +37,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
                 ability: None,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 3, 0],
-                generic: 3,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 alternatives: &[
-                    ManaCost {
-                        colored: [1, 0, 0, 0, 2, 0],
-                        generic: 3,
-                    },
-                    ManaCost {
-                        colored: [2, 0, 0, 0, 1, 0],
-                        generic: 3,
-                    },
-                    ManaCost {
-                        colored: [3, 0, 0, 0, 0, 0],
-                        generic: 3,
-                    },
+                    ManaCost::with_symbols(
+                        3,
+                        &[ChoiceColor::White, ChoiceColor::Green, ChoiceColor::Green],
+                    ),
+                    ManaCost::with_symbols(
+                        3,
+                        &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Green],
+                    ),
+                    ManaCost::with_symbols(3, &[ChoiceColor::White; 3]),
                 ],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green; 3]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EvolveSource {
+            &[Instruction::EvolveSource {
                 required: "Soldier",
                 types: &["Kithkin", "Avatar"],
                 stats: Some(Stats {
@@ -127,9 +63,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::PROTECTION_OPPONENTS,
                 ability: None,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

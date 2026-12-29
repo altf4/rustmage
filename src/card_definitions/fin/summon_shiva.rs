@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     triggers: &[
@@ -18,27 +17,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
                     CastRelation::Opponent,
                     CREATURE_KIND,
                 ))),
             )],
-        },
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

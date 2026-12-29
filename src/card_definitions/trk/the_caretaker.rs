@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 6),
     keywords: Keywords::VIGILANCE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
+        TriggeredAbility::ward::<2>(),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::DilemmasFacedThisTurn, 1),

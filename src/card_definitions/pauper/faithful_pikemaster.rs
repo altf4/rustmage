@@ -7,10 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::source(Keywords::FIRST_STRIKE).during_your_turn(),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::scry(2)])],
     ..CardRules::EMPTY
 };

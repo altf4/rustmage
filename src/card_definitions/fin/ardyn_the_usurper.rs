@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Demon"),
-                ..CreatureFilter::YOURS
-            },
+            CreatureFilter::YOURS.with_subtype("Demon"),
             Keywords::MENACE
                 .union(Keywords::LIFELINK)
                 .union(Keywords::HASTE),

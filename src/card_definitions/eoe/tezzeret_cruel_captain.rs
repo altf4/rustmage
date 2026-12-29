@@ -11,64 +11,49 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_ARTIFACT_ENTERS,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[
-                Instruction::Untap(Subject::Targets),
-                Instruction::PutCountersOnTargetAllKinds {
-                    kinds: CREATURE_KIND | ARTIFACT_KIND,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-3),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::AllOf(&[
-                    SearchFilter::Artifact,
-                    SearchFilter::ManaValue {
-                        minimum: 0,
-                        maximum: 1,
+            ..ActivatedAbility::battlefield(
+                loyalty(0),
+                one(TargetRule::ARTIFACT_OR_CREATURE),
+                &[
+                    Instruction::Untap(Subject::Targets),
+                    Instruction::PutCountersOnTargetAllKinds {
+                        kinds: CREATURE_KIND | ARTIFACT_KIND,
+                        kind: CounterKind::PlusOne,
+                        amount: 1,
                     },
-                ]),
-                1,
-            ))],
-            sorcery: true,
-            once_per_turn: false,
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-7),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(5469))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-3),
+                &[Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
+                        SearchFilter::Artifact,
+                        SearchFilter::ManaValue {
+                            minimum: 0,
+                            maximum: 1,
+                        },
+                    ]),
+                    1,
+                ))],
+            )
+        },
+        ActivatedAbility {
+            sorcery: true,
+            ..ActivatedAbility::untargeted(loyalty(-7), &[Instruction::CreateEmblem(Card(5469))])
         },
     ],
     ..CardRules::EMPTY

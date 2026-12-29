@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::PermanentLeftBattlefieldThisTurn,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5489), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5489), 1)],
+    )],
     ..CardRules::EMPTY
 };

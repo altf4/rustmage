@@ -14,14 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ExileFollowUp::ReturnTrigger(1),
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 2,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

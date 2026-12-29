@@ -2,25 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(AmountValue::Fixed(1))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastOneOwnedLinkedPaid(CastFilter::Subtype(
-                "Ally",
-            ))],
-        },
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(1))]),
+        TriggeredAbility::attacks(&[Instruction::CastOneOwnedLinkedPaid(CastFilter::Subtype(
+            "Ally",
+        ))]),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
@@ -30,10 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::EXILE_LINKED],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[Instruction::EXILE_LINKED],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,15 +1,12 @@
 // Complete Oracle behavior; all reveal/entry continuation uses the shared library frame.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
-            DepartureRule {
-                nontoken: true,
-                ..DepartureRule::YOUR_CREATURE_DIES
-            },
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(DepartureRule {
+            nontoken: true,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        })),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -24,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

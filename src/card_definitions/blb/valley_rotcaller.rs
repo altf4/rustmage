@@ -20,13 +20,9 @@ const ANIMALS: AmountValue = AmountValue::Stat(StatValue::CountUnion(&[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, ANIMALS),
-            Instruction::GainLife(PlayerSet::Controller, ANIMALS),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::LoseLife(PlayerSet::Opponent, ANIMALS),
+        Instruction::GainLife(PlayerSet::Controller, ANIMALS),
+    ])],
     ..CardRules::EMPTY
 };

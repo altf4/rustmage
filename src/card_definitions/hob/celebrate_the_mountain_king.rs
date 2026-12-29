@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Recruit { token: Card(5241) }],
-        },
+        TriggeredAbility::enters(&[Instruction::Recruit { token: Card(5241) }]),
     ],
     ..CardRules::EMPTY
 };

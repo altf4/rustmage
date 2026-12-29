@@ -10,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         entry_choice: Some(EntryChoiceKind::CreatureType),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::SourceChosenCreatureType),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::SourceChosenCreatureType),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -5,22 +5,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::SelfOrOtherMatching,
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 3),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

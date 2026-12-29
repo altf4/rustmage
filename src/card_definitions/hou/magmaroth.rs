@@ -1,27 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::MinusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RemoveSourceCounterIfAny {
+            &[Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::MinusOne,
                 skip: 0,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

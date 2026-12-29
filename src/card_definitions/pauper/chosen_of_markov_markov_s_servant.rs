@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
@@ -14,14 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TransformSource],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        &[Instruction::TransformSource],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

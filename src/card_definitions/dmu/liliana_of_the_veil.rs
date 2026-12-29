@@ -6,50 +6,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::sacrifice(
-                PlayerSet::Targeted,
-                SacrificeFilter::CREATURE,
-                1,
-            )],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-2),
+                one(TargetRule::PLAYER),
+                &[Instruction::sacrifice(
+                    PlayerSet::Targeted,
+                    SacrificeFilter::CREATURE,
+                    1,
+                )],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::PLAYER),
-            program: &[Instruction::PartitionTargetPlayersPermanents],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-6),
+                one(TargetRule::PLAYER),
+                &[Instruction::PartitionTargetPlayersPermanents],
+            )
         },
     ],
     ..CardRules::EMPTY

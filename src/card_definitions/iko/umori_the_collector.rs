@@ -18,14 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         companion: Some(CompanionCondition::SharedNonlandType),
         entry_choice: Some(EntryChoiceKind::AnyCardType),
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

@@ -1,16 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost {
-        loyalty: Some(0),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::loyalty(0), &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HEXPROOF,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             program: &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
                 Instruction::gain_life(3),
@@ -41,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
             program: &[
                 Instruction::ExileTargetRememberSpiritCopy,

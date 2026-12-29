@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::FIRST_STRIKE,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

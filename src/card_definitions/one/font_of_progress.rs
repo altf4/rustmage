@@ -1,24 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(3))
         },
-        targets: one(TargetRule::PLAYER),
-        program: &[Instruction::Mill(
+        one(TargetRule::PLAYER),
+        &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::SourceCounterQuantity(CounterKind::Oil)),
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 2)],
         ..CardExtras::EMPTY

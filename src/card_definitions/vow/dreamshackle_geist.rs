@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::optional_modes(&[
-            SpellMode {
-                text: "Choose no modes.",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose no modes."),
             SpellMode {
                 text: "Tap target creature.",
                 targets: one(TargetRule::CREATURE),
@@ -21,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

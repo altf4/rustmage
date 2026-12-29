@@ -9,11 +9,7 @@ const SEARCH: Instruction = Instruction::SearchFor {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Deal 3 damage to each creature",
-            targets: TargetPlan::NONE,
-            program: &[SWEEP],
-        },
+        SpellMode::untargeted("Deal 3 damage to each creature", &[SWEEP]),
         SpellMode {
             text: "Destroy target land; its controller may search for a basic land",
             targets: LAND,

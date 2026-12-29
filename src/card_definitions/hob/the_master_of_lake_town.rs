@@ -3,21 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeLost {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeLost {
                 relation: CastRelation::Any,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
+            &[Instruction::Mill(
                 PlayerSet::EventPlayer,
                 MillAmount::Amount(AmountValue::LifeEventAmount),
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DrawForGraveyardsAtLeast(7)],
-        },
+        ),
+        TriggeredAbility::dies(&[Instruction::DrawForGraveyardsAtLeast(7)]),
     ],
     ..CardRules::EMPTY
 };

@@ -2,22 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Any,
                 filter: CastFilter::NotOwnedByCaster,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
+            &[Instruction::CreateTokens {
                 players: PlayerSet::CastingPlayer,
                 token: Card(5302),
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter::ANY,
                     qualification: DamageQualification::Any,
@@ -26,14 +25,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: true,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileLibraryTopFaceDownPlay {
+            &[Instruction::ExileLibraryTopFaceDownPlay {
                 library: PlayerSet::DamagedPlayer,
                 beneficiary: PlayerSet::EventPlayer,
                 amount: 1,
                 spend_any_mana: true,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,15 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 7),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutSourceCounterReflexive {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDamaged,
+            &[Instruction::PutSourceCounterReflexive {
                 kind: CounterKind::PlusOne,
                 amount: 1,
                 ability: 1,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Union(&[

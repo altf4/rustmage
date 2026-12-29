@@ -28,10 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::KeywordGrant(DEATHTOUCH)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
+        &[Instruction::DestroyEventPermanent],
+    )],
     ..CardRules::EMPTY
 };

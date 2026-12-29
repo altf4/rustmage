@@ -3,38 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::VIGILANCE,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::TapSourcePowerChoice { mask: 31 },
-                quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::TapSourcePowerChoice { mask: colors::ALL },
+            quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
+        })]),
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 10,
-                colored: [0, 0, 0, 1, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DeployHandPermanents],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    10,
+                    &[ChoiceColor::Red, ChoiceColor::Green],
+                )),
+                &[Instruction::DeployHandPermanents],
+            )
         },
     ],
     extras: &CardExtras {

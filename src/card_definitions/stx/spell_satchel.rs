@@ -1,49 +1,29 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Book,
             1,
         )],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Book), 1)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
+            &[Instruction::AddMana(ManaProduction::colorless(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 remove: Some((Some(CounterKind::Book), 3)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

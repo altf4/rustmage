@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, -5, -5)],
         },
-        SpellMode {
-            text: "Creature tokens get -2/-2 until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
+        SpellMode::untargeted(
+            "Creature tokens get -2/-2 until end of turn.",
+            &[Instruction::grow_group(
                 BattlefieldGroup::Creatures(&[CreatureFilter {
                     tokens: Some(true),
                     ..CreatureFilter::ANY
@@ -16,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 -2,
                 -2,
             )],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

@@ -1,40 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grant_group(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HASTE,
             )],
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 0, 0, 2, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(7497), 1)],
             guard: ActivationGuard::at_least(StatValue::ControlledAttackingModifiedCreatures, 1),
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red; 2])),
+                &[Instruction::create_tokens(Card::from_catalogue_id(7497), 1)],
+            )
         },
     ],
     ..CardRules::EMPTY

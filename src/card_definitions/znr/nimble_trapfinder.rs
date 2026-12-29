@@ -16,22 +16,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: FULL_PARTY,
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatureAbility {
+            &[Instruction::GrantCreatureAbility {
                 filter: CreatureFilter::YOURS,
                 ability: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

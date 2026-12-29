@@ -2,15 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Creature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PrepareSource],
-    }],
+        &[Instruction::PrepareSource],
+    )],
     extras: &CardExtras {
         prepared_spell: Some(Card(5351)),
         ..CardExtras::EMPTY

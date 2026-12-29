@@ -7,15 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(GNOME_SOLDIER, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[Instruction::create_tokens(GNOME_SOLDIER, 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::TapPermanents(5),
                     players: PlayerSet::Controller,
@@ -25,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -7,14 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         &[
             Instruction::RETURN_TO_HAND,
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 4,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

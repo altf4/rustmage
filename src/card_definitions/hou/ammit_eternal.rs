@@ -1,32 +1,29 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesBlocked,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesBlocked,
+            &[Instruction::LoseLife(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(3),
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Opponent,
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::MinusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RemoveAllSourceCounters(CounterKind::MinusOne)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::RemoveAllSourceCounters(CounterKind::MinusOne)],
+        ),
     ],
     ..CardRules::EMPTY
 };

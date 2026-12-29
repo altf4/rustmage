@@ -14,15 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
             }],
         },
-        SpellMode {
-            text: "Create a 2/2 colorless Wizard Soldier creature token named Cadet. It gains haste until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensWithTemporaryKeywords {
+        SpellMode::untargeted(
+            "Create a 2/2 colorless Wizard Soldier creature token named Cadet. It gains haste until end of turn.",
+            &[Instruction::CreateTokensWithTemporaryKeywords {
                 token: Card(5298),
                 amount: AmountValue::Fixed(1),
                 keywords: Keywords::HASTE,
             }],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

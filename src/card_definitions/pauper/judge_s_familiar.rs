@@ -2,25 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::spell(INSTANT_OR_SORCERY)),
-        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::spell(INSTANT_OR_SORCERY)),
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
+    )],
     ..CardRules::EMPTY
 };

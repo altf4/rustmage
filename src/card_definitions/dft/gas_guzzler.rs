@@ -14,16 +14,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    keywords: Keywords::NONE,
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
@@ -37,14 +30,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[],
+        &[Instruction::draw(1)],
+    )],
     entry: EntryTapped::Always,
     ..CardRules::EMPTY
 };

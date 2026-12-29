@@ -1,14 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::DEFENDER,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 7,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(7)),
+        &[
             Instruction::grow(Subject::Source, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
@@ -16,12 +11,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::AttackWithoutDefenderThisTurn,
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

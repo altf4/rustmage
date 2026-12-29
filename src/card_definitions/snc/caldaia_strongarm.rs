@@ -10,11 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfDies),
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -30,10 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        blitz: Some(&BlitzSpec::fixed(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-        })),
+        blitz: Some(&BlitzSpec::fixed(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

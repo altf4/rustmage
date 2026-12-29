@@ -6,10 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CanBlockOnlyFlying],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
                 filter: SacrificeFilter {
@@ -19,12 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::Tap(Subject::Targets)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::OPPOSING_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

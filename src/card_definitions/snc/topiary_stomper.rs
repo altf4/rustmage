@@ -13,15 +13,9 @@ const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
-            SearchFilter::BasicLand,
-            1,
-            true,
-        ))],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+    )])],
     static_groups: STATIC,
     ..CardRules::EMPTY
 };

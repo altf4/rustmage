@@ -11,10 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::MayPaySourceCounters {
                     kind: CounterKind::Oil,
                     amount: 2,
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

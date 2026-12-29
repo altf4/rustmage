@@ -2,16 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Recruit { token: Card(5241) }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Recruit {
+        token: Card(5241),
+    }])],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

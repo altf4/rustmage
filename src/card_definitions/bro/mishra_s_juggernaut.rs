@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
-    activated: &[ActivatedAbility::unearth(ManaCost {
-        generic: 5,
-        colored: [0, 0, 0, 1, 0, 0],
-    })],
+    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
+        5,
+        &[ChoiceColor::Red],
+    ))],
     keywords: Keywords::TRAMPLE,
     static_groups: &[StaticAbilityGroup {
         line: 1,

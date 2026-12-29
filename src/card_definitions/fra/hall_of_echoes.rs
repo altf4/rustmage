@@ -3,29 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            targets: one(TargetRule::YOUR_CREATURE),
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 5,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            program: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(5)),
+            one(TargetRule::YOUR_CREATURE),
+            &[
                 Instruction::BecomeCopy(InPlaceCopySpec {
                     recipient_group: None,
                     blueprint_group: 0,
@@ -42,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 Instruction::IgnoreLegendRuleThisTurn,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutRandomMissingCounter(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::PutRandomMissingCounter(&[
             CounterKind::Flying,
             CounterKind::FirstStrike,
             CounterKind::Deathtouch,
@@ -15,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterKind::Vigilance,
             CounterKind::PlusOne,
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -11,22 +11,20 @@ const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 CHOOSE_CREATURE,
                 Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn,
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 CHOOSE_CREATURE,
                 Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn,
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),

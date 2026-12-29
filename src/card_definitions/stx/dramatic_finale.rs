@@ -20,16 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
             DepartureRule {
                 nontoken: true,
                 ..DepartureRule::YOUR_CREATURE_DIES
             },
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
         ..CardExtras::EMPTY

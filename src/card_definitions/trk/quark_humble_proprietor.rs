@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5302), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

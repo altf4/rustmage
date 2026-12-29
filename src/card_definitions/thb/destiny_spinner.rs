@@ -5,25 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ControlledSpellsUncounterable(1 | 32)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[Instruction::AnimateTargetsScaledKeepingColors {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[Instruction::AnimateTargetsScaledKeepingColors {
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
             size: AmountValue::Stat(StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND))),
             keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

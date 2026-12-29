@@ -5,15 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(6980), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(6980), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
@@ -26,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     limit: AmountValue::MovedCount,
                 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::up_to(1, TargetRule::your_permanent(ARTIFACT_KIND)),

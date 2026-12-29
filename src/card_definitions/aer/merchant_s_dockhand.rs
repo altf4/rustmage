@@ -1,19 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapXPermanents,
                 filter: SacrificeFilter::ARTIFACT,
             }),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Amount(AmountValue::ChosenX),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -23,12 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::BottomAny,
             },
         ))],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

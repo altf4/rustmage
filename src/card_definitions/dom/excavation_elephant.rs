@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

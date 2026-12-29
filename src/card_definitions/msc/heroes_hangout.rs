@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Date Night",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopChoosePlay {
+        SpellMode::untargeted(
+            "Date Night",
+            &[Instruction::ExileTopChoosePlay {
                 amount: AmountValue::Fixed(2),
                 next_turn: true,
             }],
-        },
+        ),
         SpellMode {
             text: "Patrol Night",
             targets: TargetPlan::between(1, 2, TargetRule::CREATURE),

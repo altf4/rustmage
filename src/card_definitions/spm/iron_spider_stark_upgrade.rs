@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::TAP,
             program: &[Instruction::put_group_counters(
                 BattlefieldGroup::ControlledPermanents(ARTIFACT_CREATURE_OR_VEHICLE),
                 CounterKind::PlusOne,
@@ -27,8 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
                         amount: printed_nonzero!(2),
@@ -37,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     filter: SacrificeFilter::ANY,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
             program: &[Instruction::draw(1)],
             ..ACTIVATION
@@ -46,14 +41,4 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);

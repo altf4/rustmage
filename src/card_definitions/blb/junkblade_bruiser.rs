@@ -1,21 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Expend(4),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Expend(4),
+        &[Instruction::grow(Subject::Source, 2, 1)],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 0, 1, 1, 0],
-                generic: 3,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 3,
-            },
+            ManaCost::with_symbols(3, &[ChoiceColor::Red, ChoiceColor::Green]),
+            ManaCost::with_symbols(3, &[ChoiceColor::Red; 2]),
         ],
         ..CardExtras::EMPTY
     },

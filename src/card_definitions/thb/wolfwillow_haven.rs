@@ -5,25 +5,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttachmentManaBonus(
-            ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
+            ManaProduction::colored(ChoiceColor::Green, 1),
         )],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::OwnTurn,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5412), 1)],
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green]))
+            },
+            &[Instruction::create_tokens(Card(5412), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

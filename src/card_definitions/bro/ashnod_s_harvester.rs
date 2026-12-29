@@ -5,9 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[Instruction::EXILE],
     }],
-    activated: &[ActivatedAbility::unearth(ManaCost {
-        generic: 1,
-        colored: [0, 0, 1, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Black],
+    ))],
     ..CardRules::EMPTY
 };

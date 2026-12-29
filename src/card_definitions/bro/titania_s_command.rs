@@ -31,18 +31,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
             ],
         },
-        SpellMode {
-            text: "Search for lands, then Create Bears",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Search for lands, then Create Bears",
+            &[
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
                 Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
             ],
-        },
-        SpellMode {
-            text: "Search for lands, then Put counters on creatures",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Search for lands, then Put counters on creatures",
+            &[
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
                 Instruction::put_group_counters(
                     BattlefieldGroup::YOUR_CREATURES,
@@ -50,11 +48,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     2,
                 ),
             ],
-        },
-        SpellMode {
-            text: "Create Bears, then Put counters on creatures",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Create Bears, then Put counters on creatures",
+            &[
                 Instruction::create_tokens(Card::from_catalogue_id(5414), 2),
                 Instruction::put_group_counters(
                     BattlefieldGroup::YOUR_CREATURES,
@@ -62,7 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     2,
                 ),
             ],
-        },
+        ),
     ]),
     mode_counts: Some(&[2; 6]),
     ..CardRules::EMPTY

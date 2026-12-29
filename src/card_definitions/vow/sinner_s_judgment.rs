@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        UPKEEP,
+        &[
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Judgment,
@@ -23,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseGame(PlayerSet::EnchantedPlayer),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

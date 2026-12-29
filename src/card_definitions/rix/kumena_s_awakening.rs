@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Ascend],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::If {
                 guard: BLESSED,
                 skip: 2,
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

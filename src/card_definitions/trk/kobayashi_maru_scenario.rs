@@ -1,10 +1,9 @@
 // Pinned XMage: each upkeep chooses a mode that this exact permanent has not chosen.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Hail — Return up to one target creature an opponent controls with mana value 3 or less to its owner's hand.",
@@ -18,24 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ),
                     program: &[Instruction::RETURN_TO_HAND],
                 },
-                SpellMode {
-                    text: "Sensors — Draw two cards.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::draw(2)],
-                },
-                SpellMode {
-                    text: "Transport — Create two 1/1 red Officer creature tokens.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::create_tokens(Card(6008), 2)],
-                },
-                SpellMode {
-                    text: "Abandon Ship — You lose the game.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::LoseGame(PlayerSet::Controller)],
-                },
+                SpellMode::untargeted("Sensors — Draw two cards.", &[Instruction::draw(2)]),
+                SpellMode::untargeted(
+                    "Transport — Create two 1/1 red Officer creature tokens.",
+                    &[Instruction::create_tokens(Card(6008), 2)],
+                ),
+                SpellMode::untargeted(
+                    "Abandon Ship — You lose the game.",
+                    &[Instruction::LoseGame(PlayerSet::Controller)],
+                ),
             ],
             selection: ModeSelection::Once,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Villain"),
-                    ..CreatureFilter::OTHER_YOURS
-                }],
+                filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Villain")],
                 stats: Stats {
                     power: 2,
                     toughness: 2,
@@ -21,16 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::MaximumHandSize(8)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::ControllerHandSize, 7),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::ControllerHandDeficit(8),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

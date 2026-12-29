@@ -7,17 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 16,
+                mask: colors::GREEN,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::Untap(Subject::Source)],
-    }],
+        &[Instruction::may(1), Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

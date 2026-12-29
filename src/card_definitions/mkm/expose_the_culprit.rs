@@ -19,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: FACE_DOWN_CREATURE,
             program: &[TURN_UP],
         },
-        SpellMode {
-            text: "Shuffle and cloak any number of your face-up creatures with disguise.",
-            targets: TargetPlan::NONE,
-            program: &[SELECT_PILE, CLOAK],
-        },
+        SpellMode::untargeted(
+            "Shuffle and cloak any number of your face-up creatures with disguise.",
+            &[SELECT_PILE, CLOAK],
+        ),
         SpellMode {
             text: "Turn the target face up, then shuffle and cloak eligible creatures.",
             targets: FACE_DOWN_CREATURE,

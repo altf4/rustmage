@@ -15,11 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::CastSpellManaValue,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::LANDFALL,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5414), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::create_tokens(Card(5414), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

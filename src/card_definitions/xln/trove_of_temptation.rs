@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

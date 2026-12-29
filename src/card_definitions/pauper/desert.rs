@@ -3,21 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::EndCombat,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::Attacking,
-            }),
-            program: &[Instruction::damage(1)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::Attacking,
+                }),
+                &[Instruction::damage(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

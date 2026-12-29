@@ -24,35 +24,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::your_permanent(PLANESWALKER_KIND)),
-            program: &[Instruction::EquipPlaneswalker],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::your_permanent(PLANESWALKER_KIND)),
+                &[Instruction::EquipPlaneswalker],
+            )
         },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
+        ActivatedAbility::equip(generic(3)),
     ],
     ..CardRules::EMPTY
 };

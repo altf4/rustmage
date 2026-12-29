@@ -7,20 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Cleric", "Rogue", "Warrior", "Wizard",
         ])],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[Instruction::AddMana(ManaProduction::any_color(1))],
+    )],
     ..CardRules::EMPTY
 };

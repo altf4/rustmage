@@ -1,65 +1,22 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            sorcery: false,
             once_per_turn: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(generic(1)),
+                &[Instruction::AddMana(ManaProduction::any_color(1))],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 5,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(5))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::damage(5)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            one(TargetRule::CREATURE),
+            &[Instruction::damage(5)],
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

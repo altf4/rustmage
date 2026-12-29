@@ -2,18 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::DEATHTOUCH,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(8)),
+        &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
                 PERMANENT_KINDS,
@@ -21,8 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 1,
             toughness: 1,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

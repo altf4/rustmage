@@ -1,26 +1,11 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ACTIVATE: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ACTIVATE: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
@@ -31,14 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
                     filter: SacrificeFilter::CREATURE,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
             },
             program: &[Instruction::draw(1)],
             ..ACTIVATE

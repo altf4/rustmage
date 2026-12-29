@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::create_tokens(Card::from_catalogue_id(7808), 1),
             Instruction::put_counters(Subject::Source, CounterKind::Bloodline, 1),
             Instruction::IfAmountAtLeast {
@@ -14,6 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Bloodline),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

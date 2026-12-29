@@ -4,23 +4,13 @@ const OTHER_ARTIFACTS: StatValue = StatValue::Count(CountFilter {
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 5,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         activation_generic_reductions: &[(
             0,

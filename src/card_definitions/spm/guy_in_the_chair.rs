@@ -1,44 +1,28 @@
-const TAP: ActivationCost = ActivationCost {
-    tap: true,
-    ..ActivationCost::ZERO
-};
+const TAP: ActivationCost = ActivationCost::TAP;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[
+        ActivatedAbility::untargeted(TAP, &[Instruction::AddMana(ManaProduction::any_color(1))]),
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: TAP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 2,
-                mana_component: true,
-                ..TAP
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::PERMANENT,
-                predicate: &TargetPredicate::Subtype("Spider"),
-            }),
-            program: &[Instruction::put_counters(
-                Subject::Targets,
-                CounterKind::PlusOne,
-                1,
-            )],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    colored: [0, 0, 0, 0, 1, 0],
+                    generic: 2,
+                    mana_component: true,
+                    ..TAP
+                },
+                one(TargetRule::Filtered {
+                    base: &TargetRule::PERMANENT,
+                    predicate: &TargetPredicate::Subtype("Spider"),
+                }),
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -2,42 +2,37 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OpponentCreatureTappedByYou { one_or_more: false },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::OpponentCreatureTappedByYou { one_or_more: false },
+            &[
                 Instruction::MayPayMana {
                     cost: generic(1),
                     skip: 1,
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::modal(&[
-                SpellMode {
-                    text: "Create a 4/4 white and blue Elemental creature token.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::create_tokens(Card(5547), 1)],
-                },
-                SpellMode {
-                    text: "Put a +1/+1 counter on each creature you control.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::put_group_counters(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::modal(&[
+                SpellMode::untargeted(
+                    "Create a 4/4 white and blue Elemental creature token.",
+                    &[Instruction::create_tokens(Card(5547), 1)],
+                ),
+                SpellMode::untargeted(
+                    "Put a +1/+1 counter on each creature you control.",
+                    &[Instruction::put_group_counters(
                         BattlefieldGroup::YOUR_CREATURES,
                         CounterKind::PlusOne,
                         1,
                     )],
-                },
-                SpellMode {
-                    text: "Scry 2, then draw a card.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::scry(2), Instruction::draw(1)],
-                },
+                ),
+                SpellMode::untargeted(
+                    "Scry 2, then draw a card.",
+                    &[Instruction::scry(2), Instruction::draw(1)],
+                ),
             ])],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

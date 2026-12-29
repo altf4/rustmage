@@ -16,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Base,
         fragments: &[StaticAbilityFragment::LiveBase(0, BASE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5254), 2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(5254),
+        2,
+    )])],
     extras: &CardExtras {
         live_static_effects: &[BASE],
         ..CardExtras::EMPTY

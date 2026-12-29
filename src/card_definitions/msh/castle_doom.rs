@@ -3,56 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::any_color(1),
+            quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpell),
+        })]),
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::any_color(1),
-                quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpell),
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 3,
-                alternatives: &[],
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::MshDoombotToken, 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
+                    tap: true,
+                    ..ActivationCost::mana(generic(3))
+                },
+                &[Instruction::create_tokens(Card::MshDoombotToken, 1)],
+            )
         },
     ],
     ..CardRules::EMPTY

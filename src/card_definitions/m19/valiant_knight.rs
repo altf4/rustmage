@@ -4,37 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Knight"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Knight")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [2, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2])),
+        &[Instruction::grant_group(
             BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Knight"),
                 ..BattlefieldFilter::YOURS
             }]),
             Keywords::DOUBLE_STRIKE,
         )],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

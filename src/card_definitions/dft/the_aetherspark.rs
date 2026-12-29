@@ -33,18 +33,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::YourTurn,
             event: &TriggerCondition::AttachedDealtCombatDamage,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
+        &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Loyalty,
             amount: AmountValue::DamageEventAmount,
         }],
-    }],
+    )],
     activated: &[
         ability(
             1,

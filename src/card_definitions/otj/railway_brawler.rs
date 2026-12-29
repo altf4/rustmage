@@ -2,20 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+        &[Instruction::PutCounters {
             subject: Subject::Entering,
             kind: CounterKind::PlusOne,
             amount: AmountValue::EnteringCreaturePower,
         }],
-    }],
+    )],
     extras: &CardExtras {
-        plot_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

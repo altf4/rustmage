@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     group: 0,
                     value: StatValue::CountWithColors {
                         filter: CountFilter::controlled(CREATURE_KIND),
-                        mask: 4 | 8,
+                        mask: colors::BLACK | colors::RED,
                     },
                 },
                 factor: 2,

@@ -2,20 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensReflexiveWithSubjects {
-                token: Card(5406),
-                amount: 1,
-                ability: 2,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantEquippedAttackers(Keywords::DOUBLE_STRIKE)],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokensReflexiveWithSubjects {
+            token: Card(5406),
+            amount: 1,
+            ability: 2,
+        }]),
+        TriggeredAbility::attacks(&[Instruction::GrantEquippedAttackers(Keywords::DOUBLE_STRIKE)]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::YOUR_CREATURE),

@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::dies(&[Instruction::ReturnLinkedExileToHand]),
     ],
     ..CardRules::EMPTY
 };

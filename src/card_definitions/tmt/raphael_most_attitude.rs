@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+            &[
                 Instruction::may(1),
                 Instruction::ExileControllerLibraryTopLinked(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantLinkedExilePlay],
-        },
+        ),
+        TriggeredAbility::attacks(&[Instruction::GrantLinkedExilePlay]),
     ],
     ..CardRules::EMPTY
 };

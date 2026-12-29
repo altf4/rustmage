@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::LoseLife(PlayerSet::DamagedPlayer, AmountValue::Fixed(1)),
                 Instruction::mill(PlayerSet::DamagedPlayer, 1),
                 Instruction::gain_life(1),
                 Instruction::scry(1),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::CREATURE),

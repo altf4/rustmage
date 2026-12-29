@@ -14,13 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
-    }],
+        &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
+    )],
     ..CardRules::EMPTY
 };

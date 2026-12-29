@@ -3,13 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::ward::<1>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
                     StatValue::Sum(&[
                         StatValue::AtLeast {
@@ -25,12 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::draw(1),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

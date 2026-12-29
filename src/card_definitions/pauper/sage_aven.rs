@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(4),
                 filter: LibrarySelectionFilter::Any,
@@ -16,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::Top,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

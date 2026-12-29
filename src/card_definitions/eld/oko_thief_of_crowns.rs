@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
     sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,18 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             program: &[Instruction::create_tokens(Card::from_catalogue_id(5246), 1)],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: one(TargetRule::ARTIFACT_OR_CREATURE),
             program: &[Instruction::RemoveAbilitiesAndBecomeCreature {
                 color: ChoiceColor::Green,
@@ -39,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-5),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-5),
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
                 TargetSpec::one(TargetRule::Filtered {

@@ -9,19 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         program: &[Instruction::Untap(Subject::Targets)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 3,

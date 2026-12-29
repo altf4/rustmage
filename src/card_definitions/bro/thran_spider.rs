@@ -11,19 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             tapped: true,
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 7,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(7)),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(4),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -33,8 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::BottomRandom,
             },
         ))],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

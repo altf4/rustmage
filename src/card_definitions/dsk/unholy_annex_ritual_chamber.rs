@@ -6,10 +6,9 @@ const DEMONS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::draw(1),
                 Instruction::If {
                     guard: StepGuard::at_least(DEMONS, 1),
@@ -20,12 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::lose_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5671), 1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::create_tokens(Card(5671), 1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

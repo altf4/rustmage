@@ -1,26 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensRepeated {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::CreateTokensRepeated {
             token: Card(5296),
             amount: AmountValue::Fixed(2),
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::at_least(StatValue::ArtifactSacrificedThisTurn, 1),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5266), 1)],
-        sorcery: false,
-        once_per_turn: false,
+    ])],
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::at_least(StatValue::ArtifactSacrificedThisTurn, 1),
+        ..ActivatedAbility::tap(&[Instruction::create_tokens(Card(5266), 1)])
     }],
     ..CardRules::EMPTY
 };

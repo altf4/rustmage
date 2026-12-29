@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
@@ -17,22 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             }),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+        &[Instruction::scry(1)],
+    )],
     ..CardRules::EMPTY
 };

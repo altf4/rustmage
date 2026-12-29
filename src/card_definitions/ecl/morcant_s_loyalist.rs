@@ -8,24 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::RETURN_TO_HAND],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Elf"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Elf")],
             stats: Stats {
                 power: 1,
                 toughness: 1,

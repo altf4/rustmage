@@ -8,11 +8,10 @@ const REDUCTION: SpellReduction = SpellReduction {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2), Instruction::discard(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::draw(2),
+        Instruction::discard(1),
+    ])],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
@@ -25,15 +24,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -2,11 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::LIFELINK,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5686), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(5686), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceDeclaredAttackThisCombat,

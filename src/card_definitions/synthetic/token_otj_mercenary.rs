@@ -2,18 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     deck_limit: None,
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::grow(Subject::Targets, 1, 0)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::grow(Subject::Targets, 1, 0)],
+        )
     }],
     ..CardRules::EMPTY
 };

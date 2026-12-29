@@ -4,19 +4,14 @@ const PERMANENT_CARDS: StatValue =
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::gain_life(3)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(PERMANENT_CARDS, 6),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

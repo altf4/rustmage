@@ -3,21 +3,13 @@ const PERMANENT: TargetRule = TargetRule::PERMANENT;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             exile_self: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Return your target creature card with mana value 4 or less tapped.",
                 targets: one(TargetRule::Object(ObjectTarget {
@@ -46,8 +38,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::EXILE],
             },
         ])],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability: 0 }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&COMBAT_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may_pay_life(1, 1), Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&COMBAT_PLAYER),
+        &[Instruction::may_pay_life(1, 1), Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

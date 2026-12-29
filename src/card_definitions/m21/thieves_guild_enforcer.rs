@@ -8,13 +8,12 @@ const EIGHT_CARDS: StatValue = StatValue::AtLeast {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-            &EntryPredicate::subtypes(&["Rogue"]),
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Opponent, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Rogue",
+        ]))),
+        &[Instruction::mill(PlayerSet::Opponent, 2)],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 2,

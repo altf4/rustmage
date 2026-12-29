@@ -8,21 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::controlled(2, false, Keywords::TRAMPLE.union(Keywords::HEXPROOF)),
         )],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::TapGreatestControlledCreaturePower {
+            colors: colors::ALL,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(
-            ManaProduction::TapGreatestControlledCreaturePower { colors: 31 },
-        )],
-    }],
+    )])],
     ..CardRules::EMPTY
 };

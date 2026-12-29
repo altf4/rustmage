@@ -1,8 +1,5 @@
 const CREATE: Instruction = Instruction::create_tokens(Card(5612), 1);
-const DESTROY: ManaCost = ManaCost {
-    colored: [0, 0, 1, 0, 0, 0],
-    generic: 2,
-};
+const DESTROY: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::Black]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
@@ -11,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Create a Mercenary",
-            targets: TargetPlan::NONE,
-            program: &[CREATE],
-        },
+        SpellMode::untargeted("Create a Mercenary", &[CREATE]),
         SpellMode {
             text: "Destroy a creature and create a Mercenary",
             targets: one(TargetRule::CREATURE),

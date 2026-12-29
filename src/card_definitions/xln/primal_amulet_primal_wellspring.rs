@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Charge),
@@ -35,6 +34,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Charge),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

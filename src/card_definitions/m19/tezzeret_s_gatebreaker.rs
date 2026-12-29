@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(5),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -15,27 +13,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-        ))],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
+        ),
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ControlledCreaturesCannotBeBlockedThisTurn(
+        &[Instruction::ControlledCreaturesCannotBeBlockedThisTurn(
             PlayerSet::Controller,
         )],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,29 +1,11 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::create_tokens(Card(5323), 1),
-            Instruction::CreateRolesMatching {
-                token: Card(5248),
-                filter: CreatureFilter {
-                    subtype: Some("Rat"),
-                    ..CreatureFilter::YOURS
-                },
-            },
-        ],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::create_tokens(Card(5323), 1),
+        Instruction::CreateRolesMatching {
+            token: Card(5248),
+            filter: CreatureFilter::YOURS.with_subtype("Rat"),
+        },
+    ])],
     ..CardRules::EMPTY
 };

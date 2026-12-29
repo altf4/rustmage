@@ -12,24 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: false,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Object(ObjectTarget {
-            nonland: true,
-            ..ObjectTarget::OPPONENTS
-        })),
-        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::Always),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
         sorcery: true,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White])),
+            one(TargetRule::Object(ObjectTarget {
+                nonland: true,
+                ..ObjectTarget::OPPONENTS
+            })),
+            &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
+        )
     }],
     ..CardRules::EMPTY
 };

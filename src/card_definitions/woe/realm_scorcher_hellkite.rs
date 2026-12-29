@@ -2,30 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBargained,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Combination {
-            mask: 31,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBargained,
+        &[Instruction::AddMana(ManaProduction::Combination {
+            mask: colors::ALL,
             amount: 4,
         })],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(1)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+        one(TargetRule::Any),
+        &[Instruction::damage(1)],
+    )],
     extras: &CardExtras {
         bargain_reduction: Some(0),
         ..CardExtras::EMPTY

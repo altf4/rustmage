@@ -7,20 +7,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::may(1), Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InZone {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::SourceInYourGraveyard,
                     event: &TriggerCondition::Surveilled,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::may_pay_life(3, 1),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

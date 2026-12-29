@@ -10,15 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {

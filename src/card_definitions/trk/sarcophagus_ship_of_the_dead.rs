@@ -38,38 +38,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
             guard: StepGuard::SourceNoncreature,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,
             1,
         )],
-    }],
+    )],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

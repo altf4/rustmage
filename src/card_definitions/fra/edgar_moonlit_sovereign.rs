@@ -2,39 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_END_STEP,
             guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             2,
         )],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
+        &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::HasCounter(CounterKind::PlusOne)],
             effect: BattlefieldGroupEffect::AddCounters {
@@ -43,8 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remember: false,
             },
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

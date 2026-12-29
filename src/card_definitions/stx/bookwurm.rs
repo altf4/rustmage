@@ -1,26 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(3), Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::gain_life(3),
+        Instruction::draw(1),
+    ])],
     keywords: Keywords::TRAMPLE,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutGraveyardSourceNthFromTop(3)],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            &[Instruction::PutGraveyardSourceNthFromTop(3)],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,25 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[Instruction::SetTargetBasicLandTypeUntilCleanup],
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[Instruction::SetTargetBasicLandTypeUntilCleanup],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
         kicked_entry_counters: 2,
         ..CardExtras::EMPTY
     },

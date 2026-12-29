@@ -1,23 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Union(&[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
+        one(TargetRule::Union(&[
             TargetRule::OPPONENT,
             TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::damage(2)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::damage(2)],
+    )],
     ..CardRules::EMPTY
 };

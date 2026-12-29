@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ExileResolvingSpell,
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedStepIfAnyExiledCards,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDelayedExiledCardsToGraveyards],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedStepIfAnyExiledCards,
+        &[Instruction::ReturnDelayedExiledCardsToGraveyards],
+    )],
     ..CardRules::EMPTY
 };

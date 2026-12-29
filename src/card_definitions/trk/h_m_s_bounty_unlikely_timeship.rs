@@ -34,21 +34,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may(1),
-                Instruction::search(SearchSpec::reveal_to_hand(
-                    SearchFilter::Subtype("Whale"),
-                    1,
-                )),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Whale"),
+                1,
+            )),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::draw(1),
                 Instruction::IfAmountAtLeast {
                     value: WHALE_COUNT,
@@ -63,28 +58,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     power_up_prohibited: false,
                 },
             ],
-        },
+        ),
     ],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
         sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

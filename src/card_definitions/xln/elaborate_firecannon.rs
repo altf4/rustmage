@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
@@ -23,22 +22,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Untap(Subject::Source),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(4))
         },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(2)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::Any),
+        &[Instruction::damage(2)],
+    )],
     ..CardRules::EMPTY
 };

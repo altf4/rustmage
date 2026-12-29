@@ -2,31 +2,15 @@
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CaptureEntryResult,
-            Instruction::CloakLibraryTop(PlayerSet::Controller),
-            Instruction::AttachSourceTo(AttachmentRecipient::EntryResult),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::CaptureEntryResult,
+        Instruction::CloakLibraryTop(PlayerSet::Controller),
+        Instruction::AttachSourceTo(AttachmentRecipient::EntryResult),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+        &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

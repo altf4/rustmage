@@ -1,16 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&[
-            "Angel", "Cleric",
-        ])),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Angel", "Cleric"])),
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::EnteringCreatureToughness,
         )],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,

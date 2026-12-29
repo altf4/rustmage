@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::search(SearchSpec {
                     filter: SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
@@ -18,22 +17,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 Instruction::gain_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOneLinkedExileToHand],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOneLinkedExileToHand],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleAttackTriggerThisTurn { ability: 4 }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ReturnOneLinkedExileToHand],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ReturnOneLinkedExileToHand],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::ScheduleAttackTriggerThisTurn { ability: 4 }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::YOUR_CREATURE),

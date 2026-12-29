@@ -4,10 +4,9 @@ const TREASURE: Card = Card::from_catalogue_id(5302);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING.union(Keywords::FIRST_STRIKE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
@@ -24,6 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tokens(TREASURE, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

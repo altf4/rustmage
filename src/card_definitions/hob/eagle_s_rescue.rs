@@ -8,38 +8,27 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     ],
 }];
 const HYBRID: &[ManaCost] = &[
-    ManaCost {
-        colored: [1, 1, 0, 0, 0, 0],
-        generic: 2,
-    },
-    ManaCost {
-        colored: [2, 0, 0, 0, 0, 0],
-        generic: 2,
-    },
+    ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Blue]),
+    ManaCost::with_symbols(2, &[ChoiceColor::White; 2]),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
         sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: HYBRID,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::YOUR_CREATURE,
-            predicate: &TargetPredicate::PowerAtMost(1),
-        }),
-        program: &[Instruction::ReturnSourceAuraAttached],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                alternatives: HYBRID,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]))
+            },
+            one(TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
+                predicate: &TargetPredicate::PowerAtMost(1),
+            }),
+            &[Instruction::ReturnSourceAuraAttached],
+        )
     }],
     extras: &CardExtras {
         cost_alternatives: HYBRID,

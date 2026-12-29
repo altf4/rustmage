@@ -10,11 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

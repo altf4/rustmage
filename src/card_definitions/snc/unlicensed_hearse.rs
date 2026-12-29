@@ -11,37 +11,18 @@ const SIZE: DynamicStats = DynamicStats {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            TargetPlan::up_to(
                 2,
                 TargetRule::Grouped {
                     base: &TargetRule::graveyard(0, TargetRelation::Any),
                     constraint: TargetGroupConstraint::SameGraveyard,
                 },
             ),
-            program: &[Instruction::EXILE_LINKED],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
+            &[Instruction::EXILE_LINKED],
+        ),
+        ActivatedAbility::crew::<2>(),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

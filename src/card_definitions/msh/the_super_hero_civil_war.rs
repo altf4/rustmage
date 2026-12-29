@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::GainControlTargetsUntilSourceLeaves],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 1,
@@ -25,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::VIGILANCE,
                 },
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Groups(&[

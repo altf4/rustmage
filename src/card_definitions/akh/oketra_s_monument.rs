@@ -2,7 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Creature,
-        mask: 1,
+        mask: colors::WHITE,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
@@ -16,17 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Creature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(
+        &[Instruction::create_tokens(
             Card::from_catalogue_id(16002),
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

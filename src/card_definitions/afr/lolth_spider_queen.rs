@@ -1,56 +1,34 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::lose_life(1)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(0),
+                &[Instruction::draw(1), Instruction::lose_life(1)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8685), 2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-3),
+                &[Instruction::create_tokens(Card::from_catalogue_id(8685), 2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(8690))],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-8),
+                &[Instruction::CreateEmblem(Card::from_catalogue_id(8690))],
+            )
         },
     ],
     extras: &CardExtras {

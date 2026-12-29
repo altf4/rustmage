@@ -1,14 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Draw and then discard",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::draw(1), Instruction::discard(1)],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrDies,
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Draw and then discard",
+                &[Instruction::draw(1), Instruction::discard(1)],
+            ),
             SpellMode {
                 text: "Shuffle up to four cards of mana value at least three from your graveyard into your library",
                 targets: TargetPlan::up_to(
@@ -24,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

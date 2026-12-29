@@ -1,21 +1,8 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::put_counters(
-        Subject::Source,
-        CounterKind::Oil,
-        1,
-    )],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP: ActivatedAbility = ActivatedAbility::tap(&[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Oil,
+    1,
+)]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -25,9 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::Oil,
                 minimum: 2,
             },
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
+            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
             ..TAP
         },
         ActivatedAbility {

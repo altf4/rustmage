@@ -14,23 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
         },
-        targets: one(TargetRule::YourAbilityFromSourceKinds {
+        one(TargetRule::YourAbilityFromSourceKinds {
             kinds: ENCHANTMENT_KIND,
         }),
-        program: &[Instruction::CopyTargetAbility { group: 0 }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::CopyTargetAbility { group: 0 }],
+    )],
     ..CardRules::EMPTY
 };

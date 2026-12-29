@@ -5,20 +5,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: CREATURE_KIND,
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
                 destinations: DEATH_OR_EXILE,
                 ..DepartureRule::ANY
             }),
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::gain_life(1),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::SelfOnly,

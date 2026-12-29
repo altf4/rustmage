@@ -7,18 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::CardExiledThisTurn,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

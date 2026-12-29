@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: LAND_KIND,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+        &[Instruction::ReturnEventCardToHand],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,

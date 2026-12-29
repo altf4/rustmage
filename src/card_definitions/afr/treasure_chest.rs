@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(4))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {
                 minimum: 1,
@@ -44,10 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
             }),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

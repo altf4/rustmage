@@ -20,21 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::ControllerHandPlayProhibited],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroySource],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
+        &[Instruction::DestroySource],
+    )],
     ..CardRules::EMPTY
 };

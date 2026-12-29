@@ -3,17 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::EXILE],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::ZERO
+            },
+            TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
+            &[Instruction::EXILE],
+        )
     }],
     ..CardRules::EMPTY
 };

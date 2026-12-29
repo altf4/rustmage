@@ -27,10 +27,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::lose_life(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        &[Instruction::lose_life(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,24 +6,16 @@ const ATTACKING: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
         },
-        program: &[Instruction::grow(Subject::Targets, 1, 1)],
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &ATTACKING,
             predicate: &TargetPredicate::Subtype("Vampire"),
         }),
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::grow(Subject::Targets, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

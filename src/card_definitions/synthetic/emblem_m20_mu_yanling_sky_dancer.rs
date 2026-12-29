@@ -1,20 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     effect: Effect::Emblem,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::draw(1)])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

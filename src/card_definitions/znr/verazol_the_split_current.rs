@@ -8,14 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Kicked,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPaySourceCounters {
                 kind: CounterKind::PlusOne,
                 amount: 2,
@@ -23,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::COPY_SPELL,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

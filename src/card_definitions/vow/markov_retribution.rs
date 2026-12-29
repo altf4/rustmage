@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Creatures you control get +1/+0.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
+        SpellMode::untargeted(
+            "Creatures you control get +1/+0.",
+            &[Instruction::grow_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 1,
                 0,
             )],
-        },
+        ),
         SpellMode {
             text: "Target Vampire deals damage equal to its power to another target creature.",
             targets: TargetPlan::Groups(&[

@@ -25,10 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::Kinds(LAND_KIND),
@@ -43,28 +41,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTapped,
             public: true,
             maximum_mana_value: None,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
+    )])],
+    activated: &[ActivatedAbility {
+        sorcery: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,29 +1,20 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5676), 2)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(5676),
+        2,
+    )])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
-        program: &[Instruction::ExileTargetAndCopyToSubtypeUntilEndStep { subtype: "Shard" }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::ExileTargetAndCopyToSubtypeUntilEndStep { subtype: "Shard" }],
+    )],
     ..CardRules::EMPTY
 };

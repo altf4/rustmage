@@ -1,13 +1,6 @@
 const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -26,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
             program: &[Instruction::AnimateTargetsUntilNextTurn {
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
@@ -41,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ACTIVATION
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
@@ -52,10 +39,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ACTIVATION
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
             program: &[Instruction::CreateEmblem(Card::from_catalogue_id(6080))],
             ..ACTIVATION
         },

@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 const ILLUSION: Card = Card::from_catalogue_id(17202);
 
@@ -17,17 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::discard(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::ControlledCreatureCombatDamagePlayerCohort(
                     Keywords::NONE,
@@ -38,18 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[Instruction::create_tokens(ILLUSION, 1)],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-5),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-5),
             program: &[Instruction::CreateNonlegendaryCopyTokens {
                 subject: Subject::Source,
                 amount: 2,

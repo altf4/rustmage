@@ -2,20 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
-                relation: CastRelation::You,
-                filter: CastFilter::Noncreature,
-                ordinal: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::scry(2)]),
+        TriggeredAbility::PROWESS,
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -25,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             turn: CostTurn::Any,
             guard: StepGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 1),
-            amount: SpellReductionAmount::Mana(ManaCost {
-                generic: 2,
-                colored: [0, 1, 0, 0, 0, 0],
-            }),
+            amount: SpellReductionAmount::Mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         })],
     }],
     ..CardRules::EMPTY

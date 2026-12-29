@@ -7,16 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[
             Instruction::MayPayMana {
                 cost: generic(2),
                 skip: 1,
             },
             Instruction::create_tokens(Card::from_catalogue_id(8985), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

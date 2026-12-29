@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
+        &[
             Instruction::DiscardAnyRememberCount(PlayerSet::Controller),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::AddRetainedManaScaled {
@@ -14,6 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 retention: ManaRetention::Turn,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

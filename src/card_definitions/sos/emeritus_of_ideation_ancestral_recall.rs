@@ -8,25 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ExileGraveyard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(8),
-                    optional_skip: Some(1),
-                },
-                Instruction::PrepareSource,
-            ],
-        },
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::attacks(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ExileGraveyard,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(8),
+                optional_skip: Some(1),
+            },
+            Instruction::PrepareSource,
+        ]),
     ],
     ..CardRules::EMPTY
 };

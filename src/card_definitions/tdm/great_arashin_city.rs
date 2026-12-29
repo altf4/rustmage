@@ -4,33 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::UnlessControlsEitherSubtype("Forest", "Plains"),
     activated: &[
         ActivatedAbility::TAP_BLACK,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 1,
-                alternatives: &[],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: SacrificeFilter::CREATURE,
                 }),
-                mana_component: true,
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5421), 1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::create_tokens(Card(5421), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

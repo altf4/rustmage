@@ -1,30 +1,11 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may(1),
-                Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::may(1), Instruction::draw(1)],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
+        ]),
+        TriggeredAbility::dies(&[Instruction::may(1), Instruction::draw(1)]),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -3,15 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FIRST_STRIKE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
-                Subject::Source,
-                CounterKind::PlusOne,
-                1,
-            )],
-        },
+        TriggeredAbility::attacks(&[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Attacked,

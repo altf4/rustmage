@@ -2,26 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "You gain 3 life and surveil 3.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::gain_life(3), Instruction::surveil(3)],
-            },
-            SpellMode {
-                text: "Destroy target enchantment.",
-                targets: one(TargetRule::ENCHANTMENT),
-                program: &[Instruction::DESTROY],
-            },
-            SpellMode {
-                text: "Counter target creature spell.",
-                targets: one(TargetRule::spell(CREATURE_KIND)),
-                program: &[Instruction::Counter],
-            },
-        ])],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
+        SpellMode::untargeted(
+            "You gain 3 life and surveil 3.",
+            &[Instruction::gain_life(3), Instruction::surveil(3)],
+        ),
+        SpellMode {
+            text: "Destroy target enchantment.",
+            targets: one(TargetRule::ENCHANTMENT),
+            program: &[Instruction::DESTROY],
+        },
+        SpellMode {
+            text: "Counter target creature spell.",
+            targets: one(TargetRule::spell(CREATURE_KIND)),
+            program: &[Instruction::Counter],
+        },
+    ])])],
     ..CardRules::EMPTY
 };

@@ -1,16 +1,14 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Creature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5271), 1)],
-        },
+            &[Instruction::create_tokens(Card(5271), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -24,21 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 3,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::LANDFALL,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::LANDFALL, &[Instruction::gain_life(3)]),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

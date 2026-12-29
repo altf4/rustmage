@@ -4,15 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         uncounterable: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5335), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5335), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 other: true,
                 subtype: Some("Serpent"),
@@ -20,8 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Tap and prevent activations",
                 targets: one(TargetRule::PERMANENT),
@@ -30,19 +26,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Instruction::PreventTargetActivationsUntilCleanup,
                 ],
             },
-            SpellMode {
-                text: "Gain indestructible",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::GrantKeywords {
+            SpellMode::untargeted(
+                "Gain indestructible",
+                &[Instruction::GrantKeywords {
                     subject: Subject::Source,
                     keywords: Keywords::INDESTRUCTIBLE,
                 }],
-            },
+            ),
         ])],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

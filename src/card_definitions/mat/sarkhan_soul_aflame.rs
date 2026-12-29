@@ -13,13 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(DRAGON_DISCOUNT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
+        &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::CopyEnteringOnSourceUntilEndKeepingName,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

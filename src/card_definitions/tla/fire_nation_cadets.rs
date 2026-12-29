@@ -12,25 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ability: 0,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 1, 0)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+        &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[Instruction::grow(Subject::Source, 1, 0)],
+    )],
     ..CardRules::EMPTY
 };

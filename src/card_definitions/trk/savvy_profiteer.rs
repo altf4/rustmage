@@ -3,22 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[
         ActivatedAbility::TAP_RED,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5302), 1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+            &[Instruction::create_tokens(Card(5302), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

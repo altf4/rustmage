@@ -1,24 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[
+        one(TargetRule::CREATURE),
+        &[
             Instruction::cannot_be_blocked(Subject::Targets),
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,
@@ -30,6 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::LIFELINK,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

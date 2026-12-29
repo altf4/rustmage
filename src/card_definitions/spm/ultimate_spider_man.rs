@@ -13,20 +13,9 @@ const SPIDER_OR_LEGENDARY_CREATURE: &[ControlledPermanentFilter] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::FIRST_STRIKE.union(Keywords::HASTE),
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
@@ -38,14 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             },
         ],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YouAttack,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[Instruction::affect_group(
             BattlefieldGroup::ControlledPermanents(SPIDER_OR_LEGENDARY_CREATURE),
             BattlefieldGroupEffect::DoubleEachCounter,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

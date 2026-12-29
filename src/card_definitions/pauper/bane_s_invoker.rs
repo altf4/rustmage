@@ -1,25 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::up_to(2, TargetRule::CREATURE),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(8)),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
+        &[
             Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
             },
         ],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

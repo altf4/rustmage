@@ -2,30 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 1, 0)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(1)),
+        &[Instruction::grow(Subject::Source, 1, 0)],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
-    }],
+        &[Instruction::ReturnSourceFromFirstPublicZoneToHand],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,

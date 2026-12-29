@@ -2,26 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::PhaseOutAll(1 | 16),
                 Instruction::create_tokens(Card(6017), 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::draw(2),
                 Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::may_sacrifice(
                     SacrificeFilter {
                         tokens: Some(true),
@@ -31,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::gain_life(5),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

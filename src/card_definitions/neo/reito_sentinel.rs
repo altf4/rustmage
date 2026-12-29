@@ -6,20 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::PLAYER),
         program: &[Instruction::mill(PlayerSet::Targeted, 3)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::BottomLibrary],
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(3)),
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[Instruction::BottomLibrary],
+    )],
     ..CardRules::EMPTY
 };

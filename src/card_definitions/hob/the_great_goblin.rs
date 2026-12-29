@@ -9,27 +9,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::damage(2)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subtypes: &["Goblin", "Orc", "Army"],
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
                 ..DepartureRule::DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::exile_and_play_through_next_turn(1)],
-        },
+            &[Instruction::exile_and_play_through_next_turn(1)],
+        ),
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 1, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::Black, ChoiceColor::Red]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

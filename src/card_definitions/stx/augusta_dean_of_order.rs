@@ -36,10 +36,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YouAttack,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[
             Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::UNTAP,
@@ -52,6 +51,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::CREATURE,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

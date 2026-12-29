@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 1, 0, 0, 0],
-                    generic: 2,
-                },
+                cost: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
                 skip: 1,
             },
             Instruction::RETURN_TO_HAND,

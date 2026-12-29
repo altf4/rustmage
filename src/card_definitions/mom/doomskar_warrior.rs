@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        TriggeredAbility::untargeted(
+            TriggerCondition::SourceCombatDamagePlayerOrBattle,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DamageEventAmount),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -28,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

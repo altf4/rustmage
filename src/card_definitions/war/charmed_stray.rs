@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[
                 TargetPredicate::OtherThanSource,
@@ -15,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 remember: false,
             },
-        }],
-    }],
+        },
+    ])],
     ..CardRules::EMPTY
 };

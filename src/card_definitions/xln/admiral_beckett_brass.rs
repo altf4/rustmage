@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Pirate"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Pirate")],
             stats: Stats {
                 power: 1,
                 toughness: 1,

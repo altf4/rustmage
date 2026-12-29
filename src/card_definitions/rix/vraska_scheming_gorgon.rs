@@ -6,10 +6,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets,
         program,
         cycling: false,
@@ -55,10 +52,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT),
+        &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
+    )],
     ..CardRules::EMPTY
 };

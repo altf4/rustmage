@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::CounterUnlessPayCosts {
                 subject: CounterSubject::Related,
                 costs: &[ResolutionCost {
                     mana: generic(2),
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
                 exile: false,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(ENCHANTMENT_KIND)),

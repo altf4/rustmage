@@ -1,23 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::DayNightChanged,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 0, 0, 1, 0, 0],
-                },
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Red]),
                 skip: 1,
             },
             Instruction::ReturnSource(ReturnSpec::OWNER.tapped()),
         ],
-    }],
+    )],
     extras: &CardExtras {
         establishes_day_as_enters: true,
         ..CardExtras::EMPTY

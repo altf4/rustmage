@@ -6,77 +6,53 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(5676),
-                amount: AmountValue::ChosenX,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card::from_catalogue_id(5676),
+            amount: AmountValue::ChosenX,
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
-            program: &[
-                Instruction::cannot_be_blocked(Subject::Targets),
-                Instruction::DelayTargetEvent {
-                    event: DelayedTargetEvent::DealsDamage,
-                    ability: 1,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
+                &[
+                    Instruction::cannot_be_blocked(Subject::Targets),
+                    Instruction::DelayTargetEvent {
+                        event: DelayedTargetEvent::DealsDamage,
+                        ability: 1,
+                    },
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object(ObjectTarget {
-                kinds: CREATURE_KIND,
-                tapped: true,
-                ..ObjectTarget::ANY
-            })),
-            program: &[Instruction::Damage(AmountValue::Multiple {
-                value: &AmountValue::Stat(StatValue::CardsDrawnThisTurn),
-                factor: 2,
-            })],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-1),
+                one(TargetRule::Object(ObjectTarget {
+                    kinds: CREATURE_KIND,
+                    tapped: true,
+                    ..ObjectTarget::ANY
+                })),
+                &[Instruction::Damage(AmountValue::Multiple {
+                    value: &AmountValue::Stat(StatValue::CardsDrawnThisTurn),
+                    factor: 2,
+                })],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5676), 1)],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-1),
+                &[Instruction::create_tokens(Card::from_catalogue_id(5676), 1)],
+            )
         },
     ],
     ..CardRules::EMPTY

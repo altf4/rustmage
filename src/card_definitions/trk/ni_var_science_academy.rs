@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessAtLeastTwo,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersUntapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersUntapped,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Target creature gains flying until end of turn.",
                 targets: one(TargetRule::CREATURE),
@@ -14,13 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::FLYING,
                 }],
             },
-            SpellMode {
-                text: "Surveil 1.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::surveil(1)],
-            },
+            SpellMode::untargeted("Surveil 1.", &[Instruction::surveil(1)]),
         ])],
-    }],
+    )],
     activated: &[ActivatedAbility::TAP_BLUE],
     ..CardRules::EMPTY
 };

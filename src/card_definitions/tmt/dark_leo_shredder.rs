@@ -1,10 +1,9 @@
 // Direct typed behavior from complete pinned Oracle/XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::create_tokens(Card(5489), 1),
             Instruction::If {
                 guard: StepGuard::at_least(
@@ -18,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -32,10 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ))],
     }],
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

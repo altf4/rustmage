@@ -2,25 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                generic: 3,
-                mana_component: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnRandomMatchingGraveyardCardToHand(
+            &[Instruction::ReturnRandomMatchingGraveyardCardToHand(
                 CastFilter::Creature,
             )],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

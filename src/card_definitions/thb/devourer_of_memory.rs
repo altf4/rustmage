@@ -1,28 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsEnterYourGraveyardFromLibrary,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardsEnterYourGraveyardFromLibrary,
+        &[
             Instruction::grow(Subject::Source, 1, 1),
             Instruction::cannot_be_blocked(Subject::Source),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Controller, 1)],
-    }],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
+        &[Instruction::mill(PlayerSet::Controller, 1)],
+    )],
     ..CardRules::EMPTY
 };

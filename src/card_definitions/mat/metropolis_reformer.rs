@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PlayerHexproof],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DamageReceivedAmount,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

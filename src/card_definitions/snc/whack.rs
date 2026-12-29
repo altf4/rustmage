@@ -2,7 +2,7 @@
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
         base: &TargetRule::CREATURE,
-        predicate: &TargetPredicate::Colors(1),
+        predicate: &TargetPredicate::Colors(colors::WHITE),
     },
     discount: generic(3),
 };

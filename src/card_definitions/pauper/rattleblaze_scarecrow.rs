@@ -23,12 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
             ReturnDeathFilter::SourceWithoutCounter(CounterKind::MinusOne),
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    }],
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,30 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddRetainedManaScaled {
-                color: 0,
-                amount: AmountValue::Fixed(3),
-                retention: ManaRetention::Turn,
-            },
-            Instruction::gain_life(3),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::AddRetainedManaScaled {
+            color: 0,
+            amount: AmountValue::Fixed(3),
+            retention: ManaRetention::Turn,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 6 }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        Instruction::gain_life(3),
+    ])],
+    activated: &[ActivatedAbility::crew::<6>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 6,

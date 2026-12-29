@@ -6,16 +6,12 @@ const CONTROLLED_BASICS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(5682),
-                amount: AmountValue::Stat(CONTROLLED_BASICS),
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card::from_catalogue_id(5682),
+            amount: AmountValue::Stat(CONTROLLED_BASICS),
+            tapped: false,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::LANDFALL,
             targets: one(TargetRule::Filtered {

@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CantLoseFromNonpositiveLife],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::lose_life(3),
             Instruction::draw(1),
             Instruction::If {
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tokens(Card(6008), 10),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
+        &[Instruction::counter_unless_pay(
             CounterSubject::RelatedAbilityController,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,17 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::lose_life(1),
                 Instruction::ensure_army(Card::from_catalogue_id(11159)),
                 Instruction::amass(&["Zombie"], 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksMatching {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksMatching {
                 filter: CreatureFilter {
                     subtype: Some("Zombie"),
                     tokens: Some(true),
@@ -20,12 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 power_min: 6,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
+            &[Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::LIFELINK,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

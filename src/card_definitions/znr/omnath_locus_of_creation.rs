@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LANDFALL,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[Instruction::draw(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[
                 Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
                 Instruction::gain_life(4),
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
@@ -24,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                 ),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

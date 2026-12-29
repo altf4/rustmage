@@ -1,27 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(8985), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[Instruction::create_tokens(Card::from_catalogue_id(8985), 1)],
+    )],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            life: 10,
-            ..ActivationCost::ZERO
-        },
         once_per_turn: true,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
-            BattlefieldGroup::YOUR_LANDS,
-            BattlefieldGroupEffect::UNTAP,
-        )],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                life: 10,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_LANDS,
+                BattlefieldGroupEffect::UNTAP,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

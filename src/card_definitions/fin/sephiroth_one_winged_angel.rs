@@ -2,14 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MaySacrificeAnyNumber(SacrificeFilter::OTHER_CREATURE),
-            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::MaySacrificeAnyNumber(SacrificeFilter::OTHER_CREATURE),
+        Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+    ])],
     extras: &CardExtras {
         as_transform: Some(AsTransformEffect::CreateEmblem(Card(5535))),
         ..CardExtras::EMPTY

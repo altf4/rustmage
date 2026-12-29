@@ -4,36 +4,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Elf"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Elf")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 2, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
+        &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::Name("Elvish Clancaller"),
             1,
             false,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

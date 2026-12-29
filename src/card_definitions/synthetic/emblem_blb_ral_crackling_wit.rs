@@ -6,12 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::GrantInstantSorceryStorm { ability: 0 }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::copy_spell(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Reflexive),
+        &[Instruction::copy_spell(
             SpellCopyCount::EarlierSpellsThisTurn,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

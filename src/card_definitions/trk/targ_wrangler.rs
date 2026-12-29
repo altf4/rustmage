@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::SourceAttackedThisTurn,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::sacrifice(
+        &[Instruction::sacrifice(
             PlayerSet::Controller,
             SacrificeFilter {
                 nonland: true,
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

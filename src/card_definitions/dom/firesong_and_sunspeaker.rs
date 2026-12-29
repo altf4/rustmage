@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
-                colors: 1 << ChoiceColor::Red.index(),
+                colors: colors::RED,
                 keywords: Keywords::LIFELINK,
             },
         ],

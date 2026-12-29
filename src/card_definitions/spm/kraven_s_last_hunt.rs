@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MillThenReflexive {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::MillThenReflexive {
                 amount: 5,
                 ability: 3,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::YOUR_CREATURE),

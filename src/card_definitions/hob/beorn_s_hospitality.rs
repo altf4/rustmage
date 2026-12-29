@@ -10,27 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 5,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Green; 2])),
+        &[
             Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Unchanged,
@@ -46,8 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 crate::engine::SelfGrantedAbilityKind::ControllerLandStats,
             ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

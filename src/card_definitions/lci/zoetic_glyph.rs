@@ -19,10 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: CastRelation::Any,
     }),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(AmountValue::Fixed(3))],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::Discover(
+        AmountValue::Fixed(3),
+    )])],
     ..CardRules::EMPTY
 };

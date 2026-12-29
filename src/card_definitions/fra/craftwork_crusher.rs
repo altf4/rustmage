@@ -21,14 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 targets: DAMAGE_TARGET,
                 program: &[Instruction::damage(4), Instruction::draw(1)],
             },
-            SpellMode {
-                text: "Create a Cadet; draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[
+            SpellMode::untargeted(
+                "Create a Cadet; draw a card.",
+                &[
                     Instruction::create_tokens(Card(5298), 1),
                     Instruction::draw(1),
                 ],
-            },
+            ),
         ])],
     }],
     ..CardRules::EMPTY

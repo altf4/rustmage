@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Targeted {
                 filter: &CastFilter::Any,
@@ -9,9 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-    }],
+        &[Instruction::scry(1)],
+    )],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

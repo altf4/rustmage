@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
                 players: PlayerSet::Opponent,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::SourcePower),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

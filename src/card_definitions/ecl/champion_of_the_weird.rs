@@ -2,43 +2,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::BlightCost(2),
-                filter: SacrificeFilter::CREATURE,
-            }),
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 1,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Blight(2),
-            players: PlayerSet::Targeted,
-            filter: SacrificeFilter::CREATURE,
-            amount: AmountValue::Fixed(1),
-            optional_skip: None,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::BlightCost(2),
+                    filter: SacrificeFilter::CREATURE,
+                }),
+                life: 1,
+                ..ActivationCost::ZERO
+            },
+            one(TargetRule::OPPONENT),
+            &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Blight(2),
+                players: PlayerSet::Targeted,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
+                optional_skip: None,
+            }],
+        )
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnLinkedExileToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::ReturnLinkedExileToHand],
+    )],
 
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

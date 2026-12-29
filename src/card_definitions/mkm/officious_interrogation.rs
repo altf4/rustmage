@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        additional_target_mana: Some(ManaCost {
-            colored: [1, 1, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        additional_target_mana: Some(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

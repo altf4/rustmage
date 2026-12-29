@@ -1,36 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 4,
-                },
-                skip: 1,
-            },
-            Instruction::JobSelect {
-                token: Card::from_catalogue_id(9294),
-            },
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::MayPayMana {
+            cost: ManaCost::with_symbols(4, &[ChoiceColor::White]),
+            skip: 1,
         },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        Instruction::JobSelect {
+            token: Card::from_catalogue_id(9294),
+        },
+    ])],
+    activated: &[ActivatedAbility::equip(generic(3))],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

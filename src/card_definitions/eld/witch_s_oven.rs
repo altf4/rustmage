@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            tap: true,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
         targets: TargetPlan::NONE,
         // The sacrificed creature's last toughness selects a single creation event.

@@ -1,18 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 2,
-                    colored: [0; 6],
-                },
+                cost: generic(2),
                 skip: 1,
             },
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

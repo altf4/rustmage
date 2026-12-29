@@ -1,37 +1,27 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5296), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+        &[Instruction::create_tokens(Card(5296), 1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(ARTIFACT_KIND),
             predicate: &TargetPredicate::Token,
         }),
-        program: &[Instruction::AnimateTargets(AnimationSpec {
+        &[Instruction::AnimateTargets(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Named(&["Construct"]),
             base: Some((3, 1)),
             keywords: Keywords::FLYING,
             duration: AnimationDuration::EndOfTurn,
         })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

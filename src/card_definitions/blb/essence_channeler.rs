@@ -10,18 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::YOUR_CREATURE),

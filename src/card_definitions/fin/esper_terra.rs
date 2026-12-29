@@ -20,17 +20,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         copy_chapter(1),
         copy_chapter(2),
         copy_chapter(3),
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[
                 Instruction::AddMana(ManaProduction::Fixed([2, 2, 2, 2, 2, 0])),
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

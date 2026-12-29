@@ -5,22 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Any),
         program: &[Instruction::may(1), Instruction::damage(1)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 1,
-            colored: [0, 0, 0, 2, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Red; 2],
+    ))],
     ..CardRules::EMPTY
 };

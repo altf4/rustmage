@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, -1, -1)],
         },
-        SpellMode {
-            text: "You gain 2 life.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(2)],
-        },
+        SpellMode::untargeted("You gain 2 life.", &[Instruction::gain_life(2)]),
     ]),
     ..CardRules::EMPTY
 };

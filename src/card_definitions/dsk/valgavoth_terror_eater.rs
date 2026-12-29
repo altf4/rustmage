@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(9, 9),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPayCosts {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Ward,
+        &[Instruction::CounterUnlessPayCosts {
             subject: CounterSubject::Related,
             costs: &[ResolutionCost {
                 objects: Some(ResolutionObjectCost {
@@ -18,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
             exile: false,
         }],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,

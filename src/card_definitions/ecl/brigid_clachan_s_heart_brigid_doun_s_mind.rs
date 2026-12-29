@@ -6,25 +6,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrTransforms,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5306), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrTransforms,
+            &[Instruction::create_tokens(Card(5306), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 0, 0, 1, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -22,8 +22,8 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Artifact,
@@ -31,17 +31,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 1,
-                },
+                cost: generic(1),
                 skip: 1,
             },
             Instruction::COPY_SPELL,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

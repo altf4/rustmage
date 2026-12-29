@@ -18,26 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        targets: one(TargetRule::Object(ObjectTarget {
+        one(TargetRule::Object(ObjectTarget {
             kinds: CREATURE_KIND | LAND_KIND,
             other: true,
             ..ObjectTarget::YOURS
         })),
-        program: &[Instruction::Untap(Subject::Targets)],
-    }],
+        &[Instruction::Untap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

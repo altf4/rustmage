@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Target creature you control gains flying until end of turn.",
                 targets: one(TargetRule::YOUR_CREATURE),
@@ -20,6 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::AirbendTargets],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

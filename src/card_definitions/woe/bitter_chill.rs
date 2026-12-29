@@ -10,26 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Tap(Subject::Attached)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 1,
-                    },
-                    skip: 2,
-                },
-                Instruction::scry(1),
-                Instruction::draw(1),
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::Tap(Subject::Attached)]),
+        TriggeredAbility::dies(&[
+            Instruction::MayPayMana {
+                cost: generic(1),
+                skip: 2,
+            },
+            Instruction::scry(1),
+            Instruction::draw(1),
+        ]),
     ],
     ..CardRules::EMPTY
 };

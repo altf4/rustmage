@@ -9,31 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::DOUBLE_STRIKE,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::FirstCombatPhase,
             event: &TriggerCondition::EquippedAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::Untap(Subject::Attached),
             Instruction::AdditionalCombat,
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(3))],
     ..CardRules::EMPTY
 };

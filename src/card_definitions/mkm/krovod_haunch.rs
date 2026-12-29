@@ -2,54 +2,23 @@
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 1,
-                },
-                skip: 1,
-            },
-            Instruction::create_tokens(Card::from_catalogue_id(5256), 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::MayPayMana {
+            cost: ManaCost::with_symbols(1, &[ChoiceColor::White]),
+            skip: 1,
+        },
+        Instruction::create_tokens(Card::from_catalogue_id(5256), 2),
+    ])],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-        },
+            &[Instruction::gain_life(3)],
+        ),
+        ActivatedAbility::equip(generic(2)),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,

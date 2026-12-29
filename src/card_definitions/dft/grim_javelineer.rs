@@ -16,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::surveil(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

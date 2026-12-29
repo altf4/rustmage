@@ -17,10 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: OPPOSING_CREATURE,
             program: LOCK,
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnBattlefield {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ReturnBattlefield {
                 filters: &[BattlefieldFilter {
                     tapped: Some(true),
                     ..BattlefieldFilter::CREATURE
@@ -28,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 attacking: false,
                 players: None,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

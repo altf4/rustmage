@@ -1,16 +1,9 @@
 const PLUS_ONE: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        loyalty: Some(1),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::draw(1), Instruction::discard(1)],
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
     sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::loyalty(1),
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -33,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..PLUS_ONE
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-8),
             program: &[
                 Instruction::DrawRemembered(AmountValue::Fixed(4)),
                 // The reflexive trigger requires at least four actual draws.

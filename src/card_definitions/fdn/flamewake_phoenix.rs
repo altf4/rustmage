@@ -7,8 +7,8 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
@@ -21,18 +21,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
                 skip: 1,
             },
             Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
-    }],
+    )],
     static_groups: STATIC_GROUPS,
     ..CardRules::EMPTY
 };

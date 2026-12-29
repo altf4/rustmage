@@ -15,30 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::DESTROY],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Human"),
         }),
-        program: &[
+        &[
             Instruction::RETURN_TO_HAND,
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

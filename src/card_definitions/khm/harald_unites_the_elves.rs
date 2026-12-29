@@ -9,18 +9,16 @@ const SHRINK: TriggeredAbility = TriggeredAbility {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::MayReturnGraveyardPermanentMatching(&SUBTYPES),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutControlledPermanentCounterBatch(&[(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::PutControlledPermanentCounterBatch(&[(
                 ControlledPermanentFilter {
                     subtype: Some("Elf"),
                     ..ControlledPermanentFilter::ANY
@@ -28,12 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CounterKind::PlusOne,
                 1,
             )])],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[WATCH],
-        },
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, &[WATCH]),
         SHRINK,
     ],
     ..CardRules::EMPTY

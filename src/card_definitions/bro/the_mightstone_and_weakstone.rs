@@ -1,37 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Draw two cards",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::draw(2)],
-            },
-            SpellMode {
-                text: "Give a creature -5/-5",
-                targets: one(TargetRule::CREATURE),
-                program: &[Instruction::grow(Subject::Targets, -5, -5)],
-            },
-        ])],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
+        SpellMode::untargeted("Draw two cards", &[Instruction::draw(2)]),
+        SpellMode {
+            text: "Give a creature -5/-5",
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, -5, -5)],
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::Fixed([0, 0, 0, 0, 0, 2]),
+    ])])],
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
+            production: &ManaProduction::colorless(2),
             quality: &ManaQuality::restricted(ManaRestriction::ExceptNonArtifactSpells),
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

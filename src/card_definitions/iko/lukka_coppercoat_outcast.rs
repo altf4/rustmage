@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(CREATURE_KIND);
 
@@ -19,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[
                 Instruction::ExileTopLibraryRemember {
                     players: PlayerSet::Controller,
@@ -33,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
@@ -61,10 +48,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
             program: &[Instruction::PermanentsDealPowerDamageToPlayers {
                 filters: &[BattlefieldFilter::YOUR_CREATURE],
                 players: PlayerSet::Opponent,

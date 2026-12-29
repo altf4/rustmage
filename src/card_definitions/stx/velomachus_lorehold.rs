@@ -3,16 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::VIGILANCE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CastLibraryTopUpToSourcePower {
-                amount: 7,
-                spell_kinds: INSTANT_OR_SORCERY,
-            },
-            Instruction::BottomLookedLibraryRandom,
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::CastLibraryTopUpToSourcePower {
+            amount: 7,
+            spell_kinds: INSTANT_OR_SORCERY,
+        },
+        Instruction::BottomLookedLibraryRandom,
+    ])],
     ..CardRules::EMPTY
 };

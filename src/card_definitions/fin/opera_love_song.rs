@@ -1,11 +1,10 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Exile two cards you may play until your next end step.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayUntilNextEndStep(2)],
-        },
+        SpellMode::untargeted(
+            "Exile two cards you may play until your next end step.",
+            &[Instruction::ExileTopPlayUntilNextEndStep(2)],
+        ),
         SpellMode {
             text: "One or two target creatures each get +2/+0 until end of turn.",
             targets: TargetPlan::between(1, 2, TargetRule::CREATURE),

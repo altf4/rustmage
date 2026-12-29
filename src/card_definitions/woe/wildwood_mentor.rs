@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::TOKEN),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::TOKEN),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {

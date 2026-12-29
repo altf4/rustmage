@@ -7,15 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::AirbendTargets],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_ENTERS,
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Quest,
                 1,
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,

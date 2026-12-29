@@ -11,13 +11,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstDiscardEachTurn,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstDiscardEachTurn,
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DiscardEventAmount,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

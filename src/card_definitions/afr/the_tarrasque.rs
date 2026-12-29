@@ -14,11 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 10)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay(CounterSubject::Related, 10)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: one(TargetRule::DEFENDING_CREATURE),

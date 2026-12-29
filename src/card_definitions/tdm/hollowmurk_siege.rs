@@ -7,13 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(
-                &TriggerCondition::ControlledCreatureCountersPlaced { first_only: false },
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::ControlledCreatureCountersPlaced {
+                first_only: false,
+            }),
+            &[Instruction::draw(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {

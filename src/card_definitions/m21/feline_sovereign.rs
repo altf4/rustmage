@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 from: "Dog",
             },
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Cat"),
-                    ..CreatureFilter::OTHER_YOURS
-                }],
+                filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Cat")],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

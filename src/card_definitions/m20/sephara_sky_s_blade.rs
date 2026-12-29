@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
-                mana: ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 0,
-                },
+                mana: ManaCost::with_symbols(0, &[ChoiceColor::White]),
                 count: 4,
                 filter: SacrificeFilter {
                     keywords: Keywords::FLYING,

@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        TriggeredAbility::enters(
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(5),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -18,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -39,14 +37,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

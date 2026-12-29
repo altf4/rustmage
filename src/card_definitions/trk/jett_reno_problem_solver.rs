@@ -3,10 +3,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &[
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourcePower,
                     minimum: 4,
@@ -16,16 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::surveil(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::FaceDilemma(CastRelation::You),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::FaceDilemma(CastRelation::You),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

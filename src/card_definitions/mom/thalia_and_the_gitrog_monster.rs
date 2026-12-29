@@ -16,20 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::sacrifice(
-                PlayerSet::Controller,
-                SacrificeFilter {
-                    kinds: CREATURE_KIND | LAND_KIND,
-                    ..SacrificeFilter::ANY
-                },
-                1,
-            ),
-            Instruction::draw(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::sacrifice(
+            PlayerSet::Controller,
+            SacrificeFilter {
+                kinds: CREATURE_KIND | LAND_KIND,
+                ..SacrificeFilter::ANY
+            },
+            1,
+        ),
+        Instruction::draw(1),
+    ])],
     ..CardRules::EMPTY
 };

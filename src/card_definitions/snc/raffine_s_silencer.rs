@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::connive(Subject::Source, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::connive(Subject::Source, 1)]),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::OPPOSING_CREATURE),

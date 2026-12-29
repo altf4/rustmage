@@ -7,35 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerAttackLimit],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::HasCounter(CounterKind::PlusOne),
         }),
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

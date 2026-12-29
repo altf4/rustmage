@@ -11,26 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GainLife(PlayerSet::Controller, AmountValue::RememberedCount),
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 1, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardLegendary,
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::White, ChoiceColor::Blue],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(2)],
+    )],
     ..CardRules::EMPTY
 };

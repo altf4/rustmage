@@ -8,13 +8,12 @@ const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec::t
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: BEHIND_ON_LANDS,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             FIND_PLAINS,
             Instruction::If {
@@ -25,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             FIND_PLAINS,
             Instruction::ShuffleAfterSearches,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

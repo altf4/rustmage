@@ -1,34 +1,20 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost {
-        loyalty: Some(0),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::loyalty(0), &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
+        &[
             Instruction::MayReturnCombatDamageContributor,
             Instruction::AllowSourceLoyaltyTwiceIfReturned,
         ],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::PreventTargetAttackAndBlockUntilNextTurn],
             ..LOYALTY
@@ -38,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[Instruction::create_tokens(Card(6684), 1)],
             ..LOYALTY
         },

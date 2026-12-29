@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 8,
+                mask: colors::RED,
             },
             ordinal: None,
         },

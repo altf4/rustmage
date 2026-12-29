@@ -1,25 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES_WITHOUT_FLYING,
                 AmountValue::Fixed(1),
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 2, 0, 0,
-            ]))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Red,
+                2,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeAndCount,
                     players: PlayerSet::Controller,
@@ -37,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3)),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

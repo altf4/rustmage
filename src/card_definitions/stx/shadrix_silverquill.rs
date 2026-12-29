@@ -23,15 +23,10 @@ const SECOND: Instruction = Instruction::SelectGroup(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     keywords: Keywords::FLYING.union(Keywords::DOUBLE_STRIKE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::optional_modes(&[
-            SpellMode {
-                text: "Choose neither benefit",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose neither benefit"),
             SpellMode {
                 text: "Create an Inkling and draw",
                 targets: PLAYERS,
@@ -48,6 +43,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[DRAW, LOSE, SECOND, COUNTERS],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

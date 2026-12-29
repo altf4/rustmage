@@ -2,20 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::FaceDown),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        TriggeredAbility::enters(&[Instruction::ManifestDread]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::FaceDown),
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 1,
                 true,
             ))],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

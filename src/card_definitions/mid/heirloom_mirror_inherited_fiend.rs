@@ -5,34 +5,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            life: 1,
-            additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::draw(1),
-            Instruction::mill(PlayerSet::Controller, 1),
-            Instruction::put_counters(Subject::Source, CounterKind::Ritual, 1),
-            Instruction::IfAmountAtLeast {
-                value: AmountValue::SourceCounterQuantity(CounterKind::Ritual),
-                minimum: 3,
-                skip: 2,
-            },
-            Instruction::RemoveAllSourceCounters(CounterKind::Ritual),
-            Instruction::TransformSource,
-        ],
         sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::DISCARD),
+                tap: true,
+                life: 1,
+                ..ActivationCost::mana(generic(1))
+            },
+            &[
+                Instruction::draw(1),
+                Instruction::mill(PlayerSet::Controller, 1),
+                Instruction::put_counters(Subject::Source, CounterKind::Ritual, 1),
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::SourceCounterQuantity(CounterKind::Ritual),
+                    minimum: 3,
+                    skip: 2,
+                },
+                Instruction::RemoveAllSourceCounters(CounterKind::Ritual),
+                Instruction::TransformSource,
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

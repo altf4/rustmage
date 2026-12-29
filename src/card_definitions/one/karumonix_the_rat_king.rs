@@ -8,10 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: 1,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(5),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
@@ -20,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-        ))],
-    }],
+        ),
+    )])],
     extras: &CardExtras {
         toxic: 1,
         ..CardExtras::EMPTY

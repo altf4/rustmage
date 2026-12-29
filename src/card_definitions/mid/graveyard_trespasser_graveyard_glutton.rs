@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessDiscard],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessDiscard],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),

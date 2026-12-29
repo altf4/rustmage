@@ -1,30 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may(1),
-            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(2)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        &[Instruction::scry(2)],
+    )],
     ..CardRules::EMPTY
 };

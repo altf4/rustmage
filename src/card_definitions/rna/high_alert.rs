@@ -8,21 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::ControlledAttackWithoutDefender,
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [1, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Untap(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
+        one(TargetRule::CREATURE),
+        &[Instruction::Untap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

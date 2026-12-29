@@ -27,17 +27,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::CasterOffTurn {
                 filter: &CastFilter::Any,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5301), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5301), 1)],
+    )],
     extras: &CardExtras {
         live_static_effects: &[BASE],
         ..CardExtras::EMPTY

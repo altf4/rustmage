@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::PayLife(5),
             filter: SacrificeFilter::ANY,
         }),
-        additional_mana_alternative: Some(ManaCost {
-            colored: [0; 6],
-            generic: 2,
-        }),
+        additional_mana_alternative: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

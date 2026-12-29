@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5533), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5533), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),

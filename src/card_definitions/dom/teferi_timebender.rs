@@ -1,17 +1,11 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const PLUS: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        loyalty: Some(2),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
-    program: &[Instruction::Untap(Subject::Targets)],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::battlefield(
+        ActivationCost::loyalty(2),
+        TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
+        &[Instruction::Untap(Subject::Targets)],
+    )
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -22,19 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         PLUS,
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: TargetPlan::NONE,
             program: &[Instruction::gain_life(2), Instruction::draw(2)],
             ..PLUS
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-9),
             targets: TargetPlan::NONE,
             program: &[Instruction::ExtraTurn {
                 power_up_prohibited: false,

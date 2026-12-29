@@ -14,15 +14,14 @@ const VEHICLES: KeywordGrant = hexproof_on_your_turn("Vehicle");
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Mount", "Vehicle"]),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSubtypeAttacksAny(&["Mount", "Vehicle"]),
+        &[Instruction::put_counters(
             Subject::Entering,
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

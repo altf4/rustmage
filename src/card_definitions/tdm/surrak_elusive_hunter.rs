@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         uncounterable: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OpponentTargetsControlledCreatureOrSpell,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentTargetsControlledCreatureOrSpell,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

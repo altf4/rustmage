@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
@@ -25,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CountFilter::in_your_graveyard(CREATURE_KIND),
             ))),
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

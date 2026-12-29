@@ -26,10 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -13,16 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BecomeSaddled { minimum: 3 }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::saddle::<3>()],
     ..CardRules::EMPTY
 };

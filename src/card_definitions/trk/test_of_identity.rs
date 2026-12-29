@@ -16,10 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        SpellMode {
-            text: "I Am Starfleet — discard a card; if you do, draw two",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "I Am Starfleet — discard a card; if you do, draw two",
+            &[
                 Instruction::DiscardRememberCount {
                     players: PlayerSet::Controller,
                     amount: 1,
@@ -31,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::draw(2),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

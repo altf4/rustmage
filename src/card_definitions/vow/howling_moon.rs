@@ -15,15 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
             program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Opponent,
                 filter: CastFilter::Any,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
-        },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

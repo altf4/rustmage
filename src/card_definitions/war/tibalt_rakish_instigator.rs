@@ -6,18 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::loyalty(-2),
+            &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

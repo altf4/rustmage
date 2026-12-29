@@ -4,27 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [0, 1, 0, 0, 0, 0],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue]))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::draw(2),
                 Instruction::create_tapped_tokens(Card(6009), 1),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

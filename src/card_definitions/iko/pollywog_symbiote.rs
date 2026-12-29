@@ -13,14 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::CreatureWithKeyword(Keywords::MUTATE),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::discard(1)],
-    }],
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     ..CardRules::EMPTY
 };

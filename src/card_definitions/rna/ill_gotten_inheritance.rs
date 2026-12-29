@@ -1,30 +1,20 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::gain_life(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 5,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::damage(4), Instruction::gain_life(4)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::OPPONENT),
+        &[Instruction::damage(4), Instruction::gain_life(4)],
+    )],
     ..CardRules::EMPTY
 };

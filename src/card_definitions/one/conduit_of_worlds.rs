@@ -6,37 +6,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayLandFromGraveyard],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        targets: one(TargetRule::Object(ObjectTarget {
-            kinds: PERMANENT_KINDS,
-            nonland: true,
-            ..ObjectTarget::YOUR_GRAVEYARD
-        })),
-        program: &[
-            Instruction::If {
-                guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
-                skip: 3,
-            },
-            Instruction::CastTargetedGraveyardPaid {
-                spend_any_mana: false,
-                exile_on_graveyard: false,
-            },
-            Instruction::IfAmountAtLeast {
-                value: AmountValue::OtherSpellsCastThisTurn,
-                minimum: 1,
-                skip: 1,
-            },
-            Instruction::ProhibitControllerCastingThisTurn,
-        ],
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Object(ObjectTarget {
+                kinds: PERMANENT_KINDS,
+                nonland: true,
+                ..ObjectTarget::YOUR_GRAVEYARD
+            })),
+            &[
+                Instruction::If {
+                    guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
+                    skip: 3,
+                },
+                Instruction::CastTargetedGraveyardPaid {
+                    spend_any_mana: false,
+                    exile_on_graveyard: false,
+                },
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::OtherSpellsCastThisTurn,
+                    minimum: 1,
+                    skip: 1,
+                },
+                Instruction::ProhibitControllerCastingThisTurn,
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

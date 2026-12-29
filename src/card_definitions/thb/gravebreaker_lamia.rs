@@ -9,17 +9,15 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search_required(SearchSpec {
+    triggers: &[TriggeredAbility::enters(&[Instruction::search_required(
+        SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Graveyard,
             tapped: false,
             reveal: false,
-        })],
-    }],
+        },
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,

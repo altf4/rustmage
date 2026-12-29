@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::ReturnTargetsCreateNextUpkeep { token: Card(5418) }],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White; 2])),
         kicked_targets: Some(TargetPlan::up_to(usize::MAX, OWN)),
         ..CardExtras::EMPTY
     },

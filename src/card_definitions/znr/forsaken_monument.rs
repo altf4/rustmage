@@ -19,14 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colorless,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

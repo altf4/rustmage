@@ -28,19 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::CombatRestriction(BLOCK)],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Each, 1)],
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::mill(
+        PlayerSet::Each,
+        1,
+    )])],
     ..CardRules::EMPTY
 };

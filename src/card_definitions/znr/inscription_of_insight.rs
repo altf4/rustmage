@@ -10,21 +10,13 @@ const ILLUSION: Instruction = Instruction::CreateSizedTokenForTargetPlayer {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "No modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("No modes"),
         SpellMode {
             text: "Return creatures",
             targets: TargetPlan::Single(CREATURES),
             program: &[RETURN],
         },
-        SpellMode {
-            text: "Scry and draw",
-            targets: TargetPlan::NONE,
-            program: &[SCRY, DRAW],
-        },
+        SpellMode::untargeted("Scry and draw", &[SCRY, DRAW]),
         SpellMode {
             text: "Return creatures, scry and draw",
             targets: TargetPlan::Single(CREATURES),
@@ -53,10 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     mode_counts: Some(&[0, 1, 1, 2, 1, 2, 2, 3]),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
         unkicked_mode_count: Some(1),
         ..CardExtras::EMPTY
     },

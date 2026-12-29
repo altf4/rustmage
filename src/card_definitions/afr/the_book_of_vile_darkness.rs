@@ -1,8 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileSourceAndNamedArtifacts([
                     "Eye of Vecna",
@@ -13,26 +12,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokenWithPaidExileTriggers(
+        &[Instruction::CreateTokenWithPaidExileTriggers(
             Card::from_catalogue_id(8686),
         )],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::GrossLifeLostThisTurn, 2),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
+    )],
     ..CardRules::EMPTY
 };

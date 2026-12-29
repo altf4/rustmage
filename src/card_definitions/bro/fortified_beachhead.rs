@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility::tap_for_colors::<3>(),
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                generic: 5,
+        ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::BLUE }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_PERMANENTS,
                 predicates: &[TargetPredicate::Subtype("Soldier")],
                 effect: BattlefieldGroupEffect::Modify {
@@ -22,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::NONE,
                 },
             }],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
+        ),
     ],
     entry: EntryTapped::UnlessRevealOrControlSubtype("Soldier"),
     ..CardRules::EMPTY

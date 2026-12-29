@@ -7,14 +7,10 @@ const BONUS: ScalingModifier = ScalingModifier::source(THRESHOLD, 2, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::mill(PlayerSet::Controller, 2),
-            Instruction::draw(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::mill(PlayerSet::Controller, 2),
+        Instruction::draw(1),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

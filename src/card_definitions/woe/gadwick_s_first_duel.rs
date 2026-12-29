@@ -10,21 +10,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyNextInstantSorcery { ability: 3 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::COPY_SPELL],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::scry(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::CopyNextInstantSorcery { ability: 3 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 3 },
+            &[Instruction::COPY_SPELL],
+        ),
     ],
     ..CardRules::EMPTY
 };

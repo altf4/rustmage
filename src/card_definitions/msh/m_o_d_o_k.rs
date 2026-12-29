@@ -14,28 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::OwnTurn,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 3,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::connive(Subject::Source, 1)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                life: 3,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::connive(Subject::Source, 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -9,11 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
     static_groups: GROUPS,
-    activated: &[],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::ControllerSpeed),
@@ -23,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Stat(StatValue::ControllerSpeed),
             ),
         ],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

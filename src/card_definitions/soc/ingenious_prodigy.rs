@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 1),
     keywords: Keywords::SKULK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_UPKEEP,
             guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::PlusOne), 1),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayRemoveSourceCounter {
                 kind: CounterKind::PlusOne,
                 skip: 2,
@@ -19,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(1),
         ],
-    }],
+    )],
     extras: &CardExtras {
         x_symbols: 1,
         x_entry_counters: true,

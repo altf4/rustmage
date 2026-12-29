@@ -4,21 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 0, 1, 1, 0],
-                generic: 5,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 5,
-            },
+            ManaCost::with_symbols(5, &[ChoiceColor::Red, ChoiceColor::Green]),
+            ManaCost::with_symbols(5, &[ChoiceColor::Red; 2]),
         ],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::attacks(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -30,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTappedAttacking,
             public: true,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

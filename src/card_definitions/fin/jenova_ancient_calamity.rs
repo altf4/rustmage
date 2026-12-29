@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                     subtypes: &["Mutant"],
@@ -25,12 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..DepartureRule::DIES
                 }),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::DeathEventPower,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

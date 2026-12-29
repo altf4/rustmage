@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ManifestDread,
-            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ManifestDread,
+        Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -19,18 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                ..ActivationCost::ZERO
+            },
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::AttachSource],
+        )
     }],
     ..CardRules::EMPTY
 };

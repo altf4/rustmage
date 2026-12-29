@@ -1,15 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may(1),
-            Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::Name("Skyshroud Sentinel"),
-                3,
-            )),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Name("Skyshroud Sentinel"),
+            3,
+        )),
+    ])],
     ..CardRules::EMPTY
 };

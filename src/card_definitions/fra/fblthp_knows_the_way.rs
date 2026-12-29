@@ -19,12 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_symbols: 1,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchDifferentNamesChosenX(
-            SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 0),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchDifferentNamesChosenX(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            0,
+        )),
+    ])],
     ..CardRules::EMPTY
 };

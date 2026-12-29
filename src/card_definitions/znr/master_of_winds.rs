@@ -2,13 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2), Instruction::discard(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::enters(&[Instruction::draw(2), Instruction::discard(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::AnyOf(&[
                     CastFilter::InstantSorcery,
@@ -16,8 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 4),
                 Instruction::may(2),
                 Instruction::SetBaseStats {
@@ -32,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: Some(4),
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

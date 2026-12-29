@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Sacrifice,
                     players: PlayerSet::Opponent,
@@ -15,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::CounterRelated,
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
             targets: one(TargetRule::OPPONENT),
@@ -25,15 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

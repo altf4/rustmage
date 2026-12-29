@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::LookAtLibraryTop],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_BEGINNING_OF_COMBAT,
+        &[
             Instruction::may(1),
             Instruction::RevealTopCopyCreatureOnSourceUntilEnd(Keywords::FLYING),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

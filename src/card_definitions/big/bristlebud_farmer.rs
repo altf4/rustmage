@@ -3,20 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5246), 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_sacrifice(SacrificeFilter::FOOD, 2),
-                Instruction::mill(PlayerSet::Controller, 3),
-                Instruction::may_recover_milled(MilledFilter::Permanent),
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5246), 2)]),
+        TriggeredAbility::attacks(&[
+            Instruction::may_sacrifice(SacrificeFilter::FOOD, 2),
+            Instruction::mill(PlayerSet::Controller, 3),
+            Instruction::may_recover_milled(MilledFilter::Permanent),
+        ]),
     ],
     ..CardRules::EMPTY
 };

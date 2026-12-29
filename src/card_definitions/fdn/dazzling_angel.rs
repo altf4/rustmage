@@ -1,19 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+        &[Instruction::gain_life(1)],
+    )],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

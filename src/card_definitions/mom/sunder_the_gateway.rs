@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::DESTROY, INCUBATE_TWO],
         },
-        SpellMode {
-            text: "Incubate and turn a controlled Incubator creature-side up",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Incubate and turn a controlled Incubator creature-side up",
+            &[
                 INCUBATE_TWO,
                 Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
                     permanents: BattlefieldFilter {
@@ -28,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tokens_only: true,
                 }),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

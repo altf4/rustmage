@@ -6,10 +6,9 @@ const SHRINES: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::MayPayMana {
                 cost: generic(1),
                 skip: 1,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

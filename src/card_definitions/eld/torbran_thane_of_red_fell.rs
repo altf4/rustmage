@@ -1,5 +1,5 @@
 const BONUS: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
-    colors: 8,
+    colors: colors::RED,
     kinds: 0,
     amount: 2,
 };

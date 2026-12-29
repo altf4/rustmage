@@ -15,13 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedUntap(UntapRestriction::ControllerStep),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Tap(Subject::Attached),
-            Instruction::UnattachEnchantedEquipment,
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::Tap(Subject::Attached),
+        Instruction::UnattachEnchantedEquipment,
+    ])],
     ..CardRules::EMPTY
 };

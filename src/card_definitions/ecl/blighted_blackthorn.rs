@@ -1,11 +1,9 @@
 // Direct typed behavior from the pinned Oracle and complete XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 7),
-    keywords: Keywords::NONE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::BlightCost(2),
                 players: PlayerSet::Controller,
@@ -16,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
             Instruction::lose_life(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

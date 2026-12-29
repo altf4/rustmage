@@ -12,8 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerTurn, 1),
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::You,
@@ -21,8 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5272), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5272), 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,14 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Shrink creatures",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2)],
-        },
-        SpellMode {
-            text: "Remove loyalty",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        SpellMode::untargeted(
+            "Shrink creatures",
+            &[Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2)],
+        ),
+        SpellMode::untargeted(
+            "Remove loyalty",
+            &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Each,
                     kinds: PLANESWALKER_KIND,
@@ -18,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     amount: 2,
                 },
             )],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

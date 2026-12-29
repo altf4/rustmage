@@ -1,8 +1,8 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 0,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::create_tokens(Card(5328), 1),
             Instruction::IfManaSpent {
                 minimum: Some(4),
@@ -28,6 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SacrificeSource,
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::ManaSpent),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -14,16 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(1)),
+            &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Opponent,
                     kinds: 0,
@@ -32,26 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
                 ),
             )],
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
+        ),
+        ActivatedAbility::equip(generic(2)),
     ],
     ..CardRules::EMPTY
 };

@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &[
                 Instruction::CaptureEntryResult,
                 Instruction::MayPutHandLand {
                     tapped: false,
@@ -23,12 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ability: 1,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
+        ),
     ],
     ..CardRules::EMPTY
 };

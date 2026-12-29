@@ -11,18 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            discard: true,
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        once_per_turn: false,
-        sorcery: false,
         cycling: true,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
+                discard: true,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::draw(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

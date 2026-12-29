@@ -20,12 +20,11 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
             AmountValue::Stat(StatValue::Count(ARTIFACTS)),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

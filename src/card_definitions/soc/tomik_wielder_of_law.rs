@@ -17,13 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(2),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreaturesAttackYouOrPlaneswalkersAtLeast(2),
+        &[
             Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(3)),
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

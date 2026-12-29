@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::AttachedControllerTurn,
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayCostsFor {
                 players: PlayerSet::Active,
                 costs: &[
@@ -25,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::DestroyAttached,
         ],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

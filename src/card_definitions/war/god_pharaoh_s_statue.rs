@@ -8,13 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

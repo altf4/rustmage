@@ -13,10 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_CREATURES,
             predicates: &[TargetPredicate::PowerAtLeast(4)],
             effect: BattlefieldGroupEffect::Modify {
@@ -25,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 keywords: Keywords::TRAMPLE,
             },
-        }],
-    }],
+        },
+    ])],
     ..CardRules::EMPTY
 };

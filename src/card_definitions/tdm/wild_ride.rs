@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        harmonize_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 4,
-        }),
+        harmonize_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

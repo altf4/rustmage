@@ -12,16 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
-        },
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -11,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DoubleCounterKind {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
+            &[Instruction::DoubleCounterKind {
                 subject: Subject::Entering,
                 kind: CounterKind::PlusOne,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

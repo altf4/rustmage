@@ -2,20 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(3),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::HandToTop,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ANY,
-                    amount: AmountValue::Fixed(2),
-                    optional_skip: None,
-                },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::draw(3),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::HandToTop,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(2),
+                optional_skip: None,
+            },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::OPPONENT),

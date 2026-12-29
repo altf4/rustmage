@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeCreatureCost {
                         except_subtype: None,
@@ -21,12 +20,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 3 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),

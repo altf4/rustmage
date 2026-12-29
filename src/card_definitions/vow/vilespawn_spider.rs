@@ -1,36 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Controller, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::mill(PlayerSet::Controller, 1)],
+    )],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
         sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 1, 0],
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            players: PlayerSet::Controller,
-            token: Card(5249),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                cards_only: false,
-                ..CountFilter::in_your_graveyard(CREATURE_KIND)
-            })),
-            tapped: false,
-        }],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                sacrifice: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Blue, ChoiceColor::Green],
+                ))
+            },
+            &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
+                token: Card(5249),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter {
+                    cards_only: false,
+                    ..CountFilter::in_your_graveyard(CREATURE_KIND)
+                })),
+                tapped: false,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,25 +1,22 @@
 // Direct complete typed Oracle implementation using the shared counter core.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Put a +1/+1 counter on Mister Hyde.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Put a +1/+1 counter on Mister Hyde.",
+                &[Instruction::put_counters(
                     Subject::Source,
                     CounterKind::PlusOne,
                     1,
                 )],
-            },
-            SpellMode {
-                text: "Remove a counter from a creature you control. If you do, draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::RemoveCreatureCounterThenDraw],
-            },
+            ),
+            SpellMode::untargeted(
+                "Remove a counter from a creature you control. If you do, draw a card.",
+                &[Instruction::RemoveCreatureCounterThenDraw],
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

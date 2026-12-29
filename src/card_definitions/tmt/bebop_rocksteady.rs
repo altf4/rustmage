@@ -1,10 +1,9 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksOrBlocks,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
@@ -15,17 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1),
         ],
-    }],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

@@ -6,10 +6,7 @@ const fn loyalty(
     ActivatedAbility {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets,
         program,
         sorcery: true,
@@ -36,13 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         starting_loyalty: 5,
-        escape_cost: Some((
-            ManaCost {
-                generic: 4,
-                colored: [2, 0, 0, 0, 0, 0],
-            },
-            4,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(4, &[ChoiceColor::White; 2]), 4)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

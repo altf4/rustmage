@@ -1,10 +1,9 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURE_ENTERS,
+        &[
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::EnteringPower,
                 minimum: 3,
@@ -17,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 2,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

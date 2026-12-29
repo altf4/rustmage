@@ -2,21 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_ENTERS,
+            &[
                 Instruction::scry(1),
                 Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Plan,
                 threshold: 4,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::SacrificeSource,
                 Instruction::draw(1),
                 Instruction::put_group_counters(
@@ -25,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 ),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

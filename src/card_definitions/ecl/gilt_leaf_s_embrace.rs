@@ -1,22 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Attached,
-            keywords: Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE),
-        }],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::enters(&[Instruction::GrantKeywords {
+        subject: Subject::Attached,
+        keywords: Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE),
+    }])],
     keywords: Keywords::FLASH,
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {

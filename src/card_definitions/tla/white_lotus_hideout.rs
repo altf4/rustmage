@@ -1,25 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const TAP: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
+const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
+            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
             ..TAP
         },
         ActivatedAbility {

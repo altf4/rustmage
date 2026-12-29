@@ -16,12 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(TREASURE_BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
             DepartureRule::OTHER_CREATURE_DIES,
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5302), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

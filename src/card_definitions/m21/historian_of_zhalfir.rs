@@ -8,13 +8,12 @@ const TEFERI: StepGuard = StepGuard::at_least(
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: TEFERI,
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

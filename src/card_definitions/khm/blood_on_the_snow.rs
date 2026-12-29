@@ -5,21 +5,19 @@ const RETURN: Instruction = Instruction::ChooseGraveyardPermanentReturnAtMost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Creatures",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Creatures",
+            &[
                 Instruction::affect_group(
                     BattlefieldGroup::CREATURES,
                     BattlefieldGroupEffect::Destroy,
                 ),
                 RETURN,
             ],
-        },
-        SpellMode {
-            text: "Planeswalkers",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Planeswalkers",
+            &[
                 Instruction::affect_group(
                     BattlefieldGroup::ControlledBy {
                         players: PlayerSet::Each,
@@ -29,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 RETURN,
             ],
-        },
+        ),
     ]),
     extras: &CardExtras {
         snow: true,

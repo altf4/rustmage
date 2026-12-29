@@ -4,17 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Ox"),
-                ..CreatureFilter::YOURS
-            },
+            CreatureFilter::YOURS.with_subtype("Ox"),
             Keywords::DOUBLE_STRIKE,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
@@ -30,6 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::GrantExiledResultCastUntilEndOfNextTurn,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

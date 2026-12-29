@@ -1,36 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            players: PlayerSet::Controller,
-            token: Card(5246),
-            amount: AmountValue::Opponents,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::CreateTokens {
+        players: PlayerSet::Controller,
+        token: Card(5246),
+        amount: AmountValue::Opponents,
+        tapped: false,
+    }])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 nonland: true,
                 other: true,
                 ..SacrificeFilter::ANY
             })),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 2)],
-    }],
+        &[Instruction::grow(Subject::Source, 2, 2)],
+    )],
     ..CardRules::EMPTY
 };

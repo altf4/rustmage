@@ -2,25 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::BasicLand,
-                1,
-            ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            1,
+        ))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::Colors(CountFilter::controlled(0)),
                     5,
                 )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::SourceSolved,

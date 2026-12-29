@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2), Instruction::discard(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::enters(&[Instruction::draw(2), Instruction::discard(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
@@ -15,44 +11,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastSpellDamagePlayersScaled(
+            &[Instruction::CastSpellDamagePlayersScaled(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::InstantSorcerySpellsCastThisTurn),
             )],
-        },
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(1),
-            cost: ActivationCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Blue, ChoiceColor::Red],
+                )),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(2),
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 1, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::Blue, ChoiceColor::Red],
+                )),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     static_groups: &[StaticAbilityGroup {
@@ -63,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: Some(StatValue::SourceClassLevelAtLeast(2)),
             production: ManaProduction::Tagged {
                 production: &ManaProduction::Choice {
-                    mask: 10,
+                    mask: colors::BLUE | colors::RED,
                     amount: 1,
                 },
                 quality: &ManaQuality::restricted(ManaRestriction::InstantSorceryOrClassLevel),

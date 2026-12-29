@@ -1,13 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSourceColored(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[Instruction::AnimateSourceColored(
             AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Named(&["Bear"]),
@@ -17,12 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             16,
         )],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,35 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(1),
                     filter: SacrificeFilter::CREATURE,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
         ActivatedAbility {
             exhaust: false,
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,
             cost: ActivationCost {
-                colored: [1, 1, 1, 1, 1, 0],
-                generic: 3,
-                mana_component: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &ChoiceColor::ALL))
             },
             targets: TargetPlan::NONE,
             // Root-provisioned immutable append-only token identity.

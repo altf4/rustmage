@@ -5,17 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::Any,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 16,
+                mask: colors::GREEN,
             },
             ordinal: None,
         },
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 0, 0, 0, 0, 0],
-                },
+                cost: generic(1),
                 skip: 1,
             },
             Instruction::grow(Subject::Targets, 1, 1),

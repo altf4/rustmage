@@ -5,21 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE
         .union(Keywords::TRAMPLE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_sacrifice_remembering(
-                SacrificeFilter::OTHER_CREATURE,
-                SacrificeValue::ManaValue,
-                2,
-            ),
-            Instruction::Draw(PlayerSet::Controller, SACRIFICED_MANA_VALUE),
-            Instruction::PutHandPermanent {
-                maximum: SACRIFICED_MANA_VALUE,
-                tapped: false,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::may_sacrifice_remembering(
+            SacrificeFilter::OTHER_CREATURE,
+            SacrificeValue::ManaValue,
+            2,
+        ),
+        Instruction::Draw(PlayerSet::Controller, SACRIFICED_MANA_VALUE),
+        Instruction::PutHandPermanent {
+            maximum: SACRIFICED_MANA_VALUE,
+            tapped: false,
+        },
+    ])],
     ..CardRules::EMPTY
 };

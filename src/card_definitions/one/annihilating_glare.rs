@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost::sacrifice(
             SacrificeFilter::ARTIFACT_OR_CREATURE,
         )),
-        additional_mana_alternative: Some(ManaCost {
-            generic: 4,
-            colored: [0; 6],
-        }),
+        additional_mana_alternative: Some(generic(4)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

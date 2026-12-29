@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::AlternateRevealedLibraryPicks(5)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 7,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(7, &[ChoiceColor::Blue; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

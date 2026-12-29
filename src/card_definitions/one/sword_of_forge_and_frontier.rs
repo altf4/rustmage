@@ -14,28 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(PROTECTION),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::exile_and_play_this_turn(2),
             Instruction::AdditionalLandPlays(AmountValue::Fixed(1)),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(2))],
     ..CardRules::EMPTY
 };

@@ -33,31 +33,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Legendary,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: KNIGHT,
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
+        KNIGHT,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White]))
         },
-        targets: TargetPlan::NONE,
-        program: KNIGHT,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        KNIGHT,
+    )],
     ..CardRules::EMPTY
 };

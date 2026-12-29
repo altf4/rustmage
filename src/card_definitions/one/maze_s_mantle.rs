@@ -7,16 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::AttachedCreatureHasToxic,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Attached,
             keywords: Keywords::HEXPROOF,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

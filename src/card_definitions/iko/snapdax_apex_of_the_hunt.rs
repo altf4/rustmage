@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
             costs: &[
-                ManaCost {
-                    generic: 2,
-                    colored: [2, 0, 1, 0, 0, 0],
-                },
-                ManaCost {
-                    generic: 2,
-                    colored: [2, 0, 0, 1, 0, 0],
-                },
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Black],
+                ),
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Red],
+                ),
             ],
             from_graveyard: false,
         }),

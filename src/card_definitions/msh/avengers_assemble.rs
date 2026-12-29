@@ -6,23 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Hero"),
-                ..CreatureFilter::YOURS
-            }],
+            filters: &[CreatureFilter::YOURS.with_subtype("Hero")],
             stats: Stats {
                 power: 2,
                 toughness: 2,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::HeroEnteredOrAttackedThisTurn,
             event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

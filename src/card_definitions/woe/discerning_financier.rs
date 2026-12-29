@@ -1,38 +1,26 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5302), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Treasure"),
         }),
-        program: &[
+        &[
             Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Opponent,
             },
             Instruction::draw(1),
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

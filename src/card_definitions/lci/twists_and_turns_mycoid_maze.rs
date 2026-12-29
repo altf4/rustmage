@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::Explore(Subject::Targets)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::LANDFALL,
                 guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

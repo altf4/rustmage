@@ -1,44 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
-    triggers: &[],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: true,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[
-            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::DEATHTOUCH,
-            },
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            },
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::DEATHTOUCH,
+                },
+            ],
+        )
     }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::DEATHTOUCH,
     ..CardRules::EMPTY
 };

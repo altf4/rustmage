@@ -2,16 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::scry(3)]),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, &[Instruction::scry(1)]),
     ],
     extras: &CardExtras {
         opening_hand_upkeep_trigger: Some(0),

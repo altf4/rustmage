@@ -15,24 +15,15 @@ const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: LOOK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: LOOK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DeployFilteredHandPermanents {
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 1 }, LOOK),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, LOOK),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::DeployFilteredHandPermanents {
                 maximum: 2,
                 filter: SearchFilter::NonSubtype("Saga"),
             }],
-        },
+        ),
     ],
     extras: &CardExtras {
         read_ahead: true,

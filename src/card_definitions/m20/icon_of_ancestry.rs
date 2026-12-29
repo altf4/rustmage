@@ -1,14 +1,4 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -30,10 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            generic: 3,
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(3))
         },
         program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(3),

@@ -7,15 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::NoMaximumHandSize],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledNoncombatSources,
             combat_only: false,
             opponent_only: true,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawDamageAmount],
-    }],
+        &[Instruction::DrawDamageAmount],
+    )],
     ..CardRules::EMPTY
 };

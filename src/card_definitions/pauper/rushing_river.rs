@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 0, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::ZERO),
         kicked_targets: Some(TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::NONLAND_PERMANENT),
             TargetSpec::one(TargetRule::Grouped {

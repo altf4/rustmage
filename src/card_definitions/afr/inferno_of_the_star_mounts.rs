@@ -6,26 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Any),
         program: &[Instruction::damage(20)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowSourceWithPowerReflexive {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        &[Instruction::GrowSourceWithPowerReflexive {
             power: 1,
             toughness: 0,
             threshold: 20,
             ability: 0,
         }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     extras: &CardExtras {
         uncounterable: true,
         ..CardExtras::EMPTY

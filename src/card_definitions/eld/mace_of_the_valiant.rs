@@ -12,29 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURE_ENTERS,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,
             1,
         )],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        cycling: false,
-        sorcery: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(3))],
     ..CardRules::EMPTY
 };

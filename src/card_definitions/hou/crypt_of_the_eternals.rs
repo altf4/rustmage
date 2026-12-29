@@ -2,11 +2,7 @@ const COLORLESS: ActivatedAbility = ActivatedAbility::TAP_COLORLESS;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::gain_life(1)])],
     activated: &[
         COLORLESS,
         ActivatedAbility {
@@ -16,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..COLORLESS.cost
             },
             program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: (1 << 1) | (1 << 2) | (1 << 3),
+                mask: colors::BLUE | colors::BLACK | colors::RED,
                 amount: 1,
             })],
             ..COLORLESS

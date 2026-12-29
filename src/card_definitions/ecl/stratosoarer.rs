@@ -8,41 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             keywords: Keywords::FLYING,
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    activated: &[ActivatedAbility::cycling_with(
+        ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::BasicLand,
             1,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    )],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

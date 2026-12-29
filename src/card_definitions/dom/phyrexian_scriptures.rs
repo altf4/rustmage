@@ -12,16 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::AddArtifactToTargets,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyCreaturesWithoutKinds(ARTIFACT_KIND)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileGraveyard(PlayerSet::Opponent)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::DestroyCreaturesWithoutKinds(ARTIFACT_KIND)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileGraveyard(PlayerSet::Opponent)],
+        ),
     ],
     ..CardRules::EMPTY
 };

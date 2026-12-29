@@ -1,38 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 0, 0, 1])),
-            Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
-        ],
-    }],
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::AddMana(ManaProduction::colorless(1)),
+        Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
+    ])],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::CreatureToController,
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RemoveSourceCounterIfAny {
+            &[Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::Point,
                 skip: 0,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Any,
@@ -41,8 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: true,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Point),
@@ -52,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RemoveAllSourceCounters(CounterKind::Point),
                 Instruction::LoseGame(PlayerSet::DamagedPlayer),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

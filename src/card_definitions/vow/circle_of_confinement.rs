@@ -10,15 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Opponent,
                 filter: CastFilter::SubtypeNamedByTemporaryExile("Vampire"),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(2)],
-        },
+            &[Instruction::gain_life(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

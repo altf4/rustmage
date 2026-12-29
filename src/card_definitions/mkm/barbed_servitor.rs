@@ -4,18 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Suspect {
-                subject: Subject::Source,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::lose_life(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::Suspect {
+            subject: Subject::Source,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDamaged,
             targets: OPPONENT,

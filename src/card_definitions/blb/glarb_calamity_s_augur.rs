@@ -19,19 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(2)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::surveil(2)])],
     ..CardRules::EMPTY
 };

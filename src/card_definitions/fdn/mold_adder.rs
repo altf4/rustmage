@@ -1,21 +1,19 @@
 // Direct typed behavior; complete Oracle and pinned XMage reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    keywords: Keywords::NONE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 6,
+                mask: colors::BLUE | colors::BLACK,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

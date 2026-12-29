@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -15,21 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::Untap(Subject::Targets),
@@ -45,10 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-5),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-5),
             program: &[Instruction::MayDeployFromHandOrGraveyardAtMost {
                 filter: SearchFilter::Any,
                 maximum_mana_value: AmountValue::Stat(StatValue::CONTROLLER_LANDS),

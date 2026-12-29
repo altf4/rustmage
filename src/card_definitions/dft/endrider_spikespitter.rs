@@ -9,15 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::REACH,
     static_groups: GROUPS,
-    activated: &[],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_this_turn(1)],
-    }],
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
 
     ..CardRules::EMPTY
 };

@@ -5,16 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     deck_limit: None,
     keywords: Keywords::REACH.union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subtypes: &["Hydra"],
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
             nontoken: true,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokenBatch(&[
+        &[Instruction::CreateTokenBatch(&[
             TokenGroupView {
                 token: Card::from_catalogue_id(6076),
                 amount: 1,
@@ -26,6 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

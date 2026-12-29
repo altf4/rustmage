@@ -3,44 +3,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 0, 1, 0],
-                discard: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: one(TargetRule::in_your_graveyard(0)),
-            program: &[Instruction::RETURN_TO_HAND],
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
+                },
+                one(TargetRule::in_your_graveyard(0)),
+                &[Instruction::RETURN_TO_HAND],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 1, 0, 0, 0, 0],
-                discard: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::RETURN_TO_HAND],
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
+                },
+                one(TargetRule::CREATURE),
+                &[Instruction::RETURN_TO_HAND],
+            )
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-    }],
+    triggers: &[TriggeredAbility::ward::<2>()],
     ..CardRules::EMPTY
 };

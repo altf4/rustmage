@@ -1,26 +1,17 @@
-const TREASURE_MANA: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-    cost: ActivationCost {
-        tap: true,
+const TREASURE_MANA: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         sacrifice: true,
-        ..ActivationCost::ZERO
+        ..ActivationCost::TAP
     },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-};
+    &[Instruction::AddMana(ManaProduction::any_color(1))],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(7240), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(7240),
+        1,
+    )])],
     activated: &[
         TREASURE_MANA,
         ActivatedAbility {

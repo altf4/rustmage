@@ -1,26 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             },
             predicate: &TargetPredicate::Subtype("Human"),
         }),
-        program: &[Instruction::grow(Subject::Targets, 1, 1)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::grow(Subject::Targets, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,13 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(4), Instruction::lose_life(4)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::draw(4), Instruction::lose_life(4)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
                     StatValue::DistinctNames(CountFilter {
                         subtype: Some("Demon"),
@@ -18,9 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::WinGame],
-        },
+            &[Instruction::WinGame],
+        ),
     ],
     ..CardRules::EMPTY
 };

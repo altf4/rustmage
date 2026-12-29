@@ -19,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 4,
-            colored: [0, 0, 2, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

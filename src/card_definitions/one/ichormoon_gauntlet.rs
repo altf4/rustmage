@@ -1,30 +1,17 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(0),
             program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-12),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-12),
             program: &[Instruction::ExtraTurn {
                 power_up_prohibited: false,
             }],

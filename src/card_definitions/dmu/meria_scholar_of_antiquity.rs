@@ -1,14 +1,4 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const fn artifact_taps(amount: u32) -> AdditionalCost {
     AdditionalCost {
@@ -28,9 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 additional: Some(artifact_taps(1)),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 1, 0,
-            ]))],
+            program: &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Green,
+                1,
+            ))],
             ..ABILITY
         },
         ActivatedAbility {

@@ -35,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

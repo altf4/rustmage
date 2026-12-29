@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-            colors: 1 | 4,
+            colors: colors::WHITE | colors::BLACK,
             minimum: 7,
         }],
     }],
@@ -19,16 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: CREATURE_KIND,
                 destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
                 counters: DepartureCounters::Kind(CounterKind::Coin),
                 ..DepartureRule::ANY
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
-        },
+            &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
+        ),
     ],
     ..CardRules::EMPTY
 };

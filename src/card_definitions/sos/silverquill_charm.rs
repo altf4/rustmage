@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::EXILE],
         },
-        SpellMode {
-            text: "Each opponent loses 3 life and you gain 3 life.",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Each opponent loses 3 life and you gain 3 life.",
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
                 Instruction::gain_life(3),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

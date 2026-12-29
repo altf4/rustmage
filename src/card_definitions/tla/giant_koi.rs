@@ -2,43 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[
                 Instruction::WaterbendCost(3),
                 Instruction::cannot_be_blocked(Subject::Source),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Hand,
-            cycling: true,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+        ),
+        ActivatedAbility::cycling_with(
+            generic(2),
+            &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::Subtype("Island"),
                 1,
             ))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

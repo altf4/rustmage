@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ManaSpent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ManaSpent {
                 minimum: 0,
                 increment: true,
                 event: &TriggerCondition::SpellCast {
@@ -12,43 +12,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfCountersAdded {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfCountersAdded {
                 kind: CounterKind::PlusOne,
                 controller_only: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::ZERO)
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ActivationX,
             Instruction::CreateTokensWithCounters {
                 token: Card::SosFractalToken,
@@ -57,8 +40,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: AmountValue::ChosenX,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

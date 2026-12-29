@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
     sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 const TEN: ResolvedStatValue = ResolvedStatValue::Stat(StatValue::Fixed(10));
 
@@ -19,10 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
@@ -32,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(0),
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::CopyTargetOntoSourceUntilEnd(&CopyExceptions::NONE),
@@ -44,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
             program: &[
                 Instruction::SetPermanentGroupBaseStats {
                     filters: &[BattlefieldFilter::YOUR_CREATURE],

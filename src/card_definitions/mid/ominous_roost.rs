@@ -1,20 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(8110), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(8110), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(8110), 1)],
-        },
+            &[Instruction::create_tokens(Card(8110), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

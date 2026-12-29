@@ -1,14 +1,13 @@
 // Pinned XMage resolves the landfall gain before checking this exact ability's ordinal.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
             Instruction::create_tokens(Card(5296), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

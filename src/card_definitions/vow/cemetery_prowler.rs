@@ -8,10 +8,9 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,
@@ -21,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LinkRememberedExiledCards,
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,

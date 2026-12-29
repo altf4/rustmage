@@ -8,13 +8,12 @@ const BONUS: ScalingModifier = ScalingModifier::attached_creature(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::Mill(
                 PlayerSet::Controller,
                 MillAmount::Amount(AmountValue::DeathEventPower),
@@ -29,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 destination: MilledDestination::Battlefield,
             }),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,

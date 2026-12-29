@@ -1,20 +1,5 @@
-const TAP_MANA: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Choice {
-        mask: 1 | 4,
-        amount: 1,
-    })],
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP_MANA: ActivatedAbility =
+    ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::BLACK }>();
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -25,18 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP_MANA.cost
             },
             program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 2 | 8 | 16,
+                mask: colors::BLUE | colors::RED | colors::GREEN,
                 amount: 1,
             })],
             ..TAP_MANA
         },
         ActivatedAbility {
             guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::Always),
-            cost: ActivationCost {
-                generic: 7,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(generic(7)),
             program: &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 7),
                 Instruction::AnimateSource(AnimationSpec {

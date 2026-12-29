@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subtype: Some("Mountain"),
             ..SacrificeFilter::LAND
         })),
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        flashback_cost: Some(ManaCost::ZERO),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

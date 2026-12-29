@@ -10,22 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::PLAYER),
         program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+        &[Instruction::grant_group(
             BattlefieldGroup::Matching(HUMANS),
             Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,57 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EvolveSource {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+            &[Instruction::EvolveSource {
                 required: "Scout",
                 types: &["Human", "Faerie", "Detective"],
                 stats: None,
                 keywords: Keywords::NONE,
                 ability: Some(0),
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EvolveSource {
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+            &[Instruction::EvolveSource {
                 required: "Detective",
                 types: &["Human", "Faerie", "Rogue"],
                 stats: Some(Stats {
@@ -62,14 +24,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::DOUBLE_STRIKE,
                 ability: None,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_this_turn(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
     ..CardRules::EMPTY
 };

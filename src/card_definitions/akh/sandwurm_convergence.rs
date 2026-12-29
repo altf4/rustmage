@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::FlyingCannotAttackControllerOrPlaneswalkers],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::create_tokens(
             Card::from_catalogue_id(17526),
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

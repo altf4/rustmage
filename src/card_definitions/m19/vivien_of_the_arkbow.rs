@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::put_counters(
                 Subject::Targets,
@@ -31,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::OPPOSING_CREATURE),
@@ -43,10 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-9),
             program: &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {

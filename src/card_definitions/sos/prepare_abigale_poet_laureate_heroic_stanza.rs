@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Black])],
         prepared_identity: Some("@prepare/abigale_poet_laureate_heroic_stanza"),
         ..CardExtras::EMPTY
     },

@@ -1,30 +1,14 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                BattlefieldGroup::OPPOSING_CREATURES,
-                BattlefieldGroupEffect::Tap,
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::affect_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            BattlefieldGroupEffect::Tap,
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::draw(1)],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

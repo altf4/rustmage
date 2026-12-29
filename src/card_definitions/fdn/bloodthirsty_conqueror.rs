@@ -2,15 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING.union(Keywords::DEATHTOUCH),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeLost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeLost {
             relation: CastRelation::Opponent,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::LifeEventAmount,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

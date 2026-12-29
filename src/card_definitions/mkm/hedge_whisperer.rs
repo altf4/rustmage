@@ -6,30 +6,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::MaySkipOwnUntap],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::CollectEvidence(4),
-                filter: SacrificeFilter::ANY,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[Instruction::AnimateTargetsWhileSourceTapped {
-            creature_types: &["Plant", "Boar"],
-            colors: 1 << 4,
-            base: (5, 5),
-            keywords: Keywords::HASTE,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::CollectEvidence(4),
+                    filter: SacrificeFilter::ANY,
+                }),
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+            },
+            one(TargetRule::your_permanent(LAND_KIND)),
+            &[Instruction::AnimateTargetsWhileSourceTapped {
+                creature_types: &["Plant", "Boar"],
+                colors: colors::GREEN,
+                base: (5, 5),
+                keywords: Keywords::HASTE,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

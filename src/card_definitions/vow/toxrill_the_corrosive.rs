@@ -15,45 +15,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     static_groups: SCALES,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::EACH_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::EACH_END_STEP,
+            &[Instruction::put_group_counters(
                 BattlefieldGroup::OPPOSING_CREATURES,
                 CounterKind::Slime,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Slime),
                 ..DepartureRule::CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(7801), 1)],
-        },
+            &[Instruction::create_tokens(Card::from_catalogue_id(7801), 1)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            tap: false,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 subtype: Some("Slug"),
                 ..SacrificeFilter::ANY
             })),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Black],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

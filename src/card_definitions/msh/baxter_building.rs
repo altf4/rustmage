@@ -3,56 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(4))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Combination {
-                mask: 31,
+            &[Instruction::AddMana(ManaProduction::Combination {
+                mask: colors::ALL,
                 amount: 4,
             })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ControlCreatureToughnessAtLeast(4),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(generic(4))
+                },
+                &[Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

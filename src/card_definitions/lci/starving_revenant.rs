@@ -6,31 +6,27 @@ const DESCEND: StepGuard = StepGuard::at_least(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ArrangeLibrary {
-                    player: PlayerSet::Controller,
-                    operation: LibraryArrangement::RememberSurveilKept,
-                    amount: AmountValue::Fixed(2),
-                },
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::RememberedCount,
-                    minimum: 1,
-                    skip: 2,
-                },
-                Instruction::draw(1),
-                Instruction::lose_life(3),
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::RememberedCount,
-                    minimum: 2,
-                    skip: 2,
-                },
-                Instruction::draw(1),
-                Instruction::lose_life(3),
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::RememberSurveilKept,
+                amount: AmountValue::Fixed(2),
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::RememberedCount,
+                minimum: 1,
+                skip: 2,
+            },
+            Instruction::draw(1),
+            Instruction::lose_life(3),
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::RememberedCount,
+                minimum: 2,
+                skip: 2,
+            },
+            Instruction::draw(1),
+            Instruction::lose_life(3),
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: DESCEND,

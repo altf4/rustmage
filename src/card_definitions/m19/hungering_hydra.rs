@@ -6,14 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_entry_counters: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::DamageReceivedAmount,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

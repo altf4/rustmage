@@ -6,17 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Vehicle"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Vehicle"),
                 Keywords::REACH.union(Keywords::VIGILANCE),
             )),
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Vehicle"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Vehicle")],
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -24,22 +18,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::FirstCombatPhase,
             event: &TriggerCondition::CrewedVehicleAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 1, 0],
-                    generic: 1,
-                },
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Red, ChoiceColor::Green]),
                 skip: 1,
             },
             Instruction::AdditionalCombat,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

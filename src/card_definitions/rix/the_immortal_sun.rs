@@ -31,13 +31,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Draw,
             relation: CastRelation::You,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,18 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicked_entry_counters: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
             Instruction::PutSourceOnLibraryTop {
                 origin: TargetZone::Graveyard,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

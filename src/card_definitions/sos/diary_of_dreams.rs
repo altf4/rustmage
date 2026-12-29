@@ -1,43 +1,25 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Page,
             1,
         )],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 5,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(5))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         activation_counter_discounts: &[(0, CounterKind::Page)],
         ..CardExtras::EMPTY

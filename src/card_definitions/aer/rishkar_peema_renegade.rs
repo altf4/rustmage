@@ -15,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::tap_mana(
             ManaRecipients::ControlledCreaturesWithCounter(None),
-            ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
+            ManaProduction::colored(ChoiceColor::Green, 1),
         )],
     }],
     ..CardRules::EMPTY

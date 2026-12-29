@@ -10,11 +10,7 @@ const RETURN: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5622), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5622), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
@@ -39,35 +35,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 0,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -1,34 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::DEATHTOUCH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
-            Instruction::create_tapped_tokens(Card(6972), 1),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: false,
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
+        Instruction::create_tapped_tokens(Card(6972), 1),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyard,
                 filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(5))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(Card(6974), 1)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::create_tapped_tokens(Card(6974), 1)],
+    )],
     ..CardRules::EMPTY
 };

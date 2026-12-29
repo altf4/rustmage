@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: ANOTHER_NONLAND,
             program: &[Instruction::PhaseOutTargetWhileSourceControlled],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::DestroyCreaturesRememberControllers,
                 Instruction::CreateTokensForDestroyedCreatures(Card::from_catalogue_id(6977)),
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         read_ahead: true,

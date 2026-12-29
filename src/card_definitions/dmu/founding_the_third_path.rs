@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastFilteredHandFree(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::CastFilteredHandFree(
                 CastFilter::ManaValueMaximum {
                     filter: &CastFilter::ManaValueMinimum {
                         filter: &CastFilter::InstantSorcery,
@@ -13,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: 2,
                 },
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::PLAYER),

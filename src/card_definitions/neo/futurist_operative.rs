@@ -20,21 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Untap(Subject::Source)],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+        &[Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

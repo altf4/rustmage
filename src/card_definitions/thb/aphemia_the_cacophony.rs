@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
                 players: PlayerSet::Controller,
@@ -17,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

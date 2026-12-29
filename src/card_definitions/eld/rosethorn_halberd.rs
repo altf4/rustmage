@@ -8,21 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::AttachSource],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        sorcery: true,
-        exhaust: false,
-        cycling: false,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-    }],
+    activated: &[ActivatedAbility::equip(generic(5))],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

@@ -1,31 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::dies(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Combination {
-            mask: 31,
+        &[Instruction::AddMana(ManaProduction::Combination {
+            mask: colors::ALL,
             amount: 2,
         })],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,29 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MUTATE,
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 0,
-                colored: [0, 1, 0, 0, 1, 0],
-            }],
+            costs: &[ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Green],
+            )],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LookTopMayPutLandOntoBattlefieldElseHand],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::LookTopMayPutLandOntoBattlefieldElseHand],
+    )],
     ..CardRules::EMPTY
 };

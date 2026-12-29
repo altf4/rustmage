@@ -4,26 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 1,
         ..CardRules::EMPTY.enters
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::PlusOne), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow_group(
+        &[Instruction::grow_group(
             BattlefieldGroup::OTHER_CREATURES,
             -1,
             -1,
         )],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

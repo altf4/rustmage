@@ -3,27 +3,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(
-                DepartureRule::YOUR_OTHER_CREATURE_DIES,
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::DeathEventToughness,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

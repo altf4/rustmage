@@ -20,10 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(7499), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::create_tokens(Card::from_catalogue_id(7499), 1)],
+    )],
     ..CardRules::EMPTY
 };

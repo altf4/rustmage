@@ -15,19 +15,18 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::InstantSorcerySpellsCastThisTurn,
                     4,
                 )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[Instruction::SolveSource],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
                     filter: CastFilter::InstantSorcery,
@@ -35,9 +34,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 guard: StepGuard::SourceSolved,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: GROUPS,
     ..CardRules::EMPTY

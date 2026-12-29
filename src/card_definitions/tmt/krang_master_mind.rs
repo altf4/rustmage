@@ -1,17 +1,16 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::ControllerHandSize, 3),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawToHandSize {
+        &[Instruction::DrawToHandSize {
             players: PlayerSet::Controller,
             size: 4,
         }],
-    }],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

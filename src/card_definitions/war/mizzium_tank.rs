@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
@@ -26,17 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::grow(Subject::Source, 1, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::crew::<1>()],
     ..CardRules::EMPTY
 };

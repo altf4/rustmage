@@ -2,7 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Creature,
-        mask: 2,
+        mask: colors::BLUE,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,

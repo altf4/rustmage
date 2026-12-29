@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Changeling],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Targeted {
                     filter: &CastFilter::InstantSorcery,
@@ -20,9 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyOneOtherControlledCastTarget],
-        },
+            &[Instruction::CopyOneOtherControlledCastTarget],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDiscardedByOpponentEffect,
             targets: one(TargetRule::PERMANENT),

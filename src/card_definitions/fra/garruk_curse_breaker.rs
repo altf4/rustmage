@@ -6,93 +6,41 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrowDeclaredAttackers {
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Reflexive),
+            &[Instruction::GrowDeclaredAttackers {
                 power: 2,
                 toughness: 2,
                 keywords: Keywords::TRAMPLE,
             }],
-        },
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(2),
-            },
-            targets: TargetPlan::up_to(2, TargetRule::LAND),
-            program: &[Instruction::Untap(Subject::Targets)],
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(2),
+                TargetPlan::up_to(2, TargetRule::LAND),
+                &[Instruction::Untap(Subject::Targets)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-3),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5239), 1)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-3),
+                &[Instruction::create_tokens(Card(5239), 1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-4),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 1 }],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-4),
+                &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 1 }],
+            )
         },
     ],
     ..CardRules::EMPTY

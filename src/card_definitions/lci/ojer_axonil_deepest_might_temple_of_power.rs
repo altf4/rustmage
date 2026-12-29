@@ -11,11 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::TRAMPLE,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] }],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] },
+    ])],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

@@ -1,11 +1,10 @@
 // Complete typed Oracle behavior; see paired source provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Surveil 2, then draw a card.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(2), Instruction::draw(1)],
-        },
+        SpellMode::untargeted(
+            "Surveil 2, then draw a card.",
+            &[Instruction::surveil(2), Instruction::draw(1)],
+        ),
         SpellMode {
             text: "Deal 1 damage to each of one or two targets.",
             targets: TargetPlan::between(1, 2, TargetRule::Any),

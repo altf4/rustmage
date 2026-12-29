@@ -9,7 +9,7 @@ const COLORED_PERMANENT: TargetSpec = TargetSpec::up_to(
     1,
     TargetRule::Filtered {
         base: &TargetRule::PERMANENT,
-        predicate: &TargetPredicate::Colors(1 | 2 | 4 | 8 | 16),
+        predicate: &TargetPredicate::Colors(colors::ALL),
     },
 );
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -36,45 +36,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(2),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3), Instruction::draw(1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(2),
+                &[Instruction::gain_life(3), Instruction::draw(1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 3,
-            ]))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(0),
+                &[Instruction::AddMana(ManaProduction::colorless(3))],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-11),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec {
-                filter: SearchFilter::AllOf(&[SearchFilter::Colorless, SearchFilter::Nonland]),
-                maximum: u64::MAX,
-                destination: SearchDestination::ExileFreeThisTurn,
-                tapped: false,
-                reveal: false,
-            })],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-11),
+                &[Instruction::search(SearchSpec {
+                    filter: SearchFilter::AllOf(&[SearchFilter::Colorless, SearchFilter::Nonland]),
+                    maximum: u64::MAX,
+                    destination: SearchDestination::ExileFreeThisTurn,
+                    tapped: false,
+                    reveal: false,
+                })],
+            )
         },
     ],
     ..CardRules::EMPTY

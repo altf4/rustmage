@@ -1,18 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::ControlledSubtypes(&["Wolf", "Werewolf"]),
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
                 guard: StepGuard::at_least(
                     StatValue::CountUnion(&[
@@ -28,12 +27,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     3,
                 ),
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::BecomeDayNight(DayNight::Night),
                 Instruction::TransformChosenControlledSubtypes(&["Human", "Werewolf"]),
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

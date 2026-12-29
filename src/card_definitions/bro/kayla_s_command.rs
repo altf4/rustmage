@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create a Construct and Strengthen a creature",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Create a Construct and Strengthen a creature",
+            &[
                 Instruction::create_tokens(Card(6970), 1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberPermanents {
@@ -20,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::GrantRememberedCreatures(Keywords::DOUBLE_STRIKE),
             ],
-        },
-        SpellMode {
-            text: "Create a Construct and Find a basic Plains",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Create a Construct and Find a basic Plains",
+            &[
                 Instruction::create_tokens(Card(6970), 1),
                 Instruction::search(SearchSpec::reveal_to_hand(
                     SearchFilter::AllOf(&[
@@ -34,20 +32,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 )),
             ],
-        },
-        SpellMode {
-            text: "Create a Construct and Gain life and scry",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Create a Construct and Gain life and scry",
+            &[
                 Instruction::create_tokens(Card(6970), 1),
                 Instruction::gain_life(2),
                 Instruction::scry(2),
             ],
-        },
-        SpellMode {
-            text: "Strengthen a creature and Find a basic Plains",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Strengthen a creature and Find a basic Plains",
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberPermanents {
                         require_battlefield_source: false,
@@ -70,11 +66,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 )),
             ],
-        },
-        SpellMode {
-            text: "Strengthen a creature and Gain life and scry",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Strengthen a creature and Gain life and scry",
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberPermanents {
                         require_battlefield_source: false,
@@ -92,11 +87,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(2),
                 Instruction::scry(2),
             ],
-        },
-        SpellMode {
-            text: "Find a basic Plains and Gain life and scry",
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        SpellMode::untargeted(
+            "Find a basic Plains and Gain life and scry",
+            &[
                 Instruction::search(SearchSpec::reveal_to_hand(
                     SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
@@ -107,7 +101,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(2),
                 Instruction::scry(2),
             ],
-        },
+        ),
     ]),
     mode_counts: Some(&[2, 2, 2, 2, 2, 2]),
     ..CardRules::EMPTY

@@ -20,13 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        SpellMode {
-            text: "Add {C}{C}{C}.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 3,
-            ]))],
-        },
+        SpellMode::untargeted(
+            "Add {C}{C}{C}.",
+            &[Instruction::AddMana(ManaProduction::colorless(3))],
+        ),
     ]),
     ..CardRules::EMPTY
 };

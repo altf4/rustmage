@@ -14,33 +14,25 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5258), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5258),
+        1,
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search_required(SearchSpec {
-            filter: SearchFilter::Any,
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: false,
-        })],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            },
+            &[Instruction::search_required(SearchSpec {
+                filter: SearchFilter::Any,
+                maximum: 1,
+                destination: SearchDestination::Hand,
+                tapped: false,
+                reveal: false,
+            })],
+        )
     }],
     ..CardRules::EMPTY
 };

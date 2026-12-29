@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::OnlyTargeted {
                 filter: &CastFilter::InstantSorcery,
@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
                 cost: generic(2),
                 skip: 1,
             },
             Instruction::COPY_SPELL,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

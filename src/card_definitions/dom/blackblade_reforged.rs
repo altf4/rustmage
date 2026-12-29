@@ -9,38 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::Legendary,
-            }),
-            program: &[Instruction::AttachSource],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(3)),
+                one(TargetRule::Filtered {
+                    base: &TargetRule::YOUR_CREATURE,
+                    predicate: &TargetPredicate::Legendary,
+                }),
+                &[Instruction::AttachSource],
+            )
         },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 7,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ActivatedAbility::equip(generic(7)),
     ],
     ..CardRules::EMPTY
 };

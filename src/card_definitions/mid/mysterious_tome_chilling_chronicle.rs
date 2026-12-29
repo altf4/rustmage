@@ -4,22 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::TransformSource],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1), Instruction::TransformSource],
+    )],
     ..CardRules::EMPTY
 };

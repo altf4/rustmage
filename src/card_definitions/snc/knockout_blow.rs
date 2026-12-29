@@ -1,7 +1,7 @@
 const RED_TARGET: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
         base: &TargetRule::CREATURE,
-        predicate: &TargetPredicate::Colors(8),
+        predicate: &TargetPredicate::Colors(colors::RED),
     },
     discount: generic(2),
 };

@@ -1,38 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::grow(Subject::Targets, -1, -1)],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
+            one(TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, -1, -1)],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::THRESHOLD,
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 0, 2, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::grow(Subject::Targets, -2, -2)],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black; 2]))
+                },
+                one(TargetRule::CREATURE),
+                &[Instruction::grow(Subject::Targets, -2, -2)],
+            )
         },
     ],
     ..CardRules::EMPTY

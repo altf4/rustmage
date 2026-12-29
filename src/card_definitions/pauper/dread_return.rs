@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::SacrificePermanents(3),
             filter: SacrificeFilter::CREATURE,
         }),
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        flashback_cost: Some(ManaCost::ZERO),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

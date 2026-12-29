@@ -4,60 +4,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::AttackedThisTurn,
-            }),
-            program: &[Instruction::Prepare {
-                subject: Subject::Targets,
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(generic(2))
+                },
+                one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::AttackedThisTurn,
+                }),
+                &[Instruction::Prepare {
+                    subject: Subject::Targets,
+                }],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(4))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Prepare {
+            one(TargetRule::CREATURE),
+            &[Instruction::Prepare {
                 subject: Subject::Targets,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

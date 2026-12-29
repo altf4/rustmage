@@ -14,31 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::damage(3)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Rev,
                 1,
             )],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(3))],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

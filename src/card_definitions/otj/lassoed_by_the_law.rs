@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(MERCENARY, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(MERCENARY, 1)]),
     ],
     ..CardRules::EMPTY
 };

@@ -1,18 +1,7 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 3 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<3>()],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
@@ -36,15 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })],
         },
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
         vehicle_stats: Some(Stats {

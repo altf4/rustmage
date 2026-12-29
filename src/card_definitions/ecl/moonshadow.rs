@@ -9,16 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         lore: 0,
     },
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
             event: &TriggerCondition::PermanentCardsEnterYourGraveyard,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveSourceCounterIfAny {
+        &[Instruction::RemoveSourceCounterIfAny {
             kind: CounterKind::MinusOne,
             skip: 0,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

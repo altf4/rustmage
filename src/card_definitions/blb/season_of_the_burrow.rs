@@ -12,36 +12,15 @@ const PERMANENT_CARD: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarg
 // The printed costs are one, two, and three pawprints, with a budget of five.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Choose no modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
-        SpellMode {
-            text: "Create 1 Rabbit",
-            targets: TargetPlan::NONE,
-            program: &[RABBIT],
-        },
-        SpellMode {
-            text: "Create 2 Rabbits",
-            targets: TargetPlan::NONE,
-            program: &[RABBIT, RABBIT],
-        },
-        SpellMode {
-            text: "Create 3 Rabbits",
-            targets: TargetPlan::NONE,
-            program: &[RABBIT, RABBIT, RABBIT],
-        },
-        SpellMode {
-            text: "Create 4 Rabbits",
-            targets: TargetPlan::NONE,
-            program: &[RABBIT, RABBIT, RABBIT, RABBIT],
-        },
-        SpellMode {
-            text: "Create 5 Rabbits",
-            targets: TargetPlan::NONE,
-            program: &[RABBIT, RABBIT, RABBIT, RABBIT, RABBIT],
-        },
+        SpellMode::no_modes("Choose no modes"),
+        SpellMode::untargeted("Create 1 Rabbit", &[RABBIT]),
+        SpellMode::untargeted("Create 2 Rabbits", &[RABBIT, RABBIT]),
+        SpellMode::untargeted("Create 3 Rabbits", &[RABBIT, RABBIT, RABBIT]),
+        SpellMode::untargeted("Create 4 Rabbits", &[RABBIT, RABBIT, RABBIT, RABBIT]),
+        SpellMode::untargeted(
+            "Create 5 Rabbits",
+            &[RABBIT, RABBIT, RABBIT, RABBIT, RABBIT],
+        ),
         SpellMode {
             text: "Exile a nonland permanent",
             targets: TargetPlan::Single(NONLAND),

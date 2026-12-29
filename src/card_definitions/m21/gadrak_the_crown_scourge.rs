@@ -16,15 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(ATTACK_RESTRICTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5302),
             amount: AmountValue::Stat(StatValue::NontokenCreaturesDiedThisTurn),
             tapped: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

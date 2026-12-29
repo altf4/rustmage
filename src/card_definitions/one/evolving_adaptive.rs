@@ -8,15 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYouIfGreaterStats,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OtherCreatureEntersYouIfGreaterStats,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Oil,
             1,
         )],
-    }],
+    )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,

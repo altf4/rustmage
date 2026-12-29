@@ -7,14 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::grow(Subject::Targets, -4, -4)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard(1),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(1),
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::gain_life(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

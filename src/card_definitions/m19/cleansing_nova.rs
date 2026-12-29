@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Destroy all creatures",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyKindsRememberControllers(CREATURE_KIND)],
-        },
-        SpellMode {
-            text: "Destroy all artifacts and enchantments",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyKindsRememberControllers(
+        SpellMode::untargeted(
+            "Destroy all creatures",
+            &[Instruction::DestroyKindsRememberControllers(CREATURE_KIND)],
+        ),
+        SpellMode::untargeted(
+            "Destroy all artifacts and enchantments",
+            &[Instruction::DestroyKindsRememberControllers(
                 ARTIFACT_KIND | ENCHANTMENT_KIND,
             )],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

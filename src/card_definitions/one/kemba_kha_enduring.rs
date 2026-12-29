@@ -23,22 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         program: &[Instruction::AttachTargetEquipmentToEntering],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5332), 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2])),
+        &[Instruction::create_tokens(Card(5332), 1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

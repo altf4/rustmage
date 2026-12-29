@@ -5,20 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Zombie"),
-                ..CreatureFilter::YOURS
-            }],
+            filters: &[CreatureFilter::YOURS.with_subtype("Zombie")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5258), 2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(5258),
+        2,
+    )])],
     ..CardRules::EMPTY
 };

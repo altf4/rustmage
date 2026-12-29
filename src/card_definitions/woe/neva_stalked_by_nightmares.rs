@@ -10,18 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: ENCHANTMENT_KIND,
                 relation: CastRelation::You,
                 ..DepartureRule::DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::scry(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

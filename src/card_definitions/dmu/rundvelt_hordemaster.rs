@@ -4,25 +4,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Goblin"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Goblin")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subtypes: &["Goblin"],
             relation: CastRelation::You,
             subject: DepartureSubject::SelfOrOtherMatching,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
@@ -36,6 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::GrantExiledResultCastUntilEndOfNextTurn,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

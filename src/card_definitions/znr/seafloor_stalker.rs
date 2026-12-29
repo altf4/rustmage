@@ -1,24 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 4,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Blue])),
+        &[
             Instruction::grow(Subject::Source, 1, 0),
             Instruction::cannot_be_blocked(Subject::Source),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         activation_generic_reductions: &[(
             0,

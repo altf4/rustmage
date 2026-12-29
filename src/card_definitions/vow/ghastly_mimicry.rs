@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyTokenWithExceptions {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Attached,
             amount: 1,
             exceptions: CopyExceptions {
@@ -12,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..CopyExceptions::NONE
             },
         }],
-    }],
+    )],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),
         ..CardExtras::EMPTY

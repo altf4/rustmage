@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
     sorcery: true,
-    once_per_turn: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,21 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
-                predicate: &TargetPredicate::Colors(1 << 3),
+                predicate: &TargetPredicate::Colors(colors::RED),
             }),
             program: &[Instruction::CastTargetedGraveyardPaid {
                 spend_any_mana: false,
@@ -41,10 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-8),
             program: &[
                 Instruction::DiscardHand(PlayerSet::Controller),
                 Instruction::draw(7),

@@ -15,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         TAP,
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(generic(4)),
             program: &[Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Citizen"]),

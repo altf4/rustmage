@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::If {
                 guard: StepGuard::CreatureDied,
                 skip: 2,
@@ -12,24 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::create_tapped_tokens(Card::from_catalogue_id(8684), 1),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Skeleton"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Skeleton"),
                 Keywords::TRAMPLE,
             )),
             StaticAbilityFragment::ControlledSubtypeAttacksEachCombat("Skeleton"),
             StaticAbilityFragment::CreatureGroupScaling {
-                filters: &[CreatureFilter {
-                    subtype: Some("Skeleton"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Skeleton")],
                 value: StatValue::Count(CountFilter {
                     subtype: Some("Skeleton"),
                     ..CountFilter::controlled(0)
@@ -40,10 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Skeleton"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Skeleton")],
                 stats: Stats {
                     power: -1,
                     toughness: 0,

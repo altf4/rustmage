@@ -18,8 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaSymbols {
                 filter: &CastFilter::Noncreature,
@@ -27,13 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::MshBlueMerfolkToken,
             amount: AmountValue::CastSpellManaSymbols(ChoiceColor::Blue),
             tapped: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

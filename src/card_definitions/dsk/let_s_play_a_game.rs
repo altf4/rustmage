@@ -9,41 +9,19 @@ const GAIN: Instruction = Instruction::gain_life(3);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Opposing creatures get -1/-1",
-            targets: TargetPlan::NONE,
-            program: &[SHRINK],
-        },
-        SpellMode {
-            text: "Each opponent discards two cards",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD],
-        },
-        SpellMode {
-            text: "Each opponent loses 3 life and you gain 3 life",
-            targets: TargetPlan::NONE,
-            program: &[LOSE, GAIN],
-        },
-        SpellMode {
-            text: "Shrink and discard",
-            targets: TargetPlan::NONE,
-            program: &[SHRINK, DISCARD],
-        },
-        SpellMode {
-            text: "Shrink and change life totals",
-            targets: TargetPlan::NONE,
-            program: &[SHRINK, LOSE, GAIN],
-        },
-        SpellMode {
-            text: "Discard and change life totals",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD, LOSE, GAIN],
-        },
-        SpellMode {
-            text: "Shrink, discard, and change life totals",
-            targets: TargetPlan::NONE,
-            program: &[SHRINK, DISCARD, LOSE, GAIN],
-        },
+        SpellMode::untargeted("Opposing creatures get -1/-1", &[SHRINK]),
+        SpellMode::untargeted("Each opponent discards two cards", &[DISCARD]),
+        SpellMode::untargeted(
+            "Each opponent loses 3 life and you gain 3 life",
+            &[LOSE, GAIN],
+        ),
+        SpellMode::untargeted("Shrink and discard", &[SHRINK, DISCARD]),
+        SpellMode::untargeted("Shrink and change life totals", &[SHRINK, LOSE, GAIN]),
+        SpellMode::untargeted("Discard and change life totals", &[DISCARD, LOSE, GAIN]),
+        SpellMode::untargeted(
+            "Shrink, discard, and change life totals",
+            &[SHRINK, DISCARD, LOSE, GAIN],
+        ),
     ]),
     mode_counts: Some(&[1, 1, 1, 2, 2, 2, 3]),
     extras: &CardExtras {

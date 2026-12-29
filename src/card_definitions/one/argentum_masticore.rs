@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FIRST_STRIKE.union(Keywords::PROTECTION_MULTICOLORED),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::may(3),
                 Instruction::DiscardOneReflexiveManaValue(1),
                 Instruction::IfAmountAtLeast {
@@ -16,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::SacrificeSourceByController,
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::ManaValueAtMost {

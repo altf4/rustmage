@@ -2,21 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     deck_limit: None,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 2,
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::create_tokens(Card::from_catalogue_id(6071), 2),
             Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
@@ -28,8 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

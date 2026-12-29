@@ -1,53 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,
             1,
         )],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Charge), 2)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 1,
-                mana_component: true,
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Charge), 5)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(5)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            one(TargetRule::Any),
+            &[Instruction::damage(5)],
+        ),
     ],
     ..CardRules::EMPTY
 };

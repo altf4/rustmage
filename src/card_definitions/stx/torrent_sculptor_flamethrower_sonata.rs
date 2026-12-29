@@ -6,32 +6,24 @@ const HALF_ROUNDED_UP: AmountValue = AmountValue::Divided {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::MoveOwnedGraveyardCard {
-                        kinds: INSTANT_OR_SORCERY,
-                        to_bottom: false,
-                    },
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: None,
-                    filter: SacrificeFilter::ANY,
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::enters(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::MoveOwnedGraveyardCard {
+                    kinds: INSTANT_OR_SORCERY,
+                    to_bottom: false,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: HALF_ROUNDED_UP,
-                },
-            ],
-        },
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(1),
+                optional_skip: None,
+                filter: SacrificeFilter::ANY,
+            },
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: HALF_ROUNDED_UP,
+            },
+        ]),
     ],
     ..CardRules::EMPTY
 };

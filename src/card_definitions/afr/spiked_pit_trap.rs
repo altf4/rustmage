@@ -1,18 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(5))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[
+        one(TargetRule::CREATURE),
+        &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {
                 minimum: 1,
@@ -27,10 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,27 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     activated: &[
         ActivatedAbility::TAP_RED,
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Filtered {
+            one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::damage(6)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::damage(6)],
+        ),
     ],
     ..CardRules::EMPTY
 };

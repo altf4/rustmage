@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             program: &[Instruction::ReturnTargetTappedAttacking],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::If {
                     guard: StepGuard::VoidActive,
                     skip: 1,
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::SacrificeSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

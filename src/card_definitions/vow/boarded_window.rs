@@ -20,13 +20,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         live_static_effects: &[BONUS],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::PlayerDamageReceivedThisTurn, 4),
             event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileSourceGainLifeIfMoved(0)],
-    }],
+        &[Instruction::ExileSourceGainLifeIfMoved(0)],
+    )],
     ..CardRules::EMPTY
 };

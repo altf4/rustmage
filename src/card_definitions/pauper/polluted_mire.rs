@@ -3,23 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[
         ActivatedAbility::TAP_BLACK,
-        ActivatedAbility {
-            origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            cycling: true,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::cycling(generic(2)),
     ],
     ..CardRules::EMPTY
 };

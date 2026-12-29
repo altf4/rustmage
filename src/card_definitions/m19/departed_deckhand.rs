@@ -7,32 +7,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Spirit",
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfTargeted {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfTargeted {
             relation: CastRelation::Any,
             spells_only: true,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSource],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
-        program: &[Instruction::OnlyBlockedBySubtypeThisTurn {
+        &[Instruction::SacrificeSource],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
+        one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+        &[Instruction::OnlyBlockedBySubtypeThisTurn {
             subject: Subject::Targets,
             subtype: "Spirit",
         }],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

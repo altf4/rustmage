@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OpponentTakesPermanent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5302), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OpponentTakesPermanent,
+            &[Instruction::create_tokens(Card(5302), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

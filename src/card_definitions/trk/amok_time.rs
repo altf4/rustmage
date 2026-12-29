@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 recipient: 1,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::gain_life(3)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),

@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5246), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5246), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::LifeGained {
                 first_only: false,

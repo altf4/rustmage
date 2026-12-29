@@ -20,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::tap_mana(
                 ManaRecipients::Controlled(ARTIFACT_KIND),
                 ManaProduction::Tagged {
-                    production: &ManaProduction::Fixed([0, 1, 0, 0, 0, 0]),
+                    production: &ManaProduction::colored(ChoiceColor::Blue, 1),
                     quality: &ManaQuality::restricted(ManaRestriction::CastFromNonhand),
                 },
             )],

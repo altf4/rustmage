@@ -4,19 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutPlayerCountersScaled {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::Controller,
                 kind: ENERGY,
                 amount: AmountValue::Fixed(1),
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::MayPayPlayerCounters {
                     cost: PlayerCounterCost {
                         kind: ENERGY,
@@ -27,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::draw(1),
                 Instruction::lose_life(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

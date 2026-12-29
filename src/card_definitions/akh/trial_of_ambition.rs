@@ -11,11 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
+            &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+        ),
     ],
     ..CardRules::EMPTY
 };

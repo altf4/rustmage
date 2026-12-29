@@ -1,18 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+        &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[TargetPredicate::Subtype("Goblin")],
             effect: BattlefieldGroupEffect::AddCounters {
@@ -21,21 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remember: false,
             },
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: ARTIFACT_KIND,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
                 skip: 1,
             },
             Instruction::CreateTemporaryTokens {
@@ -44,6 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

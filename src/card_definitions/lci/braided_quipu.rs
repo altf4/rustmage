@@ -2,35 +2,18 @@
 const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(ARTIFACTS)),
             ),
             Instruction::PutSourceThirdFromTop,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

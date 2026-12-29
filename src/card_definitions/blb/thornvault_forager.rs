@@ -1,19 +1,7 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
-const TAP_ABILITY: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP_ABILITY: ActivatedAbility =
+    ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Fixed(GREEN))]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -28,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP_ABILITY.cost
             },
             program: &[Instruction::AddMana(ManaProduction::Combination {
-                mask: 31,
+                mask: colors::ALL,
                 amount: 2,
             })],
             ..TAP_ABILITY

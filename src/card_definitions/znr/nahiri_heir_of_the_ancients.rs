@@ -3,15 +3,8 @@ const EQUIPMENT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
     ..CountFilter::controlled(0)
 }));
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -22,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             program: &[
                 Instruction::CreateTokensScaledRememberEntrants {
                     token: Card(9597),
@@ -37,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(6),
                 LibrarySelectionSpec {
@@ -57,10 +44,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::Damage(AmountValue::Sum(&[
                 EQUIPMENT, EQUIPMENT,

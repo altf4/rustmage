@@ -4,19 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::discard_up_to_draw(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::discard_up_to_draw(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfAttacks,
                 guard: StepGuard::at_least(StatValue::Count(GRAVE), 7),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileRandomGraveyardPlayThisTurn],
-        },
+            &[Instruction::ExileRandomGraveyardPlayThisTurn],
+        ),
     ],
     ..CardRules::EMPTY
 };

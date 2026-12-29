@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::RevealTargetHandMayExileLinked],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateSizedTokensForLinkedExileOwners { token: Card(5326) }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::CreateSizedTokensForLinkedExileOwners { token: Card(5326) }],
+        ),
     ],
     ..CardRules::EMPTY
 };

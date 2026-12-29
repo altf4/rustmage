@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card::from_catalogue_id(5259), 1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
                 minimum: 1,
@@ -29,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             COPY,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

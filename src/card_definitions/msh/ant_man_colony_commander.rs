@@ -2,20 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 1,
-                    },
-                    skip: 1,
-                },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::MayPayMana {
+                cost: generic(1),
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),
@@ -25,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CounterPlacedByYou {
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::PlusOne,
                 filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5249), 1)],
-        },
+            &[Instruction::create_tokens(Card(5249), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

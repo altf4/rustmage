@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YouTurnPermanentFaceUp,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
+        TriggeredAbility::enters(&[Instruction::ManifestDread]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YouTurnPermanentFaceUp,
+            &[Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

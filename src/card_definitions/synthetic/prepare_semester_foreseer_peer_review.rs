@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Blue])],
         prepared_identity: Some("@prepare/semester_foreseer_peer_review"),
         ..CardExtras::EMPTY
     },

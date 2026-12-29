@@ -2,34 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowDeclaredAttackers {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreaturesAttackYou,
+        &[Instruction::GrowDeclaredAttackers {
             power: -1,
             toughness: 0,
             keywords: Keywords::NONE,
         }],
-    }],
+    )],
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::PlusOne,
-            3,
-        )],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue; 2])),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                3,
+            )],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

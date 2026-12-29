@@ -1,30 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(
-            Card::from_catalogue_id(6972),
-            1,
-        )],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 1, 0, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 1),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 ..SacrificeFilter::OTHER_CREATURE
             })),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::Black, ChoiceColor::Red],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
+        &[Instruction::affect_group(
             BattlefieldGroup::YOUR_OTHER_CREATURES,
             BattlefieldGroupEffect::Modify {
                 power: 1,
@@ -33,8 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::MENACE.union(Keywords::HASTE),
             },
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

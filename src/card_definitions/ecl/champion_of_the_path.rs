@@ -2,16 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Elemental"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Elemental"])),
+            &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
 
     extras: &CardExtras {

@@ -1,27 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::may(1),
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            remove: Some((Some(CounterKind::Quest), 3)),
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
+            remove: Some((Some(CounterKind::Quest), 3)),
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(CREATURE_KIND)),
-        program: &[Instruction::RETURN_TO_HAND],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        TargetPlan::up_to(2, TargetRule::in_your_graveyard(CREATURE_KIND)),
+        &[Instruction::RETURN_TO_HAND],
+    )],
     ..CardRules::EMPTY
 };

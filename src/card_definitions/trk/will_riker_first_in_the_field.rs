@@ -1,10 +1,9 @@
 // Oracle and official Star Trek release notes reviewed; XMage class absent at the pinned revision.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryToSacrificeAtNextOwnEndStep(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::SelectLibraryToSacrificeAtNextOwnEndStep(
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::All,
@@ -22,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             },
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

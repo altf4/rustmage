@@ -1,29 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::dies(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Union(&[
+        one(TargetRule::Union(&[
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::damage(1)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::damage(1)],
+    )],
     ..CardRules::EMPTY
 };

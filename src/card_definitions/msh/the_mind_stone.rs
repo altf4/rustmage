@@ -9,30 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility::TAP_WHITE,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 5,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::HarnessSource],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::HarnessSource],
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),

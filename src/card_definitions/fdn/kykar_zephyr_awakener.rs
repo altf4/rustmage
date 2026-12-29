@@ -2,25 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Exile another target creature you control. Return that card under its owner's control at the beginning of the next end step.",
                 targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
                 program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
             },
-            SpellMode {
-                text: "Create a 1/1 white Spirit creature token with flying.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::create_tokens(Card(5342), 1)],
-            },
+            SpellMode::untargeted(
+                "Create a 1/1 white Spirit creature token with flying.",
+                &[Instruction::create_tokens(Card(5342), 1)],
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

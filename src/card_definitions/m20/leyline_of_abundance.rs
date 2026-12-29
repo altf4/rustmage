@@ -7,26 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0, 0, 0, 0, 1, 0,
         ])],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 6,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(6, &[ChoiceColor::Green; 2])),
+        &[Instruction::put_group_counters(
             BattlefieldGroup::YOUR_CREATURES,
             CounterKind::PlusOne,
             1,
         )],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         opening_hand_battlefield: true,
         ..CardExtras::EMPTY

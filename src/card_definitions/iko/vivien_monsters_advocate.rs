@@ -2,10 +2,7 @@ const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbili
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets: TargetPlan::NONE,
         program,
         sorcery: true,
@@ -51,10 +48,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         loyalty(-2, &[Instruction::DelayNextCreatureSpell { ability: 0 }]),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedSpellCastCreature,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchCreatureBelowCastManaValue],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedSpellCastCreature,
+        &[Instruction::SearchCreatureBelowCastManaValue],
+    )],
     ..CardRules::EMPTY
 };

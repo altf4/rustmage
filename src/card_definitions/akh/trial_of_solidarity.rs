@@ -1,24 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                BattlefieldGroup::YOUR_CREATURES,
-                BattlefieldGroupEffect::Modify {
-                    power: 2,
-                    toughness: 1,
-                    amount: AmountValue::Fixed(1),
-                    keywords: Keywords::VIGILANCE,
-                },
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        },
+        TriggeredAbility::enters(&[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: 2,
+                toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::VIGILANCE,
+            },
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Cartouche"])),
+            &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -11,13 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::AttachedCreaturePowerDamage],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EventObjectDamageReceivedPlayers(
+        TriggeredAbility::untargeted(
+            TriggerCondition::AttachedCreatureDamaged,
+            &[Instruction::EventObjectDamageReceivedPlayers(
                 PlayerSet::Opponent,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -13,14 +13,10 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CastGraveyard {
-            kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
-            exile_instants_sorceries: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::CastGraveyard {
+        kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
+        exile_instants_sorceries: true,
+    }])],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

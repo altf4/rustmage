@@ -18,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::Oil,
                 skip: 0,
@@ -32,7 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,

@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5477), 1)],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::create_tokens(
+        Card(5477),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

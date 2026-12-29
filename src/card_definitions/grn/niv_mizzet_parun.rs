@@ -10,15 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Any),
             program: &[Instruction::damage(1)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Any,
                 filter: CastFilter::InstantSorcery,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     extras: &CardExtras {
         uncounterable: true,

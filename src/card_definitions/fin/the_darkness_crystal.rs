@@ -3,7 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Any,
-        mask: 4,
+        mask: colors::BLACK,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
@@ -24,27 +24,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 4,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]))
         },
-        targets: one(TargetRule::LinkedExileCreature {
+        one(TargetRule::LinkedExileCreature {
             ability_origin: None,
         }),
-        program: &[Instruction::ReturnExiledTargetTappedWithCounters(&[(
+        &[Instruction::ReturnExiledTargetTappedWithCounters(&[(
             CounterKind::PlusOne,
             2,
         )])],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

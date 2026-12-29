@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSpellDealsDamage,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TransformSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSpellDealsDamage,
+        &[Instruction::TransformSource],
+    )],
     ..CardRules::EMPTY
 };

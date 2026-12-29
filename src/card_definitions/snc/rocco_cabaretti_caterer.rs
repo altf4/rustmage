@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersIfCastByController,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersIfCastByController,
+        &[
             Instruction::may(1),
             Instruction::SearchCreaturesUpToChosenX(SearchSpec::to_battlefield(
                 SearchFilter::Creature,
@@ -11,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 false,
             )),
         ],
-    }],
+    )],
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY

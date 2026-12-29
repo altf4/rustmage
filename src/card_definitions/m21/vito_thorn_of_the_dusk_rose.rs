@@ -8,24 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 2, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black; 2])),
+        &[Instruction::grant_group(
             BattlefieldGroup::YOUR_CREATURES,
             Keywords::LIFELINK,
         )],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

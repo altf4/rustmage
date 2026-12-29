@@ -5,54 +5,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies("Human"),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrOtherControlledNontokenSubtypeDies("Human"),
+            &[
                 Instruction::lose_life(1),
                 Instruction::create_tokens(Card::from_catalogue_id(5254), 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::exactly(StatValue::ControllerLife, 13),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 4,
-                        colored: [0, 0, 2, 0, 0, 0],
-                    },
+                    cost: ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: false,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(2)),
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Human"),
         }),
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::LIFELINK,
         }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
-    }],
+    )],
     ..CardRules::EMPTY
 };

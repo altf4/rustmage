@@ -9,13 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicked_entry_counters: 1,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::PlusOne), 0),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-    }],
+        &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+    )],
     ..CardRules::EMPTY
 };

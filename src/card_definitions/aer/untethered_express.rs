@@ -8,25 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::PlusOne,
-            1,
-        )],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::put_counters(
+        Subject::Source,
+        CounterKind::PlusOne,
+        1,
+    )])],
+    activated: &[ActivatedAbility::crew::<1>()],
     ..CardRules::EMPTY
 };

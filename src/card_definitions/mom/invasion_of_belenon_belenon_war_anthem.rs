@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(6073), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(6073),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

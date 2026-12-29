@@ -27,8 +27,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::at_least(
@@ -41,42 +41,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     event: &TriggerCondition::YOUR_END_STEP,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

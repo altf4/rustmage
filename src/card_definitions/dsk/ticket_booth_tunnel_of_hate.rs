@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::ManifestDread],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {

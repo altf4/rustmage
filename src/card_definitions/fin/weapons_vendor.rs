@@ -6,28 +6,20 @@ const EQUIPMENT: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::draw(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(EQUIPMENT, 1),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 1,
-                    },
+                    cost: generic(1),
                     skip: 1,
                 },
                 Instruction::Reflexive { ability: 2 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Groups(&[

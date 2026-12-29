@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND | LAND_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedPermanentBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedPermanentBecomesTapped,
+        &[Instruction::DestroyEventPermanent],
+    )],
 
     ..CardRules::EMPTY
 };

@@ -5,13 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::ManaValueMinimum {
                     filter: &CastFilter::Noncreature,
@@ -19,28 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(StatValue::ControllerHandSize, 7),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

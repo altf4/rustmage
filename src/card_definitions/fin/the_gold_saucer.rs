@@ -3,45 +3,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::IfCoinFlipWon { skip: 1 },
                 Instruction::create_tokens(Card(5302), 1),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 3,
-                tap: true,
-                mana_component: true,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificePermanents(2),
                     filter: SacrificeFilter::ARTIFACT,
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

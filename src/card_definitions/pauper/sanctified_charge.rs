@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 1),
             Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_CREATURES,
-                predicates: &[TargetPredicate::Colors(1 << ChoiceColor::White.index())],
+                predicates: &[TargetPredicate::Colors(colors::WHITE)],
                 effect: BattlefieldGroupEffect::Grant(Keywords::FIRST_STRIKE),
             },
         ],

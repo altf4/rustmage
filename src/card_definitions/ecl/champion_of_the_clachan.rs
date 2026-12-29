@@ -3,10 +3,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Modify,
     fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-        filters: &[CreatureFilter {
-            subtype: Some("Kithkin"),
-            ..CreatureFilter::OTHER_YOURS
-        }],
+        filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Kithkin")],
         stats: Stats {
             power: 1,
             toughness: 1,
@@ -16,11 +13,10 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnLinkedExileToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::ReturnLinkedExileToHand],
+    )],
     static_groups: GROUPS,
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {

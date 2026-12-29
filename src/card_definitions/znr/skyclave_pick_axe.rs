@@ -8,27 +8,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: OWN_CREATURE,
             program: &[Instruction::AttachSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::LANDFALL,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Attached, 2, 2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::grow(Subject::Attached, 2, 2)],
+        ),
     ],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: OWN_CREATURE,
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            OWN_CREATURE,
+            &[Instruction::AttachSource],
+        )
     }],
     ..CardRules::EMPTY
 };

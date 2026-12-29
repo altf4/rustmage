@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             ..MESMERIZE
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::affect_group(
                     BattlefieldGroup::ControlledBy {
                         players: PlayerSet::Opponent,
@@ -28,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

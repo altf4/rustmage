@@ -8,19 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::GraveyardBottomLibrary,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::gain_life(2)],
+        )
     }],
     ..CardRules::EMPTY
 };

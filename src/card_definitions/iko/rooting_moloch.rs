@@ -8,21 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::ExileTargetsPlay { next_turn: true }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        cost: ActivationCost {
-            generic: 2,
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

@@ -37,37 +37,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnGrantedSource {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnGrantedSource {
             counter: None,
             role: None,
         }],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
-    mode_costs: Some(&[
-        ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-        },
-        ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 1,
-        },
-        ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 3,
-        },
-    ]),
+    )],
+    mode_costs: Some(&[ManaCost::ZERO, generic(1), generic(3)]),
     ..CardRules::EMPTY
 };

@@ -7,30 +7,25 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(Card(5258), 1)],
-    }],
+        &[Instruction::create_tapped_tokens(Card(5258), 1)],
+    )],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(1)],
-        sorcery: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::surveil(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

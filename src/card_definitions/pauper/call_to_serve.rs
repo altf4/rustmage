@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
         base: &TargetRule::CREATURE,
-        predicate: &TargetPredicate::WithoutColors(4),
+        predicate: &TargetPredicate::WithoutColors(colors::BLACK),
     })),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[
@@ -28,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        enchant_restriction: Some(EnchantRestriction::WithoutColors(4)),
+        enchant_restriction: Some(EnchantRestriction::WithoutColors(colors::BLACK)),
         ..CardExtras::EMPTY
     },
 

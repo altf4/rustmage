@@ -1,10 +1,7 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(4),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -17,32 +14,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-        ))],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+        ),
+    )])],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 1, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [3, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Blue],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Blue],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 3]),
         ],
         ..CardExtras::EMPTY
     },

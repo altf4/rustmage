@@ -1,14 +1,4 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 
@@ -18,10 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
             targets: PLAYER,
             program: &[Instruction::mill(PlayerSet::Targeted, 1)],

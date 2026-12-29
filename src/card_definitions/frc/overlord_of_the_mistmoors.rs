@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         impending: Some(ImpendingSpec {
-            cost: ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 2,
-            },
+            cost: ManaCost::with_symbols(2, &[ChoiceColor::White; 2]),
             time_counters: 4,
         }),
         ..CardExtras::EMPTY

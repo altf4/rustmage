@@ -2,34 +2,30 @@
 const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::surveil(1)],
+    )],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 1, 0, 1, 0],
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Union(&[
-            TargetRule::in_your_graveyard(CREATURE_KIND),
-            TargetRule::Filtered {
-                base: &OWN_GRAVE,
-                predicate: &TargetPredicate::Subtype("Vehicle"),
-            },
-        ])),
-        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                sacrifice: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black, ChoiceColor::Green],
+                ))
+            },
+            one(TargetRule::Union(&[
+                TargetRule::in_your_graveyard(CREATURE_KIND),
+                TargetRule::Filtered {
+                    base: &OWN_GRAVE,
+                    predicate: &TargetPredicate::Subtype("Vehicle"),
+                },
+            ])),
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
+        )
     }],
     ..CardRules::EMPTY
 };

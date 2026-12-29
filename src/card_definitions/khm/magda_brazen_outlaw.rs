@@ -4,25 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Dwarf"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Dwarf")],
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Dwarf"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Dwarf"),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(5),
                 filter: SacrificeFilter {
@@ -32,16 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
+        &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::AnyOf(&[SearchFilter::Artifact, SearchFilter::Subtype("Dragon")]),
             1,
             false,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

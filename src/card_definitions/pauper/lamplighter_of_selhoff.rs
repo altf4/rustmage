@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
@@ -12,12 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

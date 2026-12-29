@@ -5,14 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                CreatureFilter {
-                    subtype: Some("Fungus"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Saproling"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
+                CreatureFilter::OTHER_YOURS.with_subtype("Fungus"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Saproling"),
             ],
             stats: Stats {
                 power: 1,

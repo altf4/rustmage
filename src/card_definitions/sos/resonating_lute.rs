@@ -13,28 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(StatValue::ControllerHandSize, 7),
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::tap(&[Instruction::draw(1)])
     }],
     ..CardRules::EMPTY
 };

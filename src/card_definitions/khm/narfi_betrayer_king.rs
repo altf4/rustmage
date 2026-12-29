@@ -23,17 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
+        )
     }],
     ..CardRules::EMPTY
 };

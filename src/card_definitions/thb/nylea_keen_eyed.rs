@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Type,
             fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-                colors: 16,
+                colors: colors::GREEN,
                 minimum: 5,
             }],
         },
@@ -24,19 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::CostReduction(CREATURE_DISCOUNT)],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -49,8 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

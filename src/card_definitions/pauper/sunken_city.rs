@@ -10,21 +10,17 @@ const LIVE: LiveStaticEffect = LiveStaticEffect {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 0,
-                    colored: [0, 2, 0, 0, 0, 0],
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
                 skip: 1,
             },
             Instruction::Skip(1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

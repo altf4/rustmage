@@ -2,33 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(2)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 1, 0],
-            generic: 4,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::surveil(2)])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5244),
             amount: AmountValue::Stat(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES),
             tapped: false,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -30,46 +30,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(2),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ARTIFACT,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
-                Instruction::draw(1),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(2),
+                &[
+                    Instruction::ChooseObjects {
+                        kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
+                        players: PlayerSet::Controller,
+                        filter: SacrificeFilter::ARTIFACT,
+                        amount: AmountValue::Fixed(1),
+                        optional_skip: Some(1),
+                    },
+                    Instruction::draw(1),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5470), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(0), &[Instruction::create_tokens(Card(5470), 1)])
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-7),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(5471))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(-7), &[Instruction::CreateEmblem(Card(5471))])
         },
     ],
     ..CardRules::EMPTY

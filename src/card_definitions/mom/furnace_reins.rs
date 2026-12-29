@@ -11,10 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamagePlayerOrBattle),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SourceCombatDamagePlayerOrBattle),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

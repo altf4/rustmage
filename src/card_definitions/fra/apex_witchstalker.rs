@@ -1,45 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrDies,
+        &[Instruction::gain_life(2)],
+    )],
+    activated: &[ActivatedAbility::cycling_with(
+        generic(2),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::BasicLand,
             1,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    )],
     keywords: Keywords::MENACE,
     ..CardRules::EMPTY
 };

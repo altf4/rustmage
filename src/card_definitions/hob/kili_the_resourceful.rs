@@ -15,12 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::other_enters_you(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::other_enters_you(
             EntryPredicate::subtypes(&["Dwarf", "Equipment"]),
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

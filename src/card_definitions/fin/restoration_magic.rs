@@ -19,41 +19,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(3),
             ],
         },
-        SpellMode {
-            text: "Curaga — {3}{W} — Permanents you control gain hexproof and indestructible until end of turn. You gain 6 life.",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Curaga — {3}{W} — Permanents you control gain hexproof and indestructible until end of turn. You gain 6 life.",
+            &[
                 Instruction::GrantPermanentsThisTurn(
                     Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
                 ),
                 Instruction::gain_life(6),
             ],
-        },
+        ),
     ]),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     mode_costs: Some(&[
-        ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-        },
-        ManaCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 1,
-        },
-        ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
-        },
+        ManaCost::ZERO,
+        generic(1),
+        ManaCost::with_symbols(3, &[ChoiceColor::White]),
     ]),
     ..CardRules::EMPTY
 };

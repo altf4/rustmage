@@ -14,18 +14,14 @@ const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            ROLL,
-            band(1, 9),
-            sacrifice(PlayerSet::Each, 1),
-            band(10, 19),
-            sacrifice(PlayerSet::Opponent, 1),
-            band(20, 20),
-            sacrifice(PlayerSet::Opponent, 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        ROLL,
+        band(1, 9),
+        sacrifice(PlayerSet::Each, 1),
+        band(10, 19),
+        sacrifice(PlayerSet::Opponent, 1),
+        band(20, 20),
+        sacrifice(PlayerSet::Opponent, 2),
+    ])],
     ..CardRules::EMPTY
 };

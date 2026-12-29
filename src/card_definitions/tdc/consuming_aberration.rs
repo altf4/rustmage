@@ -1,15 +1,14 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RevealUntilLandToGraveyard(PlayerSet::Opponent)],
-    }],
+        &[Instruction::RevealUntilLandToGraveyard(PlayerSet::Opponent)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,

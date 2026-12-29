@@ -1,22 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::crew::<1>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 5,

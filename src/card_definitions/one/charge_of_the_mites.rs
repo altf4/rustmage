@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CountFilter::controlled(CREATURE_KIND),
             )))],
         },
-        SpellMode {
-            text: "Create two Phyrexian Mites",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(6677), 2)],
-        },
+        SpellMode::untargeted(
+            "Create two Phyrexian Mites",
+            &[Instruction::create_tokens(Card(6677), 2)],
+        ),
     ]),
     ..CardRules::EMPTY
 };

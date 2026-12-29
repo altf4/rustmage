@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnEventCardToHand],
+    )],
     ..CardRules::EMPTY
 };

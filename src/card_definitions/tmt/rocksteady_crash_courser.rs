@@ -1,10 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const SELF: KeywordGrant = KeywordGrant::source(Keywords::MAX_ONE_BLOCKER);
 const BOARS: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Boar"),
-        ..CreatureFilter::YOURS
-    },
+    CreatureFilter::YOURS.with_subtype("Boar"),
     Keywords::MAX_ONE_BLOCKER,
 );
 const GROUPS: &[StaticAbilityGroup] = &[
@@ -21,33 +18,13 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    activated: &[ActivatedAbility::cycling_with(
+        generic(2),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::Subtype("Forest"),
             1,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

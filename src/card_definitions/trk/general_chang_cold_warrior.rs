@@ -2,19 +2,12 @@
 // live controlled Klingon cohort.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+        &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[TargetPredicate::Subtype("Klingon")],
             effect: BattlefieldGroupEffect::AddCounters {
@@ -23,8 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remember: false,
             },
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

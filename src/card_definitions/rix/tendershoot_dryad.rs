@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-                filters: &[CreatureFilter {
-                    subtype: Some("Saproling"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Saproling")],
                 value: StatValue::HasCitysBlessing,
                 stats: Stats {
                     power: 2,
@@ -23,10 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
+    )],
     ..CardRules::EMPTY
 };

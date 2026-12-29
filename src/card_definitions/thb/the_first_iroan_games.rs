@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5241), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(Card(5241), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(TargetRule::YOUR_CREATURE),
@@ -15,10 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 3,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::If {
                     guard: StepGuard::at_least(
                         StatValue::ControlledCreaturePowerAtLeast {
@@ -31,12 +29,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::draw(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(10352), 1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::create_tokens(Card(10352), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

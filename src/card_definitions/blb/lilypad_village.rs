@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 1, 0, 0, 0, 0]),
+                production: &ManaProduction::colored(ChoiceColor::Blue, 1),
                 quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
             })],
             ..TAP

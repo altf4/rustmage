@@ -10,33 +10,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::prevent_blocking(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::prevent_blocking(Subject::Targets)],
+    )],
     extras: &CardExtras {
         companion: Some(CompanionCondition::ActivatedPermanents),
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Red; 2]),
         ],
         ..CardExtras::EMPTY
     },

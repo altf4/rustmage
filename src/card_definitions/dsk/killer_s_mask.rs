@@ -6,29 +6,11 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ManifestDread,
-            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ManifestDread,
+        Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
+    ])],
+    activated: &[ActivatedAbility::equip(generic(2))],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

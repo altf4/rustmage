@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::ScalingModifier(LAND_POWER)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
+    )],
     ..CardRules::EMPTY
 };

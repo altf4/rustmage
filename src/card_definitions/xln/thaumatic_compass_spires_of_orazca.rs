@@ -4,32 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TransformSource],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
+        &[Instruction::TransformSource],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(3))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::BasicLand,
             1,
         ))],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

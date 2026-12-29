@@ -1,23 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::VIGILANCE,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND),
             predicate: &TargetPredicate::Legendary,
         }),
-        program: &[Instruction::DESTROY],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

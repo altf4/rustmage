@@ -6,25 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-1),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::CREATURE),
-        program: &[
-            Instruction::grow(Subject::Targets, 2, 1),
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::HASTE,
-            },
-            Instruction::scry(1),
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::loyalty(-1),
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::grow(Subject::Targets, 2, 1),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::HASTE,
+                },
+                Instruction::scry(1),
+            ],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

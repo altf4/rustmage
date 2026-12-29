@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     keywords: Keywords::DEATHTOUCH,
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 3,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(3, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

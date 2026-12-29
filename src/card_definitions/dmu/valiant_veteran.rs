@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Soldier"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Soldier")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -16,27 +13,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
-            BattlefieldGroup::Matching(&[BattlefieldFilter {
-                subtype: Some("Soldier"),
-                ..BattlefieldFilter::YOURS
-            }]),
-            CounterKind::PlusOne,
-            1,
-        )],
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White; 2]))
+            },
+            &[Instruction::put_group_counters(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
+                    subtype: Some("Soldier"),
+                    ..BattlefieldFilter::YOURS
+                }]),
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

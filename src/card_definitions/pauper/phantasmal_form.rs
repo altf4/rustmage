@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 addition: CharacteristicAddition {
                     card_types: 0,
                     creature_types: &["Illusion"],
-                    colors: 2,
+                    colors: colors::BLUE,
                     duration: AnimationDuration::EndOfTurn,
                 },
             },

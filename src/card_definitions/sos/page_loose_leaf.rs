@@ -3,15 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::DiscardNamed("Page, Loose Leaf"),
                     filter: SacrificeFilter {
@@ -19,17 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::ANY
                     },
                 }),
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
@@ -42,9 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

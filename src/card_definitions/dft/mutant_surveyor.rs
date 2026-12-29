@@ -14,42 +14,23 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    keywords: Keywords::NONE,
     static_groups: GROUPS,
     activated: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
             origin: ActivationOrigin::Graveyard,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                exile_self: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    exile_self: true,
+                    ..ActivationCost::mana(generic(3))
+                },
+                &[Instruction::draw(1)],
+            )
         },
     ],
-    triggers: &[],
 
     ..CardRules::EMPTY
 };

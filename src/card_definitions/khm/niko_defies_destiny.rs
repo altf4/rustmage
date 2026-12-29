@@ -1,25 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::Stat(StatValue::ControllerForetoldCards),
                     factor: 2,
                 },
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([1, 1, 0, 0, 0, 0]),
                 quality: &ManaQuality::restricted(ManaRestriction::ForetellOrSpellWithForetell),
             })],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::Filtered {

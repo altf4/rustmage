@@ -10,22 +10,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 4)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay(CounterSubject::Related, 4)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::draw(1),
                 Instruction::DrawToHandSize {
                     players: PlayerSet::Controller,
                     size: 3,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -10,10 +10,7 @@ const fn loyalty(
         once_per_turn: false,
         cycling: false,
         exhaust: false,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets,
         program,
     }

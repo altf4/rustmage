@@ -2,15 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            amount: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
-            power: 1,
-            toughness: 0,
-        }],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::Grow {
+        subject: Subject::Source,
+        amount: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+        power: 1,
+        toughness: 0,
+    }])],
     ..CardRules::EMPTY
 };

@@ -16,18 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
+                Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

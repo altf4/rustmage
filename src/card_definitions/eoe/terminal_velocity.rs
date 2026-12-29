@@ -16,19 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
+            &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES,
                 AmountValue::DepartureManaValue,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
+            &[Instruction::SacrificeSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

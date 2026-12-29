@@ -25,43 +25,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::FilteredCost {
-                    action: CostAction::Sacrifice,
-                    any: &[CostMatch::Kinds(LAND_KIND), CostMatch::Subtype("Lander")],
-                },
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::FilteredCost {
+                action: CostAction::Sacrifice,
+                any: &[CostMatch::Kinds(LAND_KIND), CostMatch::Subtype("Lander")],
             },
-            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(1),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
+        Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
+    ])],
+    activated: &[ActivatedAbility {
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

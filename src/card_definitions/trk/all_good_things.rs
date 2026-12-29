@@ -16,29 +16,16 @@ const DRAW_AND_LINK: &[Instruction] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: DRAW_AND_LINK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: DRAW_AND_LINK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: DRAW_AND_LINK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 1 }, DRAW_AND_LINK),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, DRAW_AND_LINK),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, DRAW_AND_LINK),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[
                 Instruction::IfLinkedExileSharesCardType { skip: 1 },
                 Instruction::gain_life(10),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

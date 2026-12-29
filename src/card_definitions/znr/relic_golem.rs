@@ -15,21 +15,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::PLAYER),
-        program: &[Instruction::mill(PlayerSet::Targeted, 2)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::PLAYER),
+        &[Instruction::mill(PlayerSet::Targeted, 2)],
+    )],
     ..CardRules::EMPTY
 };

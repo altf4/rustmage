@@ -1,18 +1,6 @@
 const WHITE: [u32; 6] = [1, 0, 0, 0, 0, 0];
-const TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed(WHITE))],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP: ActivatedAbility =
+    ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Fixed(WHITE))]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
@@ -21,12 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: WHITE,
-                generic: 1,
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost {
+                    generic: 1,
+                    colored: WHITE,
+                })
             },
             program: &[Instruction::draw(1)],
             ..TAP

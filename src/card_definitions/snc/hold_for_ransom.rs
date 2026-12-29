@@ -24,22 +24,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
         sorcery: true,
-        cost: ActivationCost {
-            generic: 7,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::SacrificeAttachmentGrantor,
-            Instruction::Draw(PlayerSet::EventObjectController, AmountValue::Fixed(1)),
-        ],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(7)),
+            &[
+                Instruction::SacrificeAttachmentGrantor,
+                Instruction::Draw(PlayerSet::EventObjectController, AmountValue::Fixed(1)),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

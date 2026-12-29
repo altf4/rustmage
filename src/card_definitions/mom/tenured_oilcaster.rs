@@ -17,10 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::MENACE,
     static_groups: STATIC,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Each, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksOrBlocks,
+        &[Instruction::mill(PlayerSet::Each, 1)],
+    )],
     ..CardRules::EMPTY
 };

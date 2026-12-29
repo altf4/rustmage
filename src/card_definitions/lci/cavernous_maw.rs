@@ -23,11 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 3,
             ),
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana(generic(2)),
             program: &[Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),

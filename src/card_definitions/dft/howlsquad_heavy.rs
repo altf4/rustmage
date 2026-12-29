@@ -1,9 +1,6 @@
 // Complete Oracle/XMage: live other-Goblin haste, exact this-combat token requirement, gated mana.
 const HASTE: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Goblin"),
-        ..CreatureFilter::OTHER_YOURS
-    },
+    CreatureFilter::OTHER_YOURS.with_subtype("Goblin"),
     Keywords::HASTE,
 );
 const GROUPS: &[StaticAbilityGroup] = &[
@@ -26,30 +23,18 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensAttackThisCombat {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::CreateTokensAttackThisCombat {
             token: Card(5324),
             amount: 1,
         }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::CountSubtype {
+    )],
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::CountSubtype {
             color: 3,
             subtype: "Goblin",
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

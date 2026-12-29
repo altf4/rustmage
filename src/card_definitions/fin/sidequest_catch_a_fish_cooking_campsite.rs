@@ -1,10 +1,9 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(1),
                 LibrarySelectionSpec {
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card(5246), 1),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

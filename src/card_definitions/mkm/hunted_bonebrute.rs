@@ -12,20 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
-                PlayerSet::Opponent,
-                AmountValue::Fixed(3),
-            )],
-        },
+        TriggeredAbility::dies(&[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(3),
+        )]),
     ],
     extras: &CardExtras {
-        disguise_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-        }),
+        disguise_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

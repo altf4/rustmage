@@ -7,21 +7,9 @@ const MILL_CHAPTER: &[Instruction] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: MILL_CHAPTER,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: MILL_CHAPTER,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: MILL_CHAPTER,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 1 }, MILL_CHAPTER),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, MILL_CHAPTER),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, MILL_CHAPTER),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
             targets: TargetPlan::up_to(

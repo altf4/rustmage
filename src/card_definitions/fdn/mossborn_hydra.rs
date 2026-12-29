@@ -9,13 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleCounterKind {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::DoubleCounterKind {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

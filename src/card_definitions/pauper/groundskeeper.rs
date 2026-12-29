@@ -1,23 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+        one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(LAND_KIND),
             predicate: &TargetPredicate::Basic,
         }),
-        program: &[Instruction::RETURN_TO_HAND],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::RETURN_TO_HAND],
+    )],
     ..CardRules::EMPTY
 };

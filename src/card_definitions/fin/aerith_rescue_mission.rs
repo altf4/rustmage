@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Take the Elevator — Create three 1/1 colorless Hero creature tokens.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5328), 3)],
-        },
+        SpellMode::untargeted(
+            "Take the Elevator — Create three 1/1 colorless Hero creature tokens.",
+            &[Instruction::create_tokens(Card(5328), 3)],
+        ),
         SpellMode {
             text: "Take 59 Flights of Stairs — Tap up to three target creatures. Put a stun counter on one of them.",
             targets: TargetPlan::up_to(3, TargetRule::CREATURE),

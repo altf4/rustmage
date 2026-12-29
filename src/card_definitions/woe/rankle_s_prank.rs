@@ -6,41 +6,28 @@ const SACRIFICE: Instruction =
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Each player discards two cards.",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD],
-        },
-        SpellMode {
-            text: "Each player loses 4 life.",
-            targets: TargetPlan::NONE,
-            program: &[LOSE_LIFE],
-        },
-        SpellMode {
-            text: "Each player discards two cards and loses 4 life.",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD, LOSE_LIFE],
-        },
-        SpellMode {
-            text: "Each player sacrifices two creatures of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[SACRIFICE],
-        },
-        SpellMode {
-            text: "Each player discards two cards and sacrifices two creatures of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD, SACRIFICE],
-        },
-        SpellMode {
-            text: "Each player loses 4 life and sacrifices two creatures of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[LOSE_LIFE, SACRIFICE],
-        },
-        SpellMode {
-            text: "Each player discards two cards, loses 4 life, and sacrifices two creatures of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[DISCARD, LOSE_LIFE, SACRIFICE],
-        },
+        SpellMode::untargeted("Each player discards two cards.", &[DISCARD]),
+        SpellMode::untargeted("Each player loses 4 life.", &[LOSE_LIFE]),
+        SpellMode::untargeted(
+            "Each player discards two cards and loses 4 life.",
+            &[DISCARD, LOSE_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Each player sacrifices two creatures of their choice.",
+            &[SACRIFICE],
+        ),
+        SpellMode::untargeted(
+            "Each player discards two cards and sacrifices two creatures of their choice.",
+            &[DISCARD, SACRIFICE],
+        ),
+        SpellMode::untargeted(
+            "Each player loses 4 life and sacrifices two creatures of their choice.",
+            &[LOSE_LIFE, SACRIFICE],
+        ),
+        SpellMode::untargeted(
+            "Each player discards two cards, loses 4 life, and sacrifices two creatures of their choice.",
+            &[DISCARD, LOSE_LIFE, SACRIFICE],
+        ),
     ]),
     mode_counts: Some(&[1, 1, 2, 1, 2, 2, 3]),
     ..CardRules::EMPTY

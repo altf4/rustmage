@@ -6,11 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         GREEN_MANA,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 3,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
             },
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(4),

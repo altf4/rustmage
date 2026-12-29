@@ -24,19 +24,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ability(1, &[Instruction::create_tokens(Card(5467), 1)]),
         ability(-3, &[Instruction::draw(3), Instruction::discard(2)]),

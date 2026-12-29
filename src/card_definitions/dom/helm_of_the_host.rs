@@ -1,26 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateNonlegendaryEquippedCopyWithKeywords(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::CreateNonlegendaryEquippedCopyWithKeywords(
             Keywords::HASTE,
         )],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(5))],
     ..CardRules::EMPTY
 };

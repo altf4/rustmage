@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::AnyOf(&[CastFilter::Artifact, CastFilter::Enchantment]),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5286), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5286), 1)],
+    )],
     ..CardRules::EMPTY
 };

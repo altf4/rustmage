@@ -2,33 +2,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
-    keywords: Keywords::NONE,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
         },
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        targets: one(TargetRule::Spell {
+        one(TargetRule::Spell {
             controller: CastRelation::Any,
             kinds: 0,
             excluded: CREATURE_KIND,
         }),
-        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 3)],
+    )],
     ..CardRules::EMPTY
 };

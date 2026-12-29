@@ -3,14 +3,10 @@ const GRAVEYARD: CountFilter = CountFilter::in_your_graveyard(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MillThenReflexive {
-                amount: 3,
-                ability: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::MillThenReflexive {
+            amount: 3,
+            ability: 1,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::OPPOSING_CREATURE),

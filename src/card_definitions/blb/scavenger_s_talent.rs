@@ -1,30 +1,21 @@
 const LEVEL_TWO: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
     guard: ActivationGuard::ClassLevelExactly(1),
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        colored: [0, 0, 1, 0, 0, 0],
-        generic: 1,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::GainClassLevel(2)],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+        &[Instruction::GainClassLevel(2)],
+    )
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
                 DepartureRule::YOUR_CREATURE_DIES,
             )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5246), 1)],
-        },
+            &[Instruction::create_tokens(Card(5246), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
@@ -36,13 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::mill(PlayerSet::Targeted, 2)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
@@ -59,7 +49,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::ChooseGraveyardReturnWithCounter(CounterKind::Finality),
             ],
-        },
+        ),
     ],
     activated: &[
         LEVEL_TWO,

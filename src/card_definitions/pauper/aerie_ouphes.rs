@@ -1,28 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
             CounterKind::MinusOne,
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::Damage(AmountValue::SourcePower)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        &[Instruction::Damage(AmountValue::SourcePower)],
+    )],
     ..CardRules::EMPTY
 };

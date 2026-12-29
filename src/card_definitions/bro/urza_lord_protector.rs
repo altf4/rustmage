@@ -14,23 +14,14 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 7,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MeldIfOwned(
-            PAIR,
-            MeldCondition::OwnedPair(rustmage_core::PermanentType::Artifact),
-        )],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(7)),
+            &[Instruction::MeldIfOwned(
+                PAIR,
+                MeldCondition::OwnedPair(rustmage_core::PermanentType::Artifact),
+            )],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

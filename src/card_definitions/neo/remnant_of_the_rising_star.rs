@@ -23,20 +23,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PayXReflexiveForEntrant { ability: 1 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+            &[Instruction::PayXReflexiveForEntrant { ability: 1 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::PutCounters {
                 subject: Subject::Entering,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

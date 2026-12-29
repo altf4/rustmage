@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeCreatureCost {
                     except_subtype: None,
@@ -21,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

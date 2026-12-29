@@ -1,17 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -32,10 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(1),
         ],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

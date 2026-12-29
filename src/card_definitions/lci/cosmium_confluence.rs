@@ -33,25 +33,19 @@ const LAST_TARGET: Instruction = Instruction::SelectGroup(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Find three Caves",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH, SEARCH, SEARCH],
-        },
-        SpellMode {
-            text: "Find two Caves and animate a Cave",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH, SEARCH, CHOOSE_CAVE, COUNTERS, ANIMATE],
-        },
+        SpellMode::untargeted("Find three Caves", &[SEARCH, SEARCH, SEARCH]),
+        SpellMode::untargeted(
+            "Find two Caves and animate a Cave",
+            &[SEARCH, SEARCH, CHOOSE_CAVE, COUNTERS, ANIMATE],
+        ),
         SpellMode {
             text: "Find two Caves and destroy an enchantment",
             targets: TargetPlan::Single(ENCHANTMENT),
             program: &[SEARCH, SEARCH, DESTROY],
         },
-        SpellMode {
-            text: "Find a Cave and animate two Caves",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Find a Cave and animate two Caves",
+            &[
                 SEARCH,
                 CHOOSE_CAVE,
                 COUNTERS,
@@ -60,7 +54,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 COUNTERS,
                 ANIMATE,
             ],
-        },
+        ),
         SpellMode {
             text: "Find a Cave, animate a Cave, and destroy an enchantment",
             targets: TargetPlan::Single(ENCHANTMENT),
@@ -71,10 +65,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[ENCHANTMENT, ENCHANTMENT]),
             program: &[SEARCH, DESTROY, NEXT_TARGET, DESTROY],
         },
-        SpellMode {
-            text: "Animate a Cave three times",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Animate a Cave three times",
+            &[
                 CHOOSE_CAVE,
                 COUNTERS,
                 ANIMATE,
@@ -85,7 +78,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 COUNTERS,
                 ANIMATE,
             ],
-        },
+        ),
         SpellMode {
             text: "Animate a Cave twice and destroy an enchantment",
             targets: TargetPlan::Single(ENCHANTMENT),

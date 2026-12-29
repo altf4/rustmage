@@ -2,17 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 1,
-        }),
+        spectacle_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Black; 2])),
         ..CardExtras::EMPTY
     },
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::damage_players(PlayerSet::Each, 1),
             Instruction::If {
                 guard: StepGuard::at_most(StatValue::ControllerLife, 10),
@@ -20,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

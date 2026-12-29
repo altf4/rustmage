@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaRecipients::ControlledSubtype("Frog"),
             ManaProduction::Tagged {
                 production: &ManaProduction::Choice {
-                    mask: 2 | 16,
+                    mask: colors::BLUE | colors::GREEN,
                     amount: 1,
                 },
                 quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),

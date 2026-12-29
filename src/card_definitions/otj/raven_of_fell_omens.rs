@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

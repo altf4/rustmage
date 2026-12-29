@@ -15,66 +15,46 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(2),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter::ARTIFACT,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
-                Instruction::Skip(1),
-                Instruction::discard(2),
-            ],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::draw(2),
+                    Instruction::ChooseObjects {
+                        kind: EffectChoiceKind::Discard,
+                        players: PlayerSet::Controller,
+                        filter: SacrificeFilter::ARTIFACT,
+                        amount: AmountValue::Fixed(1),
+                        optional_skip: Some(1),
+                    },
+                    Instruction::Skip(1),
+                    Instruction::discard(2),
+                ],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::ARTIFACT),
-            program: &[Instruction::AnimateTargetsWithBaseExceptSubtype {
-                spec: AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                },
-                subtype: "Vehicle",
-            }],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-2),
+                one(TargetRule::ARTIFACT),
+                &[Instruction::AnimateTargetsWithBaseExceptSubtype {
+                    spec: AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Unchanged,
+                        base: Some((4, 4)),
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    },
+                    subtype: "Vehicle",
+                }],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(7508))],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-6),
+                &[Instruction::CreateEmblem(Card::from_catalogue_id(7508))],
+            )
         },
     ],
     ..CardRules::EMPTY

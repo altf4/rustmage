@@ -5,37 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::SosElementalToken, 2)],
     ),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
-            LibraryLook::Fixed(2),
-            LibrarySelectionSpec {
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::Graveyard,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(generic(2))
             },
-        ))],
-        sorcery: false,
-        once_per_turn: false,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(2),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::Graveyard,
+                },
+            ))],
+        )
     }],
     ..CardRules::EMPTY
 };

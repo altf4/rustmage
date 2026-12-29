@@ -1,8 +1,7 @@
-const RISING_FLAMES: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::Chapter { number: 1 },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
-};
+const RISING_FLAMES: TriggeredAbility = TriggeredAbility::untargeted(
+    TriggerCondition::Chapter { number: 1 },
+    &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

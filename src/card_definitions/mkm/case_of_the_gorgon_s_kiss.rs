@@ -19,17 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::CreatureCardsPutIntoGraveyardsThisTurn,
                     3,
                 )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

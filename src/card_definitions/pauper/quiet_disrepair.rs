@@ -4,22 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Destroy enchanted permanent.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyAttached],
-            },
-            SpellMode {
-                text: "You gain 2 life.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::gain_life(2)],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Destroy enchanted permanent.",
+                &[Instruction::DestroyAttached],
+            ),
+            SpellMode::untargeted("You gain 2 life.", &[Instruction::gain_life(2)]),
         ])],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

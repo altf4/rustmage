@@ -5,23 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fixed_entry_counters: &[(CounterKind::Depletion, 2)],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Depletion), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddMana(ManaProduction::Fixed([2, 0, 0, 0, 0, 0])),
+        &[
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::White, 2)),
             Instruction::SacrificeSourceWithoutCounter(CounterKind::Depletion),
         ],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

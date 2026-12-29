@@ -4,11 +4,7 @@ const COUNTER: Instruction = Instruction::counter_unless_pay(CounterSubject::Tar
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create a Spirit",
-            targets: TargetPlan::NONE,
-            program: &[SPIRIT],
-        },
+        SpellMode::untargeted("Create a Spirit", &[SPIRIT]),
         SpellMode {
             text: "Counter unless its controller pays {2}",
             targets: one(TargetRule::SPELL),

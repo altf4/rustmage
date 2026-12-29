@@ -1,19 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5296), 1)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5296),
+        1,
+    )])],
     keywords: Keywords::FLYING,
     static_groups: &[StaticAbilityGroup {
         line: 2,
@@ -30,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

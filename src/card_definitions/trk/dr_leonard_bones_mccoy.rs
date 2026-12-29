@@ -8,32 +8,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLASH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::modal(&[
-                SpellMode {
-                    text: "Return target non-Doctor permanent card from your graveyard to your hand.",
-                    targets: one(OWN_NON_DOCTOR_PERMANENT_CARD),
-                    program: &[Instruction::RETURN_TO_HAND],
-                },
-                SpellMode {
-                    text: "Choose up to one other target creature. When it dies this turn, return that card under its owner's control with a +1/+1 counter at the beginning of the next end step.",
-                    targets: TargetPlan::up_to(1, OTHER_CREATURE),
-                    program: &[Instruction::DelayTargetEvent {
-                        event: DelayedTargetEvent::DiesOnce,
-                        ability: 1,
-                    }],
-                },
-            ])],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleDelayedDeathReturnWithCounter(
+        TriggeredAbility::enters(&[Instruction::modal(&[
+            SpellMode {
+                text: "Return target non-Doctor permanent card from your graveyard to your hand.",
+                targets: one(OWN_NON_DOCTOR_PERMANENT_CARD),
+                program: &[Instruction::RETURN_TO_HAND],
+            },
+            SpellMode {
+                text: "Choose up to one other target creature. When it dies this turn, return that card under its owner's control with a +1/+1 counter at the beginning of the next end step.",
+                targets: TargetPlan::up_to(1, OTHER_CREATURE),
+                program: &[Instruction::DelayTargetEvent {
+                    event: DelayedTargetEvent::DiesOnce,
+                    ability: 1,
+                }],
+            },
+        ])]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::ScheduleDelayedDeathReturnWithCounter(
                 CounterKind::PlusOne,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [0, 1, 2, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Black],
+                ))
             },
             program: &[
                 Instruction::mill(PlayerSet::Controller, 4),

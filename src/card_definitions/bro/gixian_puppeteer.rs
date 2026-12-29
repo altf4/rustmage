@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CardDrawn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardDrawn {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
                 Instruction::gain_life(2),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::OtherThanEventObject {

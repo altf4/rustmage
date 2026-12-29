@@ -18,10 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
             program: &[Instruction::draw(1)],
             ..TAP_MANA

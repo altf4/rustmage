@@ -2,32 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5438), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 6,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrDies,
+        &[Instruction::create_tokens(Card(5438), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(6)),
+        &[
             Instruction::create_tokens(Card(5438), 1),
             Instruction::Grow {
                 subject: Subject::Source,
@@ -36,8 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: 0,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,20 +4,19 @@ const EXTRA_CLUE: ReplacementSpec = ReplacementSpec::AddToken(Card::from_catalog
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
+        TriggeredAbility::untargeted(
+            TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
                 entry: EntryPredicate::subtypes(&["Detective"]),
                 other_on_entry: false,
                 face_up_subtype: "Detective",
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
+            &[Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::Count(CountFilter {
@@ -27,9 +26,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     3,
                 )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

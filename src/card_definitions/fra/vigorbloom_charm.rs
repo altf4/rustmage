@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             }],
         },
-        SpellMode {
-            text: "You draw a card and gain 3 life.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::gain_life(3)],
-        },
+        SpellMode::untargeted(
+            "You draw a card and gain 3 life.",
+            &[Instruction::draw(1), Instruction::gain_life(3)],
+        ),
         SpellMode {
             text: "Put a +1/+1 counter on target creature you control. Then it fights target creature an opponent controls.",
             targets: TargetPlan::Groups(&[

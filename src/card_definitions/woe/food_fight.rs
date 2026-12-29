@@ -6,27 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledArtifactActivation(0)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
+        one(TargetRule::Any),
+        &[Instruction::Damage(AmountValue::Stat(StatValue::Sum(&[
             StatValue::Fixed(1),
             StatValue::NamedCount {
                 filter: CountFilter::controlled(0),
                 name: "Food Fight",
             },
         ])))],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

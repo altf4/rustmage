@@ -9,20 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
+            },
+            &[Instruction::draw(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

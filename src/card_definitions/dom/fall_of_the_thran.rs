@@ -8,21 +8,12 @@ const RETURN_LANDS: &[Instruction] = &[Instruction::ChooseObjects {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyKindsRememberControllers(LAND_KIND)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: RETURN_LANDS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: RETURN_LANDS,
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::DestroyKindsRememberControllers(LAND_KIND)],
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, RETURN_LANDS),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, RETURN_LANDS),
     ],
     ..CardRules::EMPTY
 };

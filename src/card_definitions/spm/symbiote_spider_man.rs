@@ -10,44 +10,28 @@ const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect
         remainder: LibraryRemainder::Graveyard,
     },
 ))];
-const BLUE: ManaCost = ManaCost {
-    colored: [0, 1, 0, 0, 0, 0],
-    generic: 2,
-};
+const BLUE: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::Blue]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: DAMAGE,
-            targets: TargetPlan::NONE,
-            program: LOOK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&DAMAGE),
-            targets: TargetPlan::NONE,
-            program: LOOK,
-        },
+        TriggeredAbility::untargeted(DAMAGE, LOOK),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&DAMAGE), LOOK),
     ],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-            alternatives: &[BLUE],
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
-            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-            Instruction::GrantTargetPermanentTrigger(1),
-        ],
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                alternatives: &[BLUE],
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            },
+            one(TargetRule::YOUR_CREATURE),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::GrantTargetPermanentTrigger(1),
+            ],
+        )
     }],
     extras: &CardExtras {
         cost_alternatives: &[BLUE],

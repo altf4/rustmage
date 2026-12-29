@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyAttached],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
+        &[Instruction::DestroyAttached],
+    )],
 
     ..CardRules::EMPTY
 };

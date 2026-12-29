@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::ARTIFACT),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Stop ground creatures from blocking",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ProhibitNonflyingBlocksThisTurn],
-        },
+        SpellMode::untargeted(
+            "Stop ground creatures from blocking",
+            &[Instruction::ProhibitNonflyingBlocksThisTurn],
+        ),
     ]),
     ..CardRules::EMPTY
 };

@@ -14,13 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(ZOMBIE_TOKENS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ensure_army(Card::from_catalogue_id(11159)),
-            Instruction::amass(&["Zombie"], 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ensure_army(Card::from_catalogue_id(11159)),
+        Instruction::amass(&["Zombie"], 1),
+    ])],
     ..CardRules::EMPTY
 };

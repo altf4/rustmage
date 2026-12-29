@@ -9,23 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::PlusOne,
-            1,
-        )],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

@@ -17,19 +17,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
-                group: BattlefieldGroup::YOUR_CREATURES,
-                predicates: &[TargetPredicate::Colors(1)],
-                effect: BattlefieldGroupEffect::AddCounters {
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
-                    remember: false,
-                },
-            }],
-        },
+        TriggeredAbility::dies(&[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::Colors(colors::WHITE)],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
+        }]),
     ],
     ..CardRules::EMPTY
 };

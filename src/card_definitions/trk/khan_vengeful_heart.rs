@@ -5,14 +5,10 @@ const MATERIAL: SacrificeFilter = SacrificeFilter {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may_sacrifice(MATERIAL, 1),
-            Instruction::draw(2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may_sacrifice(MATERIAL, 1),
+        Instruction::draw(2),
+    ])],
     extras: &CardExtras {
         self_exile_cast: true,
         ..CardExtras::EMPTY

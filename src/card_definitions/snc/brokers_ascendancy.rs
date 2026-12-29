@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutControlledPermanentCounterBatch(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::PutControlledPermanentCounterBatch(&[
             (
                 ControlledPermanentFilter {
                     all_kinds: CREATURE_KIND,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

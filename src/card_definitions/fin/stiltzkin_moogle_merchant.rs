@@ -2,25 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::LIFELINK,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::Groups(&[
+        TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec::one(TargetRule::Object(ObjectTarget {
                 other: true,
                 ..ObjectTarget::YOURS
             })),
         ]),
-        program: &[
+        &[
             Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Targeted,
@@ -33,8 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,22 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Tap(Subject::Targets),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 0,
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
+        0,
+        &[ChoiceColor::White],
+    ))],
 
     ..CardRules::EMPTY
 };

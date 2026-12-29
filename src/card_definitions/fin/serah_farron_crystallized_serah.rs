@@ -14,14 +14,13 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::OtherLegendaryCreaturesYouControl, 2),
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::TransformSource],
-    }],
+        &[Instruction::may(1), Instruction::TransformSource],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

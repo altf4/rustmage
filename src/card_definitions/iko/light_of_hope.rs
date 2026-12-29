@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Recover four life",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(4)],
-        },
+        SpellMode::untargeted("Recover four life", &[Instruction::gain_life(4)]),
         SpellMode {
             text: "Remove an enchantment",
             targets: one(TargetRule::ENCHANTMENT),

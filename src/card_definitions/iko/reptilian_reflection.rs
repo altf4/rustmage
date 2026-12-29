@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Cycled {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Cycled {
             first_each_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::AnimateSource(AnimationSpec {
                 artifact: false,
@@ -15,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,26 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::mill(PlayerSet::Controller, 2),
                 Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
                 Instruction::Reflexive { ability: 0 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,

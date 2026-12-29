@@ -3,44 +3,40 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Mountain")]),
                 1,
                 true,
             ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleTurnTrigger {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::CreatureEntry,
                 ability: 3,
                 once: false,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::sacrifice(
                 PlayerSet::Controller,
                 SacrificeFilter::LAND,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[
                 Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Entering,
                     keywords: Keywords::HASTE,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

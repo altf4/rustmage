@@ -14,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Combination {
-                    mask: 31,
+                    mask: colors::ALL,
                     amount: 4,
                 },
                 quality: &ManaQuality::restricted(ManaRestriction::SpellSubtype("Dragon")),

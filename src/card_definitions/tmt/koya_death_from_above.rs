@@ -15,21 +15,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 3,
-                    },
+                    cost: ManaCost::with_symbols(3, &[ChoiceColor::Black]),
                     skip: 1,
                 },
                 Instruction::Skip(1),
                 Instruction::ResolveDelayedReturn,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

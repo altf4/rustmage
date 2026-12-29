@@ -22,10 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::INDESTRUCTIBLE),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfAmountParity {
                 value: AmountValue::SourceTotalCounters,
@@ -34,6 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

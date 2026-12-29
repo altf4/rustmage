@@ -1,20 +1,11 @@
-const TAP_CREATURE: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        colored: [1, 0, 0, 0, 0, 0],
-        generic: 3,
+const TAP_CREATURE: ActivatedAbility = ActivatedAbility::battlefield(
+    ActivationCost {
         tap: true,
-        mana_component: true,
-        ..ActivationCost::ZERO
+        ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White]))
     },
-    targets: one(TargetRule::CREATURE),
-    program: &[Instruction::Tap(Subject::Targets)],
-    sorcery: false,
-    once_per_turn: false,
-};
+    one(TargetRule::CREATURE),
+    &[Instruction::Tap(Subject::Targets)],
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[

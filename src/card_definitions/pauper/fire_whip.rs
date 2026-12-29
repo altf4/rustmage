@@ -2,34 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
     aura: Some(AuraSpec::YOUR_CREATURE),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(1)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Any),
+            &[Instruction::damage(1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(1)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+            one(TargetRule::Any),
+            &[Instruction::damage(1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

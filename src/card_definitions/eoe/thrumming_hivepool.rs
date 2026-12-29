@@ -1,20 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5295), 2)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::create_tokens(Card(5295), 2)],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
@@ -37,10 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Sliver"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Sliver"),
                 Keywords::HASTE.union(Keywords::DOUBLE_STRIKE),
             ))],
         },

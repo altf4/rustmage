@@ -17,19 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: CONTROLLED_CREATURE,
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(2)),
+            CONTROLLED_CREATURE,
+            &[Instruction::AttachSource],
+        )
     }],
     ..CardRules::EMPTY
 };

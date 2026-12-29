@@ -14,10 +14,9 @@ const LIVE: LiveStaticEffect = LiveStaticEffect {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::LAND)),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::CREATURES,
             predicates: &[TargetPredicate::Subtype("Goblin")],
             effect: BattlefieldGroupEffect::Damage {
@@ -26,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 target_amount: 0,
             },
         }],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

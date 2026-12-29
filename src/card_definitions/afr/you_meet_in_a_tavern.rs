@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Form a Party",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        SpellMode::untargeted(
+            "Form a Party",
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(5),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(5),
@@ -13,16 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-        },
-        SpellMode {
-            text: "Start a Brawl",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
+        ),
+        SpellMode::untargeted(
+            "Start a Brawl",
+            &[Instruction::grow_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 2,
                 2,
             )],
-        },
+        ),
     ]),
 
     ..CardRules::EMPTY

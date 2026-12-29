@@ -18,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: ARTIFACT_KIND,
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+        &[Instruction::ReturnEventCardToHand],
+    )],
     ..CardRules::EMPTY
 };

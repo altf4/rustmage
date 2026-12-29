@@ -11,13 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_entry_counters: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[
             Instruction::GainLife(PlayerSet::Controller, HALF_X),
             Instruction::Draw(PlayerSet::Controller, HALF_X),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,22 +3,13 @@ use rustmage_core::engine::replacements::TokenGroupView;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 remove: Some((Some(CounterKind::Charge), 1)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::draw(1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Charge),
@@ -39,18 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                 ]),
             ],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-        },
+        ),
+        ActivatedAbility::crew::<3>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

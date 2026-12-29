@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::VIGILANCE,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(6682), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(6682),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

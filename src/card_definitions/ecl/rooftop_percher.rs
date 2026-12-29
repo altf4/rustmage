@@ -5,15 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[Instruction::EXILE, Instruction::gain_life(3)],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING.union(Keywords::CHANGELING),
     static_groups: &[StaticAbilityGroup {
         line: 0,

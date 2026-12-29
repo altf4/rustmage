@@ -1,47 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Discard,
                     filter: SacrificeFilter::LAND,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(2)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
+            one(TargetRule::Any),
+            &[Instruction::damage(2)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+            &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnTappedPermanentToHand,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::LAND,
                 amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

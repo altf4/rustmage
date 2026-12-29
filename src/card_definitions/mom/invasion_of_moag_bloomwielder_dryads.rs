@@ -5,14 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
-            BattlefieldGroup::YOUR_CREATURES,
-            CounterKind::PlusOne,
-            1,
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::put_group_counters(BattlefieldGroup::YOUR_CREATURES, CounterKind::PlusOne, 1),
+    ])],
     ..CardRules::EMPTY
 };

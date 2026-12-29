@@ -5,22 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-            colors: 4,
+            colors: colors::BLACK,
             minimum: 5,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+        &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
@@ -28,14 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter::OTHER_CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::grow(Subject::Targets, -2, -1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::grow(Subject::Targets, -2, -1)],
+    )],
     ..CardRules::EMPTY
 };

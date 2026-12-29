@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(15992), 1)],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::create_tokens(
+        Card(15992),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

@@ -16,24 +16,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         program: &[Instruction::may(1), Instruction::EXILE_LINKED],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(4))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+        &[Instruction::ExileTopLibraryRememberLinked {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
         }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

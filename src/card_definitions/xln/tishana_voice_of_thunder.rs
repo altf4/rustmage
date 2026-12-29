@@ -23,13 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::NoMaximumHandSize],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Draw(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+    )])],
     ..CardRules::EMPTY
 };

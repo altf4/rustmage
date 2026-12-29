@@ -2,14 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
                 Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1),
                 Instruction::draw(1),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
             targets: one(TargetRule::OPPONENT),

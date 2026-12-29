@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::scry(1)]),
     ],
     ..CardRules::EMPTY
 };

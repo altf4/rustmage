@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                CreatureFilter {
-                    subtype: Some("Mount"),
-                    ..CreatureFilter::YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Vehicle"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Mount"),
+                CreatureFilter::YOURS.with_subtype("Vehicle"),
             ],
             stats: Stats {
                 power: 1,

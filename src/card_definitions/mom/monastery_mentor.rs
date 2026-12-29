@@ -7,16 +7,11 @@ const NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: NONCREATURE,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
-        TriggeredAbility {
-            condition: NONCREATURE,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5486), 1)],
-        },
+        TriggeredAbility::untargeted(NONCREATURE, &[Instruction::grow(Subject::Source, 1, 1)]),
+        TriggeredAbility::untargeted(
+            NONCREATURE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5486), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

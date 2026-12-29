@@ -11,17 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RegisterEarthbendReturn,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::affect_group(
                     BattlefieldGroup::YOUR_LANDS,
                     BattlefieldGroupEffect::UNTAP,
                 ),
                 Instruction::AdditionalLandCreatureCombat,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

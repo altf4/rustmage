@@ -6,10 +6,9 @@ const BASIC_LANDS: StatValue = StatValue::Count(CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::ActivePlayerStat(BASIC_LANDS),
                 minimum: 2,
@@ -18,6 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::damage_players(PlayerSet::Active, 2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

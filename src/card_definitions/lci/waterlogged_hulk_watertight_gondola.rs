@@ -1,32 +1,15 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::TAP,
             program: &[Instruction::mill(PlayerSet::Controller, 1)],
             ..ABILITY
         },
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
-                exile_self: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileControlledOrGraveyard,
                     filter: SacrificeFilter {
@@ -35,7 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
-                ..ActivationCost::ZERO
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
             },
             program: &[Instruction::ReturnCraftedSourceTransformed],
             sorcery: true,

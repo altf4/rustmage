@@ -14,27 +14,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-        program: &[
-            Instruction::CaptureEntryResult,
-            Instruction::return_targets(ReturnSpec::OWNER),
-            Instruction::GrantEntryResultPermanentAbility(
-                SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
-            ),
-        ],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black; 2]))
+            },
+            one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            &[
+                Instruction::CaptureEntryResult,
+                Instruction::return_targets(ReturnSpec::OWNER),
+                Instruction::GrantEntryResultPermanentAbility(
+                    SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
+                ),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

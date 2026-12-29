@@ -1,19 +1,10 @@
-const DRAW: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
+const DRAW: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         sacrifice: true,
-        ..ActivationCost::ZERO
+        ..ActivationCost::mana(generic(1))
     },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::draw(1)],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+    &[Instruction::draw(1)],
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[

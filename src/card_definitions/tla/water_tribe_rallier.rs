@@ -1,20 +1,9 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(5)),
+        &[
             Instruction::WaterbendCost(5),
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(4),
@@ -27,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

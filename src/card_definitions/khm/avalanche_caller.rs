@@ -4,29 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(2)),
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(LAND_KIND),
             predicate: &TargetPredicate::Snow,
         }),
-        program: &[Instruction::AnimateTargets(AnimationSpec {
+        &[Instruction::AnimateTargets(AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
             base: Some((4, 4)),
             keywords: Keywords::HEXPROOF.union(Keywords::HASTE),
             duration: AnimationDuration::EndOfTurn,
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

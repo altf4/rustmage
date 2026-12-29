@@ -13,18 +13,17 @@ const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+        &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(1),
         )],
-    }],
+    )],
     static_groups: DISCARD_GROUPS,
     ..CardRules::EMPTY
 };

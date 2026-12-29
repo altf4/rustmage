@@ -8,28 +8,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(HASTE)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::ControlledFaceDownCreatures,
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: true,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 face_down: true,
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::CaptureEntryResult,
                 Instruction::ReturnDepartedPermanentFaceDown,
                 Instruction::TurnEntryResultFaceUp,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,32 +1,20 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subtypes: &["Saproling"],
             relation: CastRelation::You,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(4)),
+        &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
+    )],
     ..CardRules::EMPTY
 };

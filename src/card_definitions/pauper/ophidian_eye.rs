@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Attached,
             combat_only: false,
             opponent_only: true,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::draw(1)],
-    }],
+        &[Instruction::may(1), Instruction::draw(1)],
+    )],
     keywords: Keywords::FLASH,
 
     ..CardRules::EMPTY

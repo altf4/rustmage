@@ -19,25 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Tap(Subject::Attached)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Untap(Subject::Source)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Tap(
+        Subject::Attached,
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(5)),
+        &[Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

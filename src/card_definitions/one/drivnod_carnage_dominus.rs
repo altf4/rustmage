@@ -8,28 +8,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: StatValue::Fixed(1),
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 2, 0, 0, 0],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyardCards(3),
                 filter: SacrificeFilter::CREATURE,
             }),
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
             Instruction::put_counters(Subject::Source, CounterKind::Indestructible, 1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

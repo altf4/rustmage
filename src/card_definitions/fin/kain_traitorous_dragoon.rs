@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(JUMP)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::GainControl {
                 subject: Subject::Source,
                 controller: PlayerSet::DamagedPlayer,
@@ -29,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

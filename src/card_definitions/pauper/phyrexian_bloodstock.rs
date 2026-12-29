@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfLeaves,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::Colors(1),
+            predicate: &TargetPredicate::Colors(colors::WHITE),
         }),
         program: &[Instruction::DESTROY_WITHOUT_REGENERATION],
     }],

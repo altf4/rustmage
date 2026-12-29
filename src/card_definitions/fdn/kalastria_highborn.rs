@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Black]),
                     skip: 2,
                 },
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
@@ -25,10 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Black]),
                     skip: 2,
                 },
                 Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),

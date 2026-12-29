@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING.union(Keywords::WITHER),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::TargetCount {
                 filter: &CastFilter::InstantSorcery,
@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MayCopyCastSpellWithKeywords(Keywords::WITHER)],
-    }],
+        &[Instruction::MayCopyCastSpellWithKeywords(Keywords::WITHER)],
+    )],
     ..CardRules::EMPTY
 };

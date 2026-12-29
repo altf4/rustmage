@@ -2,29 +2,20 @@
 // enchantment removal are independent abilities.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
             event: &TriggerCondition::YouAttack,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_this_turn(1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
-        program: &[Instruction::DESTROY],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

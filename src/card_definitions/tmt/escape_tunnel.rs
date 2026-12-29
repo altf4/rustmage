@@ -1,72 +1,29 @@
 // Complete pinned Oracle and XMage obligations.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 sacrifice: true,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 1,
                 true,
             ))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 sacrifice: true,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Filtered {
+            one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtMost(2),
             }),
-            program: &[Instruction::cannot_be_blocked(Subject::Targets)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::cannot_be_blocked(Subject::Targets)],
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

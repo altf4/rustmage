@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_symbols: 1,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::copy_spell(SpellCopyCount::ChosenX)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[Instruction::copy_spell(SpellCopyCount::ChosenX)],
+    )],
     ..CardRules::EMPTY
 };

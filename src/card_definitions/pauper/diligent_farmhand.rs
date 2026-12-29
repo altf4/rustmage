@@ -7,26 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Muscle Burst",
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
+        &[Instruction::search(SearchSpec::to_battlefield(
             SearchFilter::BasicLand,
             1,
             true,
         ))],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

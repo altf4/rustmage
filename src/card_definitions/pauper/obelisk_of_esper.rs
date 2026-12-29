@@ -1,5 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility::tap_for_colors::<7>()],
+    activated: &[ActivatedAbility::tap_for_colors::<
+        { colors::WHITE | colors::BLUE | colors::BLACK },
+    >()],
     ..CardRules::EMPTY
 };

@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::IncreaseOpposingNoncreatureSpellCostUntilNextTurn(2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::IncreaseOpposingNoncreatureSpellCostUntilNextTurn(2)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::in_your_graveyard(

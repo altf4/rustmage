@@ -8,16 +8,8 @@ const PROWESS: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: NONCREATURE,
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&NONCREATURE),
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
+        TriggeredAbility::untargeted(NONCREATURE, PROWESS),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&NONCREATURE), PROWESS),
         TriggeredAbility {
             condition: NONCREATURE,
             targets: one(TargetRule::YOUR_CREATURE),

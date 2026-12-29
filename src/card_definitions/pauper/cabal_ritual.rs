@@ -6,9 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
                 skip: 2,
             },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 5, 0, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 5)),
             Instruction::Skip(1),
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 3, 0, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 3)),
         ],
     ),
     ..CardRules::EMPTY

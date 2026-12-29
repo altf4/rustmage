@@ -4,14 +4,11 @@ const fn form(generic: u32, evidence: u64, program: &'static [Instruction]) -> A
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::CollectEvidence(evidence),
                 filter: SacrificeFilter::ANY,
             }),
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(generic, &[ChoiceColor::White]))
         },
         targets: TargetPlan::NONE,
         program,

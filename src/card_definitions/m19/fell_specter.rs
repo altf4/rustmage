@@ -11,17 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Fixed(1),
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Discarded {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Discarded {
                 relation: CastRelation::Opponent,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(2),
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

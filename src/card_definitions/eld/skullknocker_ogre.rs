@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DAMAGE_TO_OPPONENT,
+        &[
             Instruction::DiscardRandomRememberCount(PlayerSet::DamagedPlayer, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
@@ -12,6 +11,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Draw(PlayerSet::DamagedPlayer, AmountValue::Fixed(1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

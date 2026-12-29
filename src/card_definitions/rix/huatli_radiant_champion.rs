@@ -1,15 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 const CREATURES: StatValue = StatValue::Count(CountFilter::controlled(CREATURE_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -19,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             sorcery: true,
             program: &[Instruction::PutCounters {
                 subject: Subject::Source,
@@ -32,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ABILITY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-1),
             sorcery: true,
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Grow {
@@ -47,10 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ABILITY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-8),
             sorcery: true,
             program: &[Instruction::CreateEmblem(Card::from_catalogue_id(12306))],
             ..ABILITY

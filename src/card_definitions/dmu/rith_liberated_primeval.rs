@@ -16,24 +16,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: WARD_DRAGON_GROUP,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: WARD_TWO,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: WARD_TWO,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(TriggerCondition::Ward, WARD_TWO),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&TriggerCondition::Ward), WARD_TWO),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentPermanentDealtExcessDamageThisTurn,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5293), 1)],
-        },
+            &[Instruction::create_tokens(Card(5293), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

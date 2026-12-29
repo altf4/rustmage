@@ -1,45 +1,11 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(AmountValue::Stat(
-            StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
-        ))],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 5,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5272), 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::attacks(&[Instruction::AddCombatRed(
+        AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(5)),
+        &[Instruction::create_tokens(Card(5272), 1)],
+    )],
     ..CardRules::EMPTY
 };

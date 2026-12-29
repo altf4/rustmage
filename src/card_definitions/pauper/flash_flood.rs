@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Destroy target red permanent.",
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,
-                predicate: &TargetPredicate::Colors(8),
+                predicate: &TargetPredicate::Colors(colors::RED),
             }),
             program: &[Instruction::DESTROY],
         },

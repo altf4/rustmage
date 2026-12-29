@@ -2,15 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyard,
                     players: PlayerSet::Controller,
@@ -20,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

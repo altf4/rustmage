@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
             Instruction::Explore(Subject::Source),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberPermanents {
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::CopySourceFromRememberedPermanent,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

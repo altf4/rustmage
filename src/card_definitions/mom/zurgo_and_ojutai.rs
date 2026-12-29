@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceEnteredThisTurn),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCombatDamageCohort("Dragon"),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCombatDamageCohort("Dragon"),
+        &[
             Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(3),
                 LibrarySelectionSpec {
@@ -24,6 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             Instruction::MayReturnCombatDamageContributor,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

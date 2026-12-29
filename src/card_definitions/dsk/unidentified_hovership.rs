@@ -13,23 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDreadForLinkedExileOwners],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ManifestDreadForLinkedExileOwners],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 2,

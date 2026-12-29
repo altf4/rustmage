@@ -1,26 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::return_controlled(SacrificeFilter::LAND, None)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 1, 1, 0, 0, 0,
-        ]))],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::return_controlled(
+        SacrificeFilter::LAND,
+        None,
+    )])],
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Fixed([0, 1, 1, 0, 0, 0]),
+    )])],
     ..CardRules::EMPTY
 };

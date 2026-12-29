@@ -17,17 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::GrantTargetTriggerUntilEndOfTurn(1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
-                DepartureRule {
-                    subject: DepartureSubject::SelfOnly,
-                    destinations: &[crate::engine::Zone::Exile],
-                    ..DepartureRule::ANY
-                },
-            )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8983), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                destinations: &[crate::engine::Zone::Exile],
+                ..DepartureRule::ANY
+            })),
+            &[Instruction::create_tokens(Card::from_catalogue_id(8983), 1)],
+        ),
     ],
     extras: &CardExtras {
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],

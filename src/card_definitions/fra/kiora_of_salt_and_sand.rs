@@ -21,28 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: Some(-8),
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5455), 1)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::loyalty(-8),
+            &[Instruction::create_tokens(Card(5455), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

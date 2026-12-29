@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Minotaur"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
+                CreatureFilter::OTHER_YOURS.with_subtype("Minotaur"),
                 Keywords::FIRST_STRIKE,
             ))],
         },
@@ -19,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-                filters: &[CreatureFilter {
-                    subtype: Some("Minotaur"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Minotaur")],
                 value: StatValue::Not(&StatValue::AtLeast {
                     value: &StatValue::ControllerHandSize,
                     minimum: 2,
@@ -34,10 +28,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+    )],
     ..CardRules::EMPTY
 };

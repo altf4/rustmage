@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::IfOtherLandsAtLeast(2),
     activated: &[
         ActivatedAbility::TAP_GREEN,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 0,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+            &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 1,
                     minimum: 1,
@@ -26,15 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         keywords: Keywords::NONE,
                         duration: AnimationDuration::EndOfTurn,
                     },
-                    colors: 16,
+                    colors: colors::GREEN,
                     value: AmountValue::ChosenX,
                 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

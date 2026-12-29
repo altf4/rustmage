@@ -7,19 +7,12 @@ const OPPONENT_ARTIFACTS_ENTER_TAPPED: &[StaticAbilityGroup] = &[StaticAbilityGr
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     static_groups: OPPONENT_ARTIFACTS_ENTER_TAPPED,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ActivationXWithMinimum {
                 symbols: 2,
                 minimum: 0,
@@ -30,8 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

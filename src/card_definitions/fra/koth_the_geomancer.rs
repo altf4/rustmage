@@ -2,17 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Mountain",
                 skip: 1,
             },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

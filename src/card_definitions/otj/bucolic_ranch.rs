@@ -1,25 +1,10 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
+            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
             ..TAP
         },
         ActivatedAbility {
@@ -32,9 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost {
                 tap: true,
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
             program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(1),

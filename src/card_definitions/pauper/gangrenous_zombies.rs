@@ -1,15 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
+        &[Instruction::affect_group(
             BattlefieldGroup::CREATURES,
             BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Sum(&[
@@ -20,10 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 target_amount: 0,
             },
         )],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

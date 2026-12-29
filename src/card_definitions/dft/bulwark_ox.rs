@@ -11,37 +11,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_CREATURES,
                 predicates: &[TargetPredicate::HasAnyCounter],
                 effect: BattlefieldGroupEffect::Grant(
                     Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
                 ),
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::BecomeSaddled { minimum: 1 }],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::saddle::<1>(),
     ],
     ..CardRules::EMPTY
 };

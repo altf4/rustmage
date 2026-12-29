@@ -2,17 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayManaLife {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessPayManaLife {
+                cost: generic(2),
                 life: 2,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Discarded {
                 relation: CastRelation::You,
@@ -32,11 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

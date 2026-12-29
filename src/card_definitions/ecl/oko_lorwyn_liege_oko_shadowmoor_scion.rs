@@ -17,45 +17,35 @@ const fn loyalty(n: i32) -> ActivationCost {
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 1, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
                 skip: 1,
             },
             Instruction::TransformSource,
         ],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(2),
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::GrantAllCreatureTypes(Subject::Targets)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(2),
+                TargetPlan::up_to(1, TargetRule::CREATURE),
+                &[Instruction::GrantAllCreatureTypes(Subject::Targets)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::TargetStatsUntilNextTurn {
-                power: -2,
-                toughness: 0,
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(1),
+                one(TargetRule::CREATURE),
+                &[Instruction::TargetStatsUntilNextTurn {
+                    power: -2,
+                    toughness: 0,
+                }],
+            )
         },
     ],
     extras: &CardExtras {

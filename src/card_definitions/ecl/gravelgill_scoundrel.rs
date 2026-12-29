@@ -2,19 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::TapPermanents(1),
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::OTHER_CREATURE,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
-            },
-            Instruction::cannot_be_blocked(Subject::Source),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::TapPermanents(1),
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::OTHER_CREATURE,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(1),
+        },
+        Instruction::cannot_be_blocked(Subject::Source),
+    ])],
     ..CardRules::EMPTY
 };

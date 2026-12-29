@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
     sorcery: true,
-    once_per_turn: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(1),
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
                 Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
@@ -33,10 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::NontokenAttackDeclaration,
                 ability: 0,
@@ -45,22 +32,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-6),
             program: &[Instruction::CreateEmblem(Card(9842))],
             ..LOYALTY
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensAttacking {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::CreateTokensAttacking {
             token: Card(5318),
             amount: AmountValue::DeclaredAttackerCount,
             tapped: true,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

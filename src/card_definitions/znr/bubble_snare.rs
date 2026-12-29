@@ -2,17 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Tap(Subject::Attached)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::Tap(Subject::Attached)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Rule,

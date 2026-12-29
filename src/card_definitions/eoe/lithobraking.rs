@@ -8,13 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Reflexive { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_group(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::damage_group(
             BattlefieldGroup::CREATURES,
             AmountValue::Fixed(2),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

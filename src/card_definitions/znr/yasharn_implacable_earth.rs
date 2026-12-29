@@ -5,13 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CantPayLifeOrSacrificeNonlandsForSpellsOrAbilities],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchTwoQualitiesToHand(&[
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchTwoQualitiesToHand(&[
             SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Forest")]),
             SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Plains")]),
-        ])],
-    }],
+        ]),
+    ])],
     ..CardRules::EMPTY
 };

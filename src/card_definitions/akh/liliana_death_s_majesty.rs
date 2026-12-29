@@ -7,56 +7,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
-                Instruction::mill(PlayerSet::Controller, 2),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
+                    Instruction::mill(PlayerSet::Controller, 2),
+                ],
+            )
         },
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-            program: &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
-                CharacteristicAddition {
-                    card_types: 0,
-                    creature_types: &["Zombie"],
-                    colors: 1 << ChoiceColor::Black.index(),
-                    duration: AnimationDuration::Permanent,
-                },
-            )],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+                &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
+                    CharacteristicAddition {
+                        card_types: 0,
+                        creature_types: &["Zombie"],
+                        colors: colors::BLACK,
+                        duration: AnimationDuration::Permanent,
+                    },
+                )],
+            )
         },
         ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyCreaturesWithoutSubtype("Zombie")],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-7),
+                &[Instruction::DestroyCreaturesWithoutSubtype("Zombie")],
+            )
         },
     ],
     ..CardRules::EMPTY

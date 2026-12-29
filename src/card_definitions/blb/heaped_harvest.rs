@@ -6,36 +6,22 @@ const SEARCH: &[Instruction] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: SEARCH,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::enters(SEARCH),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter::SOURCE,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: SEARCH,
-        },
+            SEARCH,
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(3)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::gain_life(3)],
+    )],
     ..CardRules::EMPTY
 };

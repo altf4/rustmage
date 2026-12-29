@@ -16,15 +16,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensWithKeywordsAttackThisCombat {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            &[Instruction::CreateTokensWithKeywordsAttackThisCombat {
                 token: Card(5324),
                 amount: 1,
                 keywords: Keywords::HASTE,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

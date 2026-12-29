@@ -23,41 +23,22 @@ const fn destroy_cost(generic: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Remove creature abilities",
-            targets: TargetPlan::NONE,
-            program: &[REMOVE],
-        },
-        SpellMode {
-            text: "Grant indestructible",
-            targets: TargetPlan::NONE,
-            program: &[CHOOSE, PROTECT],
-        },
-        SpellMode {
-            text: "Destroy all creatures",
-            targets: TargetPlan::NONE,
-            program: &[DESTROY],
-        },
-        SpellMode {
-            text: "Remove abilities + Grant indestructible",
-            targets: TargetPlan::NONE,
-            program: &[REMOVE, CHOOSE, PROTECT],
-        },
-        SpellMode {
-            text: "Remove abilities + Destroy creatures",
-            targets: TargetPlan::NONE,
-            program: &[REMOVE, DESTROY],
-        },
-        SpellMode {
-            text: "Grant indestructible + Destroy creatures",
-            targets: TargetPlan::NONE,
-            program: &[CHOOSE, PROTECT, DESTROY],
-        },
-        SpellMode {
-            text: "Remove abilities + Grant indestructible + Destroy creatures",
-            targets: TargetPlan::NONE,
-            program: &[REMOVE, CHOOSE, PROTECT, DESTROY],
-        },
+        SpellMode::untargeted("Remove creature abilities", &[REMOVE]),
+        SpellMode::untargeted("Grant indestructible", &[CHOOSE, PROTECT]),
+        SpellMode::untargeted("Destroy all creatures", &[DESTROY]),
+        SpellMode::untargeted(
+            "Remove abilities + Grant indestructible",
+            &[REMOVE, CHOOSE, PROTECT],
+        ),
+        SpellMode::untargeted("Remove abilities + Destroy creatures", &[REMOVE, DESTROY]),
+        SpellMode::untargeted(
+            "Grant indestructible + Destroy creatures",
+            &[CHOOSE, PROTECT, DESTROY],
+        ),
+        SpellMode::untargeted(
+            "Remove abilities + Grant indestructible + Destroy creatures",
+            &[REMOVE, CHOOSE, PROTECT, DESTROY],
+        ),
     ]),
     mode_costs: Some(&[
         generic(1),

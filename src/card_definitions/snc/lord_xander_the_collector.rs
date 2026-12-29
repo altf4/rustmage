@@ -12,14 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: SacrificeFilter::ANY,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacksDefendingPlayer,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfAttacksDefendingPlayer,
+            &[Instruction::Mill(
                 PlayerSet::EventPlayer,
                 MillAmount::HalfLibraryRoundedDown,
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: OPPONENT,

@@ -17,64 +17,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::YOUR_CREATURE,
-                        predicate: &TargetPredicate::Legendary,
-                    },
-                    predicate: &TargetPredicate::WithoutSubtype("Villain"),
-                },
-                predicate: &TargetPredicate::Colors(1 | 8),
-            }),
-            program: &[Instruction::AttachSource],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::Filtered {
+                    base: &TargetRule::Filtered {
+                        base: &TargetRule::Filtered {
+                            base: &TargetRule::YOUR_CREATURE,
+                            predicate: &TargetPredicate::Legendary,
+                        },
+                        predicate: &TargetPredicate::WithoutSubtype("Villain"),
+                    },
+                    predicate: &TargetPredicate::Colors(colors::WHITE | colors::RED),
+                }),
+                &[Instruction::AttachSource],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
             origin: ActivationOrigin::Hand,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: true,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
-                BattlefieldGroup::CREATURES,
-                AmountValue::Fixed(2),
-            )],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
+                },
+                &[Instruction::damage_group(
+                    BattlefieldGroup::CREATURES,
+                    AmountValue::Fixed(2),
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -1,20 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 0, 0, 0, 0],
-                        generic: 1,
-                    },
+                    cost: generic(1),
                     skip: 1,
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::YOUR_CREATURE),
@@ -24,15 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::VIGILANCE,
     ..CardRules::EMPTY
 };

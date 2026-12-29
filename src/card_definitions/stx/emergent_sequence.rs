@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::Permanent,
                 },
-                colors: (1 << 1) | (1 << 4),
+                colors: colors::BLUE | colors::GREEN,
                 counter: CounterKind::PlusOne,
                 amount: AmountValue::Stat(StatValue::LandsEnteredThisTurn),
             },

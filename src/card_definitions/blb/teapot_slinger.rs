@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Expend(4),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Expend(4),
+        &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+    )],
     ..CardRules::EMPTY
 };

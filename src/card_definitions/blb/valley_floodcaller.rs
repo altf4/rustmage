@@ -21,21 +21,20 @@ const VALLEY: &[BattlefieldFilter] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::grow_group(BattlefieldGroup::Matching(VALLEY), 1, 1),
             Instruction::affect_group(
                 BattlefieldGroup::Matching(VALLEY),
                 BattlefieldGroupEffect::UNTAP,
             ),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

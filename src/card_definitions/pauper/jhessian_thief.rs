@@ -1,20 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
-                relation: CastRelation::You,
-                filter: CastFilter::Noncreature,
-                ordinal: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::PROWESS,
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

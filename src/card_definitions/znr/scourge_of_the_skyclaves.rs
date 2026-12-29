@@ -15,16 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCastKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCastKicked,
+        &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 4,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

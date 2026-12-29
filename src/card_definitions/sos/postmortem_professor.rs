@@ -13,43 +13,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
-            Instruction::gain_life(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::gain_life(1),
+    ])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ExileGraveyard,
-                filter: SacrificeFilter {
-                    kinds: INSTANT_OR_SORCERY,
-                    ..SacrificeFilter::ANY
-                },
-            }),
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ExileGraveyard,
+                    filter: SacrificeFilter {
+                        kinds: INSTANT_OR_SORCERY,
+                        ..SacrificeFilter::ANY
+                    },
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            },
+            &[Instruction::ReturnSource(ReturnSpec::OWNER)],
+        )
     }],
     ..CardRules::EMPTY
 };

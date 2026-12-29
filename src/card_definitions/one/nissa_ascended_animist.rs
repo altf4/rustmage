@@ -13,10 +13,7 @@ const fn loyalty(
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         sorcery: true,

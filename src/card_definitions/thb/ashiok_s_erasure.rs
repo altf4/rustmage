@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::SPELL),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

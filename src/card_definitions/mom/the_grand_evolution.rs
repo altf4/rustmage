@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     deck_limit: None,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::mill(PlayerSet::Controller, 10),
                 Instruction::SelectMilled(MilledSelectionSpec {
                     filter: MilledFilter::Kinds(CREATURE_KIND),
@@ -17,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     destination: MilledDestination::Battlefield,
                 }),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::up_to(7, TargetRule::YOUR_CREATURE),
@@ -26,33 +25,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(0),
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::OPPOSING_CREATURE),
-        program: &[Instruction::FightSource],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(1)),
+        one(TargetRule::OPPOSING_CREATURE),
+        &[Instruction::FightSource],
+    )],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],
         ..CardExtras::EMPTY

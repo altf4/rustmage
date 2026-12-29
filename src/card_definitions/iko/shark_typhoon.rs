@@ -1,43 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateSizedToken {
+            &[Instruction::CreateSizedToken {
                 token: Card::from_catalogue_id(10086),
                 size: AmountValue::CastSpellManaValue,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfCycled,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateSizedToken {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfCycled,
+            &[Instruction::CreateSizedToken {
                 token: Card::from_catalogue_id(10086),
                 size: AmountValue::ChosenX,
             }],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ActivationX, Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::cycling_with(
+        ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
+        &[Instruction::ActivationX, Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

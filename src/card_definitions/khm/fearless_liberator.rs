@@ -1,20 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Boast,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(9300), 1)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+            &[Instruction::create_tokens(Card::from_catalogue_id(9300), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

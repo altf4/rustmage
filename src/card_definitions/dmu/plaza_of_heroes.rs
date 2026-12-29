@@ -1,25 +1,10 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP: ActivatedAbility = ActivatedAbility::tap(&[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
+            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
             ..TAP
         },
         ActivatedAbility {

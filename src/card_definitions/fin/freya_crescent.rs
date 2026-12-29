@@ -8,22 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(JUMP)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::Fixed([0, 0, 0, 1, 0, 0]),
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::Red, 1),
             quality: &ManaQuality::restricted(ManaRestriction::EquipmentSpellOrEquip),
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

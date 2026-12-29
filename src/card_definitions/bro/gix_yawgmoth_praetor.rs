@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter::ANY,
                 qualification: DamageQualification::Any,
@@ -10,8 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayLife {
                 payer: LifePayer::DamageDealer,
                 amount: AmountValue::Fixed(1),
@@ -19,26 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Draw(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 3, 0, 0, 0],
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardXCards(None),
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black; 3]))
         },
-        targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::ExileTargetTopPlayFree(AmountValue::ChosenX)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::OPPONENT),
+        &[Instruction::ExileTargetTopPlayFree(AmountValue::ChosenX)],
+    )],
     ..CardRules::EMPTY
 };

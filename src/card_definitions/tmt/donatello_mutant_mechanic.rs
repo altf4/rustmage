@@ -12,37 +12,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::PutEventCountersOnTargets],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
-        program: &[
-            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
-            Instruction::AnimateNoncreatureTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Robot"]),
-                base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::your_permanent(ARTIFACT_KIND)),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
+                Instruction::AnimateNoncreatureTargets(AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Robot"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                }),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

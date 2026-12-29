@@ -1,21 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::CreatureDied,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BecomesClassLevel(2),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BecomesClassLevel(2),
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Fixed(3),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -25,51 +23,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::Graveyard,
                 },
             ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::OpponentLifeLostThisTurn,
             )],
-        },
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(1),
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(2),
-            cost: ActivationCost {
-                generic: 6,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(6, &[ChoiceColor::Black])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
 

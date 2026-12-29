@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ]),
         &[
             Instruction::DamageByGroup { first: 5, other: 3 },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 3, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 3)),
         ],
     ),
     ..CardRules::EMPTY

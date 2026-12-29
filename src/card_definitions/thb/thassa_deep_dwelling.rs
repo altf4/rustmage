@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-            colors: 2,
+            colors: colors::BLUE,
             minimum: 5,
         }],
     }],
@@ -14,21 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[Instruction::BlinkImmediatelyUnderController { tapped: false }],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::Tap(Subject::Targets)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

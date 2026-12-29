@@ -20,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..SacrificeFilter::ANY
             },
         }),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Black])],
         mana_alternative_replaces_additional: true,
         ..CardExtras::EMPTY
     },

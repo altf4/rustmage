@@ -3,14 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::attack_with(1, AttackerFilter::Keywords(Keywords::FLYING)),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(1, AttackerFilter::Keywords(Keywords::FLYING)),
+            &[
                 Instruction::draw(1),
                 Instruction::DiscardOneNonlandReflexive(1),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::YOUR_CREATURE),

@@ -19,24 +19,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost::sacrifice(OTHER_CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-            Instruction::Tap(Subject::Source),
-        ],
-        sorcery: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(OTHER_CREATURE)),
+                ..ActivationCost::ZERO
+            },
+            &[
+                Instruction::GrantKeywords {
+                    subject: Subject::Source,
+                    keywords: Keywords::INDESTRUCTIBLE,
+                },
+                Instruction::Tap(Subject::Source),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

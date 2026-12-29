@@ -5,62 +5,48 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::FilteredCost {
-                        action: CostAction::TapPermanents(1),
-                        any: &[CostMatch::Subtype("Mount"), CostMatch::Subtype("Vehicle")],
-                    },
-                    filter: SacrificeFilter {
-                        other: true,
-                        ..SacrificeFilter::ANY
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
-                }),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Stat(StatValue::CountUnion(&[
-                        CountFilter {
-                            subtype: Some("Mount"),
-                            other: true,
-                            ..CountFilter::controlled(0)
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::FilteredCost {
+                            action: CostAction::TapPermanents(1),
+                            any: &[CostMatch::Subtype("Mount"), CostMatch::Subtype("Vehicle")],
                         },
-                        CountFilter {
-                            subtype: Some("Vehicle"),
+                        filter: SacrificeFilter {
                             other: true,
-                            ..CountFilter::controlled(0)
+                            ..SacrificeFilter::ANY
                         },
-                    ])),
+                    }),
+                    ..ActivationCost::ZERO
                 },
-            ],
-            sorcery: false,
-            once_per_turn: false,
+                &[
+                    Instruction::AnimateSource(AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Unchanged,
+                        base: None,
+                        keywords: Keywords::NONE,
+                        duration: AnimationDuration::Permanent,
+                    }),
+                    Instruction::PutCounters {
+                        subject: Subject::Source,
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Stat(StatValue::CountUnion(&[
+                            CountFilter {
+                                subtype: Some("Mount"),
+                                other: true,
+                                ..CountFilter::controlled(0)
+                            },
+                            CountFilter {
+                                subtype: Some("Vehicle"),
+                                other: true,
+                                ..CountFilter::controlled(0)
+                            },
+                        ])),
+                    },
+                ],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::crew::<2>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

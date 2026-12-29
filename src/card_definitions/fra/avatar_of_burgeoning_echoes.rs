@@ -1,46 +1,29 @@
 // Direct Oracle and pinned XMage behavior; gated pending integration validation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::EnsureJaceToken,
             Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledPlaneswalkerActivation(0)],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        once_per_turn: false,
         sorcery: true,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: Some(-10),
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
-        }],
+        ..ActivatedAbility::battlefield(
+            ActivationCost::loyalty(-10),
+            one(TargetRule::CREATURE),
+            &[Instruction::PutCounters {
+                subject: Subject::Targets,
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Untap(Subject::Source)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_ARTIFACT_ENTERS,
+        &[Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::BorrowGraveyardActivations("Elf")],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::LegendarySubtype("Elf")),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2), Instruction::discard(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::LegendarySubtype("Elf")),
+        &[Instruction::draw(2), Instruction::discard(1)],
+    )],
     ..CardRules::EMPTY
 };

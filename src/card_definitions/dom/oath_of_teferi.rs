@@ -22,11 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedExiledPermanentsToOwners],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedExiledPermanentsToOwners],
+        ),
     ],
     ..CardRules::EMPTY
 };

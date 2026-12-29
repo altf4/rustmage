@@ -1,26 +1,16 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(2)],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ScryOrSurveil,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LookLibraryTopMayCastFreeOncePerTurn],
-    }],
+        &[Instruction::scry(2)],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ScryOrSurveil,
+        &[Instruction::LookLibraryTopMayCastFreeOncePerTurn],
+    )],
     ..CardRules::EMPTY
 };

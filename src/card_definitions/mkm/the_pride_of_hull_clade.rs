@@ -17,33 +17,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(TOUGHNESS_DISCOUNT)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
+        one(TargetRule::YOUR_CREATURE),
+        &[
             Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
             Instruction::TargetsAttackWithoutDefenderThisTurn,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::SourceToughness,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,46 +1,19 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5302), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            alternatives: &[],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 subtype: Some("Treasure"),
                 ..SacrificeFilter::ARTIFACT
             })),
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+        one(TargetRule::Any),
+        &[Instruction::damage(1)],
+    )],
     ..CardRules::EMPTY
 };

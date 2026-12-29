@@ -20,10 +20,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(delta),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(delta),
         targets,
         program,
         sorcery: true,

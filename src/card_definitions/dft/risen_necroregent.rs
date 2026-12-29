@@ -7,17 +7,14 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
-    keywords: Keywords::NONE,
     static_groups: GROUPS,
-    activated: &[],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5258), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5258), 1)],
+    )],
 
     ..CardRules::EMPTY
 };

@@ -1,9 +1,6 @@
 // Full Oracle/XMage: shield counters protect independently from printed abilities.
 const HEROES: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Hero"),
-        ..CreatureFilter::OTHER_YOURS
-    },
+    CreatureFilter::OTHER_YOURS.with_subtype("Hero"),
     Keywords::HEXPROOF,
 )
 .when(StatValue::SourceCounters(CounterKind::Shield));

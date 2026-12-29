@@ -14,14 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::Any),
             program: &[Instruction::damage(4)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::CreaturePowerAtLeast(7),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+            &[Instruction::affect_group(
                 BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(4),
@@ -29,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     target_amount: 0,
                 },
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

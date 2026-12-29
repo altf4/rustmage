@@ -1,89 +1,39 @@
 // Complete pinned Oracle and XMage behavior, with actual card-specific outcome proof.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[],
     activated: &[
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(3))],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
+                },
+                &[Instruction::AddMana(ManaProduction::any_color(3))],
+            )
         },
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(3)],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
+                },
+                &[Instruction::draw(3)],
+            )
         },
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(3)],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
+                },
+                one(TargetRule::Any),
+                &[Instruction::damage(3)],
+            )
         },
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::HASTE
         .union(Keywords::VIGILANCE)
         .union(Keywords::DOUBLE_STRIKE),

@@ -2,26 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::LAND),
-        program: &[Instruction::GrantLandManaChoiceUntilSourceCast { colors: 7 }],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(generic(2))
+            },
+            one(TargetRule::LAND),
+            &[Instruction::GrantLandManaChoiceUntilSourceCast {
+                colors: colors::WHITE | colors::BLUE | colors::BLACK,
+            }],
+        )
     }],
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(3)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::gain_life(3)])],
     keywords: Keywords::FLYING,
     ..CardRules::EMPTY
 };

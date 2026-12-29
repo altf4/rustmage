@@ -4,22 +4,17 @@ const BASIC: SearchSpec = SearchSpec::to_battlefield(SearchFilter::BasicLand, 1,
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SearchScaled {
-                spec: BASIC,
-                maximum: AmountValue::Stat(StatValue::Count(CountFilter {
-                    subtype: Some("Shrine"),
-                    ..CountFilter::controlled(0)
-                })),
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(BASIC)],
-        },
+        TriggeredAbility::enters(&[Instruction::SearchScaled {
+            spec: BASIC,
+            maximum: AmountValue::Stat(StatValue::Count(CountFilter {
+                subtype: Some("Shrine"),
+                ..CountFilter::controlled(0)
+            })),
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
+            &[Instruction::search(BASIC)],
+        ),
     ],
     ..CardRules::EMPTY
 };

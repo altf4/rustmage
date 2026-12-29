@@ -14,86 +14,46 @@ const BOUNCE: Instruction = Instruction::ReturnNonlandNontokenPermanents;
 // The printed costs are one, two, and three pawprints, with a budget of five.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Choose no modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
-        SpellMode {
-            text: "Draw 1 card",
-            targets: TargetPlan::NONE,
-            program: &[DRAW],
-        },
-        SpellMode {
-            text: "Draw 2 cards",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW],
-        },
-        SpellMode {
-            text: "Draw 3 cards",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, DRAW],
-        },
-        SpellMode {
-            text: "Draw 4 cards",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, DRAW, DRAW],
-        },
-        SpellMode {
-            text: "Draw 5 cards",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, DRAW, DRAW, DRAW],
-        },
-        SpellMode {
-            text: "Copy one artifact or creature",
-            targets: TargetPlan::NONE,
-            program: &[CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Draw 1 card, then Copy one artifact or creature",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Draw 2 cards, then Copy one artifact or creature",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Draw 3 cards, then Copy one artifact or creature",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, DRAW, CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Copy two artifacts or creatures",
-            targets: TargetPlan::NONE,
-            program: &[CHOOSE, COPY, CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Draw 1 card, then Copy two artifacts or creatures",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, CHOOSE, COPY, CHOOSE, COPY],
-        },
-        SpellMode {
-            text: "Return nonland nontoken permanents to hand",
-            targets: TargetPlan::NONE,
-            program: &[BOUNCE],
-        },
-        SpellMode {
-            text: "Draw 1 card, then Return nonland nontoken permanents to hand",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, BOUNCE],
-        },
-        SpellMode {
-            text: "Draw 2 cards, then Return nonland nontoken permanents to hand",
-            targets: TargetPlan::NONE,
-            program: &[DRAW, DRAW, BOUNCE],
-        },
-        SpellMode {
-            text: "Copy one artifact or creature, then Return nonland nontoken permanents to hand",
-            targets: TargetPlan::NONE,
-            program: &[CHOOSE, COPY, BOUNCE],
-        },
+        SpellMode::no_modes("Choose no modes"),
+        SpellMode::untargeted("Draw 1 card", &[DRAW]),
+        SpellMode::untargeted("Draw 2 cards", &[DRAW, DRAW]),
+        SpellMode::untargeted("Draw 3 cards", &[DRAW, DRAW, DRAW]),
+        SpellMode::untargeted("Draw 4 cards", &[DRAW, DRAW, DRAW, DRAW]),
+        SpellMode::untargeted("Draw 5 cards", &[DRAW, DRAW, DRAW, DRAW, DRAW]),
+        SpellMode::untargeted("Copy one artifact or creature", &[CHOOSE, COPY]),
+        SpellMode::untargeted(
+            "Draw 1 card, then Copy one artifact or creature",
+            &[DRAW, CHOOSE, COPY],
+        ),
+        SpellMode::untargeted(
+            "Draw 2 cards, then Copy one artifact or creature",
+            &[DRAW, DRAW, CHOOSE, COPY],
+        ),
+        SpellMode::untargeted(
+            "Draw 3 cards, then Copy one artifact or creature",
+            &[DRAW, DRAW, DRAW, CHOOSE, COPY],
+        ),
+        SpellMode::untargeted(
+            "Copy two artifacts or creatures",
+            &[CHOOSE, COPY, CHOOSE, COPY],
+        ),
+        SpellMode::untargeted(
+            "Draw 1 card, then Copy two artifacts or creatures",
+            &[DRAW, CHOOSE, COPY, CHOOSE, COPY],
+        ),
+        SpellMode::untargeted("Return nonland nontoken permanents to hand", &[BOUNCE]),
+        SpellMode::untargeted(
+            "Draw 1 card, then Return nonland nontoken permanents to hand",
+            &[DRAW, BOUNCE],
+        ),
+        SpellMode::untargeted(
+            "Draw 2 cards, then Return nonland nontoken permanents to hand",
+            &[DRAW, DRAW, BOUNCE],
+        ),
+        SpellMode::untargeted(
+            "Copy one artifact or creature, then Return nonland nontoken permanents to hand",
+            &[CHOOSE, COPY, BOUNCE],
+        ),
     ]),
     mode_counts: Some(&[0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 1, 2, 3, 2]),
     ..CardRules::EMPTY

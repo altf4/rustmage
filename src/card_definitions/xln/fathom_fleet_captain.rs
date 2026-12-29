@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
@@ -14,17 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
+                cost: generic(2),
                 skip: 1,
             },
             Instruction::create_tokens(Card::from_catalogue_id(17203), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

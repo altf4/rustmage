@@ -2,27 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter::CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::grow(Subject::Source, 2, 2),
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::TRAMPLE,
-            },
-        ],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::Discard,
+                    filter: SacrificeFilter::CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[
+                Instruction::grow(Subject::Source, 2, 2),
+                Instruction::GrantKeywords {
+                    subject: Subject::Source,
+                    keywords: Keywords::TRAMPLE,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

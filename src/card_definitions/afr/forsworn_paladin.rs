@@ -2,35 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::MENACE,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 life: 1,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::IfActivationManaSpent {
                     condition: ActivationManaCondition::Treasure,
@@ -41,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::DEATHTOUCH,
                 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
 
     ..CardRules::EMPTY

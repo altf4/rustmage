@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE),
         &[Instruction::SetCreatureForm {
             types: &["Fractal"],
-            colors: 2 | 16,
+            colors: colors::BLUE | colors::GREEN,
             base: AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
         }],
     ),

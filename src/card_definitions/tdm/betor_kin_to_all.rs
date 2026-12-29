@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 10),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::draw(1),
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 20),
@@ -23,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

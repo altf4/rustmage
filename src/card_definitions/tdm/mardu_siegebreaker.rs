@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateLinkedExileAttackingCopies],
-        },
+        TriggeredAbility::attacks(&[Instruction::CreateLinkedExileAttackingCopies]),
     ],
     ..CardRules::EMPTY
 };

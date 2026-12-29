@@ -14,37 +14,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ])),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceChosenCreatureType),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceChosenCreatureType),
+        &[Instruction::gain_life(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::SourceChosenCreatureType,
         }),
-        program: &[Instruction::RETURN_TO_HAND],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::RETURN_TO_HAND],
+    )],
     ..CardRules::EMPTY
 };

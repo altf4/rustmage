@@ -12,18 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
+        &[Instruction::put_group_counters(
             BattlefieldGroup::Creatures(&[CreatureFilter {
                 keyword: Keywords::FLYING,
                 ..CreatureFilter::YOURS
@@ -31,10 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterKind::PlusOne,
             1,
         )],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

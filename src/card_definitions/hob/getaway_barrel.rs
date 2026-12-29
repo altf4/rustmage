@@ -1,10 +1,8 @@
 // Direct typed behavior from the full Oracle body and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::dies(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::RandomOne,
                 filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -16,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::Battlefield,
             public: true,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

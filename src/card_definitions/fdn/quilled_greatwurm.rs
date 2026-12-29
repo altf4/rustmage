@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         graveyard_counter_cost: Some(6),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamageOwnTurn,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCombatDealerCounters],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureCombatDamageOwnTurn,
+        &[Instruction::PutCombatDealerCounters],
+    )],
     ..CardRules::EMPTY
 };

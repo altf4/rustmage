@@ -7,28 +7,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayManaAlternatives {
                 costs: &[
-                    ManaCost {
-                        colored: [1, 0, 0, 0, 0, 0],
-                        generic: 0,
-                    },
-                    ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 0,
-                    },
+                    ManaCost::with_symbols(0, &[ChoiceColor::White]),
+                    ManaCost::with_symbols(0, &[ChoiceColor::Black]),
                 ],
                 skip: 1,
             },
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

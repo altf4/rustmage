@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    cycling: false,
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    once_per_turn: false,
-    origin: ActivationOrigin::Battlefield,
-    program: &[],
     sorcery: true,
-    targets: TargetPlan::NONE,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -22,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(0),
             program: &[
                 Instruction::draw(1),
                 Instruction::lose_life(1),
@@ -34,19 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::MakeTargetsTreasure],
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-9),
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::Targeted,

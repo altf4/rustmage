@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ability: 0,
         }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddColorlessScaled(AmountValue::ManaSpent)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::AddColorlessScaled(AmountValue::ManaSpent)],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,14 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[TargetPredicate::Snow],
             effect: BattlefieldGroupEffect::UNTAP,
-        }],
-    }],
+        },
+    ])],
     ..CardRules::EMPTY
 };

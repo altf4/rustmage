@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
+        &[Instruction::Grow {
             subject: Subject::Entering,
             amount: AmountValue::Stat(StatValue::CountUnion(&[
                 CountFilter {
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 1,
             toughness: 0,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

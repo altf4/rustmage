@@ -1,25 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDiesWithCounterAtLeast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDiesWithCounterAtLeast {
                 kind: CounterKind::PlusOne,
                 minimum: 2,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleDeathCopyWithCountersAtNextEnd {
+            &[Instruction::ScheduleDeathCopyWithCountersAtNextEnd {
                 ability: 1,
                 kind: CounterKind::PlusOne,
                 divisor: printed_nonzero!(2),
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCreatureFromDeathEvent(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::CopyCreatureFromDeathEvent(
                 &CopyExceptions::NONE,
             )],
-        },
+        ),
     ],
     keywords: Keywords::TRAMPLE,
     extras: &CardExtras {

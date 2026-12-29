@@ -4,23 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                SWEEP,
-                Instruction::ScheduleTurnTrigger {
-                    event: TurnCallbackEvent::AnyCreatureDeath,
-                    ability: 1,
-                    once: false,
-                },
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[SWEEP],
-        },
+        TriggeredAbility::enters(&[
+            SWEEP,
+            Instruction::ScheduleTurnTrigger {
+                event: TurnCallbackEvent::AnyCreatureDeath,
+                ability: 1,
+                once: false,
+            },
+        ]),
+        TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[SWEEP]),
     ],
     ..CardRules::EMPTY
 };

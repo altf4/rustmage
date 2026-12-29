@@ -19,16 +19,8 @@ const PROGRAM: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEff
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: PROGRAM,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: PROGRAM,
-        },
+        TriggeredAbility::enters(PROGRAM),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, PROGRAM),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

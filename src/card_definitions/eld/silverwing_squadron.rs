@@ -15,15 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            players: PlayerSet::Controller,
-            token: Card::from_catalogue_id(5259),
-            amount: AmountValue::Opponents,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::CreateTokens {
+        players: PlayerSet::Controller,
+        token: Card::from_catalogue_id(5259),
+        amount: AmountValue::Opponents,
+        tapped: false,
+    }])],
     ..CardRules::EMPTY
 };

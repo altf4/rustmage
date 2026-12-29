@@ -9,18 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::ReturnGraveyardEquipmentAttachedToSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter::ARTIFACT,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

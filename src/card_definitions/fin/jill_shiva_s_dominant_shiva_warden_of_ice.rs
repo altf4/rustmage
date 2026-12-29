@@ -13,24 +13,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2]))
+            },
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

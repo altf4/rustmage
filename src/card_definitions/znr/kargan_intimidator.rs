@@ -1,17 +1,6 @@
 const MODE: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    exhaust: false,
-    cycling: false,
     once_per_turn: true,
-    sorcery: false,
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::mana(generic(1)), &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

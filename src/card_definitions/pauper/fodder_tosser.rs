@@ -1,22 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Union(&[
+        one(TargetRule::Union(&[
             TargetRule::PLAYER,
             TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::damage(2)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::damage(2)],
+    )],
     ..CardRules::EMPTY
 };

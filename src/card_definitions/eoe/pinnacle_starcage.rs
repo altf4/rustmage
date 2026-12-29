@@ -1,43 +1,21 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldUntilSourceLeaves {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ExileBattlefieldUntilSourceLeaves {
             filters: &[BattlefieldFilter {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 max_mana: 2,
                 ..BattlefieldFilter::ANY
             }],
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 6,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(6, &[ChoiceColor::White; 2])),
+        &[
             Instruction::LinkedExileToGraveyardTokens { token: Card(5309) },
             Instruction::SacrificeSource,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

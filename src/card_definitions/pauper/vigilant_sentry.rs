@@ -16,22 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        program: &[Instruction::grow(Subject::Targets, 3, 3)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::grow(Subject::Targets, 3, 3)],
+    )],
     ..CardRules::EMPTY
 };

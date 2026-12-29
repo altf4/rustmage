@@ -9,36 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(AnimationSpec {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(4)),
+            &[Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((4, 4)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

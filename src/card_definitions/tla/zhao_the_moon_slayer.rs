@@ -17,24 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 7,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(7)),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Conqueror,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

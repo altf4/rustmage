@@ -7,24 +7,15 @@ const AWARD_ENERGY: &[Instruction] = &[Instruction::PutPlayerCountersScaled {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: AWARD_ENERGY,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS,
-            targets: TargetPlan::NONE,
-            program: AWARD_ENERGY,
-        },
+        TriggeredAbility::enters(AWARD_ENERGY),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS, AWARD_ENERGY),
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ActivationPlayerCounterCost(PlayerCounterCost {
                 kind: PlayerCounterKind::Energy,
                 amount: 8,
@@ -33,12 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power_up_prohibited: false,
             },
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

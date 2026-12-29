@@ -26,33 +26,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstSelfCountersAddedThisTurn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstSelfCountersAddedThisTurn {
             kind: CounterKind::Charge,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::exile_and_play_this_turn(1)],
-    }],
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
         sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

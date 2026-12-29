@@ -8,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 2,
-            colored: [1, 1, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

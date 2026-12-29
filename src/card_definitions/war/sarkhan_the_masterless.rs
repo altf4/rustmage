@@ -7,10 +7,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets,
         program,
         cycling: false,
@@ -25,14 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureAttacksYouOrPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ControlledSubtypeDealsDamageToEventObject {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureAttacksYouOrPlaneswalker,
+        &[Instruction::ControlledSubtypeDealsDamageToEventObject {
             subtype: "Dragon",
             amount: 1,
         }],
-    }],
+    )],
     activated: &[
         loyalty(
             1,

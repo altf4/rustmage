@@ -12,11 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        SpellMode {
-            text: "Create an Inkling",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
-        },
+        SpellMode::untargeted(
+            "Create an Inkling",
+            &[Instruction::create_tokens(Card::from_catalogue_id(8984), 1)],
+        ),
     ]),
     ..CardRules::EMPTY
 };

@@ -3,11 +3,7 @@ const EQUIP_TARGET: TargetPlan = one(TargetRule::YOUR_CREATURE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfGiftEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GiveGift],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::SelfGiftEnters, &[Instruction::GiveGift]),
         TriggeredAbility {
             condition: TriggerCondition::SelfGiftEnters,
             targets: EQUIP_TARGET,
@@ -15,19 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: EQUIP_TARGET,
-        program: &[Instruction::AttachSource],
-        cycling: false,
-        exhaust: false,
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(3)),
+            EQUIP_TARGET,
+            &[Instruction::AttachSource],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,

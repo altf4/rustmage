@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kinds: CREATURE_KIND | PLANESWALKER_KIND,
             ..SacrificeFilter::ANY
         })),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 4,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(4, &[ChoiceColor::Black])],
         mana_alternative_replaces_additional: true,
         ..CardExtras::EMPTY
     },

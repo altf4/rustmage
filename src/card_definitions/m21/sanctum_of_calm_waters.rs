@@ -5,14 +5,13 @@ const SHRINES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[
             Instruction::may(2),
             Instruction::Draw(PlayerSet::Controller, SHRINES),
             Instruction::discard(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

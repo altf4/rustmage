@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 1),
             Instruction::grant_group(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    subtype: Some("Warrior"),
-                    ..CreatureFilter::YOURS
-                }]),
+                BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Warrior")]),
                 Keywords::LIFELINK,
             ),
         ],

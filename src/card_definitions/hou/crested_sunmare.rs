@@ -4,23 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-            CreatureFilter {
-                subtype: Some("Horse"),
-                ..CreatureFilter::OTHER_YOURS
-            },
+            CreatureFilter::OTHER_YOURS.with_subtype("Horse"),
             Keywords::INDESTRUCTIBLE,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 1),
             event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(
+        &[Instruction::create_tokens(
             Card::from_catalogue_id(17362),
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

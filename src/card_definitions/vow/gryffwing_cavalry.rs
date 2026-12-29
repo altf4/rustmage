@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 1,
-                        colored: [1, 0, 0, 0, 0, 0],
-                    },
+                    cost: ManaCost::with_symbols(1, &[ChoiceColor::White]),
                     skip: 1,
                 },
                 Instruction::GrantKeywords {

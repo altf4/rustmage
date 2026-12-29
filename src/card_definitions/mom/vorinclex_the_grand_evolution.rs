@@ -2,32 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::Subtype("Forest"),
-            2,
-        ))],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(SearchFilter::Subtype("Forest"), 2),
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 6,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(6, &[ChoiceColor::Green; 2])),
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

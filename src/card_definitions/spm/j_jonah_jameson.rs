@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksWithKeyword(Keywords::MENACE),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5302), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksWithKeyword(Keywords::MENACE),
+            &[Instruction::create_tokens(Card(5302), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

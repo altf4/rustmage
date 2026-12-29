@@ -1,14 +1,4 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const SIZE: DynamicStats = DynamicStats {
     power: Some(StatExpr {
@@ -26,17 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::surveil(1)],
+    )],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            colored: [0, 0, 1, 0, 1, 0],
-            mana_component: true,
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            ))
         },
         program: &[Instruction::gain_life(2)],
         ..ABILITY

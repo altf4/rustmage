@@ -5,22 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_RED,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5422), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    sacrifice: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
+                },
+                &[Instruction::create_tokens(Card(5422), 1)],
+            )
         },
     ],
     ..CardRules::EMPTY

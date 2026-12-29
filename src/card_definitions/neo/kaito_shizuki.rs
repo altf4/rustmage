@@ -1,62 +1,40 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::SourceEnteredThisTurn(true),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PhaseOut(Subject::Source)],
-    }],
+        &[Instruction::PhaseOut(Subject::Source)],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(1),
-                Instruction::If {
-                    guard: StepGuard::at_most(StatValue::DeclaredAttackersThisTurn, 0),
-                    skip: 1,
-                },
-                Instruction::discard(1),
-            ],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::draw(1),
+                    Instruction::If {
+                        guard: StepGuard::at_most(StatValue::DeclaredAttackersThisTurn, 0),
+                        skip: 1,
+                    },
+                    Instruction::discard(1),
+                ],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(7494), 1)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-2),
+                &[Instruction::create_tokens(Card(7494), 1)],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(7507))],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-7),
+                &[Instruction::CreateEmblem(Card(7507))],
+            )
         },
     ],
     extras: &CardExtras {

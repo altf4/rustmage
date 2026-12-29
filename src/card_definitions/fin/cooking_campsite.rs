@@ -4,25 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_WHITE,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
-                BattlefieldGroup::YOUR_CREATURES,
-                CounterKind::PlusOne,
-                1,
-            )],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
+                    tap: true,
+                    ..ActivationCost::mana(generic(3))
+                },
+                &[Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::affect_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                subtype: Some("Vampire"),
-                ..CreatureFilter::YOURS
-            }]),
+            BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Vampire")]),
             BattlefieldGroupEffect::Modify {
                 power: 2,
                 toughness: 0,

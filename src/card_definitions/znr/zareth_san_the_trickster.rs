@@ -3,26 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ReturnUnblockedAttacker,
-                filter: SacrificeFilter {
-                    subtype: Some("Rogue"),
-                    ..SacrificeFilter::CREATURE
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutHandSourceAttackingChosenDefender],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ReturnUnblockedAttacker,
+                    filter: SacrificeFilter {
+                        subtype: Some("Rogue"),
+                        ..SacrificeFilter::CREATURE
+                    },
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Blue, ChoiceColor::Black],
+                ))
+            },
+            &[Instruction::PutHandSourceAttackingChosenDefender],
+        )
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,

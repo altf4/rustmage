@@ -5,15 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         uncounterable: true,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::RemoveAbilities {
                 subject: Subject::Source,
                 duration: AnimationDuration::EndOfTurn,
@@ -27,10 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::cannot_be_blocked(Subject::Source),
         ],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

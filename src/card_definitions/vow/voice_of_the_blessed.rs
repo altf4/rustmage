@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeGained {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeGained {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,

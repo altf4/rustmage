@@ -16,38 +16,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ))),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
             subject: DepartureSubject::Other,
             ..DepartureRule::DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::scry(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::SourcePower,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

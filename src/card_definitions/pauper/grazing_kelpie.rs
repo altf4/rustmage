@@ -1,38 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounter(
             CounterKind::MinusOne,
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            alternatives: &[ManaCost {
-                generic: 0,
-                colored: [0, 1, 0, 0, 0, 0],
-            }],
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Blue])],
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
         },
-        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::BottomLibrary],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[Instruction::BottomLibrary],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,14 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::Subtype("Equipment"),
-                1,
-            ))],
-        },
+        TriggeredAbility::enters(&[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("Equipment"),
+            1,
+        ))]),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
@@ -24,36 +20,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(1),
-            cost: ActivationCost {
-                generic: 1,
-                colored: [1, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::White, ChoiceColor::Red],
+                )),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(2),
-            cost: ActivationCost {
-                generic: 3,
-                colored: [1, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::White, ChoiceColor::Red],
+                )),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     static_groups: &[StaticAbilityGroup {

@@ -12,14 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

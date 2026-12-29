@@ -1,27 +1,11 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Do Homework — Draw three cards.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(3)],
-        },
+        SpellMode::untargeted("Do Homework — Draw three cards.", &[Instruction::draw(3)]),
         SpellMode {
             text: "Fight Crime — Counter target spell. Draw a card.",
             targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter, Instruction::draw(1)],
         },
     ]),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

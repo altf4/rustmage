@@ -13,19 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             MANA,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 1, 1, 1, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &ChoiceColor::ALL))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::mill(PlayerSet::Controller, 5),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureWithNonmanaActivation,
@@ -33,8 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 destination: MilledDestination::Hand,
             }),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

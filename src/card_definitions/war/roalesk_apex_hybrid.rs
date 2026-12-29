@@ -12,14 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Proliferate(AmountValue::Fixed(1)),
-                Instruction::Proliferate(AmountValue::Fixed(1)),
-            ],
-        },
+        TriggeredAbility::dies(&[
+            Instruction::Proliferate(AmountValue::Fixed(1)),
+            Instruction::Proliferate(AmountValue::Fixed(1)),
+        ]),
     ],
     ..CardRules::EMPTY
 };

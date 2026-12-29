@@ -6,18 +6,17 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+        &[Instruction::LoseLife(
             PlayerSet::Controller,
             AmountValue::CastSpellManaValue,
         )],
-    }],
+    )],
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     static_groups: GROUPS,
     ..CardRules::EMPTY

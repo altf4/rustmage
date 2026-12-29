@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TransformSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+        &[Instruction::TransformSource],
+    )],
     ..CardRules::EMPTY
 };

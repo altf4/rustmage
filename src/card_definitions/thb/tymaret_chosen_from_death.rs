@@ -14,24 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(DEVOTION)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+        TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
+        &[
             Instruction::exile_counted(CREATURE_KIND),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

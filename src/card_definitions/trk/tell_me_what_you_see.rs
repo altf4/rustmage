@@ -13,14 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::surveil(1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::FaceDilemma(CastRelation::You),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::FaceDilemma(CastRelation::You),
+            &[
                 Instruction::may(1),
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

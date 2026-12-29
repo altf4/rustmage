@@ -11,12 +11,7 @@ const fn ability(
         once_per_turn: false,
         cycling: false,
         exhaust: false,
-        cost: ActivationCost {
-            generic,
-            colored,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(ManaCost { generic, colored }),
         targets,
         program,
     }

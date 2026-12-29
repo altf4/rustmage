@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::other_in_your_graveyard(CREATURE_KIND)),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 2,
-                    colored: [0, 0, 0, 0, 0, 0],
-                },
+                cost: generic(2),
                 skip: 1,
             },
             Instruction::RETURN_TO_HAND,

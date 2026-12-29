@@ -1,13 +1,12 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeGained {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeGained {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
+        &[Instruction::put_group_counters(
             BattlefieldGroup::Matching(&[
                 BattlefieldFilter {
                     subtype: Some("Pest"),
@@ -33,6 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

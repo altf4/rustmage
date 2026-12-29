@@ -1,14 +1,4 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -18,22 +8,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
             life: 2,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
         program: &[Instruction::draw(1)],
         ..ABILITY
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::ControllerLife, 5),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::may(1), Instruction::TransformSource],
-    }],
+        &[Instruction::may(1), Instruction::TransformSource],
+    )],
     ..CardRules::EMPTY
 };

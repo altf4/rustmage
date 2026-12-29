@@ -1,17 +1,10 @@
-const GRANT: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
+const GRANT: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         life: 2,
         ..ActivationCost::ZERO
     },
-    program: &[],
-    targets: TargetPlan::NONE,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    sorcery: false,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
+    &[],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),

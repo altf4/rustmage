@@ -1,10 +1,9 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[
             Instruction::IfSubjectHasCounter {
                 subject: Subject::Source,
                 kind: CounterKind::Flood,
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Source, CounterKind::Flood, 1),
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

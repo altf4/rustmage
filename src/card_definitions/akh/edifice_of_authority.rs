@@ -1,46 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[
+            one(TargetRule::CREATURE),
+            &[
                 Instruction::PreventTargetAttackThisTurn,
                 Instruction::put_counters(Subject::Source, CounterKind::Brick, 1),
             ],
-            sorcery: false,
-            cycling: false,
-            once_per_turn: false,
-            exhaust: false,
-        },
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::SourceCounterAtLeast {
                 kind: CounterKind::Brick,
                 minimum: 3,
             },
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[
-                Instruction::PreventTargetAttackAndBlockUntilNextTurn,
-                Instruction::PreventTargetActivationsUntilNextTurn,
-            ],
-            sorcery: false,
-            cycling: false,
-            once_per_turn: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(generic(1))
+                },
+                one(TargetRule::CREATURE),
+                &[
+                    Instruction::PreventTargetAttackAndBlockUntilNextTurn,
+                    Instruction::PreventTargetActivationsUntilNextTurn,
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

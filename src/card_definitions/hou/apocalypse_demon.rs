@@ -16,10 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
@@ -33,6 +32,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::Tap(Subject::Source),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

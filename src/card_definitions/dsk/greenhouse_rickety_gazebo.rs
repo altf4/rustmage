@@ -9,10 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaProduction::any_color(1),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+        &[
             Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Permanent,
@@ -23,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 destination: MilledDestination::Hand,
             }),
         ],
-    }],
+    )],
     extras: &CardExtras {
         room: Some(&RoomSpec {
             halves: [Card::from_catalogue_id(5643), Card::from_catalogue_id(5644)],

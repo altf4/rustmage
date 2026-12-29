@@ -5,12 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 7,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchLibraryGraveyardOrOutsideToHand(
-            SearchFilter::Kinds(INSTANT_OR_SORCERY),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchLibraryGraveyardOrOutsideToHand(SearchFilter::Kinds(INSTANT_OR_SORCERY)),
+    ])],
     ..CardRules::EMPTY
 };

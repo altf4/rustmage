@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::surveil(1),
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::may_if(OptionalCondition::TransformableSource, 1),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

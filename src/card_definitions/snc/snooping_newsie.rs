@@ -8,11 +8,10 @@ const BOOST: ScalingModifier = ScalingModifier::source(THRESHOLD, 1, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Controller, 2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::mill(
+        PlayerSet::Controller,
+        2,
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,

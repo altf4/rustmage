@@ -11,21 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )))],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5302), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::create_tokens(Card(5302), 1)],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING.union(Keywords::HASTE),
     ..CardRules::EMPTY
 };

@@ -2,28 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(AnimationSpec {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Named(&["Dinosaur"]),
                 base: Some((3, 3)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             })],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

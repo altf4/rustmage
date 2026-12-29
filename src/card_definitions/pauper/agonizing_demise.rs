@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::WithoutColors(4),
+            predicate: &TargetPredicate::WithoutColors(colors::BLACK),
         }),
         &[
             Instruction::DESTROY_WITHOUT_REGENERATION,
@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

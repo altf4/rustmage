@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::TRAMPLE,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(6682), 2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(6682),
+        2,
+    )])],
     ..CardRules::EMPTY
 };

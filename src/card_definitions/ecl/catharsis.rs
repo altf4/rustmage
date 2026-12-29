@@ -1,22 +1,19 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersManaSpent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersManaSpent {
                 color: 0,
                 minimum: 2,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5306), 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersManaSpent {
+            &[Instruction::create_tokens(Card(5306), 2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersManaSpent {
                 color: 3,
                 minimum: 2,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 1,
@@ -25,59 +22,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::HASTE,
                 },
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEvokedEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceByController],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEvokedEnters,
+            &[Instruction::SacrificeSourceByController],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         evoke_costs: &[
-            ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 2]),
         ],
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(4, &[ChoiceColor::White; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

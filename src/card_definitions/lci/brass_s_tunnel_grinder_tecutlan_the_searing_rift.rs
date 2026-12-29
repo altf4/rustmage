@@ -5,22 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardThenDraw {
-                players: PlayerSet::Controller,
-                count: DiscardCount::Any,
-                bonus: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::DiscardThenDraw {
+            players: PlayerSet::Controller,
+            count: DiscardCount::Any,
+            bonus: 1,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::DescendedThisTurn, 1),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::Bore, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Bore),
@@ -30,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RemoveAllSourceCounters(CounterKind::Bore),
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

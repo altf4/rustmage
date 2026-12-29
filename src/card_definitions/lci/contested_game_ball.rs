@@ -2,32 +2,22 @@ const TREASURE: Card = Card::from_catalogue_id(5302);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CombatDamageToController,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CombatDamageToController,
+        &[
             Instruction::GainControl {
                 subject: Subject::Source,
                 controller: PlayerSet::EventPlayer,
             },
             Instruction::Untap(Subject::Source),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::draw(1),
             Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
             Instruction::IfAmountAtLeast {
@@ -38,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::SacrificeSource,
             Instruction::create_tokens(TREASURE, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

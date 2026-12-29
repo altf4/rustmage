@@ -9,18 +9,16 @@ const DISCOUNT: SpellReduction = SpellReduction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutControlledPermanentCounterBatch(&[(
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::PutControlledPermanentCounterBatch(&[(
             ControlledPermanentFilter {
                 all_kinds: CREATURE_KIND,
                 ..ControlledPermanentFilter::ANY
             },
             CounterKind::PlusOne,
             1,
-        )])],
-    }],
+        )]),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

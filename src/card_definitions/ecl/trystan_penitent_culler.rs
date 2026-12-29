@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     deck_limit: None,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTransforms,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfTransforms,
+            &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyard,
@@ -21,21 +20,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(2)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 0, 0, 1, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

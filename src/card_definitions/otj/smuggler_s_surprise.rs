@@ -49,24 +49,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     mode_counts: Some(&[1, 1, 1, 2, 2, 2, 3]),
     mode_costs: Some(&[
         generic(2),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-        },
+        ManaCost::with_symbols(4, &[ChoiceColor::Green]),
         generic(1),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 6,
-        },
+        ManaCost::with_symbols(6, &[ChoiceColor::Green]),
         generic(3),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 5,
-        },
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 7,
-        },
+        ManaCost::with_symbols(5, &[ChoiceColor::Green]),
+        ManaCost::with_symbols(7, &[ChoiceColor::Green]),
     ]),
     ..CardRules::EMPTY
 };

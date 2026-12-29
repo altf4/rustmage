@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Attacking creatures get +1/+0 until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
+        SpellMode::untargeted(
+            "Attacking creatures get +1/+0 until end of turn.",
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::Attacking],
                 effect: BattlefieldGroupEffect::Modify {
@@ -21,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::NONE,
                 },
             }],
-        },
+        ),
         SpellMode {
             text: "Target creature with power 2 or less can't be blocked this turn.",
             targets: one(TargetRule::Filtered {

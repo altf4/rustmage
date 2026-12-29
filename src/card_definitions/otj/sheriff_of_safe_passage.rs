@@ -14,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 })),
             },
         ],
-        plot_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

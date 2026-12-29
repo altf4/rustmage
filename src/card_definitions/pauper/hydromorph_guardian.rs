@@ -1,23 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
         },
-        targets: one(TargetRule::SpellTargetsPermanent {
+        one(TargetRule::SpellTargetsPermanent {
             controller: CastRelation::You,
             kinds: CREATURE_KIND,
         }),
-        program: &[Instruction::Counter],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::Counter],
+    )],
     ..CardRules::EMPTY
 };

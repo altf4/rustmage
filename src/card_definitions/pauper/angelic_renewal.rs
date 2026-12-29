@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

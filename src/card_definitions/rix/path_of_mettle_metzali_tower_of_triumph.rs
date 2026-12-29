@@ -10,22 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    without: QUALIFYING,
-                    ..BattlefieldFilter::CREATURE
-                }]),
-                AmountValue::Fixed(1),
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(QUALIFYING)),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+        TriggeredAbility::enters(&[Instruction::damage_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
+                without: QUALIFYING,
+                ..BattlefieldFilter::CREATURE
+            }]),
+            AmountValue::Fixed(1),
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(QUALIFYING)),
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

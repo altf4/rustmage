@@ -6,14 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::to_battlefield(
-            SearchFilter::BasicLand,
-            2,
-            true,
-        ))],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true),
+    )])],
     ..CardRules::EMPTY
 };

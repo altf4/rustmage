@@ -3,48 +3,32 @@ const SACRIFICED: AmountValue = AmountValue::SacrificeCostManaValueWithBonus(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                     kinds: CREATURE_KIND | ARTIFACT_KIND,
                     ..SacrificeFilter::OTHER_CREATURE
                 })),
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Union(&[
+            one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
                 TargetRule::BATTLE,
             ])),
-            program: &[
+            &[
                 Instruction::Damage(SACRIFICED),
                 Instruction::GainLife(PlayerSet::Controller, SACRIFICED),
             ],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
         ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 5,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PhyrexianActivationCost(ChoiceColor::Red),
-                Instruction::TransformSource,
-            ],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Red])),
+                &[
+                    Instruction::PhyrexianActivationCost(ChoiceColor::Red),
+                    Instruction::TransformSource,
+                ],
+            )
         },
     ],
     extras: &CardExtras {

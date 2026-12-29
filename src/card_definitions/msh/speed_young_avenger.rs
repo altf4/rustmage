@@ -3,24 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::HASTE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 1,
-                    },
+                    cost: generic(1),
                     skip: 1,
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {

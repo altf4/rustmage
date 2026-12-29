@@ -9,43 +9,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [0, 0, 3, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantSourceTriggerUntilEndOfTurn(0)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Black; 3])),
+            &[Instruction::GrantSourceTriggerUntilEndOfTurn(0)],
+        ),
+        ActivatedAbility::equip(ManaCost::with_symbols(0, &[ChoiceColor::Black; 2])),
     ],
     static_groups: GROUPS,
 

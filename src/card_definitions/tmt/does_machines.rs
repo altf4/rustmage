@@ -2,15 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::mill(PlayerSet::Controller, 2),
-                Instruction::draw(2),
-                Instruction::discard(2),
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::mill(PlayerSet::Controller, 2),
+            Instruction::draw(2),
+            Instruction::discard(2),
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(2),
             targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(ARTIFACT_KIND)),
@@ -36,52 +32,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Blue])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     extras: &CardExtras {

@@ -7,43 +7,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::TAP_BLUE,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: TICK,
-            cycling: false,
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+            TICK,
+        ),
     ],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::EACH_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: TICK,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        TriggeredAbility::untargeted(TriggerCondition::EACH_UPKEEP, TICK),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Hour,
                 threshold: 12,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ShuffleHandAndGraveyardThenDraw {
                     players: PlayerSet::Controller,
                     amount: 7,
                 },
                 Instruction::ExileBattlefieldSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

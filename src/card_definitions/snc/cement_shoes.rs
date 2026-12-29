@@ -1,25 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Tap(Subject::Source)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
+        &[Instruction::Tap(Subject::Source)],
+    )],
+    activated: &[ActivatedAbility::equip(generic(2))],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

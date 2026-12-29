@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Villain"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Villain")],
             stats: Stats {
                 power: 2,
                 toughness: 1,
@@ -16,31 +13,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
-            SearchFilter::Subtype("Plan"),
-            1,
-        ))],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            },
+            &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Plan"),
+                1,
+            ))],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::TapMana {
             recipients: ManaRecipients::Source,
             condition: Some(StatValue::SourceModified),
-            production: ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
+            production: ManaProduction::colored(ChoiceColor::Green, 2),
         }],
     }],
     ..CardRules::EMPTY

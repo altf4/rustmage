@@ -23,11 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::MayRollAgain,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CopiedTemplate(&END_EXILE),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CopiedTemplate(&END_EXILE),
+            &[Instruction::ExileBattlefieldSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

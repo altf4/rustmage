@@ -6,10 +6,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         cycling: false,
@@ -25,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
             TargetPlan::NONE,
             &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 0, 3, 0, 0]),
+                production: &ManaProduction::colored(ChoiceColor::Red, 3),
                 quality: &ManaQuality::restricted(ManaRestriction::InstantSorcery),
             })],
         ),

@@ -16,26 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::scry(1),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
         ],
-        sorcery: false,
-        cycling: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

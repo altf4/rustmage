@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersIfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseOutsideGameCard],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersIfCast,
+        &[Instruction::ChooseOutsideGameCard],
+    )],
     ..CardRules::EMPTY
 };

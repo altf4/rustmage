@@ -12,15 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         program: &[Instruction::RETURN_TO_HAND],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLASH,
     extras: &CardExtras {
         has_convoke: true,

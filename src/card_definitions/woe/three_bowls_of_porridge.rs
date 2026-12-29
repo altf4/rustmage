@@ -1,21 +1,12 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal {
+        &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Deal 2 damage to target creature",
@@ -27,14 +18,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: one(TargetRule::CREATURE),
                     program: &[Instruction::Tap(Subject::Targets)],
                 },
-                SpellMode {
-                    text: "Sacrifice this artifact and gain 3 life",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::SacrificeSource, Instruction::gain_life(3)],
-                },
+                SpellMode::untargeted(
+                    "Sacrifice this artifact and gain 3 life",
+                    &[Instruction::SacrificeSource, Instruction::gain_life(3)],
+                ),
             ],
             selection: ModeSelection::Once,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

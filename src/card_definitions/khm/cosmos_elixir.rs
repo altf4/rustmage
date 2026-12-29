@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControllerLifeAboveStarting { minimum: 1 }),
                 minimum: 1,
@@ -13,6 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::gain_life(2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

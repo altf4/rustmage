@@ -1,39 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStepThisTurn {
-                step: TriggerStep::MainPhases,
-                relation: CastRelation::You,
-                ability: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 1, 0, 0,
-            ]))],
-        },
+        TriggeredAbility::attacks(&[Instruction::ScheduleStepThisTurn {
+            step: TriggerStep::MainPhases,
+            relation: CastRelation::You,
+            ability: 1,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Red,
+                1,
+            ))],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 2, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TransformSource],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red; 2])),
+        &[Instruction::TransformSource],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

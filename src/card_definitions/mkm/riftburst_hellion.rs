@@ -3,19 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 4,
-            },
+            mana: ManaCost::with_symbols(4, &[ChoiceColor::Red; 2]),
             alternatives: &[
-                ManaCost {
-                    colored: [0, 0, 0, 1, 1, 0],
-                    generic: 4,
-                },
-                ManaCost {
-                    colored: [0, 0, 0, 0, 2, 0],
-                    generic: 4,
-                },
+                ManaCost::with_symbols(4, &[ChoiceColor::Red, ChoiceColor::Green]),
+                ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]),
             ],
             modifier: DisguiseCostModifier::None,
         }),

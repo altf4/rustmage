@@ -2,24 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::TapPermanents(1),
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        other: true,
-                        subtype: Some("Merfolk"),
-                        ..SacrificeFilter::ANY
-                    },
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
+        TriggeredAbility::attacks(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::TapPermanents(1),
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter {
+                    other: true,
+                    subtype: Some("Merfolk"),
+                    ..SacrificeFilter::ANY
                 },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(1),
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Object(ObjectTarget {

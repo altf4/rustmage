@@ -11,27 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::damage(1),
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
         ],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(StatValue::InstantSorcerySpellsCastThisTurn, 3),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

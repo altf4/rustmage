@@ -1,102 +1,42 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(1),
-            },
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[Instruction::put_counters(
-                Subject::Targets,
-                CounterKind::PlusOne,
-                1,
-            )],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(1, TargetRule::CREATURE),
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-3),
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::FLYING.union(Keywords::DOUBLE_STRIKE),
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::CREATURE),
+                &[Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::FLYING.union(Keywords::DOUBLE_STRIKE),
+                }],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-8),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card(5332),
-                amount: AmountValue::Stat(StatValue::ControllerLife),
-                tapped: false,
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-8),
+                &[Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
+                    token: Card(5332),
+                    amount: AmountValue::Stat(StatValue::ControllerLife),
+                    tapped: false,
+                }],
+            )
         },
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         starting_loyalty: 4,
         ..CardExtras::EMPTY

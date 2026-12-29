@@ -1,28 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 2,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 2)],
-        sorcery: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                life: 2,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::grow(Subject::Source, 2, 2)],
+        )
     }],
     ..CardRules::EMPTY
 };

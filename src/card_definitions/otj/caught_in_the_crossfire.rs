@@ -19,21 +19,12 @@ const OTHERS: Instruction = Instruction::AffectBattlefieldGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Deal 2 damage to each outlaw creature",
-            targets: TargetPlan::NONE,
-            program: &[OUTLAWS],
-        },
-        SpellMode {
-            text: "Deal 2 damage to each non-outlaw creature",
-            targets: TargetPlan::NONE,
-            program: &[OTHERS],
-        },
-        SpellMode {
-            text: "Deal 2 damage to each outlaw, then each non-outlaw creature",
-            targets: TargetPlan::NONE,
-            program: &[OUTLAWS, OTHERS],
-        },
+        SpellMode::untargeted("Deal 2 damage to each outlaw creature", &[OUTLAWS]),
+        SpellMode::untargeted("Deal 2 damage to each non-outlaw creature", &[OTHERS]),
+        SpellMode::untargeted(
+            "Deal 2 damage to each outlaw, then each non-outlaw creature",
+            &[OUTLAWS, OTHERS],
+        ),
     ]),
     mode_costs: Some(&[generic(1), generic(1), generic(2)]),
     mode_counts: Some(&[1, 1, 2]),

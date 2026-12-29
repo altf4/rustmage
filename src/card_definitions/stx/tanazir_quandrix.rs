@@ -10,19 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may(1),
-                Instruction::SetPermanentGroupBaseStats {
-                    filters: &[BattlefieldFilter::YOUR_CREATURE],
-                    exclude_source: true,
-                    power: Some(ResolvedStatValue::SourcePower),
-                    toughness: Some(ResolvedStatValue::SourceToughness),
-                },
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::may(1),
+            Instruction::SetPermanentGroupBaseStats {
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
+                exclude_source: true,
+                power: Some(ResolvedStatValue::SourcePower),
+                toughness: Some(ResolvedStatValue::SourceToughness),
+            },
+        ]),
     ],
     ..CardRules::EMPTY
 };

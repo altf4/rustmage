@@ -5,36 +5,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Merfolk"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Merfolk")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
                 subtype: Some("Merfolk"),
                 ..SacrificeFilter::ANY
             })),
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Spell {
+        one(TargetRule::Spell {
             controller: CastRelation::Any,
             kinds: 0,
             excluded: CREATURE_KIND,
         }),
-        program: &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        &[Instruction::counter_unless_pay(CounterSubject::Targets, 1)],
+    )],
     ..CardRules::EMPTY
 };

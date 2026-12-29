@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Deal 2 damage to target creature",
                 targets: one(TargetRule::CREATURE),
@@ -25,10 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::DESTROY],
             },
         ])],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

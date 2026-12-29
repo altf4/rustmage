@@ -2,16 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::OpponentCastSpellWithAnyColorThisTurn(&[
                 ChoiceColor::Blue,
                 ChoiceColor::Black,
             ]),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(4),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::BottomRandom,
             },
         ))],
-    }],
+    )],
     ..CardRules::EMPTY
 };

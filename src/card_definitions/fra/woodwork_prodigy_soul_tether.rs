@@ -1,21 +1,16 @@
 // Draft typed behavior; remains gated pending complete rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::SourceUnprepared,
             event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PrepareSource],
-    }],
+        &[Instruction::PrepareSource],
+    )],
     extras: &CardExtras {
         prepared_spell: Some(Card(5441)),
-        enters_prepared: false,
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Green])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

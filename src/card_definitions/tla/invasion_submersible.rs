@@ -15,28 +15,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::WaterbendCost(3),
-            Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
-            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
-        ],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[
+                Instruction::WaterbendCost(3),
+                Instruction::AnimateSource(AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: None,
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                }),
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
+            ],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

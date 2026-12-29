@@ -1,50 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatureEntryCountersThisTurn(1)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
+            &[Instruction::GrantCreatureEntryCountersThisTurn(1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
             },
-            targets: TargetPlan::Groups(&[
+            TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::YOUR_CREATURE),
                 TargetSpec::one(TargetRule::Grouped {
                     base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),
-            program: &[Instruction::MoveCounterBetweenTargets {
+            &[Instruction::MoveCounterBetweenTargets {
                 from: 0,
                 to: 1,
                 kind: CounterKind::PlusOne,
             }],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

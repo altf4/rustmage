@@ -1,25 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrTurnsFaceUp,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5266), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrTurnsFaceUp,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5266), 1)],
+    )],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
+            mana: ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
             alternatives: &[
-                ManaCost {
-                    colored: [0, 1, 0, 1, 0, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 0, 0, 2, 0, 0],
-                    generic: 0,
-                },
+                ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Red]),
+                ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
             ],
             modifier: DisguiseCostModifier::None,
         }),

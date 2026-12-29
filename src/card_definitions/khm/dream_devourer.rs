@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic_reduction: 2,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YouForetell,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 0)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouForetell,
+        &[Instruction::grow(Subject::Source, 2, 0)],
+    )],
     ..CardRules::EMPTY
 };

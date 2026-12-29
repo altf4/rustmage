@@ -1,26 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::EACH_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::draw(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::EACH_END_STEP,
+            &[Instruction::SacrificeSource],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::HASTE.union(Keywords::TRAMPLE),
     ..CardRules::EMPTY
 };

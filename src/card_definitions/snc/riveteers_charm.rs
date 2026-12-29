@@ -14,11 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: None,
             }],
         },
-        SpellMode {
-            text: "Exile your top three cards and play them until your next end step",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayUntilNextEndStep(3)],
-        },
+        SpellMode::untargeted(
+            "Exile your top three cards and play them until your next end step",
+            &[Instruction::ExileTopPlayUntilNextEndStep(3)],
+        ),
         SpellMode {
             text: "Exile target player's graveyard",
             targets: one(TargetRule::PLAYER),

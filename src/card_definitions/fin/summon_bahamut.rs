@@ -14,22 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: UP_TO_ONE_NONLAND,
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::draw(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::TotalManaValue(CountFilter {
                     other: true,
                     ..CountFilter::controlled(0)
                 })),
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

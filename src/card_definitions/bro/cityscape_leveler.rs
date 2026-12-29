@@ -14,9 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    activated: &[ActivatedAbility::unearth(ManaCost {
-        generic: 8,
-        colored: [0, 0, 0, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::unearth(generic(8))],
     ..CardRules::EMPTY
 };

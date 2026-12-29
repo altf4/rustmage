@@ -1,11 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::discard(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesTapped,
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

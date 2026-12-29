@@ -25,20 +25,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(3))],
     ..CardRules::EMPTY
 };

@@ -3,25 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HASTE,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
+            },
+            &[Instruction::draw(1)],
+        )
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+    )],
     ..CardRules::EMPTY
 };

@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 optional_skip: None,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::AttachedCreatureDamaged,
+            &[Instruction::DestroyEventPermanent],
+        ),
     ],
     ..CardRules::EMPTY
 };

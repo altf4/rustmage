@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 exile: false,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::search_required(SearchSpec {
                     filter: SearchFilter::Any,
                     maximum: 1,
@@ -26,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 Instruction::lose_life(3),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),

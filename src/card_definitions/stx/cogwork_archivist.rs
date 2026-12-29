@@ -1,21 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::REACH,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-        program: &[Instruction::BottomLibrary],
-    }],
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[Instruction::BottomLibrary],
+    )],
     ..CardRules::EMPTY
 };

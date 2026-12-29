@@ -1,7 +1,4 @@
-const OTHER_SATYRS: CreatureFilter = CreatureFilter {
-    subtype: Some("Satyr"),
-    ..CreatureFilter::OTHER_YOURS
-};
+const OTHER_SATYRS: CreatureFilter = CreatureFilter::OTHER_YOURS.with_subtype("Satyr");
 const HASTE: KeywordGrant = KeywordGrant::matching(OTHER_SATYRS, Keywords::HASTE);
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
@@ -20,13 +17,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::YourTurn,
             event: &TriggerCondition::PlayerAttacksWithAtLeast(3),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControllerHandSize),
                 minimum: 1,
@@ -41,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::draw(2),
         ],
-    }],
+    )],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

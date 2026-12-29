@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 1,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

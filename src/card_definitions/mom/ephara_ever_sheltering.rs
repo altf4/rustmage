@@ -17,10 +17,9 @@ const PROTECTION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: PROTECTION,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND)),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::kinds(ENCHANTMENT_KIND)),
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

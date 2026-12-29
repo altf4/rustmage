@@ -9,25 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::attachment_stats(2, 0),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBecomesUnattachedFromPermanent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesUnattachedFromPermanent,
+        &[Instruction::DestroyEventPermanent],
+    )],
+    activated: &[ActivatedAbility::equip(generic(1))],
     ..CardRules::EMPTY
 };

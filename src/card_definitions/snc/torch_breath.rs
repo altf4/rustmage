@@ -3,7 +3,7 @@ const TARGET: TargetRule = TargetRule::CREATURE_OR_PLANESWALKER;
 const REDUCTION: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
         base: &TARGET,
-        predicate: &TargetPredicate::Colors(2),
+        predicate: &TargetPredicate::Colors(colors::BLUE),
     },
     discount: generic(2),
 };

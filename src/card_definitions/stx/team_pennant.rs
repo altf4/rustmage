@@ -16,38 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::YOUR_CREATURE,
-                predicate: &TargetPredicate::Token,
-            }),
-            program: &[Instruction::AttachSource],
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::Filtered {
+                    base: &TargetRule::YOUR_CREATURE,
+                    predicate: &TargetPredicate::Token,
+                }),
+                &[Instruction::AttachSource],
+            )
         },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: true,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-        },
+        ActivatedAbility::equip(generic(3)),
     ],
     ..CardRules::EMPTY
 };

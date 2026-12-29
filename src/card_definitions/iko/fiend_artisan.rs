@@ -14,43 +14,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ScalingModifier(GRAVEYARD)],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            mana_component: true,
-            colored: BLACK,
-            alternatives: &[ManaCost {
-                colored: GREEN,
-                generic: 0,
-            }],
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ActivationX,
-            Instruction::SearchCreaturesUpToChosenX(SearchSpec::to_battlefield(
-                SearchFilter::Creature,
-                1,
-                false,
-            )),
-        ],
         sorcery: true,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                alternatives: &[ManaCost {
+                    colored: GREEN,
+                    generic: 0,
+                }],
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+                tap: true,
+                ..ActivationCost::mana(ManaCost {
+                    generic: 0,
+                    colored: BLACK,
+                })
+            },
+            &[
+                Instruction::ActivationX,
+                Instruction::SearchCreaturesUpToChosenX(SearchSpec::to_battlefield(
+                    SearchFilter::Creature,
+                    1,
+                    false,
+                )),
+            ],
+        )
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

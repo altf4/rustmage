@@ -6,16 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     aura: Some(AuraSpec::YOUR_CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
             Instruction::ReturnDepartedSourceTransformedUnderControl,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

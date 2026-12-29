@@ -1,23 +1,19 @@
 const STATION: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        additional: Some(AdditionalCost {
-            kind: EffectChoiceKind::TapPermanents(1),
-            filter: SacrificeFilter::OTHER_CREATURE,
-        }),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::Charge,
-        amount: AmountValue::TappedCostCreaturePower,
-    }],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    exhaust: false,
-    cycling: false,
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::TapPermanents(1),
+                filter: SacrificeFilter::OTHER_CREATURE,
+            }),
+            ..ActivationCost::ZERO
+        },
+        &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::Charge,
+            amount: AmountValue::TappedCostCreaturePower,
+        }],
+    )
 };
 
 const BASE: BaseStatSetter = BaseStatSetter {

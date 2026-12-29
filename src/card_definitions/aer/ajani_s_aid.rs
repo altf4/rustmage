@@ -1,22 +1,17 @@
 // Typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchLibraryAndOrGraveyardToHand(
-            SearchFilter::Name("Ajani, Valiant Protector"),
-        )],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
+            "Ajani, Valiant Protector",
+        )),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberAnyPermanents,
                 players: PlayerSet::Controller,
@@ -26,10 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::PreventCombatDamageFromRememberedPermanents,
         ],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,4 @@
-const EVOKE: ManaCost = ManaCost {
-    generic: 0,
-    colored: [1, 0, 0, 0, 0, 0],
-};
+const EVOKE: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::White]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::FLASH,
@@ -13,11 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(3),
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEvokedEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceByController],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEvokedEnters,
+            &[Instruction::SacrificeSourceByController],
+        ),
     ],
     extras: &CardExtras {
         evoke_costs: &[EVOKE],

@@ -1,22 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::gain_life(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnGraveyardCreatures {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::ReturnGraveyardCreatures {
                 players: PlayerSet::Controller,
                 maximum_mana_value: u64::MAX,
             }],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

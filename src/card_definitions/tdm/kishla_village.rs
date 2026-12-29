@@ -4,23 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::UnlessControlsEitherSubtype("Island", "Swamp"),
     activated: &[
         ActivatedAbility::TAP_GREEN,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                generic: 3,
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(2)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::surveil(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

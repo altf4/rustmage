@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility::ninjutsu(ManaCost {
-        generic: 1,
-        colored: [0, 0, 1, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Black],
+    ))],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
@@ -18,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::permanent(

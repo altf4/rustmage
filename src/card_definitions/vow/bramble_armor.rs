@@ -5,22 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        sorcery: true,
-        exhaust: false,
-        cycling: false,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-    }],
+    activated: &[ActivatedAbility::equip(generic(4))],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,

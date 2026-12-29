@@ -17,13 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_group(
-            BattlefieldGroup::OPPOSING_CREATURES,
-            AmountValue::Fixed(1),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::damage_group(
+        BattlefieldGroup::OPPOSING_CREATURES,
+        AmountValue::Fixed(1),
+    )])],
     ..CardRules::EMPTY
 };

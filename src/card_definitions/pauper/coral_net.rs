@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
         base: &TargetRule::CREATURE,
-        predicate: &TargetPredicate::Colors(17),
+        predicate: &TargetPredicate::Colors(colors::WHITE | colors::GREEN),
     })),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
@@ -18,14 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
     }],
     extras: &CardExtras {
-        enchant_restriction: Some(EnchantRestriction::Colors(17)),
+        enchant_restriction: Some(EnchantRestriction::Colors(colors::WHITE | colors::GREEN)),
         ..CardExtras::EMPTY
     },
 

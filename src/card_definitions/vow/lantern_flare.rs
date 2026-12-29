@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 0,
-                colored: [1, 0, 0, 1, 0, 0],
-            },
+            mana: ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Red]),
             x_symbols: 1,
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[

@@ -4,15 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Attached,
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::ChosenX,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::PutCounters {
+        subject: Subject::Attached,
+        kind: CounterKind::PlusOne,
+        amount: AmountValue::ChosenX,
+    }])],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Base,

@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTurnedFaceUp,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfTurnedFaceUp,
+            &[
                 Instruction::ScheduleTurnTrigger {
                     event: TurnCallbackEvent::ControlledCreatureCombatDamagePlayer(
                         crate::engine::Player::P0,
@@ -22,18 +21,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     once: false,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5296), 1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5296), 1)],
+        ),
     ],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::ControlledSubtype("Villain")),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::HeroFinality)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::ControlledSubtype("Villain")),
+        &[Instruction::ReturnDeathCard(ReturnKind::HeroFinality)],
+    )],
     ..CardRules::EMPTY
 };

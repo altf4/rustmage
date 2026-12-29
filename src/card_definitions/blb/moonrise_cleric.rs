@@ -1,30 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::attacks(&[Instruction::gain_life(1)])],
     keywords: Keywords::FLYING,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(1, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

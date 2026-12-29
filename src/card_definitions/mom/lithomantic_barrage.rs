@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Colors(1 | 2),
+                predicate: LiveTargetPredicate::Colors(colors::WHITE | colors::BLUE),
                 skip: 2,
             },
             Instruction::damage(5),

@@ -5,16 +5,15 @@ const PAIR: MeldPair = MeldPair {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             guard: StepGuard::OwnSourceAndNamedCreature(PAIR.partner),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MeldIfOwned(
+        &[Instruction::MeldIfOwned(
             PAIR,
             MeldCondition::OwnedPair(rustmage_core::PermanentType::Creature),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
+        &[
             Instruction::PutCountersOnEventPermanent {
                 kind: CounterKind::PlusOne,
                 amount: 1,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

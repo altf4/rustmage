@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::from_catalogue_id(5301), 1)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 6,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(6, &[ChoiceColor::Green; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

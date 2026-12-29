@@ -6,16 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 4,
         ..CardRules::EMPTY.enters
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithColor(
-            ChoiceColor::Green,
-        )),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::CreatureWithColor(ChoiceColor::Green)),
+        &[
             ADD,
             Instruction::IfEnteringPowerGreaterThanSource { skip: 1 },
             ADD,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

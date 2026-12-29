@@ -6,13 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AttacksEachCombat],
     }],
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 3,
-                colored: [0, 0, 0, 1, 0, 0],
-            },
-            3,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Red]), 3)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

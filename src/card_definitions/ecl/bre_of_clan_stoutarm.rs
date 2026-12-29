@@ -1,40 +1,23 @@
 // Direct typed behavior; the optional cast checks the selected spell face.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
         },
-        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
-        program: &[Instruction::GrantKeywords {
+        one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING.union(Keywords::LIFELINK),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::GainedLife,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileNonlandLifeFreeCast],
-    }],
+        &[Instruction::ExileNonlandLifeFreeCast],
+    )],
     ..CardRules::EMPTY
 };

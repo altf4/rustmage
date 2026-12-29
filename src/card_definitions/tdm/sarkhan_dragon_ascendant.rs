@@ -2,21 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayBehold {
-                    subtype: "Dragon",
-                    skip: 1,
-                },
-                Instruction::create_tokens(Card(5302), 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[
+            Instruction::MayBehold {
+                subtype: "Dragon",
+                skip: 1,
+            },
+            Instruction::create_tokens(Card(5302), 1),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::ChangeSourceCreatureForm(AnimationSpec {
                     artifact: false,
@@ -26,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     duration: AnimationDuration::EndOfTurn,
                 }),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

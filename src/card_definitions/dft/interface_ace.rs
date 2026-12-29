@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CrewSaddleWithToughness],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::YourTurn,
             event: &TriggerCondition::OncePerTurn(&TriggerCondition::SelfBecomesTapped),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Untap(Subject::Source)],
-    }],
+        &[Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

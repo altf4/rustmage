@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: COUNTER_TARGET,
             program: &[Instruction::Counter],
         },
-        SpellMode {
-            text: "Draw two and discard one",
-            targets: TargetPlan::NONE,
-            program: DRAW_DISCARD,
-        },
+        SpellMode::untargeted("Draw two and discard one", DRAW_DISCARD),
         SpellMode {
             text: "Counter a spell, then draw two and discard one",
             targets: COUNTER_TARGET,

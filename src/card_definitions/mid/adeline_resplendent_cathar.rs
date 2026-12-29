@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YouAttack,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokenAttackingEachOpponent(Card(5254))],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[Instruction::CreateTokenAttackingEachOpponent(Card(5254))],
+    )],
     ..CardRules::EMPTY
 };

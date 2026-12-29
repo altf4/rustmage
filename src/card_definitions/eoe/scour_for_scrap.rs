@@ -6,11 +6,7 @@ const RETURN: TargetPlan = one(TargetRule::in_your_graveyard(ARTIFACT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search your library for an artifact card.",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH],
-        },
+        SpellMode::untargeted("Search your library for an artifact card.", &[SEARCH]),
         SpellMode {
             text: "Return target artifact card from your graveyard to your hand.",
             targets: RETURN,

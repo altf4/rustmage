@@ -17,13 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::YourMainPhase,
                 event: &TriggerCondition::SelfEnters,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::CombatAndMainAfterCurrentMain(1),
                 Instruction::ScheduleTurnTrigger {
                     event: TurnCallbackEvent::Attack,
@@ -31,15 +30,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     once: true,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::UNTAP,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

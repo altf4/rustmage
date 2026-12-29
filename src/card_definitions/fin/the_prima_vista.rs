@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 4,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -12,26 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
+        &[Instruction::AnimateSource(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Unchanged,
             base: None,
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
         })],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 5,

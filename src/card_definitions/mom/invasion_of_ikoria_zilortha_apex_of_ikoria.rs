@@ -7,12 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_symbols: 1,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(
-            SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::NonSubtype("Human")]),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchLibraryAndOrGraveyardToBattlefieldUpToX(SearchFilter::AllOf(&[
+            SearchFilter::Creature,
+            SearchFilter::NonSubtype("Human"),
+        ])),
+    ])],
     ..CardRules::EMPTY
 };

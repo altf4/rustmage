@@ -7,14 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                generic: 2,
-                colored: [1, 1, 0, 0, 0, 0],
-            },
-            ManaCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Blue]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

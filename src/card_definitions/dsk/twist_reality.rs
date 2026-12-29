@@ -5,11 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter],
         },
-        SpellMode {
-            text: "Manifest dread.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
+        SpellMode::untargeted("Manifest dread.", &[Instruction::ManifestDread]),
     ]),
     ..CardRules::EMPTY
 };

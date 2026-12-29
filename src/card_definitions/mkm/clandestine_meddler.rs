@@ -8,11 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::attack_with(1, AttackerFilter::Suspected),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(1, AttackerFilter::Suspected),
+            &[Instruction::surveil(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

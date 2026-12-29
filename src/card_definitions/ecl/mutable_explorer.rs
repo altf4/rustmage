@@ -7,10 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::Changeling],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(Card(5494), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::create_tapped_tokens(Card(5494), 1),
+    ])],
     ..CardRules::EMPTY
 };

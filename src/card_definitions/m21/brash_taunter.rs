@@ -6,22 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::OPPONENT),
         program: &[Instruction::Damage(AmountValue::DamageReceivedAmount)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
         },
-        targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::FightSource],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::FightSource],
+    )],
     ..CardRules::EMPTY
 };

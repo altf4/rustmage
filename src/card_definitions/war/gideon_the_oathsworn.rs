@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -16,23 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::attack_with(
-            2,
-            AttackerFilter::ExceptPlaneswalkerSubtype("Gideon"),
-        ),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnDeclaredAttackers {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::attack_with(2, AttackerFilter::ExceptPlaneswalkerSubtype("Gideon")),
+        &[Instruction::PutCountersOnDeclaredAttackers {
             kind: CounterKind::PlusOne,
             amount: 1,
         }],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             program: &[
                 Instruction::AnimateSourceColored(
                     AnimationSpec {
@@ -49,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-9),
             program: &[Instruction::ExileSourceAndBattlefieldGroup(&[
                 BattlefieldFilter::OPPOSING_CREATURE,
             ])],

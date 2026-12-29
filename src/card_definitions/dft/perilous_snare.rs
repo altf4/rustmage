@@ -22,32 +22,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
-        program: &[Instruction::put_counters(
-            Subject::Targets,
-            CounterKind::PlusOne,
-            1,
-        )],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CreatureOrVehicle(CastRelation::You)),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

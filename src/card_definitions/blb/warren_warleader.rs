@@ -1,31 +1,28 @@
 const ATTACK_MODES: &[SpellMode] = &[
-    SpellMode {
-        text: "Create a tapped and attacking Rabbit",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensAttacking {
+    SpellMode::untargeted(
+        "Create a tapped and attacking Rabbit",
+        &[Instruction::CreateTokensAttacking {
             token: Card(5285),
             amount: AmountValue::Fixed(1),
             tapped: true,
         }],
-    },
-    SpellMode {
-        text: "Attacking creatures you control get +1/+1 until end of turn",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow_group(
+    ),
+    SpellMode::untargeted(
+        "Attacking creatures you control get +1/+1 until end of turn",
+        &[Instruction::grow_group(
             BattlefieldGroup::YOUR_ATTACKERS,
             1,
             1,
         )],
-    },
+    ),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfOffspring,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfOffspring,
+            &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,
                 amount: 1,
                 exceptions: CopyExceptions {
@@ -33,18 +30,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CopyExceptions::NONE
                 },
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YouAttack,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::modal(ATTACK_MODES)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YouAttack,
+            &[Instruction::modal(ATTACK_MODES)],
+        ),
     ],
     extras: &CardExtras {
-        offspring_cost: Some(ManaCost {
-            colored: [0; 6],
-            generic: 2,
-        }),
+        offspring_cost: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

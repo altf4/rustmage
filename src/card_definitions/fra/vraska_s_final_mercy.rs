@@ -6,15 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[Instruction::lose_life(2), Instruction::DESTROY],
         },
-        SpellMode {
-            text: "You lose 2 life. Empower Jace 6.",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "You lose 2 life. Empower Jace 6.",
+            &[
                 Instruction::lose_life(2),
                 Instruction::EnsureJaceToken,
                 Instruction::EmpowerJace(AmountValue::Fixed(6)),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

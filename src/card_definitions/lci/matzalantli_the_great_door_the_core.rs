@@ -1,18 +1,6 @@
 // Direct typed behavior from the paired Oracle and XMage sources.
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::draw(1), Instruction::discard(1)],
-    sorcery: false,
-    once_per_turn: false,
-};
+const ACTIVATION: ActivatedAbility =
+    ActivatedAbility::tap(&[Instruction::draw(1), Instruction::discard(1)]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[

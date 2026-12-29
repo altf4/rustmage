@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         predicate: &TargetPredicate::Legendary,
     })),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -18,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CREATURE_KIND,
                 ManaProduction::Tagged {
                     production: &ManaProduction::Combination {
-                        mask: 31,
+                        mask: colors::ALL,
                         amount: 5,
                     },
                     quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeast(0)),

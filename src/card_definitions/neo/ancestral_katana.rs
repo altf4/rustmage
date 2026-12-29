@@ -1,42 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledSubtypeAttacksAlone(&["Samurai", "Warrior"]),
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 1,
-                        colored: [0; 6],
-                    },
+                    cost: generic(1),
                     skip: 1,
                 },
                 Instruction::ReflexiveForEntering { ability: 1 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AttachSourceTo(AttachmentRecipient::Entering)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::AttachSourceTo(AttachmentRecipient::Entering)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(3))],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

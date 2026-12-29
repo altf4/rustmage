@@ -3,24 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_GREEN,
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                generic: 2,
-                colored: [0, 0, 0, 0, 2, 0],
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::create_tokens(Card(5414), 1),
-                Instruction::mill(PlayerSet::Controller, 3),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green; 2]))
+                },
+                &[
+                    Instruction::create_tokens(Card(5414), 1),
+                    Instruction::mill(PlayerSet::Controller, 3),
+                ],
+            )
         },
     ],
     entry: EntryTapped::UnlessControlsLegendaryCreatureOfColor(ChoiceColor::Green),

@@ -17,10 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        web_slinging_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 1, 0],
-            generic: 1,
-        }),
+        web_slinging_cost: Some(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White, ChoiceColor::Green],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

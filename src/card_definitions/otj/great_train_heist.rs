@@ -31,26 +31,20 @@ const fn cost(red: u32, generic: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Untap your creatures and add combat if applicable",
-            targets: TargetPlan::NONE,
-            program: &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT],
-        },
-        SpellMode {
-            text: "Give your creatures +1/+0 and first strike",
-            targets: TargetPlan::NONE,
-            program: &[BOOST],
-        },
+        SpellMode::untargeted(
+            "Untap your creatures and add combat if applicable",
+            &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT],
+        ),
+        SpellMode::untargeted("Give your creatures +1/+0 and first strike", &[BOOST]),
         SpellMode {
             text: "Create Treasures for combat damage to target opponent",
             targets: OPPONENT,
             program: &[DAMAGE_CALLBACK],
         },
-        SpellMode {
-            text: "Untap and add combat + Give +1/+0 and first strike",
-            targets: TargetPlan::NONE,
-            program: &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT, BOOST],
-        },
+        SpellMode::untargeted(
+            "Untap and add combat + Give +1/+0 and first strike",
+            &[UNTAP, IF_YOUR_COMBAT, EXTRA_COMBAT, BOOST],
+        ),
         SpellMode {
             text: "Untap and add combat + Combat damage Treasures",
             targets: OPPONENT,
@@ -77,10 +71,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost(2, 4),
     ]),
     mode_counts: Some(&[1, 1, 1, 2, 2, 2, 3]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(TREASURE, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::create_tapped_tokens(TREASURE, 1)],
+    )],
     ..CardRules::EMPTY
 };

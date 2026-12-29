@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility::ninjutsu(ManaCost {
-        generic: 2,
-        colored: [0, 2, 0, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
+        2,
+        &[ChoiceColor::Blue; 2],
+    ))],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEntersFromYourHand,

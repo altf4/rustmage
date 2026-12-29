@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
@@ -13,8 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(3)],
-    }],
+        &[Instruction::gain_life(3)],
+    )],
     ..CardRules::EMPTY
 };

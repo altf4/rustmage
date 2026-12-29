@@ -2,15 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::VentureIntoDungeon(&[
-                Card::from_catalogue_id(8693),
-                Card::from_catalogue_id(8694),
-                Card::from_catalogue_id(8695),
-            ])],
-        },
+        TriggeredAbility::enters(&[Instruction::VentureIntoDungeon(&[
+            Card::from_catalogue_id(8693),
+            Card::from_catalogue_id(8694),
+            Card::from_catalogue_id(8695),
+        ])]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::DungeonsCompleted(None), 1),

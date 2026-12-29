@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::IfOtherLandsAtLeast(2),
     activated: &[
         ActivatedAbility::TAP_BLACK,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
+            &[
                 Instruction::AnimateSourceColored(
                     AnimationSpec {
                         artifact: false,
@@ -26,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::GrantSourceTriggerUntilEndOfTurn(0),
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacksDefendingPlayer),

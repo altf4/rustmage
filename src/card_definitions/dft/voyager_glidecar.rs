@@ -1,26 +1,17 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::scry(1)])],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(3),
                     filter: SacrificeFilter::OTHER_CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::AnimateSource(AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Unchanged,
@@ -30,20 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 1 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::crew::<1>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

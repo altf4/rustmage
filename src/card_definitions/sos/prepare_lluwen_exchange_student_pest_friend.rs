@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::create_tokens(Card::SosPestToken, 1)],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Green])],
         prepared_identity: Some("@prepare/lluwen_exchange_student_pest_friend"),
         ..CardExtras::EMPTY
     },

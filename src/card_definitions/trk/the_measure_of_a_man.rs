@@ -11,19 +11,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, NONTOKEN_ARTIFACT_OR_CREATURE),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5296), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card(5296), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ReturnLinkedExileToBattlefield,
                 Instruction::gain_life(2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

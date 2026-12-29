@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::CANT_BLOCK,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
         },
-        targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
-        program: &[
+        one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+        &[
             Instruction::PhyrexianActivationCost(ChoiceColor::White),
             Instruction::ChooseColor,
             Instruction::GrantToxic {
@@ -24,9 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantChosenColorHexproof(Subject::Targets),
             Instruction::CannotBeBlockedByChosenColor(Subject::Targets),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         toxic: 1,
         ..CardExtras::EMPTY

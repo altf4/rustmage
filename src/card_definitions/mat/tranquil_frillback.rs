@@ -4,11 +4,7 @@ const EXILE_GRAVEYARD: Instruction = Instruction::ExileGraveyard(PlayerSet::Targ
 const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 
 const MODES: &[SpellMode] = &[
-    SpellMode {
-        text: "Choose no modes",
-        targets: TargetPlan::NONE,
-        program: &[],
-    },
+    SpellMode::no_modes("Choose no modes"),
     SpellMode {
         text: "Destroy an artifact or enchantment",
         targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
@@ -28,11 +24,7 @@ const MODES: &[SpellMode] = &[
             EXILE_GRAVEYARD,
         ],
     },
-    SpellMode {
-        text: "Gain 4 life",
-        targets: TargetPlan::NONE,
-        program: &[GAIN_LIFE],
-    },
+    SpellMode::untargeted("Gain 4 life", &[GAIN_LIFE]),
     SpellMode {
         text: "Destroy an artifact or enchantment and gain 4 life",
         targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
@@ -58,23 +50,18 @@ const MODES: &[SpellMode] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PayColoredUnitsReflexive {
-                ability: 1,
-                color: ChoiceColor::Green,
-                maximum: 3,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Modal {
+        TriggeredAbility::enters(&[Instruction::PayColoredUnitsReflexive {
+            ability: 1,
+            color: ChoiceColor::Green,
+            maximum: 3,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::Modal {
                 modes: MODES,
                 selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3]),
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

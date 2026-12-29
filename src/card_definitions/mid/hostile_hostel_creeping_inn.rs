@@ -7,31 +7,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::SourceCounterQuantity(CounterKind::Soul),
-                    minimum: 3,
-                    skip: 3,
-                },
-                Instruction::RemoveAllSourceCounters(CounterKind::Soul),
-                Instruction::TransformSource,
-                Instruction::Untap(Subject::Source),
-            ],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                    tap: true,
+                    ..ActivationCost::mana(generic(1))
+                },
+                &[
+                    Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
+                    Instruction::IfAmountAtLeast {
+                        value: AmountValue::SourceCounterQuantity(CounterKind::Soul),
+                        minimum: 3,
+                        skip: 3,
+                    },
+                    Instruction::RemoveAllSourceCounters(CounterKind::Soul),
+                    Instruction::TransformSource,
+                    Instruction::Untap(Subject::Source),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

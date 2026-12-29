@@ -1,15 +1,5 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -19,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(generic(2)),
         targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
         program: &[
             Instruction::FightSource,
@@ -31,10 +17,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
         ..ABILITY
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDepartedSourceTransformedUnderControl],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::ReturnDepartedSourceTransformedUnderControl],
+    )],
     ..CardRules::EMPTY
 };

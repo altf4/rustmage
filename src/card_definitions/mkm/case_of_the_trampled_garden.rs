@@ -9,17 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::ControlledTotalCreaturePower,
                     8,
                 )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::SourceSolved,

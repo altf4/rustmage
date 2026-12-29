@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Deal 1 damage to each creature without flying.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
+        SpellMode::untargeted(
+            "Deal 1 damage to each creature without flying.",
+            &[Instruction::damage_group(
                 BattlefieldGroup::CREATURES_WITHOUT_FLYING,
                 AmountValue::Fixed(1),
             )],
-        },
-        SpellMode {
-            text: "Deal 1 damage to each creature with flying.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
+        ),
+        SpellMode::untargeted(
+            "Deal 1 damage to each creature with flying.",
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
                 effect: BattlefieldGroupEffect::Damage {
@@ -20,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     target_amount: 0,
                 },
             }],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

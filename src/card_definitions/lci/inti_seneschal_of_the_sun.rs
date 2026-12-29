@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YouAttack,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YouAttack,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
@@ -15,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
@@ -30,14 +29,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Discarded {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Discarded {
                 relation: CastRelation::You,
                 one_or_more: true,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayUntilNextEndStep(1)],
-        },
+            &[Instruction::ExileTopPlayUntilNextEndStep(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

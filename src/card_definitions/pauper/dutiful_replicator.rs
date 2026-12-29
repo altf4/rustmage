@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 1,
-                        colored: [0, 0, 0, 0, 0, 0],
-                    },
-                    skip: 1,
-                },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::MayPayMana {
+                cost: generic(1),
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {

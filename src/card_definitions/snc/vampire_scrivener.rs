@@ -5,24 +5,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: true,
             },
-            targets: TargetPlan::NONE,
-            program: &[COUNTER],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[COUNTER],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::LifeLost {
                     relation: CastRelation::You,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[COUNTER],
-        },
+            &[COUNTER],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FIRST_STRIKE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesTapped,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Promotion, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Promotion)),
@@ -15,6 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Promotion),
             Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

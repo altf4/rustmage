@@ -1,18 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::scry(1),
             Instruction::put_counters(Subject::Source, CounterKind::Landmark, 1),
             Instruction::IfAmountAtLeast {
@@ -24,9 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::TransformSource,
             Instruction::create_tokens(Card(5302), 3),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

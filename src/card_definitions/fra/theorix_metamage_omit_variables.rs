@@ -25,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         enters_prepared: true,
         prepared_spell: Some(Card(5451)),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

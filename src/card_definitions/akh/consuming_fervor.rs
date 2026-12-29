@@ -20,14 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::MinusOne,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

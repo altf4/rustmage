@@ -13,16 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(6078), 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OwnersGainControlOfOwnedCreatures],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(6078), 2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::OwnersGainControlOfOwnedCreatures],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -11,14 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: one(TargetRule::Union(&[
+            one(TargetRule::Union(&[
                 animal(&TargetPredicate::Subtype("Bird")),
                 animal(&TargetPredicate::Subtype("Cat")),
                 animal(&TargetPredicate::Subtype("Dog")),
@@ -26,18 +24,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 animal(&TargetPredicate::Subtype("Ox")),
                 animal(&TargetPredicate::Subtype("Snake")),
             ])),
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Targets,
                 CounterKind::PlusOne,
                 1,
             )],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

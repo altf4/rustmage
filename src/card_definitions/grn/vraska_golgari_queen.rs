@@ -7,60 +7,40 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_sacrifice(
-                    SacrificeFilter {
-                        other: true,
-                        ..SacrificeFilter::ANY
-                    },
-                    2,
-                ),
-                Instruction::gain_life(1),
-                Instruction::draw(1),
-            ],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(2),
+                &[
+                    Instruction::may_sacrifice(
+                        SacrificeFilter {
+                            other: true,
+                            ..SacrificeFilter::ANY
+                        },
+                        2,
+                    ),
+                    Instruction::gain_life(1),
+                    Instruction::draw(1),
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object(ObjectTarget {
-                nonland: true,
-                max_mana: 3,
-                ..ObjectTarget::ANY
-            })),
-            program: &[Instruction::DESTROY],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::Object(ObjectTarget {
+                    nonland: true,
+                    max_mana: 3,
+                    ..ObjectTarget::ANY
+                })),
+                &[Instruction::DESTROY],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(11682))],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-9),
+                &[Instruction::CreateEmblem(Card::from_catalogue_id(11682))],
+            )
         },
     ],
     ..CardRules::EMPTY

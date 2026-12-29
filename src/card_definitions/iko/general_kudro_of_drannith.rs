@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Human"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Human")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -21,12 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
         program: &[Instruction::EXILE],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
@@ -34,17 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeast(4),
         }),
-        program: &[Instruction::DESTROY],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

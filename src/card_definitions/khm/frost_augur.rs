@@ -5,20 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         activation_snow_costs: &[(0, 1)],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        cost: ActivationCost {
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::ZERO)
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(1),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -28,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::Keep,
             },
         ))],
-    }],
+    )],
     ..CardRules::EMPTY
 };

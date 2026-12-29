@@ -10,13 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounterOnAttackersWithCounter(
-                CounterKind::PlusOne,
-            )],
-        },
+        TriggeredAbility::attacks(&[Instruction::PutCounterOnAttackersWithCounter(
+            CounterKind::PlusOne,
+        )]),
     ],
     ..CardRules::EMPTY
 };

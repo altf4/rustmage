@@ -5,99 +5,48 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Draw,
             relation: CastRelation::Opponent,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(1),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5464), 1)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::create_tokens(Card(5464), 1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-2),
-            },
-            targets: TargetPlan::up_to(
-                1,
-                TargetRule::opposing_permanent(CREATURE_KIND | ARTIFACT_KIND),
-            ),
-            program: &[Instruction::RETURN_TO_HAND],
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-6),
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(3),
-                Instruction::affect_group(
-                    BattlefieldGroup::YOUR_CREATURES,
-                    BattlefieldGroupEffect::AddCounters {
-                        kind: CounterKind::PlusOne,
-                        amount: AmountValue::Stat(StatValue::ControllerHandSize),
-                        remember: false,
-                    },
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-2),
+                TargetPlan::up_to(
+                    1,
+                    TargetRule::opposing_permanent(CREATURE_KIND | ARTIFACT_KIND),
                 ),
-            ],
+                &[Instruction::RETURN_TO_HAND],
+            )
+        },
+        ActivatedAbility {
+            sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-6),
+                &[
+                    Instruction::draw(3),
+                    Instruction::affect_group(
+                        BattlefieldGroup::YOUR_CREATURES,
+                        BattlefieldGroupEffect::AddCounters {
+                            kind: CounterKind::PlusOne,
+                            amount: AmountValue::Stat(StatValue::ControllerHandSize),
+                            remember: false,
+                        },
+                    ),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

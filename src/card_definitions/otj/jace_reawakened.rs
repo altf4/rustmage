@@ -13,54 +13,41 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     // A delayed trigger, created by the ultimate, is not a battlefield ability.
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyPreparedCastSpell],
-    }],
+        &[Instruction::CopyPreparedCastSpell],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::draw(1), Instruction::discard(1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::HandPlot { maximum: 3 },
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(0),
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::ChooseObjects {
+                    kind: EffectChoiceKind::HandPlot { maximum: 3 },
+                    players: PlayerSet::Controller,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(1),
+                    optional_skip: Some(0),
+                }],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-6),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopySpellsThisTurn { ability: 0 }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-6),
+                &[Instruction::CopySpellsThisTurn { ability: 0 }],
+            )
         },
     ],
     ..CardRules::EMPTY

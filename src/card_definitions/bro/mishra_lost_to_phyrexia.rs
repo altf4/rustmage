@@ -189,19 +189,17 @@ const MODES: &[SpellMode] = &[
         targets: one(ARTIFACT_OR_WALKER),
         program: &[DESTROY, WEAKEN, POWERSTONES],
     },
-    SpellMode {
-        text: "Grant menace and trample; Weaken opposing creatures; Create two Powerstones",
-        targets: TargetPlan::NONE,
-        program: &[MENACE_TRAMPLE, WEAKEN, POWERSTONES],
-    },
+    SpellMode::untargeted(
+        "Grant menace and trample; Weaken opposing creatures; Create two Powerstones",
+        &[MENACE_TRAMPLE, WEAKEN, POWERSTONES],
+    ),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(9, 9),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(MODES)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::modal(MODES)],
+    )],
     deck_limit: None,
     extras: &CardExtras {
         meld_face: true,

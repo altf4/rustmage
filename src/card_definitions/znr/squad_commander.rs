@@ -1,23 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card(9597),
-                amount: AmountValue::Stat(StatValue::PartySize),
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card(9597),
+            amount: AmountValue::Stat(StatValue::PartySize),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::PartySize, 4),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 1,
@@ -26,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::INDESTRUCTIBLE,
                 },
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -8,10 +8,9 @@ const RATS: CountFilter = CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::create_tokens(Card::from_catalogue_id(5323), 2),
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::Count(RATS), 5),
@@ -28,6 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

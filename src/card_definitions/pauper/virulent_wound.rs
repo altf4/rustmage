@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::TriggerWhenTargetDiesThisTurn(0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddPoison(PlayerSet::EventPlayer, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::AddPoison(PlayerSet::EventPlayer, 1)],
+    )],
     ..CardRules::EMPTY
 };

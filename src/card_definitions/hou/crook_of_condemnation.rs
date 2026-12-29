@@ -1,29 +1,18 @@
-const EXILE_ALL: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
+const EXILE_ALL: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         exile_self: true,
-        ..ActivationCost::ZERO
+        ..ActivationCost::mana(generic(1))
     },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::ExileGraveyard(PlayerSet::Each)],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
+    &[Instruction::ExileGraveyard(PlayerSet::Each)],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[Instruction::EXILE],

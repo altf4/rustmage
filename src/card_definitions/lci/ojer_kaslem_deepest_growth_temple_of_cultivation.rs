@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
                     filter: LibrarySelectionFilter::Any,
@@ -19,12 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] }],
-        },
+        ),
+        TriggeredAbility::dies(&[Instruction::ReturnDepartedSourceTransformedTapped {
+            counters: &[],
+        }]),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

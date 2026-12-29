@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             turn: CostTurn::Own,
             guard: StepGuard::Always,
-            amount: SpellReductionAmount::Mana(ManaCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-            }),
+            amount: SpellReductionAmount::Mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
         })],
     }],
     ..CardRules::EMPTY

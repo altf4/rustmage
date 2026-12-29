@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::power_damage(&[0], 1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

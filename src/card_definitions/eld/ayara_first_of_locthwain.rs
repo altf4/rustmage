@@ -1,24 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(
             &EntryPredicate::CreatureWithColor(ChoiceColor::Black),
         )),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            tap: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
@@ -26,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter::OTHER_CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

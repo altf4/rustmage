@@ -2,45 +2,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 1, 0, 0],
-            generic: 2,
-            mana_component: true,
-            tap: false,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::discard(1)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Blue, ChoiceColor::Red],
+        )),
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CardDrawn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardDrawn {
                 relation: CastRelation::You,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(
+            &[Instruction::create_tokens(
                 Card::from_catalogue_id(17364),
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleNextEndStepWithDepartedSource { ability: 2 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedGraveyardObjectsToHand],
-        },
+        ),
+        TriggeredAbility::dies(&[Instruction::ScheduleNextEndStepWithDepartedSource {
+            ability: 2,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::ReturnDelayedGraveyardObjectsToHand],
+        ),
     ],
     ..CardRules::EMPTY
 };

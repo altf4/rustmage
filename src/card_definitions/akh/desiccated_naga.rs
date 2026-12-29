@@ -2,7 +2,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::at_least(
             StatValue::Count(CountFilter {
                 subtype: Some("Liliana"),
@@ -10,22 +9,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             1,
         ),
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::OPPONENT),
-        program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
-            Instruction::gain_life(2),
-        ],
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
+            one(TargetRule::OPPONENT),
+            &[
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

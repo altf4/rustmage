@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfTurnedFaceUp,
+        &[Instruction::AddMana(ManaProduction::Tagged {
             production: &ManaProduction::any_color(2),
             quality: &ManaQuality {
                 restriction: ManaRestriction::Unrestricted,
@@ -11,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 retention: ManaRetention::Turn,
             },
         })],
-    }],
+    )],
     activated: &[ActivatedAbility::TAP_COLORLESS],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec::fixed(generic(3))),

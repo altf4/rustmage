@@ -2,23 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard(0),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(0),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(
-                PlayerSet::Controller,
-                AmountValue::DeathEventPower,
-            )],
-        },
+        ),
+        TriggeredAbility::dies(&[Instruction::GainLife(
+            PlayerSet::Controller,
+            AmountValue::DeathEventPower,
+        )]),
     ],
     ..CardRules::EMPTY
 };

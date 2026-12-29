@@ -1,30 +1,11 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 0, 0, 1,
-        ]))],
+        cost: ActivationCost::TAP,
+        program: &[Instruction::AddMana(ManaProduction::colorless(1))],
         ..ABILITY
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::scry(1)])],
     ..CardRules::EMPTY
 };

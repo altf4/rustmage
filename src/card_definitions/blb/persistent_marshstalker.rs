@@ -15,29 +15,25 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
                 event: &TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rat")),
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 2,
-                    },
+                    mana: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
                     ..ResolutionCost::FREE
                 }],
                 skip: 1,
             },
             Instruction::ReturnSourceTappedAttacking,
         ],
-    }],
+    )],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
                 ..DepartureRule::CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
                     StatValue::Count(CountFilter {
                         subtype: Some("Treasure"),
@@ -20,9 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::WinGame],
-        },
+            &[Instruction::WinGame],
+        ),
     ],
     ..CardRules::EMPTY
 };

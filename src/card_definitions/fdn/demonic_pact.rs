@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "This enchantment deals 4 damage to any target and you gain 4 life.",
@@ -18,19 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         AmountValue::Fixed(2),
                     )],
                 },
-                SpellMode {
-                    text: "Draw two cards.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::draw(2)],
-                },
-                SpellMode {
-                    text: "You lose the game.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::LoseGame(PlayerSet::Controller)],
-                },
+                SpellMode::untargeted("Draw two cards.", &[Instruction::draw(2)]),
+                SpellMode::untargeted(
+                    "You lose the game.",
+                    &[Instruction::LoseGame(PlayerSet::Controller)],
+                ),
             ],
             selection: ModeSelection::Once,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

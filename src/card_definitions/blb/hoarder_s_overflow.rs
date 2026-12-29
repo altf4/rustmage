@@ -8,39 +8,21 @@ const STASH: &[Instruction] = &[Instruction::put_counters(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: STASH,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Expend(4),
-            targets: TargetPlan::NONE,
-            program: STASH,
-        },
+        TriggeredAbility::enters(STASH),
+        TriggeredAbility::untargeted(TriggerCondition::Expend(4), STASH),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::DiscardHandRememberCount(PlayerSet::Controller),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Stash),
             ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -10,21 +10,12 @@ const ELEMENTAL: Instruction = Instruction::CreateSizedToken {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search for a basic land or Desert",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH],
-        },
-        SpellMode {
-            text: "Create an Elemental",
-            targets: TargetPlan::NONE,
-            program: &[ELEMENTAL],
-        },
-        SpellMode {
-            text: "Search for a land, then create an Elemental",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH, ELEMENTAL],
-        },
+        SpellMode::untargeted("Search for a basic land or Desert", &[SEARCH]),
+        SpellMode::untargeted("Create an Elemental", &[ELEMENTAL]),
+        SpellMode::untargeted(
+            "Search for a land, then create an Elemental",
+            &[SEARCH, ELEMENTAL],
+        ),
     ]),
     mode_costs: Some(&[generic(1), generic(3), generic(4)]),
     mode_counts: Some(&[1, 1, 2]),

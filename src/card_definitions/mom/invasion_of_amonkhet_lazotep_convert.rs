@@ -5,14 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         battle_defense: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::mill(PlayerSet::Each, 3),
-            Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
-            Instruction::draw(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Each, 3),
+        Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
+        Instruction::draw(1),
+    ])],
     ..CardRules::EMPTY
 };

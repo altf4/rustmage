@@ -7,30 +7,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
-                exile_self: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::ExileCraftMaterials(CraftMaterials::Count {
-                        minimum: 1,
-                        maximum: None,
-                    }),
-                    filter: SacrificeFilter {
-                        other: true,
-                        ..SacrificeFilter::ANY
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnCraftedSourceTransformed],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::ExileCraftMaterials(CraftMaterials::Count {
+                            minimum: 1,
+                            maximum: None,
+                        }),
+                        filter: SacrificeFilter {
+                            other: true,
+                            ..SacrificeFilter::ANY
+                        },
+                    }),
+                    exile_self: true,
+                    ..ActivationCost::mana(generic(5))
+                },
+                &[Instruction::ReturnCraftedSourceTransformed],
+            )
         },
     ],
     ..CardRules::EMPTY

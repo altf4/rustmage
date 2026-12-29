@@ -11,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: 0,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(4)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::gain_life(4)])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

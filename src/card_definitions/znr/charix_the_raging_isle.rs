@@ -5,16 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(2)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(3)),
+        &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Island"),
@@ -23,10 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 1,
             toughness: -1,
         }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

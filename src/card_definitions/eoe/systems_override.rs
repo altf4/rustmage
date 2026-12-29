@@ -22,13 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveDelayedObjectCounters {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::RemoveDelayedObjectCounters {
             kind: CounterKind::Charge,
             amount: 10,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

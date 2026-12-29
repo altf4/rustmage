@@ -10,12 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::HASTE,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(
-            CREATURE_KIND,
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(CREATURE_KIND),
+    ])],
     ..CardRules::EMPTY
 };

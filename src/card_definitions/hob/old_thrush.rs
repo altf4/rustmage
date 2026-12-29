@@ -2,20 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::gain_life(2),
-            Instruction::may(1),
-            Instruction::search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Top,
-                tapped: false,
-                reveal: true,
-            }),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::gain_life(2),
+        Instruction::may(1),
+        Instruction::search(SearchSpec {
+            filter: SearchFilter::BasicLand,
+            maximum: 1,
+            destination: SearchDestination::Top,
+            tapped: false,
+            reveal: true,
+        }),
+    ])],
     ..CardRules::EMPTY
 };

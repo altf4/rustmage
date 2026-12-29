@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Ninja"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Ninja")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -17,10 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(0, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

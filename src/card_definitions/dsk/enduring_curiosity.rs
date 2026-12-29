@@ -3,19 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::FLASH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::SelfOnly,
                 ..DepartureRule::CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceAsEnchantment],
-        },
+            &[Instruction::ReturnSourceAsEnchantment],
+        ),
     ],
     ..CardRules::EMPTY
 };

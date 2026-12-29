@@ -2,7 +2,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(
             StatValue::Sum(&[
                 StatValue::SourceEnteredUnderYourControlThisTurn,
@@ -10,16 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             1,
         ),
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5574), 1)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::tap(&[Instruction::create_tokens(Card::from_catalogue_id(5574), 1)])
     }],
     ..CardRules::EMPTY
 };

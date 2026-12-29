@@ -7,7 +7,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     keywords: Keywords::DEFENDER,
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::at_least(
             StatValue::CountUnion(&[
                 DESERT,
@@ -19,19 +18,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             1,
         ),
-        targets: one(TargetRule::Union(&[
-            TargetRule::PLAYER,
-            TargetRule::PLANESWALKER,
-        ])),
-        program: &[Instruction::damage(1)],
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Union(&[
+                TargetRule::PLAYER,
+                TargetRule::PLANESWALKER,
+            ])),
+            &[Instruction::damage(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

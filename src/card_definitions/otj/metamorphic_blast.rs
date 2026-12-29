@@ -9,7 +9,7 @@ const RABBIT: Instruction = Instruction::ChangeTargetCreatureForm(AnimationSpec 
 });
 const WHITE: Instruction = Instruction::SetColors {
     subject: Subject::Targets,
-    colors: ColorValue::Fixed(1),
+    colors: ColorValue::Fixed(colors::WHITE),
     duration: AnimationDuration::EndOfTurn,
 };
 const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));

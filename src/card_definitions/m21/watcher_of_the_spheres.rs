@@ -14,12 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithKeyword(
-            Keywords::FLYING,
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 1, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::CreatureWithKeyword(Keywords::FLYING)),
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

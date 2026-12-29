@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
+        TriggeredAbility::ward::<2>(),
         TriggeredAbility {
             condition: TriggerCondition::SelfTurnedFaceUp,
             targets: TargetPlan::up_to(
@@ -22,18 +18,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::EXILE_LINKED,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 3,
-            },
+            mana: ManaCost::with_symbols(3, &[ChoiceColor::White]),
             alternatives: &[],
             modifier: DisguiseCostModifier::X(std::num::NonZeroU8::MIN),
         }),

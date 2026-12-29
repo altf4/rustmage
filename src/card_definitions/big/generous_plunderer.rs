@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::may(1),
                 Instruction::CreateTokensReflexive {
                     token: Card(5302),
@@ -14,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ability: 1,
                 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::OPPONENT),
@@ -25,17 +24,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(
-                PlayerSet::Opponent,
-                AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
-                    CastRelation::Opponent,
-                    ARTIFACT_KIND,
-                ))),
-            )],
-        },
+        TriggeredAbility::attacks(&[Instruction::DamagePlayers(
+            PlayerSet::Opponent,
+            AmountValue::Stat(StatValue::Count(CountFilter::battlefield(
+                CastRelation::Opponent,
+                ARTIFACT_KIND,
+            ))),
+        )]),
     ],
     ..CardRules::EMPTY
 };

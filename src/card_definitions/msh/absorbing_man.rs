@@ -37,15 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             next_turn: true,
         })],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::VIGILANCE,
     ..CardRules::EMPTY
 };

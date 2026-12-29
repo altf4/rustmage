@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[
             Instruction::may(1),
             Instruction::SearchDamageReceived(SearchSpec::to_battlefield(
                 SearchFilter::Land,
@@ -13,6 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 true,
             )),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

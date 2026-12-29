@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceUnlessEscaped],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[Instruction::SacrificeSourceUnlessEscaped]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
                 Instruction::gain_life(3),
                 Instruction::draw(1),
                 Instruction::MayPutHandLand {
@@ -17,14 +12,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     skip: 0,
                 },
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         escape_cost: Some((
-            ManaCost {
-                generic: 0,
-                colored: [0, 2, 0, 0, 2, 0],
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ),
             5,
         )),
         ..CardExtras::EMPTY

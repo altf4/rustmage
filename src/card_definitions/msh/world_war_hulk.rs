@@ -3,11 +3,10 @@ const OWN_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::NextRedOrGreenCreatureFreeThisTurn],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::NextRedOrGreenCreatureFreeThisTurn],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: one(OWN_CREATURE),

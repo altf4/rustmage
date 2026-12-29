@@ -33,28 +33,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         // Trapped Entry
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::LoseLife(
                 PlayerSet::Each,
                 AmountValue::Fixed(1),
             )],
-        },
+        ),
         // Veils of Fear
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayDiscardOrLoseLife {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::MayDiscardOrLoseLife {
                 players: PlayerSet::Each,
                 amount: 2,
             }],
-        },
+        ),
         // Oubliette
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[
                 Instruction::discard(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds),
@@ -64,23 +61,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     optional_skip: None,
                 },
             ],
-        },
+        ),
         // Sandfall Cell
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeOrLoseLife {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::MaySacrificeOrLoseLife {
                 players: PlayerSet::Each,
                 filter: PERMANENTS,
                 life: 2,
             }],
-        },
+        ),
         // Cradle of the Death God
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8683), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(8683), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

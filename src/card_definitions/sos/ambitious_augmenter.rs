@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ManaSpent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ManaSpent {
                 minimum: 0,
                 increment: true,
                 event: &TriggerCondition::SpellCast {
@@ -12,21 +12,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDiesWithCounters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensWithSourceCounters {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDiesWithCounters,
+            &[Instruction::CreateTokensWithSourceCounters {
                 token: Card::SosFractalToken,
                 amount: 1,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

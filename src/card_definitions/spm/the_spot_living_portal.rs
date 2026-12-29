@@ -17,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[Instruction::all_targets(TargetMove::ExileLinked)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::BottomDepartedSourceAndReturnLinkedExile],
-        },
+        TriggeredAbility::dies(&[Instruction::BottomDepartedSourceAndReturnLinkedExile]),
     ],
     ..CardRules::EMPTY
 };

@@ -3,20 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 2,
-                        colored: [0, 0, 0, 1, 0, 0],
-                    },
-                    skip: 1,
-                },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::MayPayMana {
+                cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),

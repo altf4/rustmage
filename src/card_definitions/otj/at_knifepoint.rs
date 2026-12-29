@@ -29,10 +29,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::KeywordGrant(GRANTS[4]),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5612), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5612), 1)],
+    )],
     ..CardRules::EMPTY
 };

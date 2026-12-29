@@ -10,22 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         lore: 0,
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
                 event: &TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RemoveSourceCounterIfAny {
+            &[Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::MinusOne,
                 skip: 0,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

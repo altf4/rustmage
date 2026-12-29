@@ -1,24 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(1),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(1),
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                generic: 0,
-                colored: [2, 0, 0, 0, 1, 0],
-            },
-            ManaCost {
-                generic: 0,
-                colored: [1, 1, 0, 0, 1, 0],
-            },
-            ManaCost {
-                generic: 0,
-                colored: [3, 0, 0, 0, 0, 0],
-            },
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 3]),
         ],
         fixed_entry_counters: &[(CounterKind::Shield, 1)],
         ..CardExtras::EMPTY

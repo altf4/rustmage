@@ -8,10 +8,7 @@ const fn loyalty(
     ActivatedAbility {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         sorcery: true,

@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::PLAYER)),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::EnchantedPlayerTurn,
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Active, 2)],
-    }],
+        &[Instruction::mill(PlayerSet::Active, 2)],
+    )],
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY

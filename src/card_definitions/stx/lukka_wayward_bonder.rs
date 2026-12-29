@@ -2,10 +2,7 @@ const fn loyalty(n: i32, targets: TargetPlan, program: &'static [Instruction]) -
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(n),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(n),
         targets,
         program,
         sorcery: true,
@@ -65,10 +62,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             &[Instruction::CreateEmblem(Card::from_catalogue_id(8986))],
         ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDelayedBattlefieldObjects],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ExileDelayedBattlefieldObjects],
+    )],
     ..CardRules::EMPTY
 };

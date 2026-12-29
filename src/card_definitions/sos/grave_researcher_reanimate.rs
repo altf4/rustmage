@@ -1,10 +1,9 @@
 // Whole-card typed Oracle behavior; complete XMage source pinned beside this file.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::surveil(1),
             Instruction::If {
                 guard: StepGuard::at_least(
@@ -15,10 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::PrepareSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         prepared_spell: Some(Card(5364)),
-        enters_prepared: false,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

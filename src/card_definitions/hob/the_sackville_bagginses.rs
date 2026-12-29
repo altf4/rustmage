@@ -1,22 +1,17 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_sacrifice(
-                    SacrificeFilter {
-                        kinds: CREATURE_KIND | ARTIFACT_KIND,
-                        ..SacrificeFilter::OTHER_CREATURE
-                    },
-                    2,
-                ),
-                Instruction::draw(1),
-                Instruction::create_tokens(Card(5302), 1),
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may_sacrifice(
+                SacrificeFilter {
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
+                },
+                2,
+            ),
+            Instruction::draw(1),
+            Instruction::create_tokens(Card(5302), 1),
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 filter: SacrificeFilter {
@@ -32,15 +27,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

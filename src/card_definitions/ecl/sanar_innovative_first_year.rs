@@ -2,10 +2,9 @@
 const COLORS: AmountValue = AmountValue::Stat(StatValue::Colors(CountFilter::controlled(0)));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::ControlledColors,
                 filter: LibrarySelectionFilter::Any,
@@ -18,17 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Red]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

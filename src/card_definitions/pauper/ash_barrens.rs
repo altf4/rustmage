@@ -2,26 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+        ActivatedAbility::cycling_with(
+            generic(1),
+            &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::BasicLand,
                 1,
             ))],
-            sorcery: false,
-            cycling: true,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

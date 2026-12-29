@@ -22,14 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RegisterEarthbendReturn,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, CREATURES_WITH_COUNTERS),
-                Instruction::GainLife(PlayerSet::Controller, CREATURES_WITH_COUNTERS),
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::LoseLife(PlayerSet::Opponent, CREATURES_WITH_COUNTERS),
+            Instruction::GainLife(PlayerSet::Controller, CREATURES_WITH_COUNTERS),
+        ]),
     ],
     ..CardRules::EMPTY
 };

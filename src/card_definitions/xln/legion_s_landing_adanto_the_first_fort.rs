@@ -7,16 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(VAMPIRE, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::attack_with(3, AttackerFilter::Any),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(VAMPIRE, 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(3, AttackerFilter::Any),
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

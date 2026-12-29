@@ -10,34 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(FORM)],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::AnimateSource(FORM)],
+        ),
+        ActivatedAbility::crew::<3>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

@@ -12,18 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::SourceOrControlledEnchantedCreature,
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayCopyNonlegendaryPermanentOncePerTurn {
+            &[Instruction::MayCopyNonlegendaryPermanentOncePerTurn {
                 kinds: ENCHANTMENT_KIND,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

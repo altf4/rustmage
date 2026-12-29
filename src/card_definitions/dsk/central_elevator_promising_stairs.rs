@@ -1,18 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::reveal_to_hand(
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::RoomWithoutSharedName,
                 1,
             ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::surveil(1),
                 Instruction::If {
                     guard: StepGuard::at_least(StatValue::DifferentUnlockedRoomNames, 8),
@@ -20,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::WinGame,
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

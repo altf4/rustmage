@@ -20,17 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(ARTIFACT_KIND)),
         program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 6 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<6>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 6,

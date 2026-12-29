@@ -10,34 +10,21 @@ const EQUIPPED: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: Some(2),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensThenMayAttachSource {
+        &[Instruction::CreateTokensThenMayAttachSource {
             token: Card(5486),
             amount: 1,
         }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Red],
+    ))],
     static_groups: EQUIPPED,
     ..CardRules::EMPTY
 };

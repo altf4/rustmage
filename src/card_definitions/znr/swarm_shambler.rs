@@ -4,32 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 1,
         ..CardRules::EMPTY.enters
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(
-            CounterKind::PlusOne,
-        ),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5249), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(CounterKind::PlusOne),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5249), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

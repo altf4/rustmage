@@ -16,30 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
-            Instruction::gain_life(2),
-        ],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::AddMana(ManaProduction::colored(ChoiceColor::Green, 2)),
+        Instruction::gain_life(2),
+    ])],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::nontoken(CREATURE_KIND)),
+        &[
             Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

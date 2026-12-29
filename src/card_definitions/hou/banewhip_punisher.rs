@@ -8,24 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
         }),
-        program: &[Instruction::DESTROY],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

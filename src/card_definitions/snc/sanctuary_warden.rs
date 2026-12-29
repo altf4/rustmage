@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fixed_entry_counters: &[(CounterKind::Shield, 2)],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::MayRemoveCounterFromControlledPermanent {
                 bearer_kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 skip: 2,
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
             Instruction::create_tokens(Card::from_catalogue_id(7240), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

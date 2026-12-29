@@ -3,13 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(2))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEntersIfCastByController,
                 guard: StepGuard::at_least(
                     StatValue::CountUnion(&[
@@ -25,35 +21,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     3,
                 ),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateNonlegendaryCopyTokens {
+            &[Instruction::CreateNonlegendaryCopyTokens {
                 subject: Subject::Source,
                 amount: 1,
             }],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow_group(
-            BattlefieldGroup::Creatures(&[CreatureFilter {
-                subtype: Some("Dragon"),
-                ..CreatureFilter::YOURS
-            }]),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
+        &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Dragon")]),
             2,
             0,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

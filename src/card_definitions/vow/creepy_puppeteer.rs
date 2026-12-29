@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksWithOneCompanion,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksWithOneCompanion,
+        &[
             Instruction::may(1),
             Instruction::SetBaseStats {
                 subject: Subject::Entering,
@@ -12,6 +11,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 toughness: Some(3),
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

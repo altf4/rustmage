@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility {
             program: &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Combination {
-                    mask: 31,
+                    mask: colors::ALL,
                     amount: 2,
                 },
                 quality: &ManaQuality::restricted(ManaRestriction::SpellSubtype("Lesson")),

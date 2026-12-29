@@ -2,21 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[Instruction::surveil(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            &[
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
-                        mana: ManaCost {
-                            generic: 1,
-                            colored: [0; 6],
-                        },
+                        mana: generic(1),
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
                                 kind: EffectChoiceKind::ExileGraveyard,
@@ -30,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 2 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),

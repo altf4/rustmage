@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 StatValue::ControllerHandSize,
             ))],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_END_STEP, &[Instruction::draw(1)]),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,

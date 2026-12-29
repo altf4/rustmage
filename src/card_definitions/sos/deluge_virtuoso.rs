@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
@@ -10,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ManaSpent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ManaSpent {
                 minimum: 0,
                 increment: false,
                 event: &TriggerCondition::SpellCast {
@@ -20,8 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::IfManaSpent {
                     minimum: None,
                     maximum: Some(4),
@@ -35,17 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::grow(Subject::Source, 2, 2),
             ],
-        },
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

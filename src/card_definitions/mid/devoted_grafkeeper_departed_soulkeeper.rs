@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::mill(PlayerSet::Controller, 2)],
-        },
+        TriggeredAbility::enters(&[Instruction::mill(PlayerSet::Controller, 2)]),
         TriggeredAbility {
             condition: TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -18,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 1,
-            colored: [1, 1, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

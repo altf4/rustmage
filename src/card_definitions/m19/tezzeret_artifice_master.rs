@@ -6,57 +6,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5266), 1)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::create_tokens(Card(5266), 1)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(
-                        ARTIFACT_KIND,
-                    ))),
-                    minimum: 3,
-                    skip: 2,
-                },
-                Instruction::draw(2),
-                Instruction::Skip(1),
-                Instruction::draw(1),
-            ],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(0),
+                &[
+                    Instruction::IfAmountAtLeast {
+                        value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(
+                            ARTIFACT_KIND,
+                        ))),
+                        minimum: 3,
+                        skip: 2,
+                    },
+                    Instruction::draw(2),
+                    Instruction::Skip(1),
+                    Instruction::draw(1),
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(11896))],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-9),
+                &[Instruction::CreateEmblem(Card(11896))],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -12,17 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::ReturnToBattlefieldWithAttackTrigger(1)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::SacrificeSource],
+        ),
     ],
     extras: &CardExtras {
-        mayhem_cost: Some(ManaCost {
-            colored: [0, 0, 1, 1, 0, 0],
-            generic: 0,
-        }),
+        mayhem_cost: Some(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

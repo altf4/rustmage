@@ -2,10 +2,7 @@ const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbili
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(change),
         targets: TargetPlan::NONE,
         program,
         sorcery: true,
@@ -28,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(2),
                 Instruction::AddMana(ManaProduction::Tagged {
                     production: &ManaProduction::Choice {
-                        mask: 1 | 2 | 8,
+                        mask: colors::WHITE | colors::BLUE | colors::RED,
                         amount: 1,
                     },
                     quality: &ManaQuality::restricted(ManaRestriction::NoncreatureSpell),

@@ -1,18 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrTargetedByAuraSpell {
             enchanted_creature: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 0,
-            colored: [1, 1, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

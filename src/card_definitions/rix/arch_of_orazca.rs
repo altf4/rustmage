@@ -1,15 +1,5 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
@@ -20,22 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
+            cost: ActivationCost::TAP,
+            program: &[Instruction::AddMana(ManaProduction::colorless(1))],
             ..ABILITY
         },
         ActivatedAbility {
             guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
             cost: ActivationCost {
-                generic: 5,
                 tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
             program: &[Instruction::draw(1)],
             ..ABILITY

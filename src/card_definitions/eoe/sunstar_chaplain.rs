@@ -12,24 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
                 filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::ARTIFACT_OR_CREATURE),
-        program: &[Instruction::Tap(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::ARTIFACT_OR_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

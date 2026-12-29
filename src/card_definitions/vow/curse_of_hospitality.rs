@@ -11,16 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         enchant_player: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer,
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
             },
             Instruction::GrantExiledResultAnyColorPlayTo(PlayerSet::EventObjectController),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 // Oracle and official Star Trek release notes reviewed; XMage class absent at the pinned revision.
 const GREEN_OR_WHITE_CREATURE_CARD: TargetRule = TargetRule::Filtered {
     base: &TargetRule::in_your_graveyard(CREATURE_KIND),
-    predicate: &TargetPredicate::Colors(1 | 16),
+    predicate: &TargetPredicate::Colors(colors::WHITE | colors::GREEN),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -19,25 +19,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ability: 3,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
                 ),
                 Instruction::create_tokens(Card(5302), 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::DamageEventAmount,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

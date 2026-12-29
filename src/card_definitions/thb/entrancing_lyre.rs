@@ -5,27 +5,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::MaySkipOwnUntap],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::ZERO)
         },
-        targets: one(TargetRule::PowerAtMostX {
+        one(TargetRule::PowerAtMostX {
             base: &TargetRule::CREATURE,
             x: None,
         }),
-        program: &[
+        &[
             Instruction::ActivationX,
             Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-        cycling: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

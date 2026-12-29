@@ -1,33 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 0,
-                    colored: [0, 0, 0, 1, 0, 0],
-                },
-                skip: 1,
-            },
-            Instruction::draw(1),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::MayPayMana {
+            cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
+            skip: 1,
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::prevent_blocking(Subject::Targets)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        Instruction::draw(1),
+    ])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            sacrifice: true,
+            ..ActivationCost::TAP
+        },
+        one(TargetRule::CREATURE),
+        &[Instruction::prevent_blocking(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

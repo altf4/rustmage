@@ -1,15 +1,13 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Look Around — Mill three cards. You may put a permanent card from among them into your hand. You gain 3 life.",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Look Around — Mill three cards. You may put a permanent card from among them into your hand. You gain 3 life.",
+            &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::may_recover_milled(MilledFilter::Permanent),
                 Instruction::gain_life(3),
             ],
-        },
+        ),
         SpellMode {
             text: "Bring Down — Destroy target creature with flying.",
             targets: one(TargetRule::Filtered {
@@ -19,16 +17,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::DESTROY],
         },
     ]),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

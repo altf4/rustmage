@@ -1,25 +1,16 @@
 // Complete Oracle behavior, checked against pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::grow(Subject::Source, 2, 2)],
+    )],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 6,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tapped_tokens(Card(6009), 1)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(6)),
+            &[Instruction::create_tapped_tokens(Card(6009), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

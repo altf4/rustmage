@@ -8,21 +8,18 @@ const FOOD: Instruction = Instruction::create_tokens(Card::from_catalogue_id(524
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Put a basic land from your library onto the battlefield tapped, then shuffle. Create a 1/1 white Human creature token.",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH, HUMAN],
-        },
-        SpellMode {
-            text: "Put a basic land from your library onto the battlefield tapped, then shuffle. Create a Food token.",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH, FOOD],
-        },
-        SpellMode {
-            text: "Create a 1/1 white Human creature token, then create a Food token.",
-            targets: TargetPlan::NONE,
-            program: &[HUMAN, FOOD],
-        },
+        SpellMode::untargeted(
+            "Put a basic land from your library onto the battlefield tapped, then shuffle. Create a 1/1 white Human creature token.",
+            &[SEARCH, HUMAN],
+        ),
+        SpellMode::untargeted(
+            "Put a basic land from your library onto the battlefield tapped, then shuffle. Create a Food token.",
+            &[SEARCH, FOOD],
+        ),
+        SpellMode::untargeted(
+            "Create a 1/1 white Human creature token, then create a Food token.",
+            &[HUMAN, FOOD],
+        ),
     ]),
     mode_counts: Some(&[2; 3]),
     ..CardRules::EMPTY

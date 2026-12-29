@@ -1,16 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     extras: &CardExtras {
-        warp: Some(&WarpSpec::fixed(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        })),
+        warp: Some(&WarpSpec::fixed(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Blue],
+        ))),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(2),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
@@ -19,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
                 remainder: LibraryRemainder::Graveyard,
             },
-        ))],
-    }],
+        ),
+    )])],
     ..CardRules::EMPTY
 };

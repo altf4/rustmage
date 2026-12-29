@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::grow(Subject::Targets, 4, 4)],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

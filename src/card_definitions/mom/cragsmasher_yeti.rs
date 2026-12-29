@@ -1,13 +1,6 @@
 const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
     origin: ActivationOrigin::Hand,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -26,10 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
             discard: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
         cycling: true,
         program: &[Instruction::search(SearchSpec::reveal_to_hand(

@@ -7,31 +7,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ToggleDayNight],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(generic(3))
+                },
+                &[Instruction::ToggleDayNight],
+            )
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DayNightChanged,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DayNightChanged,
+        &[
             Instruction::gain_life(1),
             Instruction::may(2),
             Instruction::draw(1),
             Instruction::discard(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

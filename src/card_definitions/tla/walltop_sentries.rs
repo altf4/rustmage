@@ -4,8 +4,8 @@ const ABILITIES: Keywords = Keywords::REACH.union(Keywords::DEATHTOUCH);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: ABILITIES,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfDies,
             guard: StepGuard::at_least(
                 StatValue::Count(CountFilter {
@@ -15,8 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(2)],
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::grow(Subject::Targets, 1, 1)],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

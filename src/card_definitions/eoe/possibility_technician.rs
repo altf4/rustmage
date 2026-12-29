@@ -1,18 +1,14 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-            &EntryPredicate::subtypes(&["Kavu"]),
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Kavu",
+        ]))),
+        &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
+    )],
     extras: &CardExtras {
-        warp_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        warp_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrTransforms,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrTransforms,
+            &[
                 Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::If {
                     guard: StepGuard::at_least(
@@ -24,21 +23,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::gain_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Black]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

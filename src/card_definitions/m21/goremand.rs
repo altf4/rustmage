@@ -7,10 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         additional_cost: Some(AdditionalCost::sacrifice(CREATURE)),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::sacrifice(PlayerSet::Opponent, CREATURE, 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::sacrifice(
+        PlayerSet::Opponent,
+        CREATURE,
+        1,
+    )])],
     ..CardRules::EMPTY
 };

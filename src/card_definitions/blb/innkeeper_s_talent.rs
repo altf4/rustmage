@@ -3,19 +3,12 @@ const DOUBLE: ReplacementSpec = ReplacementSpec::DoubleCountersPlacedByControlle
     condition: StatValue::SourceClassLevelAtLeast(3),
 };
 const LEVEL: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
     guard: ActivationGuard::ClassLevelExactly(1),
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        colored: [0, 0, 0, 0, 1, 0],
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::GainClassLevel(2)],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
+        &[Instruction::GainClassLevel(2)],
+    )
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -29,11 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
+        ),
     ],
     activated: &[
         LEVEL,

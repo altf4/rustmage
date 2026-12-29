@@ -7,11 +7,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [2, 2, 2, 2, 2, 0],
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[
+                        ChoiceColor::White,
+                        ChoiceColor::White,
+                        ChoiceColor::Blue,
+                        ChoiceColor::Blue,
+                        ChoiceColor::Black,
+                        ChoiceColor::Black,
+                        ChoiceColor::Red,
+                        ChoiceColor::Red,
+                        ChoiceColor::Green,
+                        ChoiceColor::Green,
+                    ],
+                ))
             },
             program: &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::Subtype("God"),

@@ -20,22 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveGrantorCounterThenDestroyIfEmpty(
-            CounterKind::Task,
-        )],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::RemoveGrantorCounterThenDestroyIfEmpty(CounterKind::Task),
+    ])],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Task, 4)],
         ..CardExtras::EMPTY

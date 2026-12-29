@@ -1,15 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    once_per_turn: false,
-    exhaust: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -18,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             sorcery: true,
             targets: one(TargetRule::Union(&[
                 TargetRule::OPPONENT,
@@ -38,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ABILITY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             sorcery: true,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::in_your_graveyard(0),
@@ -51,10 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..ABILITY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-11),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-11),
             sorcery: true,
             targets: one(TargetRule::OPPONENT),
             program: &[

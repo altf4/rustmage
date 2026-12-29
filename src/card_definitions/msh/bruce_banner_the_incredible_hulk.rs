@@ -3,56 +3,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ActivationX,
-                Instruction::ActivationX,
-                Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::ZERO)
+                },
+                &[
+                    Instruction::ActivationX,
+                    Instruction::ActivationX,
+                    Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 2, 2, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[
+                        ChoiceColor::Red,
+                        ChoiceColor::Red,
+                        ChoiceColor::Green,
+                        ChoiceColor::Green,
+                    ],
+                )),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -11,28 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     ),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

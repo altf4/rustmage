@@ -2,21 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseOpponentGainSame(AmountValue::Stat(
-                StatValue::Count(CountFilter {
-                    subtype: Some("Shrine"),
-                    ..CountFilter::controlled(0)
-                }),
-            ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
-        },
+        TriggeredAbility::enters(&[Instruction::LoseOpponentGainSame(AmountValue::Stat(
+            StatValue::Count(CountFilter {
+                subtype: Some("Shrine"),
+                ..CountFilter::controlled(0)
+            }),
+        ))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
+            &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrDies,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrDies,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::MoveOwnedGraveyardCard {
                         kinds: CREATURE_KIND,
@@ -18,15 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnOtherCreaturesSharingExiledType {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::PutCountersOnOtherCreaturesSharingExiledType {
                 kind: CounterKind::PlusOne,
                 amount: 1,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

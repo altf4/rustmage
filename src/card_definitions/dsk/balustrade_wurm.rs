@@ -5,22 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: ABILITIES,
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSource(
-            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
-        )],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green; 2])),
+            &[Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            )],
+        )
     }],
     extras: &CardExtras {
         uncounterable: true,

@@ -1,6 +1,6 @@
 const RIOT_MANA: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::Choice {
-        mask: (1 << 3) | (1 << 4),
+        mask: colors::RED | colors::GREEN,
         amount: 1,
     },
     quality: &ManaQuality {
@@ -18,10 +18,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         sorcery: true,

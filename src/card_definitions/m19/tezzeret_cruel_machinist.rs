@@ -6,50 +6,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[Instruction::draw(1)])
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
-            program: &[Instruction::AnimateTargetsUntilNextTurn {
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: (5, 5),
-                keywords: Keywords::NONE,
-            }],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(0),
+                one(TargetRule::your_permanent(ARTIFACT_KIND)),
+                &[Instruction::AnimateTargetsUntilNextTurn {
+                    creature_types: AnimationCreatureTypes::Unchanged,
+                    base: (5, 5),
+                    keywords: Keywords::NONE,
+                }],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DeployHandFaceDownArtifacts],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-7),
+                &[Instruction::DeployHandFaceDownArtifacts],
+            )
         },
     ],
     ..CardRules::EMPTY

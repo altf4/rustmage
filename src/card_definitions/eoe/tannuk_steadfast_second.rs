@@ -17,13 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     CastFilter::Artifact,
                     CastFilter::Colors {
                         filter: &CastFilter::Creature,
-                        mask: 8,
+                        mask: colors::RED,
                     },
                 ]),
-                cost: ManaCost {
-                    generic: 2,
-                    colored: [0, 0, 0, 1, 0, 0],
-                },
+                cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
             }],
         },
     ],

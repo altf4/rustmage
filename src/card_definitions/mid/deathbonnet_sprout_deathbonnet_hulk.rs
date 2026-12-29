@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::mill(PlayerSet::Controller, 1),
             Instruction::If {
                 guard: StepGuard::at_least(
@@ -14,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

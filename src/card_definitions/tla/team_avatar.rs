@@ -3,32 +3,25 @@ const CREATURE_COUNT: AmountValue =
     AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND)));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacksAlone,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacksAlone,
+        &[Instruction::Grow {
             subject: Subject::Entering,
             amount: CREATURE_COUNT,
             power: 1,
             toughness: 1,
         }],
-    }],
+    )],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::Damage(CREATURE_COUNT)],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::Damage(CREATURE_COUNT)],
+        )
     }],
     ..CardRules::EMPTY
 };

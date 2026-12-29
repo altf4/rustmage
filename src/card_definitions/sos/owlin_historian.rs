@@ -3,16 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard(0),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::surveil(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(0),
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

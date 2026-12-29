@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Opponent)),
             program: &[Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5323), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            &[Instruction::create_tokens(Card(5323), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

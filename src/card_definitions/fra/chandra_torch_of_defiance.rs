@@ -23,54 +23,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopMayCastPaid,
-                Instruction::IfOfferedCastCommitted { skip: 1 },
-                Instruction::damage_players(PlayerSet::Opponent, 2),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[
+                    Instruction::ExileTopMayCastPaid,
+                    Instruction::IfOfferedCastCommitted { skip: 1 },
+                    Instruction::damage_players(PlayerSet::Opponent, 2),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 2, 0, 0,
-            ]))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::AddMana(ManaProduction::colored(
+                    ChoiceColor::Red,
+                    2,
+                ))],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-3),
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::damage(4)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(-3),
+                one(TargetRule::CREATURE),
+                &[Instruction::damage(4)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-7),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(5465))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(-7), &[Instruction::CreateEmblem(Card(5465))])
         },
     ],
     ..CardRules::EMPTY

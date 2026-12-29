@@ -10,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::gain_life(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

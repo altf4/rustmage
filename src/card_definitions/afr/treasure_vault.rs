@@ -2,17 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::ZERO)
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 2,
                     minimum: 0,
@@ -24,11 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: false,
                 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

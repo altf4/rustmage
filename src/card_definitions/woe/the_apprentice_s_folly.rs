@@ -21,11 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: ORIGINAL,
             program: REFLECTION,
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeControlledSubtype("Reflection")],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::SacrificeControlledSubtype("Reflection")],
+        ),
     ],
     ..CardRules::EMPTY
 };

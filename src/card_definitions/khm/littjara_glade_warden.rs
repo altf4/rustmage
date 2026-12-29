@@ -7,29 +7,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Changeling],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ExileGraveyard,
-                filter: SacrificeFilter::CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::put_counters(
-            Subject::Targets,
-            CounterKind::PlusOne,
-            2,
-        )],
         sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ExileGraveyard,
+                    filter: SacrificeFilter::CREATURE,
+                }),
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green]))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

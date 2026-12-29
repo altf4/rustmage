@@ -1,11 +1,5 @@
-const BLUE: ManaCost = ManaCost {
-    colored: [0, 1, 0, 0, 0, 0],
-    generic: 0,
-};
-const RED: ManaCost = ManaCost {
-    colored: [0, 0, 0, 1, 0, 0],
-    generic: 0,
-};
+const BLUE: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Blue]);
+const RED: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Red]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -16,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Artifact,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5537), 1)],
-    }],
+        &[Instruction::create_tokens(Card(5537), 1)],
+    )],
     ..CardRules::EMPTY
 };

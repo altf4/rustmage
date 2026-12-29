@@ -3,28 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(AnimationSpec {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::AnimateSource(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Named(&["Golem"]),
                 base: Some((2, 2)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             })],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

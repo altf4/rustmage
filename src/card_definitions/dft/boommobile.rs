@@ -1,46 +1,26 @@
 // Complete Oracle/XMage: activated-cost-only colored mana; X belongs to the exhaust header.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+    triggers: &[TriggeredAbility::enters(&[Instruction::AddMana(
+        ManaProduction::Tagged {
             production: &ManaProduction::any_color(4),
             quality: &ManaQuality::restricted(ManaRestriction::AbilityActivation),
-        })],
-    }],
+        },
+    )])],
     activated: &[
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[
-                Instruction::ActivationX,
-                Instruction::Damage(AmountValue::ChosenX),
-                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            ],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+                one(TargetRule::Any),
+                &[
+                    Instruction::ActivationX,
+                    Instruction::Damage(AmountValue::ChosenX),
+                    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                ],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::crew::<2>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

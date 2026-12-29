@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrDies,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrDies,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
@@ -18,11 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::modal(&[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::modal(&[
                 SpellMode {
                     text: "Remove X counters from target permanent.",
                     targets: one(TargetRule::PERMANENT),
@@ -39,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }],
                 },
             ])],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

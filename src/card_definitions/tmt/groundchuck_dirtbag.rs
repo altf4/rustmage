@@ -9,7 +9,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::TRAMPLE,
-    activated: &[],
     static_groups: GROUPS,
     ..CardRules::EMPTY
 };

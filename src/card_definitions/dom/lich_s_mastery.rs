@@ -7,31 +7,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CantLoseGame],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::LifeEventAmount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeLost {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeLost {
                 relation: CastRelation::You,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileOwnCardsOrControlledPermanentsRepeated(
+            &[Instruction::ExileOwnCardsOrControlledPermanentsRepeated(
                 AmountValue::LifeEventAmount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseGame(PlayerSet::Controller)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::LoseGame(PlayerSet::Controller)],
+        ),
     ],
     ..CardRules::EMPTY
 };

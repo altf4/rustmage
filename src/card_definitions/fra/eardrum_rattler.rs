@@ -1,32 +1,16 @@
 // Directly authored from pinned Oracle and XMage sources; admission awaits rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::OTHER_CREATURE_YOU_CONTROL,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
-        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
-    }],
+        &[Instruction::cannot_be_blocked(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

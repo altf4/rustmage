@@ -2,11 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURE_ENTERS,
+            &[Instruction::gain_life(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: one(TargetRule::YOUR_CREATURE),

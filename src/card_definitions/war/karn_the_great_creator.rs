@@ -1,16 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        loyalty: Some(1),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
+    ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -39,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-2),
             program: &[Instruction::ChooseOwnedExiledOrOutsideCardToHand(
                 SearchFilter::Artifact,
             )],

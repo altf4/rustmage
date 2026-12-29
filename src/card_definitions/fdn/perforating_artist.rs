@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::DEATHTOUCH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::Attacked,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::Sacrifice,
                 players: PlayerSet::Opponent,
@@ -30,6 +29,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

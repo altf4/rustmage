@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(
                 StatValue::NamedCount {
                     filter: CountFilter::controlled(CREATURE_KIND),
@@ -15,26 +15,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(7503), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            alternatives: &[ManaCost {
-                generic: 1,
-                colored: [0, 0, 0, 0, 1, 0],
-            }],
-            ..ActivationCost::ZERO
+        &[Instruction::create_tokens(Card::from_catalogue_id(7503), 1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Green])],
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Frog"),
         }),
-        program: &[
+        &[
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::ONLY_FLYING_OR_REACH_BLOCKERS,
@@ -44,11 +36,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::ONLY_FLYING_OR_REACH_BLOCKERS,
             },
         ],
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

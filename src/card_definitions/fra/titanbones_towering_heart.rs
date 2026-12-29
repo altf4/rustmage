@@ -1,33 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 2,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDiscarded,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDiscarded,
+            &[Instruction::gain_life(3)],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::REACH,
     ..CardRules::EMPTY
 };

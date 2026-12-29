@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 3,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

@@ -12,23 +12,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 5,
-            colored: [2, 0, 0, 0, 0, 0],
-        }),
+        disturb_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::White; 2])),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::Judgment), 2),
             event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Judgment,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

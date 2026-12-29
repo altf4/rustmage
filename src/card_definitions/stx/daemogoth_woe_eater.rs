@@ -2,13 +2,12 @@ const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(PlayerSet::Controller, CREATURE, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::sacrifice(PlayerSet::Controller, CREATURE, 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter {
                     kinds: 0,
                     source_only: true,
@@ -16,19 +15,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::draw(1),
                 Instruction::gain_life(2),
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 1,
-            colored: [0, 0, 2, 0, 1, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Black, ChoiceColor::Black, ChoiceColor::Green],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

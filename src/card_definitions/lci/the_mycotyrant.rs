@@ -25,15 +25,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: Keywords::TRAMPLE,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5292),
             amount: AmountValue::Stat(StatValue::DescendedThisTurn),
             tapped: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

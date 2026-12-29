@@ -6,10 +6,7 @@ const fn loyalty(cost: i32, program: &'static [Instruction]) -> ActivatedAbility
         sorcery: true,
         cycling: false,
         exhaust: false,
-        cost: ActivationCost {
-            loyalty: Some(cost),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(cost),
         targets: TargetPlan::NONE,
         program,
     }

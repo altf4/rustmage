@@ -8,16 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::ControlledArtifactCreatureTrigger { ability: 0 }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&PLAYER_HIT),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&PLAYER_HIT),
+        &[
             Instruction::MayPayMana {
                 cost: generic(1),
                 skip: 1,
             },
             Instruction::create_tokens(Card(6007), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,13 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    cycling: false,
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    once_per_turn: false,
-    origin: ActivationOrigin::Battlefield,
-    program: &[],
     sorcery: true,
-    targets: TargetPlan::NONE,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 const MOUNTAINS: CountFilter = CountFilter {
     subtype: Some("Mountain"),
@@ -18,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(2),
             program: &[Instruction::search(SearchSpec::reveal_to_hand(
                 SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Mountain")]),
                 1,
@@ -29,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Damage(AmountValue::Stat(StatValue::Count(
                 MOUNTAINS,
@@ -40,10 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-7),
             program: &[Instruction::CreateEmblem(Card::from_catalogue_id(6685))],
             ..LOYALTY
         },

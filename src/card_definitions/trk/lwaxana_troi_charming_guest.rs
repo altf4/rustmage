@@ -7,21 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::MaySkipOwnUntap],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(OWN_OTHER_CREATURE),
-        program: &[Instruction::DoubleTargetTriggersWhileSourceTapped],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(OWN_OTHER_CREATURE),
+        &[Instruction::DoubleTargetTriggersWhileSourceTapped],
+    )],
     ..CardRules::EMPTY
 };

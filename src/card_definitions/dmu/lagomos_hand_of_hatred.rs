@@ -1,33 +1,19 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensThenCleanup {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::CreateTokensThenCleanup {
             token: Card(6978),
             amount: AmountValue::Fixed(1),
             attacking: false,
             cleanup: rustmage_core::engine::temporary_tokens::TokenCleanup::NextEndStepSacrifice,
         }],
-    }],
+    )],
     activated: &[ActivatedAbility {
         guard: ActivationGuard::at_least(StatValue::CreaturesDiedThisTurn, 5),
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::TAP,
         program: &[Instruction::search_required(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,

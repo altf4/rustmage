@@ -2,46 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::discard_up_to_draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::damage_players(PlayerSet::Opponent, 1)],
+        ),
+        TriggeredAbility::enters(&[Instruction::discard_up_to_draw(1)]),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyard,
                 filter: SacrificeFilter::ANY,
             }),
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
+        &[
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 1)),
             Instruction::Reflexive { ability: 0 },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,11 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(AmountValue::Fixed(4))],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::AddCombatRed(
+        AmountValue::Fixed(4),
+    )])],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,

@@ -8,21 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(SIZE)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ExileControlledUntilSourceLeaves {
-                excluded_subtype: None,
-            },
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                tokens: Some(false),
-                ..SacrificeFilter::OTHER_CREATURE
-            },
-            amount: AmountValue::Fixed(0),
-            optional_skip: None,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::ChooseObjects {
+        kind: EffectChoiceKind::ExileControlledUntilSourceLeaves {
+            excluded_subtype: None,
+        },
+        players: PlayerSet::Controller,
+        filter: SacrificeFilter {
+            tokens: Some(false),
+            ..SacrificeFilter::OTHER_CREATURE
+        },
+        amount: AmountValue::Fixed(0),
+        optional_skip: None,
+    }])],
     ..CardRules::EMPTY
 };

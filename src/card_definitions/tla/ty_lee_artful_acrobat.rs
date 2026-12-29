@@ -2,29 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
-                relation: CastRelation::You,
-                filter: CastFilter::Noncreature,
-                ordinal: None,
+        TriggeredAbility::PROWESS,
+        TriggeredAbility::attacks(&[
+            Instruction::MayPayMana {
+                cost: generic(1),
+                skip: 1,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 1,
-                    },
-                    skip: 1,
-                },
-                Instruction::Reflexive { ability: 2 },
-            ],
-        },
+            Instruction::Reflexive { ability: 2 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::CREATURE),

@@ -2,40 +2,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
+            &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::any_color(1),
                 quality: &ManaQuality::restricted(ManaRestriction::SpellSubtype("Vampire")),
             })],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            cost: ActivationCost {
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                generic: 5,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5346), 1)],
-        },
+            &[Instruction::create_tokens(Card(5346), 1)],
+        ),
     ],
     extras: &CardExtras {
         activation_generic_reductions: &[(

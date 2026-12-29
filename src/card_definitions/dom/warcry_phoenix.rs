@@ -1,22 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::attack_with(3, AttackerFilter::Any),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 0, 0],
-                    generic: 2,
-                },
+                cost: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
                 skip: 1,
             },
             Instruction::ReturnSourceTappedAttacking,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

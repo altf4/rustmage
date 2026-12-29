@@ -16,28 +16,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutDeathEventOnLibraryBottom],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        &[Instruction::PutDeathEventOnLibraryBottom],
+    )],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            life: 2,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                life: 2,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            },
+            one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
+        )
     }],
     ..CardRules::EMPTY
 };

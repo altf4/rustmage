@@ -19,13 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::LIFELINK)
         .union(Keywords::INDESTRUCTIBLE),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             event: &TriggerCondition::CardsExiledFromBattlefieldOrGraveyard,
             guard: StepGuard::YourTurn,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::lose_life(1)],
-    }],
+        &[Instruction::draw(1), Instruction::lose_life(1)],
+    )],
     ..CardRules::EMPTY
 };

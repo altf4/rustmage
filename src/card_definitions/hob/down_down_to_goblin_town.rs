@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 excluded_kinds: LAND_KIND,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::ensure_army(Card::GoblinArmyToken),
                 Instruction::amass(&["Goblin"], 1),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::OPPONENT),

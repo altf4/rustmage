@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(0, &[ChoiceColor::Green])],
         prepared_identity: Some("@prepare/blossom_blessed_angel_seed_suture"),
         ..CardExtras::EMPTY
     },

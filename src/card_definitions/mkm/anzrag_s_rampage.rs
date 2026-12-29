@@ -25,10 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
+    )],
     ..CardRules::EMPTY
 };

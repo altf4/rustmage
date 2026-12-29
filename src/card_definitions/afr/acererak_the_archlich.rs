@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEnters,
                 guard: StepGuard::at_most(
                     StatValue::DungeonsCompleted(Some(Card::from_catalogue_id(8695))),
                     0,
                 ),
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
                 Instruction::VentureIntoDungeon(&[
                     Card::from_catalogue_id(8693),
@@ -18,22 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Card::from_catalogue_id(8695),
                 ]),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter::CREATURE,
-                    players: PlayerSet::Opponent,
-                    amount: AmountValue::Fixed(1),
-                    optional_skip: Some(1),
-                },
-                Instruction::Skip(1),
-                Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
-            ],
-        },
+        ),
+        TriggeredAbility::attacks(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
+                filter: SacrificeFilter::CREATURE,
+                players: PlayerSet::Opponent,
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(1),
+            },
+            Instruction::Skip(1),
+            Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
+        ]),
     ],
 
     ..CardRules::EMPTY

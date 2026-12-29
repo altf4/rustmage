@@ -17,11 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: true,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

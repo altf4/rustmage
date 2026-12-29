@@ -8,13 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Tap(Subject::Attached),
-            Instruction::create_tokens(Card::from_catalogue_id(7232), 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::Tap(Subject::Attached),
+        Instruction::create_tokens(Card::from_catalogue_id(7232), 1),
+    ])],
     ..CardRules::EMPTY
 };

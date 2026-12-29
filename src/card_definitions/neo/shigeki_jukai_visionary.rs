@@ -1,27 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    keywords: Keywords::NONE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 0, 1, 0],
-                tap: true,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnToHand,
                     filter: SacrificeFilter::SOURCE,
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(LAND_KIND),
@@ -34,36 +23,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-        },
+        ),
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 2, 0],
-                discard: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::up_to(
-                usize::MAX,
-                TargetRule::Filtered {
-                    base: &TargetRule::in_your_graveyard(0),
-                    predicate: &TargetPredicate::Nonlegendary,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]))
                 },
-            ),
-            program: &[
-                Instruction::ActivationXWithMinimum {
-                    symbols: 2,
-                    minimum: 0,
-                },
-                Instruction::TargetsExactlyX,
-                Instruction::RETURN_TO_HAND,
-            ],
+                TargetPlan::up_to(
+                    usize::MAX,
+                    TargetRule::Filtered {
+                        base: &TargetRule::in_your_graveyard(0),
+                        predicate: &TargetPredicate::Nonlegendary,
+                    },
+                ),
+                &[
+                    Instruction::ActivationXWithMinimum {
+                        symbols: 2,
+                        minimum: 0,
+                    },
+                    Instruction::TargetsExactlyX,
+                    Instruction::RETURN_TO_HAND,
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

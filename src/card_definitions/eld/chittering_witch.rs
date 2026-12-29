@@ -1,31 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            players: PlayerSet::Controller,
-            token: Card(5268),
-            amount: AmountValue::Opponents,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::CreateTokens {
+        players: PlayerSet::Controller,
+        token: Card(5268),
+        amount: AmountValue::Opponents,
+        tapped: false,
+    }])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::grow(Subject::Targets, -2, -2)],
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::grow(Subject::Targets, -2, -2)],
+    )],
     ..CardRules::EMPTY
 };

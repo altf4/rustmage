@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::AllOf(&[
                 SearchFilter::Land,
                 SearchFilter::AnyOf(&[
@@ -16,29 +15,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             1,
         ))],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            tap: true,
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red]))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 0,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

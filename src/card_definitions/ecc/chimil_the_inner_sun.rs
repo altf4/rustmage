@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             u16::MAX,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(AmountValue::Fixed(5))],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::Discover(AmountValue::Fixed(5))],
+    )],
     ..CardRules::EMPTY
 };

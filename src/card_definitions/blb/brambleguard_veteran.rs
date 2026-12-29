@@ -6,13 +6,12 @@ const RACCOONS: &[BattlefieldFilter] = &[BattlefieldFilter {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Expend(4),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Expend(4),
+        &[
             Instruction::grow_group(BattlefieldGroup::Matching(RACCOONS), 1, 1),
             Instruction::grant_group(BattlefieldGroup::Matching(RACCOONS), Keywords::VIGILANCE),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

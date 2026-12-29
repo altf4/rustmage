@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
                     kinds: CREATURE_KIND | PLANESWALKER_KIND,
@@ -12,15 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::Discard(
                 PlayerSet::Opponent,
                 AmountValue::Fixed(1),
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::graveyard(

@@ -8,21 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Adapt(2)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+        &[Instruction::Adapt(2)],
+    )],
     ..CardRules::EMPTY
 };

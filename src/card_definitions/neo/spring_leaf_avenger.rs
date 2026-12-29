@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    keywords: Keywords::NONE,
-    activated: &[ActivatedAbility::ninjutsu(ManaCost {
-        generic: 3,
-        colored: [0, 0, 0, 0, 1, 0],
-    })],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
+        3,
+        &[ChoiceColor::Green],
+    ))],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: one(TargetRule::in_your_graveyard(PERMANENT_KINDS)),

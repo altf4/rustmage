@@ -14,8 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
                 event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                     kinds: CREATURE_KIND,
@@ -24,11 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..DepartureRule::ANY
                 }),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[Instruction::gain_life(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
@@ -36,62 +35,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
+            &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_CREATURES,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 3,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::White])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     extras: &CardExtras {

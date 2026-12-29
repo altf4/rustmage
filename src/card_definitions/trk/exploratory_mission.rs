@@ -1,10 +1,9 @@
 // Oracle and official Star Trek release notes; pinned XMage class is absent.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::ExileUntilNonlandPlayThisTurn,
             Instruction::IfAmountAtLeast {
@@ -12,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 5,
                 skip: 1,
             },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 2, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 2)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

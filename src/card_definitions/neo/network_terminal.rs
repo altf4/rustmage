@@ -2,17 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility::TAP_ANY_COLOR,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapPermanents(1),
                     filter: SacrificeFilter {
@@ -20,11 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
-        },
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

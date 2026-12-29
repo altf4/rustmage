@@ -7,12 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CastFilteredHandFree(
-            CastFilter::InstantSorcery,
-        )],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::CastFilteredHandFree(CastFilter::InstantSorcery),
+    ])],
     ..CardRules::EMPTY
 };

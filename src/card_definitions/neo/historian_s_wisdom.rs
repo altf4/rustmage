@@ -19,14 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND | ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::AttachedCreatureHasGreatestPower,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     static_groups: GROUPS,
     extras: &CardExtras {
         live_static_effects: &[BONUS],

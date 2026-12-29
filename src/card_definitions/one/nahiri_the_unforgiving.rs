@@ -1,16 +1,6 @@
 const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
     sorcery: true,
-    cost: ActivationCost {
-        loyalty: Some(1),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
+    ..ActivatedAbility::untargeted(ActivationCost::loyalty(1), &[])
 };
 const GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
 
@@ -35,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(0),
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Union(&[
                     TargetRule::Filtered {
@@ -59,11 +46,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ..LOYALTY
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDelayedBattlefieldObjects],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ExileDelayedBattlefieldObjects],
+    )],
     extras: &CardExtras {
         starting_loyalty: 5,
         phyrexian_spell_symbols: &[PhyrexianSymbol::Hybrid {

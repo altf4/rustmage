@@ -20,19 +20,18 @@ const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::enters_you(EntryPredicate::subtypes(&["Gate"])),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::PutSourceOnLibraryTop {
                 origin: TargetZone::Graveyard,
             },
         ],
-    }],
+    )],
     static_groups: STATIC_GROUPS,
     ..CardRules::EMPTY
 };

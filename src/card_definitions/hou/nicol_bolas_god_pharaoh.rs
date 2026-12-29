@@ -7,69 +7,43 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::OPPONENT),
-            program: &[Instruction::ExileTargetLibraryUntilNonlandFreeThisTurn],
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(2),
+                one(TargetRule::OPPONENT),
+                &[Instruction::ExileTargetLibraryUntilNonlandFreeThisTurn],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OpponentExilesHandCards(2)],
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::OpponentExilesHandCards(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-4),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Union(&[
-                TargetRule::OPPONENT,
-                TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
-            ])),
-            program: &[Instruction::damage(7)],
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-4),
+                one(TargetRule::Union(&[
+                    TargetRule::OPPONENT,
+                    TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
+                ])),
+                &[Instruction::damage(7)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-12),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
-                BattlefieldGroup::Matching(&[BattlefieldFilter {
-                    nonland: true,
-                    ..BattlefieldFilter::OPPONENTS
-                }]),
-                BattlefieldGroupEffect::Exile,
-            )],
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-12),
+                &[Instruction::affect_group(
+                    BattlefieldGroup::Matching(&[BattlefieldFilter {
+                        nonland: true,
+                        ..BattlefieldFilter::OPPONENTS
+                    }]),
+                    BattlefieldGroupEffect::Exile,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

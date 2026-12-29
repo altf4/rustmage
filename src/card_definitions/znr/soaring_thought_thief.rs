@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-            filters: &[CreatureFilter {
-                subtype: Some("Rogue"),
-                ..CreatureFilter::YOURS
-            }],
+            filters: &[CreatureFilter::YOURS.with_subtype("Rogue")],
             value: StatValue::AtLeast {
                 value: &OPPONENT_GRAVEYARD,
                 minimum: 8,
@@ -23,10 +20,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rogue")),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Opponent, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rogue")),
+        &[Instruction::mill(PlayerSet::Opponent, 2)],
+    )],
     ..CardRules::EMPTY
 };

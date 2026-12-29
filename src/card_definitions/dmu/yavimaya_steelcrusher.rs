@@ -1,25 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnlistBonus,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ResolveEnlistBonus],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EnlistBonus,
+        &[Instruction::ResolveEnlistBonus],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::ARTIFACT),
-        program: &[Instruction::DESTROY],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        one(TargetRule::ARTIFACT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,24 +1,16 @@
 const fn copy_activation(
-    generic: u32,
+    amount: u32,
     target: TargetRule,
     program: &'static [Instruction],
 ) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic,
+    ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(amount))
         },
-        targets: one(target),
+        one(target),
         program,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

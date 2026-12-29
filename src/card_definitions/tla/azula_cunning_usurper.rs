@@ -6,11 +6,7 @@ const NONLAND: SacrificeFilter = SacrificeFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
-        },
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(2))]),
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::OPPONENT),

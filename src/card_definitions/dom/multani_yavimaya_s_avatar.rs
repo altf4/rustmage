@@ -17,24 +17,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ReturnLands(2),
-                filter: SacrificeFilter::LAND,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ReturnLands(2),
+                    filter: SacrificeFilter::LAND,
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+            },
+            &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        )
     }],
     ..CardRules::EMPTY
 };

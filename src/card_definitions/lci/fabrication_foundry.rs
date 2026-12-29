@@ -1,20 +1,8 @@
-const TAP_MANA: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Tagged {
-        production: &ManaProduction::Fixed([1, 0, 0, 0, 0, 0]),
+const TAP_MANA: ActivatedAbility =
+    ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+        production: &ManaProduction::colored(ChoiceColor::White, 1),
         quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpellOrArtifactActivation),
-    })],
-    sorcery: false,
-    once_per_turn: false,
-};
+    })]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

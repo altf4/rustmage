@@ -1,31 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5254), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(5254),
+        1,
+    )])],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
-        once_per_turn: false,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
-            Instruction::grow(Subject::Targets, 3, 3),
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::TRAMPLE,
-            },
-        ],
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Green])),
+            one(TargetRule::YOUR_CREATURE),
+            &[
+                Instruction::grow(Subject::Targets, 3, 3),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::TRAMPLE,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

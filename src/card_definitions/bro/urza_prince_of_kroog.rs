@@ -1,18 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 6,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
-        program: &[Instruction::CreateCopyTokenWithExceptions {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(6)),
+        one(TargetRule::your_permanent(ARTIFACT_KIND)),
+        &[Instruction::CreateCopyTokenWithExceptions {
             subject: Subject::Targets,
             amount: 1,
             exceptions: CopyExceptions {
@@ -22,9 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..CopyExceptions::NONE
             },
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,

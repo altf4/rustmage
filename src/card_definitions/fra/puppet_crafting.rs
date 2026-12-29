@@ -25,28 +25,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        targets: TargetPlan::NONE,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
+            &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        )
     }],
     extras: &CardExtras {
         aura_artifact_or_non_aura_enchantment: true,

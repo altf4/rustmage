@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::PayLife(3),
             filter: SacrificeFilter::ANY,
         }),
-        flashback_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

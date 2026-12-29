@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfTurnedFaceUp,
+        &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::AllOf(&[
                 SearchFilter::Land,
                 SearchFilter::AnyOf(&[
@@ -16,12 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             1,
         ))],
-    }],
+    )],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 0,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

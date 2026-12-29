@@ -14,21 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(CREATURE_POWER)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 1, 0],
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5318), 1)],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::White, ChoiceColor::Green],
+        )),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5318), 1)],
+    )],
     ..CardRules::EMPTY
 };

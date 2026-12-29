@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-            colors: 8 | 16,
+            colors: colors::RED | colors::GREEN,
             minimum: 7,
         }],
     }],
@@ -16,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::exile_checking_type(LAND_KIND),
             Instruction::if_any_counted(2),
             Instruction::AddMana(ManaProduction::Choice {
-                mask: 8 | 16,
+                mask: colors::RED | colors::GREEN,
                 amount: 1,
             }),
             Instruction::Skip(2),

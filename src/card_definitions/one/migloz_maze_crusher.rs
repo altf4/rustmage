@@ -9,10 +9,8 @@ const fn spend(
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {
-            generic: amount,
-            mana_component: true,
             remove: Some((Some(CounterKind::Oil), amount)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(amount))
         },
         targets,
         program,

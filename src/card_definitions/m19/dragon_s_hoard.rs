@@ -1,30 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Gold,
             1,
         )],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Gold), 1)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(1)],
+        ),
         ActivatedAbility::TAP_ANY_COLOR,
     ],
     ..CardRules::EMPTY

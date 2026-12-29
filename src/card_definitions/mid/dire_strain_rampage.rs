@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::DestroyThenControllerMaySearchExtraBasicForLand],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 0, 1, 1, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Red, ChoiceColor::Green],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

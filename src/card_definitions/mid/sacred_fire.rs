@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::damage(2), Instruction::gain_life(2)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 4,
-            colored: [1, 0, 0, 1, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            4,
+            &[ChoiceColor::White, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

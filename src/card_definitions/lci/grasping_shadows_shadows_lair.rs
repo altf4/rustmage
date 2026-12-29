@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacksAlone,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacksAlone,
+        &[
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
@@ -16,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

@@ -1,25 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 6),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::LoseLife(
+        one(TargetRule::OPPONENT),
+        &[Instruction::LoseLife(
             PlayerSet::Targeted,
             AmountValue::SacrificedToughness,
         )],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
-    }],
+    )],
     ..CardRules::EMPTY
 };

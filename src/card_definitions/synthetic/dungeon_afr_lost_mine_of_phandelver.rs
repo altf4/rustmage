@@ -36,23 +36,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         // Cave Entrance
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::scry(1)]),
         // Goblin Lair
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5324), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5324), 1)],
+        ),
         // Mine Tunnels
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+        ),
         // Storeroom
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
@@ -64,14 +58,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
         // Dark Pool
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
                 Instruction::gain_life(1),
             ],
-        },
+        ),
         // Fungi Cavern
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
@@ -82,11 +75,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
         // Temple of Dumathoin
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::draw(1)]),
     ],
     ..CardRules::EMPTY
 };

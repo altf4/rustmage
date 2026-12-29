@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::affect_group(
                 BattlefieldGroup::CREATURES,
                 BattlefieldGroupEffect::Damage {
                     amount: AmountValue::Fixed(2),
@@ -16,21 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     target_amount: 0,
                 },
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardThenDraw {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::DiscardThenDraw {
                 players: PlayerSet::Controller,
                 count: DiscardCount::Any,
                 bonus: 0,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5293), 1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5293), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

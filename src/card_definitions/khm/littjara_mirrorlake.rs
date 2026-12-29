@@ -7,12 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [0, 1, 0, 0, 2, 0],
-                generic: 2,
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Blue, ChoiceColor::Green, ChoiceColor::Green],
+                ))
             },
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::CreateCounteredCopyToken {

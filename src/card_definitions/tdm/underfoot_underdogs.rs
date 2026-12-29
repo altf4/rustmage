@@ -1,29 +1,20 @@
 // Direct typed behavior from the complete pinned Oracle and XMage bodies.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5324), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5324),
+        1,
+    )])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
-        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::cannot_be_blocked(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

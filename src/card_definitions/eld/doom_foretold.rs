@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAndCount,
                 players: PlayerSet::Active,
@@ -28,6 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::create_tokens(Card::from_catalogue_id(5259), 1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

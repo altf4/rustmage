@@ -17,29 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 2, 0, 0],
-            mana_component: true,
-            discard: true,
-            alternatives: &[
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 1, 0, 1, 0, 0],
-                },
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 2, 0, 0, 0, 0],
-                },
-            ],
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                alternatives: &[
+                    ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Red]),
+                    ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
+                ],
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]))
+            },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+        )
     }],
     ..CardRules::EMPTY
 };

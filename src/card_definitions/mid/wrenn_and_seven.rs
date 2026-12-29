@@ -2,78 +2,50 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
             sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
-                    optional: false,
-                    reveal: true,
-                    remainder: LibraryRemainder::Graveyard,
-                },
-                look: LibraryLook::Fixed(4),
-                destination: LibraryPickDestination::Hand,
-                public: true,
-                maximum_mana_value: None,
-            })],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::SelectLibrary(LibrarySelectionEffect {
+                    spec: LibrarySelectionSpec {
+                        count: LibrarySelectionCount::All,
+                        filter: LibrarySelectionFilter::Kinds(LAND_KIND),
+                        optional: false,
+                        reveal: true,
+                        remainder: LibraryRemainder::Graveyard,
+                    },
+                    look: LibraryLook::Fixed(4),
+                    destination: LibraryPickDestination::Hand,
+                    public: true,
+                    maximum_mana_value: None,
+                })],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
             sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutHandLands {
-                maximum: AmountValue::Stat(StatValue::ControllerHandSize),
-                tapped: true,
-            }],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(0),
+                &[Instruction::PutHandLands {
+                    maximum: AmountValue::Stat(StatValue::ControllerHandSize),
+                    tapped: true,
+                }],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
             sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(8116), 1)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-3),
+                &[Instruction::create_tokens(Card::from_catalogue_id(8116), 1)],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
             sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ReturnOwnGraveyardKindsToHand(PERMANENT_KINDS),
-                Instruction::CreateEmblem(Card::from_catalogue_id(8120)),
-            ],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-8),
+                &[
+                    Instruction::ReturnOwnGraveyardKindsToHand(PERMANENT_KINDS),
+                    Instruction::CreateEmblem(Card::from_catalogue_id(8120)),
+                ],
+            )
         },
     ],
     extras: &CardExtras {

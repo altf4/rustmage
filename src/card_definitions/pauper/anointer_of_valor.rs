@@ -2,32 +2,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureAttacksWithKeyword {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CreatureAttacksWithKeyword {
                 relation: CastRelation::Any,
                 keyword: Keywords::NONE,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 3,
-                        colored: [0, 0, 0, 0, 0, 0],
-                    },
+                    cost: generic(3),
                     skip: 1,
                 },
                 Instruction::ReflexiveForEntering { ability: 1 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::put_counters(
                 Subject::Entering,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

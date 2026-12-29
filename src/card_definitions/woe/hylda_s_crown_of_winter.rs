@@ -12,44 +12,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::Tap(Subject::Targets)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
+            one(TargetRule::CREATURE),
+            &[Instruction::Tap(Subject::Targets)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
                     CastRelation::Opponent,
                     CREATURE_KIND,
                 ))),
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

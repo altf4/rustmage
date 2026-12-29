@@ -16,41 +16,36 @@ const SHIELD: Instruction = Instruction::ChooseObjects {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Destroy an artifact or enchantment; target player gains 5 life",
-                targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, PLAYER]),
-                program: &[Instruction::DESTROY, Instruction::SelectGroup(1), GAIN],
-            },
-            SpellMode {
-                text: "Destroy an artifact or enchantment; create a Rhino Warrior",
-                targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-                program: &[Instruction::DESTROY, RHINO],
-            },
-            SpellMode {
-                text: "Destroy an artifact or enchantment; put a shield counter on a creature",
-                targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
-                program: &[Instruction::DESTROY, SHIELD],
-            },
-            SpellMode {
-                text: "Target player gains 5 life; create a Rhino Warrior",
-                targets: TargetPlan::Single(PLAYER),
-                program: &[GAIN, RHINO],
-            },
-            SpellMode {
-                text: "Target player gains 5 life; put a shield counter on a creature",
-                targets: TargetPlan::Single(PLAYER),
-                program: &[GAIN, SHIELD],
-            },
-            SpellMode {
-                text: "Create a Rhino Warrior; put a shield counter on a creature",
-                targets: TargetPlan::NONE,
-                program: &[RHINO, SHIELD],
-            },
-        ])],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
+        SpellMode {
+            text: "Destroy an artifact or enchantment; target player gains 5 life",
+            targets: TargetPlan::Groups(&[ARTIFACT_OR_ENCHANTMENT, PLAYER]),
+            program: &[Instruction::DESTROY, Instruction::SelectGroup(1), GAIN],
+        },
+        SpellMode {
+            text: "Destroy an artifact or enchantment; create a Rhino Warrior",
+            targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
+            program: &[Instruction::DESTROY, RHINO],
+        },
+        SpellMode {
+            text: "Destroy an artifact or enchantment; put a shield counter on a creature",
+            targets: TargetPlan::Single(ARTIFACT_OR_ENCHANTMENT),
+            program: &[Instruction::DESTROY, SHIELD],
+        },
+        SpellMode {
+            text: "Target player gains 5 life; create a Rhino Warrior",
+            targets: TargetPlan::Single(PLAYER),
+            program: &[GAIN, RHINO],
+        },
+        SpellMode {
+            text: "Target player gains 5 life; put a shield counter on a creature",
+            targets: TargetPlan::Single(PLAYER),
+            program: &[GAIN, SHIELD],
+        },
+        SpellMode::untargeted(
+            "Create a Rhino Warrior; put a shield counter on a creature",
+            &[RHINO, SHIELD],
+        ),
+    ])])],
     ..CardRules::EMPTY
 };

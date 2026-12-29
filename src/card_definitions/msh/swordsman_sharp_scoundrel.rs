@@ -19,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 recipient: 1,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledEquippedCreatureAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::connive(Subject::Entering, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledEquippedCreatureAttacks,
+            &[Instruction::connive(Subject::Entering, 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

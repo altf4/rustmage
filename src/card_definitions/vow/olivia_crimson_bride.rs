@@ -11,13 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::GrantEntryResultTriggers(&[1]),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(
-                &TriggerCondition::StateControllerLacksLegendarySubtype("Vampire"),
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::StateControllerLacksLegendarySubtype(
+                "Vampire",
+            )),
+            &[Instruction::ExileBattlefieldSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

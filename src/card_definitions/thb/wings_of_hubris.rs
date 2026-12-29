@@ -6,38 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING)],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::cannot_be_blocked(Subject::Attached),
                 Instruction::SacrificeAttachedAtNextEndStep,
             ],
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
+        ),
+        ActivatedAbility::equip(generic(1)),
     ],
     ..CardRules::EMPTY
 };

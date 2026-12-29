@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Discarded {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Discarded {
                 relation: CastRelation::Opponent,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(2),
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Attacked,

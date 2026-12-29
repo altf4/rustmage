@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksOrBlocks,
+        &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Spider"),
@@ -14,18 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 1,
             toughness: 1,
         }],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-    }],
+    )],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 3,

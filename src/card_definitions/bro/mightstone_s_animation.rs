@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: ARTIFACT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Type,

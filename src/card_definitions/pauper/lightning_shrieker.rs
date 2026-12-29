@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::TRAMPLE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleSourceIntoOwnerLibrary],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_END_STEP,
+        &[Instruction::ShuffleSourceIntoOwnerLibrary],
+    )],
     ..CardRules::EMPTY
 };

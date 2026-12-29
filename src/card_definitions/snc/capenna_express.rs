@@ -1,26 +1,19 @@
-const ANIMATE: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-    cost: ActivationCost {
+const ANIMATE: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
             subtype: Some("Treasure"),
             ..SacrificeFilter::ANY
         })),
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AnimateSource(AnimationSpec {
+    &[Instruction::AnimateSource(AnimationSpec {
         artifact: true,
         creature_types: AnimationCreatureTypes::Unchanged,
         base: None,
         keywords: Keywords::NONE,
         duration: AnimationDuration::EndOfTurn,
     })],
-};
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,

@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..TAP.cost
             },
             program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
-                colors: 31,
+                colors: colors::ALL,
                 amount: &StatValue::CreaturesOfChosenType,
             })],
             ..TAP

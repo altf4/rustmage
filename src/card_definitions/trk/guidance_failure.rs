@@ -7,10 +7,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
         base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Attacking,
     },
-    discount: ManaCost {
-        colored: [0; 6],
-        generic: 1,
-    },
+    discount: generic(1),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,

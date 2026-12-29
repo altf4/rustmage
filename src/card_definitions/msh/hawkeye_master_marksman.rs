@@ -3,24 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::REACH.union(Keywords::FIRST_STRIKE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PayXReflexiveLimited {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &[Instruction::PayXReflexiveLimited {
                 ability: 1,
                 maximum: 3,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Modal {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::Modal {
                 modes: &[
-                    SpellMode {
-                        text: "Choose no modes",
-                        targets: TargetPlan::NONE,
-                        program: &[],
-                    },
+                    SpellMode::no_modes("Choose no modes"),
                     SpellMode {
                         text: "Net",
                         targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
@@ -47,11 +41,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                             Instruction::damage(2),
                         ],
                     },
-                    SpellMode {
-                        text: "Boomerang",
-                        targets: TargetPlan::NONE,
-                        program: &[Instruction::discard(1), Instruction::draw(1)],
-                    },
+                    SpellMode::untargeted(
+                        "Boomerang",
+                        &[Instruction::discard(1), Instruction::draw(1)],
+                    ),
                     SpellMode {
                         text: "Net + Boomerang",
                         targets: TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE)]),
@@ -90,7 +83,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ],
                 selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3]),
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

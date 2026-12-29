@@ -8,36 +8,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::DiscardRememberCount {
-                    players: PlayerSet::Opponent,
-                    amount: 1,
-                },
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::MovedCount,
-                    minimum: 1,
-                    skip: 1,
-                },
-                Instruction::Skip(1),
-                Instruction::draw(1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DiscardedKinds {
+        TriggeredAbility::attacks(&[
+            Instruction::DiscardRememberCount {
+                players: PlayerSet::Opponent,
+                amount: 1,
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Skip(1),
+            Instruction::draw(1),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DiscardedKinds {
                 relation: CastRelation::Opponent,
                 kinds: LAND_KIND,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(BAT, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] }],
-        },
+            &[Instruction::create_tokens(BAT, 1)],
+        ),
+        TriggeredAbility::dies(&[Instruction::ReturnDepartedSourceTransformedTapped {
+            counters: &[],
+        }]),
     ],
     ..CardRules::EMPTY
 };

@@ -1,14 +1,4 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const ABILITY: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const TYPE_REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
@@ -30,12 +20,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [1, 1, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White, ChoiceColor::Blue],
+        )),
         program: &[Instruction::BlinkSourceUntilEndStep],
         ..ABILITY
     }],

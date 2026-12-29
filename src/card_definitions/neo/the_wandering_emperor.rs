@@ -12,56 +12,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[
-                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::FIRST_STRIKE,
-                },
-            ],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(1, TargetRule::CREATURE),
+                &[
+                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                    Instruction::GrantKeywords {
+                        subject: Subject::Targets,
+                        keywords: Keywords::FIRST_STRIKE,
+                    },
+                ],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(7493), 1)],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-1),
+                &[Instruction::create_tokens(Card::from_catalogue_id(7493), 1)],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object(ObjectTarget {
-                kinds: CREATURE_KIND,
-                tapped: true,
-                ..ObjectTarget::ANY
-            })),
-            program: &[Instruction::EXILE, Instruction::gain_life(2)],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-2),
+                one(TargetRule::Object(ObjectTarget {
+                    kinds: CREATURE_KIND,
+                    tapped: true,
+                    ..ObjectTarget::ANY
+                })),
+                &[Instruction::EXILE, Instruction::gain_life(2)],
+            )
         },
     ],
     ..CardRules::EMPTY

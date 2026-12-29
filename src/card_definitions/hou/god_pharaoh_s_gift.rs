@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,
                 players: PlayerSet::Controller,
@@ -13,6 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::CreateRememberedCopiesWithKeywords(Keywords::HASTE),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

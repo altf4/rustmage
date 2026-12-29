@@ -18,11 +18,7 @@ const THIRD: Instruction = Instruction::SelectGroup(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "No modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("No modes"),
         SpellMode {
             text: "Discard",
             targets: TargetPlan::Single(OPPONENT),
@@ -61,10 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     mode_counts: Some(&[0, 1, 1, 2, 1, 2, 2, 3]),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2])),
         unkicked_mode_count: Some(1),
         ..CardExtras::EMPTY
     },

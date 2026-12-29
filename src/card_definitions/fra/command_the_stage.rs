@@ -4,16 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokenThenCounterOtherWizards { token: Card(5298) }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 event: &TriggerCondition::EACH_UPKEEP,
                 guard: StepGuard::OpponentNoncombatDamageLastTurn,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
-    }],
+        &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+    )],
     ..CardRules::EMPTY
 };

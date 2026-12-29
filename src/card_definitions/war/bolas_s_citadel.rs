@@ -13,9 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::PlayFromLibraryTopForLife],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(10),
                 filter: SacrificeFilter {
@@ -23,19 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+        &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(10),
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

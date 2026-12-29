@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 1, 1, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeRange { minimum: 0 },
             filter: SacrificeFilter::CREATURE,

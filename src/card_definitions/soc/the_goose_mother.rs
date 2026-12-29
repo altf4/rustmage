@@ -2,27 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card(5246),
-                amount: AmountValue::Divided {
-                    value: &AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
-                    divisor: printed_nonzero!(2),
-                },
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_sacrifice(SacrificeFilter::FOOD, 1),
-                Instruction::draw(1),
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card(5246),
+            amount: AmountValue::Divided {
+                value: &AmountValue::Sum(&[AmountValue::ChosenX, AmountValue::Fixed(1)]),
+                divisor: printed_nonzero!(2),
+            },
+            tapped: false,
+        }]),
+        TriggeredAbility::attacks(&[
+            Instruction::may_sacrifice(SacrificeFilter::FOOD, 1),
+            Instruction::draw(1),
+        ]),
     ],
     extras: &CardExtras {
         x_symbols: 1,

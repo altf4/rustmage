@@ -1,15 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(8)),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
             Instruction::Untap(Subject::Targets),
             Instruction::AnimateTargets(AnimationSpec {
                 artifact: false,
@@ -19,10 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             }),
         ],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

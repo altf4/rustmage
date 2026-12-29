@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeCreatureCost {
                         except_subtype: None,
@@ -34,7 +33,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::gain_life(3),
                 Instruction::draw(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

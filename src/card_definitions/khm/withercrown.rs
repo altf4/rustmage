@@ -12,15 +12,14 @@ const BASE: LiveStaticEffect = LiveStaticEffect {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MaySacrificeOrLoseLife {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        &[Instruction::MaySacrificeOrLoseLife {
             players: PlayerSet::Controller,
             life: 1,
             filter: SacrificeFilter::SOURCE,
         }],
-    }],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,

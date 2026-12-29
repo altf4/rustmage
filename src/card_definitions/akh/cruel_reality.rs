@@ -1,13 +1,12 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::PLAYER)),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::EnchantedPlayerTurn,
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeOrLoseLife {
+        &[Instruction::SacrificeOrLoseLife {
             players: PlayerSet::EventPlayer,
             filter: SacrificeFilter {
                 kinds: CREATURE_KIND | PLANESWALKER_KIND,
@@ -15,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             life: 5,
         }],
-    }],
+    )],
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY

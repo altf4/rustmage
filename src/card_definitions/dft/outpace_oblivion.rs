@@ -12,21 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
         program: &[Instruction::damage(5)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
+    )],
     ..CardRules::EMPTY
 };

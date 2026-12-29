@@ -1,30 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileControllerLibraryTopLinkedFaceDown(1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            sacrifice: true,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacks,
+        &[Instruction::ExileControllerLibraryTopLinkedFaceDown(1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardHand,
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            sacrifice: true,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnLinkedExileToHand],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::ReturnLinkedExileToHand],
+    )],
     ..CardRules::EMPTY
 };

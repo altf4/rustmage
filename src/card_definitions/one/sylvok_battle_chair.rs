@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::JobSelect { token: Card(6678) }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::JobSelect {
+        token: Card(6678),
+    }])],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
@@ -17,21 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE)],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
+        5,
+        &[ChoiceColor::Green; 2],
+    ))],
     ..CardRules::EMPTY
 };

@@ -15,22 +15,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost::sacrifice(SacrificeFilter::LAND),
-                        count: 1,
-                    }),
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
-            Instruction::draw(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::MayPayCosts {
+            costs: &[ResolutionCost {
+                objects: Some(ResolutionObjectCost {
+                    cost: AdditionalCost::sacrifice(SacrificeFilter::LAND),
+                    count: 1,
+                }),
+                ..ResolutionCost::FREE
+            }],
+            skip: 1,
+        },
+        Instruction::draw(1),
+    ])],
     ..CardRules::EMPTY
 };

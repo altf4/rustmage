@@ -20,22 +20,17 @@ const GOALS: StatValue = StatValue::Sum(&[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(5)),
-                Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(5)),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_UPKEEP,
                 guard: StepGuard::at_least(GOALS, 3),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::WinGame],
-        },
+            &[Instruction::WinGame],
+        ),
     ],
     ..CardRules::EMPTY
 };

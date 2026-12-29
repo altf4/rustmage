@@ -4,10 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         establishes_day_as_enters: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DayNightChanged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DayNightChanged,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

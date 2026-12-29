@@ -10,13 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ExileTargetsPlayForOwnersWhileExiled,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(
-                &TriggerCondition::NontokenCreaturesEnterFromExile,
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::NontokenCreaturesEnterFromExile),
+            &[Instruction::draw(1)],
+        ),
     ],
     extras: &CardExtras {
         x_symbols: 2,

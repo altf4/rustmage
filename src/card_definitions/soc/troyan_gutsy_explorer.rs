@@ -2,39 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::Fixed([0, 1, 0, 0, 1, 0]),
+            quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeastOrX(5)),
+        })]),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 1, 0, 0, 1, 0]),
-                quality: &ManaQuality::restricted(ManaRestriction::SpellManaValueAtLeastOrX(5)),
-            })],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
-        },
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

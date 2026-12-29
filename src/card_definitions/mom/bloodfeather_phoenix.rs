@@ -2,19 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::CANT_BLOCK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::ControlledInstantSorceryDamagesOpponentOrBattle,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: [0, 0, 0, 1, 0, 0],
-                        generic: 0,
-                    },
+                    mana: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
                     ..ResolutionCost::FREE
                 }],
                 skip: 3,
@@ -26,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 permanent: false,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

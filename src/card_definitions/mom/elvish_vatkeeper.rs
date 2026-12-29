@@ -5,17 +5,7 @@ const INCUBATE: Instruction = Instruction::CreateTokensEnteringWithCounters {
     counters: AmountValue::Fixed(2),
 };
 
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-};
+const ACTIVATION: ActivatedAbility = ActivatedAbility::untargeted(ActivationCost::ZERO, &[]);
 
 const INCUBATOR: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
@@ -27,17 +17,9 @@ const INCUBATOR: TargetRule = TargetRule::Filtered {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[INCUBATE],
-    }],
+    triggers: &[TriggeredAbility::enters(&[INCUBATE])],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(generic(5)),
         targets: one(INCUBATOR),
         program: &[
             Instruction::TransformTarget,

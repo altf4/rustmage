@@ -14,19 +14,15 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may(1),
-            Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::AnyOf(&[
-                    SearchFilter::Subtype("Mount"),
-                    SearchFilter::Subtype("Vehicle"),
-                ]),
-                1,
-            )),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::AnyOf(&[
+                SearchFilter::Subtype("Mount"),
+                SearchFilter::Subtype("Vehicle"),
+            ]),
+            1,
+        )),
+    ])],
     ..CardRules::EMPTY
 };

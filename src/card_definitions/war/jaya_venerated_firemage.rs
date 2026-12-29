@@ -10,18 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(2)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::loyalty(-2),
+            one(TargetRule::Any),
+            &[Instruction::damage(2)],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

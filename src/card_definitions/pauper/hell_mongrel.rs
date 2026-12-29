@@ -1,26 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Madness,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::OfferMadnessCast(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Madness,
+        &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Black],
+        ))],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 1, 1)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

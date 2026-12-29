@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::draw(1), Instruction::discard(1)]),
         TriggeredAbility {
             condition: TriggerCondition::CardDrawn {
                 relation: CastRelation::You,

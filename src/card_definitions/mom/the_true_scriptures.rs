@@ -9,18 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::Discard(PlayerSet::Opponent, AmountValue::Fixed(3)),
                 Instruction::mill(PlayerSet::Opponent, 3),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ReturnGraveyardCreatures {
                     players: PlayerSet::Each,
                     maximum_mana_value: u64::MAX,
@@ -30,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

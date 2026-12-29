@@ -1,9 +1,6 @@
 // Eggs qualify both when the combat ability triggers and when it resolves.
 const OTHER_DINOSAURS: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Dinosaur"),
-        ..CreatureFilter::OTHER_YOURS
-    },
+    CreatureFilter::OTHER_YOURS.with_subtype("Dinosaur"),
     Keywords::HASTE,
 );
 
@@ -17,13 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 3),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5571), 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(5571), 2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
                     StatValue::Count(CountFilter {
                         subtype: Some("Egg"),
@@ -33,8 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::sacrifice(
                     PlayerSet::Controller,
                     SacrificeFilter {
@@ -45,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::create_tokens(Card::from_catalogue_id(5327), 1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

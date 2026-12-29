@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::AffectBattlefieldGroup {
             group: BattlefieldGroup::YOUR_PERMANENTS,
             predicates: &[
                 TargetPredicate::OtherThanSource,
@@ -15,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 keywords: Keywords::NONE,
             },
-        }],
-    }],
+        },
+    ])],
     ..CardRules::EMPTY
 };

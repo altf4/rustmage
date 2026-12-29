@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::IfOtherLandsAtLeast(2),
     activated: &[
         ActivatedAbility::TAP_BLUE,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 5,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue])),
+            &[
                 Instruction::AnimateSourceColored(
                     AnimationSpec {
                         artifact: false,
@@ -26,16 +18,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::GrantSourceTriggerUntilEndOfTurn(0),
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
+    )],
     ..CardRules::EMPTY
 };

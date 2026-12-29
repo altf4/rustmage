@@ -12,17 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::AnyOf(&[CastFilter::Creature, CastFilter::Subtype("Spacecraft")]),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(6008), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+        &[Instruction::create_tokens(Card(6008), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(7),
                 filter: SacrificeFilter {
@@ -32,8 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchWithEntryCounters {
+        &[Instruction::SearchWithEntryCounters {
             player: PlayerSet::Controller,
             spec: SearchSpec {
                 filter: SearchFilter::Subtype("Spacecraft"),
@@ -44,12 +42,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             amounts: &[(CounterKind::Charge, 7)],
         }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

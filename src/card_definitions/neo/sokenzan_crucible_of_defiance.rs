@@ -4,27 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::TAP_RED,
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                colored: [0, 0, 0, 1, 0, 0],
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokensScaledRememberEntrants {
-                    token: Card::from_catalogue_id(7492),
-                    amount: AmountValue::Fixed(2),
-                    tapped: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red]))
                 },
-                Instruction::GrantRememberedCreatures(Keywords::HASTE),
-            ],
+                &[
+                    Instruction::CreateTokensScaledRememberEntrants {
+                        token: Card::from_catalogue_id(7492),
+                        amount: AmountValue::Fixed(2),
+                        tapped: false,
+                    },
+                    Instruction::GrantRememberedCreatures(Keywords::HASTE),
+                ],
+            )
         },
     ],
     extras: &CardExtras {

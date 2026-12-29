@@ -1,10 +1,9 @@
 // Direct typed behavior from the complete paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Put a +1/+1 counter on target creature you control.",
                 targets: one(TargetRule::YOUR_CREATURE),
@@ -14,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 )],
             },
-            SpellMode {
-                text: "Create a 3/3 green Raccoon creature token if you control a creature with power 4 or greater.",
-                targets: TargetPlan::NONE,
-                program: &[
+            SpellMode::untargeted(
+                "Create a 3/3 green Raccoon creature token if you control a creature with power 4 or greater.",
+                &[
                     Instruction::If {
                         guard: StepGuard::at_least(
                             StatValue::ControlledCreaturePowerAtLeast {
@@ -30,8 +28,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     Instruction::create_tokens(Card(5336), 1),
                 ],
-            },
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

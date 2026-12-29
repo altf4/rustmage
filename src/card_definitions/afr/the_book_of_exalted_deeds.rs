@@ -1,38 +1,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 3),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5313), 1)],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5313), 1)],
+    )],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [3, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::PERMANENT,
-            predicate: &TargetPredicate::Subtype("Angel"),
-        }),
-        program: &[
-            Instruction::put_counters(Subject::Targets, CounterKind::Enlightened, 1),
-            Instruction::GrantKeywordsForIncarnation {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN,
-            },
-        ],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                tap: true,
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White; 3]))
+            },
+            one(TargetRule::Filtered {
+                base: &TargetRule::PERMANENT,
+                predicate: &TargetPredicate::Subtype("Angel"),
+            }),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::Enlightened, 1),
+                Instruction::GrantKeywordsForIncarnation {
+                    subject: Subject::Targets,
+                    keywords: Keywords::CANT_LOSE_GAME_AND_OPPONENTS_CANT_WIN,
+                },
+            ],
+        )
     }],
 
     ..CardRules::EMPTY

@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::FilteredCost {
                         action: CostAction::Sacrifice,
@@ -19,15 +18,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::gain_life(3),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentLeftBattlefieldThisTurn,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

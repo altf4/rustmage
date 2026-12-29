@@ -15,19 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(SNOW_GRAVE),
-        program: &[Instruction::GrantTargetedGraveyardPlayTapped],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(SNOW_GRAVE),
+        &[Instruction::GrantTargetedGraveyardPlayTapped],
+    )],
     ..CardRules::EMPTY
 };

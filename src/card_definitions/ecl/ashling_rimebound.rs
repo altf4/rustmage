@@ -7,30 +7,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     deck_limit: None,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTransforms,
-            targets: TargetPlan::NONE,
-            program: MANA,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: MANA,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(TriggerCondition::SelfTransforms, MANA),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_FIRST_MAIN, MANA),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 0, 1, 0, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

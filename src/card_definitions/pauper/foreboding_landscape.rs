@@ -2,16 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::AnyOf(&[
@@ -23,28 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
                 true,
             ))],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 1, 1, 0, 1, 0],
-                generic: 0,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            cycling: true,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::cycling(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Green],
+        )),
     ],
     ..CardRules::EMPTY
 };

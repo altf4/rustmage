@@ -4,16 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &ActivatedAbility::reconfigure(generic(4)),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: WARD,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: WARD,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Ward, WARD),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&TriggerCondition::Ward), WARD),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

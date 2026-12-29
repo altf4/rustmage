@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::JobSelect {
-            token: Card::from_catalogue_id(10915),
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::JobSelect {
+        token: Card::from_catalogue_id(10915),
+    }])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -16,35 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+        ActivatedAbility::equip(generic(2)),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(1)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
+            one(TargetRule::Any),
+            &[Instruction::damage(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

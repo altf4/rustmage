@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(HAND_PENALTY)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::Discard(PlayerSet::Each, AmountValue::Fixed(1))],
+    )],
     ..CardRules::EMPTY
 };

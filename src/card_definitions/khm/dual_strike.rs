@@ -3,16 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CopyNextInstantSorcery { ability: 0 }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 4 },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::COPY_SPELL],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 4 },
+        &[Instruction::COPY_SPELL],
+    )],
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

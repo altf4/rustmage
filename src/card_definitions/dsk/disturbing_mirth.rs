@@ -7,25 +7,21 @@ const OTHER_ENCHANTMENT_OR_CREATURE: SacrificeFilter = SacrificeFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
-                        objects: Some(ResolutionObjectCost {
-                            cost: AdditionalCost::sacrifice(OTHER_ENCHANTMENT_OR_CREATURE),
-                            count: 1,
-                        }),
-                        ..ResolutionCost::FREE
-                    }],
-                    skip: 1,
-                },
-                Instruction::draw(2),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::enters(&[
+            Instruction::MayPayCosts {
+                costs: &[ResolutionCost {
+                    objects: Some(ResolutionObjectCost {
+                        cost: AdditionalCost::sacrifice(OTHER_ENCHANTMENT_OR_CREATURE),
+                        count: 1,
+                    }),
+                    ..ResolutionCost::FREE
+                }],
+                skip: 1,
+            },
+            Instruction::draw(2),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter {
                     kinds: 0,
                     other: false,
@@ -34,9 +30,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
+            &[Instruction::ManifestDread],
+        ),
     ],
     ..CardRules::EMPTY
 };

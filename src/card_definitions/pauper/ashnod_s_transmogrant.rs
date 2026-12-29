@@ -1,18 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),
         }),
-        program: &[
+        &[
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::AddCharacteristics {
                 subject: Subject::Targets,
@@ -24,10 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
         ],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

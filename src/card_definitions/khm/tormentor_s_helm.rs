@@ -1,29 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EquippedCreatureBecomesBlocked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::EventObjectDamagePlayers(
+    activated: &[ActivatedAbility::equip(generic(1))],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EquippedCreatureBecomesBlocked,
+        &[Instruction::EventObjectDamagePlayers(
             PlayerSet::EventPlayer,
             1,
         )],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

@@ -13,22 +13,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::YourMainPhase,
                 event: &TriggerCondition::LANDFALL,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability: 1 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+            &[Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability: 1 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::UNTAP,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

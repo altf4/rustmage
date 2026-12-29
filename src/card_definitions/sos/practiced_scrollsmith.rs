@@ -14,10 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::ExileTargetsPlay { next_turn: true }],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [2, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Red],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

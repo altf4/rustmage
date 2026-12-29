@@ -1,30 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::Discard(
             PlayerSet::DamagedPlayer,
             AmountValue::DamageEventAmount,
         )],
-    }],
+    )],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 2, 0, 0, 0],
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateEternalizedSourceCopy],
-        once_per_turn: false,
         sorcery: true,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]))
+            },
+            &[Instruction::CreateEternalizedSourceCopy],
+        )
     }],
     ..CardRules::EMPTY
 };

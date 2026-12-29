@@ -1,18 +1,4 @@
-const EQUIP: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        generic: 3,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    sorcery: true,
-    once_per_turn: false,
-    targets: one(TargetRule::YOUR_CREATURE),
-    program: &[Instruction::AttachSource],
-};
+const EQUIP: ActivatedAbility = ActivatedAbility::equip(generic(3));
 
 const BONUS: Stats = Stats {
     power: 1,

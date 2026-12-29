@@ -2,22 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::AttackingSubtype("Elf")),
-        )],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::GainLife(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::AttackingSubtype("Elf")),
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Elf"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Elf")],
             stats: Stats {
                 power: 1,
                 toughness: 1,

@@ -9,12 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::StateControllerLacksPermanentWithCounter(
-            CounterKind::Phylactery,
-        ),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeAbilitySource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::StateControllerLacksPermanentWithCounter(CounterKind::Phylactery),
+        &[Instruction::SacrificeAbilitySource],
+    )],
     ..CardRules::EMPTY
 };

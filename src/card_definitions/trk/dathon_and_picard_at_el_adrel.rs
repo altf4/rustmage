@@ -12,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        SpellMode {
-            text: "Shaka, When the Walls Fell",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+        SpellMode::untargeted(
+            "Shaka, When the Walls Fell",
+            &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
                     kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
@@ -24,7 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             )],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

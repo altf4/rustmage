@@ -1,24 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Subtype("Phoenix"),
         }),
-        program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
+    )],
     deck_limit: None,
     ..CardRules::EMPTY
 };

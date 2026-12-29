@@ -6,29 +6,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::CREATURE),
-        program: &[
-            Instruction::DESTROY,
-            Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(2)),
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::loyalty(-2),
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::DESTROY,
+                Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(2)),
+            ],
+        )
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::Opponent,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::damage_players(PlayerSet::DrawingPlayer, 1)],
-    }],
+        &[Instruction::damage_players(PlayerSet::DrawingPlayer, 1)],
+    )],
     ..CardRules::EMPTY
 };

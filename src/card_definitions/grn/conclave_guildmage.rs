@@ -2,46 +2,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grant_group(
+            &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::TRAMPLE,
             )],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(
+            &[Instruction::create_tokens(
                 Card::from_catalogue_id(11680),
                 1,
             )],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

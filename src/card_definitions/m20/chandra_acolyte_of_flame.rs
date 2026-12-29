@@ -8,10 +8,7 @@ const fn loyalty(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::loyalty(amount),
         targets,
         program,
         cycling: false,
@@ -29,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_PLANESWALKERS,
-                predicates: &[TargetPredicate::Colors(8)],
+                predicates: &[TargetPredicate::Colors(colors::RED)],
                 effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::Loyalty,
                     amount: AmountValue::Fixed(1),

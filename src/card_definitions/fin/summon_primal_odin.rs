@@ -7,24 +7,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantSourcePermanentTrigger(3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::GrantSourcePermanentTrigger(3)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::draw(2),
                 Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
+        ),
     ],
     ..CardRules::EMPTY
 };

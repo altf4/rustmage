@@ -14,16 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: WINGS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: WINGS,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 1 }, WINGS),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, WINGS),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::PERMANENT),

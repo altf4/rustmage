@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             filter: SacrificeFilter::CREATURE,
         }),
-        flashback_cost: Some(ManaCost {
-            generic: 5,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

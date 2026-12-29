@@ -8,13 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::REACH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LandCardsEnterYourGraveyard,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LandCardsEnterYourGraveyard,
+            &[Instruction::gain_life(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::OwnSourceAndNamedPermanent {
                     partner: PAIR.partner,
                     kind: rustmage_core::PermanentType::Land,
@@ -27,12 +26,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     event: &TriggerCondition::YOUR_UPKEEP,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MeldIfOwned(
+            &[Instruction::MeldIfOwned(
                 PAIR,
                 MeldCondition::OwnedPair(rustmage_core::PermanentType::Land),
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

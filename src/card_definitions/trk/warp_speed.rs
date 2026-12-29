@@ -18,30 +18,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(
             SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Planet")]),
             1,
-        ))],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 7,
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
+        ),
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(7, &[ChoiceColor::Blue; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2)],
-    }],
+        &[Instruction::draw(2)],
+    )],
     ..CardRules::EMPTY
 };

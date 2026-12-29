@@ -3,23 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::REACH,
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 6,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PhyrexianActivationCost(ChoiceColor::White),
-            Instruction::TransformSource,
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(6, &[ChoiceColor::White])),
+            &[
+                Instruction::PhyrexianActivationCost(ChoiceColor::White),
+                Instruction::TransformSource,
+            ],
+        )
     }],
     extras: &CardExtras {
         transforming_double_face: true,

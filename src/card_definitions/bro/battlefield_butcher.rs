@@ -10,25 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(5))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+        &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::Fixed(2),
         )],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,15 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::CANT_BLOCK,
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
         kicked_entry_counters: 2,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::YourTurn,
@@ -20,8 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantSourceGraveyardCast],
-    }],
+        &[Instruction::GrantSourceGraveyardCast],
+    )],
     ..CardRules::EMPTY
 };

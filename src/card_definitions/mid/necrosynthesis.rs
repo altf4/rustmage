@@ -7,24 +7,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
                 DepartureRule::OTHER_CREATURE_DIES,
             )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::AttachedToSource,
                 ..DepartureRule::CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
                 LibraryLook::Amount(AmountValue::DeathEventPower),
                 LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
@@ -34,7 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     remainder: LibraryRemainder::BottomRandom,
                 },
             ))],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

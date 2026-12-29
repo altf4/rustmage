@@ -1,18 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LookLibraryTopPlayFreeElseHand(
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::LookLibraryTopPlayFreeElseHand(
                 AmountValue::DamageEventAmount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfDies),
+            &[Instruction::draw(1)],
+        ),
     ],
     keywords: Keywords::TRAMPLE,
     static_groups: &[StaticAbilityGroup {
@@ -29,10 +27,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        blitz: Some(&BlitzSpec::fixed(ManaCost {
-            colored: [0, 0, 1, 1, 1, 0],
-            generic: 2,
-        })),
+        blitz: Some(&BlitzSpec::fixed(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Black, ChoiceColor::Red, ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -14,23 +14,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
         guard: ActivationGuard::OwnTurn,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileAttached,
-            Instruction::create_tokens(Card::from_catalogue_id(5272), 1),
-        ],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::mana(generic(5))
+            },
+            &[
+                Instruction::ExileAttached,
+                Instruction::create_tokens(Card::from_catalogue_id(5272), 1),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

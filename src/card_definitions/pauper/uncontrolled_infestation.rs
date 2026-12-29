@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         predicate: &TargetPredicate::Nonbasic,
     })),
     aura: Some(AuraSpec::LAND),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedPermanentBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedPermanentBecomesTapped,
+        &[Instruction::DestroyEventPermanent],
+    )],
     extras: &CardExtras {
         enchant_restriction: Some(EnchantRestriction::Nonbasic),
         ..CardExtras::EMPTY

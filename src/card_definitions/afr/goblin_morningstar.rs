@@ -9,43 +9,27 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::RollDice(DiceRollSpec::D20),
-            Instruction::IfDieResult {
-                minimum: 1,
-                maximum: 9,
-                skip: 1,
-            },
-            Instruction::create_tokens(Card::from_catalogue_id(5324), 1),
-            Instruction::IfDieResult {
-                minimum: 10,
-                maximum: 20,
-                skip: 1,
-            },
-            Instruction::JobSelect {
-                token: Card::from_catalogue_id(5324),
-            },
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::RollDice(DiceRollSpec::D20),
+        Instruction::IfDieResult {
+            minimum: 1,
+            maximum: 9,
+            skip: 1,
         },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        Instruction::create_tokens(Card::from_catalogue_id(5324), 1),
+        Instruction::IfDieResult {
+            minimum: 10,
+            maximum: 20,
+            skip: 1,
+        },
+        Instruction::JobSelect {
+            token: Card::from_catalogue_id(5324),
+        },
+    ])],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Red],
+    ))],
     static_groups: GROUPS,
 
     ..CardRules::EMPTY

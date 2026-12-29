@@ -10,26 +10,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Elf")),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrowDeclaredAttackers {
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(1, AttackerFilter::Subtype("Elf")),
+            &[Instruction::GrowDeclaredAttackers {
                 power: 0,
                 toughness: 0,
                 keywords: Keywords::DEATHTOUCH,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::OncePerTurn(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::OncePerTurn(
                 &TriggerCondition::ManaAbilityResolved,
             )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
+            &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ManaAbilityOutput,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

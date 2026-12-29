@@ -9,13 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(
-                &TriggerCondition::OpponentCreatureTappedByYou { one_or_more: true },
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::OpponentCreatureTappedByYou {
+                one_or_more: true,
+            }),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

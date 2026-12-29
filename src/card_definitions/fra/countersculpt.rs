@@ -16,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..SacrificeFilter::ANY
             },
         }),
-        additional_mana_alternative: Some(ManaCost {
-            colored: [0; 6],
-            generic: 1,
-        }),
+        additional_mana_alternative: Some(generic(1)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

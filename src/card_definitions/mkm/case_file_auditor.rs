@@ -13,16 +13,8 @@ const AUDIT: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffec
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: AUDIT,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CaseSolved(CastRelation::You),
-            targets: TargetPlan::NONE,
-            program: AUDIT,
-        },
+        TriggeredAbility::enters(AUDIT),
+        TriggeredAbility::untargeted(TriggerCondition::CaseSolved(CastRelation::You), AUDIT),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,

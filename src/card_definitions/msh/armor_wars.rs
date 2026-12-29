@@ -3,10 +3,9 @@ const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::may(2),
                 Instruction::Draw(
                     PlayerSet::Controller,
@@ -14,12 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
                 Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReduceArtifactSpellCostsThisTurn(1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ReduceArtifactSpellCostsThisTurn(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: one(TargetRule::OPPONENT),

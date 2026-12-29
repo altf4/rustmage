@@ -14,15 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherControlledNonlandReturnedToOwnersHand,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::untargeted(
+            TriggerCondition::OtherControlledNonlandReturnedToOwnersHand,
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

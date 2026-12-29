@@ -1,25 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may(1),
-                Instruction::search(SearchSpec {
-                    filter: SearchFilter::EmbalmOrEternalizeCreature,
-                    maximum: 1,
-                    destination: SearchDestination::Graveyard,
-                    tapped: false,
-                    reveal: false,
-                }),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ActivatedEmbalmOrEternalize,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec {
+                filter: SearchFilter::EmbalmOrEternalizeCreature,
+                maximum: 1,
+                destination: SearchDestination::Graveyard,
+                tapped: false,
+                reveal: false,
+            }),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ActivatedEmbalmOrEternalize,
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

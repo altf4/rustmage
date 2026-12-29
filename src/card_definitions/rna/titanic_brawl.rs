@@ -3,10 +3,7 @@ const REDUCTION: TargetSpellReduction = TargetSpellReduction {
         base: &TargetRule::YOUR_CREATURE,
         predicate: &TargetPredicate::HasCounter(CounterKind::PlusOne),
     },
-    discount: ManaCost {
-        colored: [0; 6],
-        generic: 1,
-    },
+    discount: generic(1),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

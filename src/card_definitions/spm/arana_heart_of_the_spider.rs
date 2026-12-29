@@ -13,8 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Modified,
@@ -23,9 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::exile_and_play_this_turn(1)],
-        },
+            &[Instruction::exile_and_play_this_turn(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

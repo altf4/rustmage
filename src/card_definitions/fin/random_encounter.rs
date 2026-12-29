@@ -12,16 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
+    )],
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 2, 0, 0],
-            generic: 6,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(6, &[ChoiceColor::Red; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

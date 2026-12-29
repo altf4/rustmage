@@ -4,25 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         ActivatedAbility::TAP_GREEN,
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 2, 0, 1, 0],
-                generic: 2,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
-            program: &[
-                Instruction::grow(Subject::Targets, -2, -2),
-                Instruction::create_tokens(Card::from_catalogue_id(5310), 2),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    sacrifice: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(
+                        2,
+                        &[ChoiceColor::Black, ChoiceColor::Black, ChoiceColor::Green],
+                    ))
+                },
+                TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
+                &[
+                    Instruction::grow(Subject::Targets, -2, -2),
+                    Instruction::create_tokens(Card::from_catalogue_id(5310), 2),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

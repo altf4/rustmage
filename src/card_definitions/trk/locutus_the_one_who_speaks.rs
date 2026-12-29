@@ -16,20 +16,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Hand,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::damage(2), Instruction::gain_life(2)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::White, ChoiceColor::Black],
+                ))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::damage(2), Instruction::gain_life(2)],
+        )
     }],
     ..CardRules::EMPTY
 };

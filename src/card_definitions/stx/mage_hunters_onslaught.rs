@@ -10,13 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::LoseLife(
             PlayerSet::EventObjectController,
             AmountValue::Fixed(1),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

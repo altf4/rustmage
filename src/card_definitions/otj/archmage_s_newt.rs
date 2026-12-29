@@ -15,16 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantGraveyardCast(GraveyardCastKind::Flashback),
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BecomeSaddled { minimum: 3 }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::saddle::<3>()],
     ..CardRules::EMPTY
 };

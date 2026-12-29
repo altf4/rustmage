@@ -6,21 +6,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::GainControlTargetsUntilSourceLeaves],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RequireOpposingAttacksUntilNextTurn],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PermanentsDealPowerDamageToThemselves(&[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::RequireOpposingAttacksUntilNextTurn],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::PermanentsDealPowerDamageToThemselves(&[
                 BattlefieldFilter {
                     tapped: Some(true),
                     ..BattlefieldFilter::CREATURE
                 },
             ])],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::damage(4)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::damage_players(PlayerSet::Opponent, 1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

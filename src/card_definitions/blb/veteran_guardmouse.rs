@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstTargetedByController,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstTargetedByController,
+        &[
             Instruction::grow(Subject::Source, 1, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
@@ -11,22 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::scry(1),
         ],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 3,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

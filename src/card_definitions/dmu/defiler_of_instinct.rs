@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Permanent,
-                mask: 8,
+                mask: colors::RED,
             },
             ordinal: None,
         },

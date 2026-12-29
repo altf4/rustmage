@@ -1,34 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(2)],
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
+            &[Instruction::scry(2)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ExileTopLibraryRemember {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
@@ -47,12 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     life_instead_of_mana: false,
                 },
             ],
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,

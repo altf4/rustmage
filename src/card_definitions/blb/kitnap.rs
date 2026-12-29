@@ -9,23 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlAttached],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfGiftEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GiveGift],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Tap(Subject::Attached),
-                Instruction::IfGift {
-                    promised: false,
-                    skip: 1,
-                },
-                Instruction::put_counters(Subject::Attached, CounterKind::Stun, 3),
-            ],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::SelfGiftEnters, &[Instruction::GiveGift]),
+        TriggeredAbility::enters(&[
+            Instruction::Tap(Subject::Attached),
+            Instruction::IfGift {
+                promised: false,
+                skip: 1,
+            },
+            Instruction::put_counters(Subject::Attached, CounterKind::Stun, 3),
+        ]),
     ],
     extras: &CardExtras {
         gift: Some(GiftSpec {

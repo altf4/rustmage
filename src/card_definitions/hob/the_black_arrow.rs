@@ -13,21 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::DestroyDamagedPermanents,
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(1))],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::AnyOf(&[
                 CastFilter::Subtype("Spirit"),
@@ -9,23 +9,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::put_counters(Subject::Source, CounterKind::Ki, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[
+        one(TargetRule::CREATURE),
+        &[
             Instruction::SourceCounterCost {
                 kind: CounterKind::Ki,
             },
@@ -36,10 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
             },
         ],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

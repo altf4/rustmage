@@ -10,25 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToCreature,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5246), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedDealtCombatDamageToCreature,
+        &[Instruction::create_tokens(Card(5246), 1)],
+    )],
+    activated: &[ActivatedAbility::equip(generic(3))],
     ..CardRules::EMPTY
 };

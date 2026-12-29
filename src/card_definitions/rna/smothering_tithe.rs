@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::Opponent,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayCostsFor {
                 players: PlayerSet::DrawingPlayer,
                 costs: &[ResolutionCost {
@@ -18,6 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::create_tokens(Card(5302), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

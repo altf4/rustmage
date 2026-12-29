@@ -14,22 +14,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 5,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Black; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(VAMPIRE_DEMON, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::create_tokens(VAMPIRE_DEMON, 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,19 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND,
         relation: CastRelation::Opponent,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::DepartureOwner,
                 amount: AmountValue::DeathEventPower,
             },
             Instruction::GrantExiledResultAnyTypeCastWhileExiled,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

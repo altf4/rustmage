@@ -10,19 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENTION)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::StateCounterAtLeast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::StateCounterAtLeast {
                 kind: CounterKind::Incarnation,
                 minimum: 9,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSource],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseGame(PlayerSet::Controller)],
-        },
+            &[Instruction::ExileBattlefieldSource],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::LoseGame(PlayerSet::Controller)],
+        ),
     ],
     ..CardRules::EMPTY
 };

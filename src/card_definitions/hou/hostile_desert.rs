@@ -6,13 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         COLORLESS,
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyardCards(1),
                     filter: SacrificeFilter::LAND,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
             program: &[Instruction::AnimateSource(AnimationSpec {
                 artifact: false,

@@ -3,30 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ActivationX,
-            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
-            Instruction::put_group_counters(
-                BattlefieldGroup::Creatures(&[CreatureFilter {
-                    subtype: Some("Merfolk"),
-                    ..CreatureFilter::YOURS
-                }]),
-                CounterKind::PlusOne,
-                1,
-            ),
-        ],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]))
+            },
+            &[
+                Instruction::ActivationX,
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::put_group_counters(
+                    BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Merfolk")]),
+                    CounterKind::PlusOne,
+                    1,
+                ),
+            ],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

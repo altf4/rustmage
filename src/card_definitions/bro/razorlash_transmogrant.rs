@@ -2,22 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::CANT_BLOCK,
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 4,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSource(
-            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
-        )],
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Black; 2])),
+            &[Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
+            )],
+        )
     }],
     extras: &CardExtras {
         activation_generic_reductions: &[(

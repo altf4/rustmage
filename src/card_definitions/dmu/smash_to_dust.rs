@@ -13,14 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Smash to Dust deals 1 damage to each creature your opponents control.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
+        SpellMode::untargeted(
+            "Smash to Dust deals 1 damage to each creature your opponents control.",
+            &[Instruction::damage_group(
                 BattlefieldGroup::OPPOSING_CREATURES,
                 AmountValue::Fixed(1),
             )],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

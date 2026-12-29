@@ -2,40 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: one(TargetRule::LAND),
-            program: &[Instruction::Untap(Subject::Targets)],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
+            one(TargetRule::LAND),
+            &[Instruction::Untap(Subject::Targets)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::exactly(2, TargetRule::LAND),
-            program: &[Instruction::ExertCost, Instruction::Untap(Subject::Targets)],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            TargetPlan::exactly(2, TargetRule::LAND),
+            &[Instruction::ExertCost, Instruction::Untap(Subject::Targets)],
+        ),
     ],
     ..CardRules::EMPTY
 };

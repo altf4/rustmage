@@ -1,10 +1,5 @@
-const MENACE: KeywordGrant = KeywordGrant::matching(
-    CreatureFilter {
-        subtype: Some("Rat"),
-        ..CreatureFilter::YOURS
-    },
-    Keywords::MENACE,
-);
+const MENACE: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::YOURS.with_subtype("Rat"), Keywords::MENACE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
@@ -14,35 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::KeywordGrant(MENACE)],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 1, 0, 0, 0],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5268), 1)],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 2, 0, 0, 0],
-                tap: true,
-                mana_component: true,
+            &[Instruction::create_tokens(Card(5268), 1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificePermanents(3),
                     filter: SacrificeFilter {
@@ -50,14 +25,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::ANY
                     },
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]))
             },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::GainControl {
+            one(TargetRule::CREATURE),
+            &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

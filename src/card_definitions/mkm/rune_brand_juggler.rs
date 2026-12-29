@@ -7,15 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             subject: Subject::Targets,
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 1, 0, 0],
-            generic: 3,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
@@ -23,12 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                3,
+                &[ChoiceColor::Black, ChoiceColor::Red],
+            ))
         },
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::grow(Subject::Targets, -5, -5)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::grow(Subject::Targets, -5, -5)],
+    )],
     ..CardRules::EMPTY
 };

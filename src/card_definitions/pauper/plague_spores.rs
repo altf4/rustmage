@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
-                predicate: &TargetPredicate::WithoutColors(4),
+                predicate: &TargetPredicate::WithoutColors(colors::BLACK),
             }),
             TargetSpec::one(TargetRule::LAND),
         ]),

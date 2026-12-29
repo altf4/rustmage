@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::damage(4)],
         },
-        SpellMode {
-            text: "Take Down deals 1 damage to each creature with flying.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AffectBattlefieldGroup {
+        SpellMode::untargeted(
+            "Take Down deals 1 damage to each creature with flying.",
+            &[Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::CREATURES,
                 predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
                 effect: BattlefieldGroupEffect::Damage {
@@ -20,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     target_amount: 0,
                 },
             }],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

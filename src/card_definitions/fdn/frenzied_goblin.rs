@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red]),
                 skip: 1,
             },
             Instruction::prevent_blocking(Subject::Targets),

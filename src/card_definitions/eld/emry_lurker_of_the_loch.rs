@@ -15,24 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Controller, 4)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
-        program: &[Instruction::GrantGraveyardCast(GraveyardCastKind::Cast)],
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::mill(
+        PlayerSet::Controller,
+        4,
+    )])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::in_your_graveyard(ARTIFACT_KIND)),
+        &[Instruction::GrantGraveyardCast(GraveyardCastKind::Cast)],
+    )],
     ..CardRules::EMPTY
 };

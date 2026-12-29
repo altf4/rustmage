@@ -15,10 +15,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::discard_up_to_draw(2)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::discard_up_to_draw(2),
+    ])],
     ..CardRules::EMPTY
 };

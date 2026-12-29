@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::InstantSorcery,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::Time, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Time),
@@ -18,22 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RemoveAllSourceCounters(CounterKind::Time),
                 Instruction::damage_players(PlayerSet::Controller, 20),
             ],
-        },
+        ),
         TriggeredAbility::DELAYED_SPELL_COPY,
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyNextInstantSorcery { ability: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::CopyNextInstantSorcery { ability: 1 },
+    ])],
     ..CardRules::EMPTY
 };

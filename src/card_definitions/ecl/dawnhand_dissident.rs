@@ -26,28 +26,12 @@ const fn blight_tap(amount: u32) -> ActivationCost {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[
-        ActivatedAbility {
-            cost: blight_tap(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-        },
-        ActivatedAbility {
-            cost: blight_tap(2),
-            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[Instruction::EXILE_LINKED],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-        },
+        ActivatedAbility::untargeted(blight_tap(1), &[Instruction::surveil(1)]),
+        ActivatedAbility::battlefield(
+            blight_tap(2),
+            one(TargetRule::graveyard(0, TargetRelation::Any)),
+            &[Instruction::EXILE_LINKED],
+        ),
     ],
     static_groups: GROUPS,
     ..CardRules::EMPTY

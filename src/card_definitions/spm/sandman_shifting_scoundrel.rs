@@ -18,28 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
     static_groups: GROUPS,
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::in_your_graveyard(LAND_KIND)),
-        program: &[Instruction::ReturnSourceAndTargetsTapped],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2])),
+            one(TargetRule::in_your_graveyard(LAND_KIND)),
+            &[Instruction::ReturnSourceAndTargetsTapped],
+        )
     }],
     ..CardRules::EMPTY
 };

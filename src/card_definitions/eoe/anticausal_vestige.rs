@@ -7,16 +7,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[
             Instruction::draw(1),
             Instruction::PutHandPermanent {
                 maximum: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
                 tapped: true,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

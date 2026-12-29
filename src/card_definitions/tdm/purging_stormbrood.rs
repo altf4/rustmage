@@ -1,26 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessPayLife(2)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::RemoveAllCounters],
         },
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING,
     extras: &CardExtras {
         adventure_identity: Some("Purging Stormbrood // Absorb Essence"),

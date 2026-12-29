@@ -3,29 +3,40 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 3, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 2, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 3, 0, 1, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 4, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 4]),
         ],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::discard_up_to_draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::discard_up_to_draw(1)],
+    )],
     ..CardRules::EMPTY
 };

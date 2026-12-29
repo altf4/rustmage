@@ -2,23 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
-        ActivatedAbility::tap_for_colors::<18>(),
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
+        ActivatedAbility::tap_for_colors::<{ colors::BLUE | colors::GREEN }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(4))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::scry(1)],
-        },
+            &[Instruction::scry(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

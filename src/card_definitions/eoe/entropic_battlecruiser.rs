@@ -26,27 +26,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 1),
                 event: &TriggerCondition::Discarded {
                     relation: CastRelation::Opponent,
                     one_or_more: false,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(
+            &[Instruction::LoseLife(
                 PlayerSet::EventPlayer,
                 AmountValue::Fixed(3),
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 8),
                 event: &TriggerCondition::SelfAttacks,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::DiscardRememberCount {
                     players: PlayerSet::Opponent,
                     amount: 1,
@@ -59,28 +57,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
             ],
-        },
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter::OTHER_CREATURE,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::TapPermanents(1),
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::Charge,
+                amount: AmountValue::TappedCostCreaturePower,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

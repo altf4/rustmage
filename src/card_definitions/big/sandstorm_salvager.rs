@@ -1,31 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5273), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5273),
+        1,
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_CREATURE_TOKENS,
                 CounterKind::PlusOne,
@@ -33,8 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             Instruction::grant_group(BattlefieldGroup::YOUR_CREATURE_TOKENS, Keywords::TRAMPLE),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

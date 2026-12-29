@@ -2,25 +2,15 @@ const RECONFIGURE: [ActivatedAbility; 2] = ActivatedAbility::reconfigure(generic
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
-            program: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White])),
+            one(TargetRule::graveyard(0, TargetRelation::Any)),
+            &[
                 Instruction::exile_checking_type(PERMANENT_KINDS),
                 Instruction::if_any_counted(1),
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             ],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
         RECONFIGURE[0],
         RECONFIGURE[1],
     ],

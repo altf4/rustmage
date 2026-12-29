@@ -6,25 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::damage(5)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ExcessNoncombatDamageToCreatures {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ExcessNoncombatDamageToCreatures {
                 relation: CastRelation::Opponent,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5302), 1)],
-        },
+            &[Instruction::create_tokens(Card(5302), 1)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 5,

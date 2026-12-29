@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 1, 0, 0, 0, 0],
-                        generic: 0,
-                    },
-                    skip: 1,
-                },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::MayPayMana {
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
@@ -24,17 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

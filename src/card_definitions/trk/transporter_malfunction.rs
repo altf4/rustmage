@@ -2,10 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(3)]),
     extras: &CardExtras {
-        beam_me_up_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 0, 3, 0, 0],
-        }),
+        beam_me_up_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Red; 3])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

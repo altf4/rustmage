@@ -4,13 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::mill(PlayerSet::Targeted, 4)],
     ),
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 3,
-                colored: [0, 1, 0, 0, 0, 0],
-            },
-            4,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Blue]), 4)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

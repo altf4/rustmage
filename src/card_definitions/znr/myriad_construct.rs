@@ -13,13 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfTargeted {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfTargeted {
             relation: CastRelation::Any,
             spells_only: true,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::SacrificeSource,
             Instruction::CreateTokens {
                 players: PlayerSet::Controller,
@@ -28,6 +27,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

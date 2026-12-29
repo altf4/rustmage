@@ -10,13 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::attachment_stats(1, 2),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersIfCastDuringOwnMainPhase,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersIfCastDuringOwnMainPhase,
+        &[Instruction::GrantKeywords {
             subject: Subject::Attached,
             keywords: Keywords::LIFELINK,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

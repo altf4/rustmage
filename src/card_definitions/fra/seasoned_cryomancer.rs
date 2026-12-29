@@ -2,14 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::draw(2),
-                Instruction::DiscardTwoNonlandReflexive(1),
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::draw(2),
+            Instruction::DiscardTwoNonlandReflexive(1),
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::up_to(2, TargetRule::CREATURE),
@@ -21,28 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: true,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2)],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2]))
+            },
+            &[Instruction::draw(2)],
+        )
     }],
     ..CardRules::EMPTY
 };

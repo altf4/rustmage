@@ -12,12 +12,11 @@ const SNAIL_PRESENT: StepGuard = StepGuard::at_least(
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-            &EntryPredicate::subtypes(&["Rat"]),
-        )),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Rat",
+        ]))),
+        &[
             Instruction::If {
                 guard: SNAIL_PRESENT,
                 skip: 3,
@@ -38,25 +37,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::create_tokens(Card(5621), 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 1, 1, 0, 0],
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SNAIL)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Red],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::SacrificeCostPower),
             Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificeCostPower),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

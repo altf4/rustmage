@@ -2,10 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacksPlayerAlone,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacksPlayerAlone,
+        &[
             Instruction::discard(1),
             Instruction::draw(1),
             Instruction::PutCounters {
@@ -14,6 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Stat(StatValue::CardsDiscardedThisTurn),
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

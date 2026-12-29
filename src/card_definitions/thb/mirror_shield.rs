@@ -13,29 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentTrigger(0),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(
             &TriggerCondition::SelfBlocksOrBecomesBlockedByCreatureWithKeyword(
                 Keywords::DEATHTOUCH,
             ),
         ),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        exhaust: false,
-        once_per_turn: false,
-        cycling: false,
-    }],
+        &[Instruction::DestroyEventPermanent],
+    )],
+    activated: &[ActivatedAbility::equip(generic(2))],
     ..CardRules::EMPTY
 };

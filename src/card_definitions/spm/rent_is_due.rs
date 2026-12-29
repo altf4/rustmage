@@ -1,10 +1,9 @@
 // Oracle and pinned XMage evidence are recorded in the paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::TapPermanents(2),
@@ -22,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

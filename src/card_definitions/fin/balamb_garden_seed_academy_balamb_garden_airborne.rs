@@ -2,40 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
+        ActivatedAbility::tap_for_colors::<{ colors::BLUE | colors::GREEN }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    5,
+                    &[ChoiceColor::Blue, ChoiceColor::Green],
+                ))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 2 | 16,
-                amount: 1,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [0, 1, 0, 0, 1, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

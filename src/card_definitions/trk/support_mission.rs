@@ -1,10 +1,9 @@
 // Complete Oracle behavior, checked against pinned XMage or official release notes.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURE_ENTERS,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Quest),
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,19 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::VIGILANCE)
         .union(Keywords::HASTE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerAttacksWithAtLeast(3),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerAttacksWithAtLeast(5),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerAttacksWithAtLeast(3),
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerAttacksWithAtLeast(5),
+            &[
                 Instruction::damage_players(PlayerSet::Opponent, 3),
                 Instruction::gain_life(3),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,48 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 3)],
-    }],
+    triggers: &[TriggeredAbility::ward::<3>()],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
         origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::search(SearchSpec::reveal_to_hand(
-                SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Desert")]),
-                1,
-            )),
-            Instruction::gain_life(3),
-        ],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+            },
+            &[
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::AnyOf(&[
+                        SearchFilter::BasicLand,
+                        SearchFilter::Subtype("Desert"),
+                    ]),
+                    1,
+                )),
+                Instruction::gain_life(3),
+            ],
+        )
     }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::REACH,
     ..CardRules::EMPTY
 };

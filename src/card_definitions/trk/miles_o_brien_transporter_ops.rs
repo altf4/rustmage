@@ -14,14 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentReturnedToYourHandThisTurn,
                 event: &TriggerCondition::EACH_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

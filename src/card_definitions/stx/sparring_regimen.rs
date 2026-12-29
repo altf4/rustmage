@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Learn],
-        },
+        TriggeredAbility::enters(&[Instruction::Learn]),
         TriggeredAbility {
             condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {

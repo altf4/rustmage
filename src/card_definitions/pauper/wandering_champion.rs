@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             guard: StepGuard::at_least(
                 StatValue::Sum(&[
@@ -17,8 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::discard_up_to_draw(1)],
-    }],
+        &[Instruction::discard_up_to_draw(1)],
+    )],
     ..CardRules::EMPTY
 };

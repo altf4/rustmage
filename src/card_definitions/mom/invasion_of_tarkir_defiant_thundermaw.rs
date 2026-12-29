@@ -7,14 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RevealHandSubtypeThenReflexive {
-                subtype: "Dragon",
-                ability: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::RevealHandSubtypeThenReflexive {
+            subtype: "Dragon",
+            ability: 1,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {

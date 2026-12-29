@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::DEATHTOUCH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::CommittedCrimeThisTurn,
             event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
             Instruction::search(SearchSpec {
                 filter: SearchFilter::Any,
@@ -17,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,28 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::VIGILANCE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(5259), 1)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
-                tap: true,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5259), 1)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapXPermanents,
                     filter: SacrificeFilter {
@@ -33,20 +20,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         ..SacrificeFilter::ANY
                     },
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
             },
-            targets: one(TargetRule::PowerAtMostX {
+            one(TargetRule::PowerAtMostX {
                 base: &TargetRule::CREATURE,
                 x: None,
             }),
-            program: &[Instruction::DESTROY],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::DESTROY],
+        ),
     ],
     ..CardRules::EMPTY
 };

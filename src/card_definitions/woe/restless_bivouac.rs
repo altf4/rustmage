@@ -12,16 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility::tap_for_colors::<9>(),
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColored(
+        ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::RED }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::White, ChoiceColor::Red],
+            )),
+            &[Instruction::AnimateSourceColored(
                 AnimationSpec {
                     artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Ox"]),
@@ -31,13 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 9,
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

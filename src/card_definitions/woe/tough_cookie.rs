@@ -1,53 +1,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5246), 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5246),
+        1,
+    )])],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            one(TargetRule::Filtered {
                 base: &TargetRule::your_permanent(ARTIFACT_KIND),
                 predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             }),
-            program: &[Instruction::AnimateTargets(AnimationSpec {
+            &[Instruction::AnimateTargets(AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((4, 4)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(3)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::gain_life(3)],
+        ),
     ],
     ..CardRules::EMPTY
 };

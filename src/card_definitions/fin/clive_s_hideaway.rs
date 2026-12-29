@@ -1,9 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
@@ -15,23 +13,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::Hideaway,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     activated: &[
         ActivatedAbility::TAP_COLORLESS,
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::LegendaryCreaturesYouControl),
                     minimum: 4,
@@ -39,9 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::PlayHideaway,
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

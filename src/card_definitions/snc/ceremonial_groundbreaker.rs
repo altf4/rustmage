@@ -1,26 +1,7 @@
-const CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 const STATS: Stats = Stats {
     power: 2,
     toughness: 1,
 };
-
-const fn equip(generic: u32, recipient: TargetRule) -> ActivatedAbility {
-    ActivatedAbility {
-        cost: ActivationCost {
-            generic,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(recipient),
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: true,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -33,14 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[
-        equip(
-            1,
+        ActivatedAbility::equip_to(
+            generic(1),
             TargetRule::Filtered {
-                base: &CREATURE,
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Subtype("Citizen"),
             },
         ),
-        equip(3, CREATURE),
+        ActivatedAbility::equip(generic(3)),
     ],
     ..CardRules::EMPTY
 };

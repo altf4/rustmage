@@ -1,32 +1,16 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5420), 1)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::create_tokens(Card(5420), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             exile_self: true,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+        &[Instruction::grant_group(
             BattlefieldGroup::Matching(&[
                 BattlefieldFilter {
                     subtype: Some("Forest"),
@@ -39,9 +23,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             Keywords::INDESTRUCTIBLE,
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

@@ -5,45 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::FIRST_STRIKE)
         .union(Keywords::LIFELINK),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Hand,
-            cycling: true,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ActivationX, Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::crew::<3>(),
+        ActivatedAbility::cycling_with(
+            ManaCost::with_symbols(2, &[ChoiceColor::White]),
+            &[Instruction::ActivationX, Instruction::draw(1)],
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCycled,
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(5422),
             amount: AmountValue::ChosenX,
             tapped: false,
         }],
-    }],
+    )],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 7,

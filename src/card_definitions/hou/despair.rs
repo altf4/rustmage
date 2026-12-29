@@ -19,13 +19,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         aftermath: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::Discard(
             PlayerSet::DamagedPlayer,
             AmountValue::Fixed(1),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(
                 StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayUntilSourceExilesAnother],
-    }],
+        &[Instruction::ExileTopPlayUntilSourceExilesAnother],
+    )],
     ..CardRules::EMPTY
 };

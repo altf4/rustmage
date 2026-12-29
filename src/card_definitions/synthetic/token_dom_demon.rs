@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING.union(Keywords::TRAMPLE),
     deck_limit: None,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAndCount,
                 players: PlayerSet::Controller,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::damage_players(PlayerSet::Controller, 6),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

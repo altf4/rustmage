@@ -9,23 +9,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::Subtype("Forest"),
                 1,
                 true,
             ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grant_group(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::grant_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 Keywords::DEATHTOUCH,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

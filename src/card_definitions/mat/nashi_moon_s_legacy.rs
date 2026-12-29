@@ -4,11 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
-        },
+        TriggeredAbility::ward::<1>(),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::up_to(

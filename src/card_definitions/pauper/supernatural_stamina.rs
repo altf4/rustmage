@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnGrantedSource {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnGrantedSource {
             counter: None,
             role: None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

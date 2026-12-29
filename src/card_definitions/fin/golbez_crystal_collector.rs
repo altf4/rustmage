@@ -3,11 +3,10 @@ const ARTIFACTS: StatValue = StatValue::Count(CountFilter::controlled(ARTIFACT_K
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::surveil(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_ARTIFACT_ENTERS,
+            &[Instruction::surveil(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(ARTIFACTS, 4),

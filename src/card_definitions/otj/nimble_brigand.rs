@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(StatValue::CommittedCrimeThisTurn),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

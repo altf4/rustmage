@@ -6,34 +6,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::damage(3)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::DistinctControlledDamageSourcesThisTurn,
                     3,
                 )),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::SourceSolved,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopChoosePlay {
-            amount: AmountValue::Fixed(3),
-            next_turn: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::ExileTopChoosePlay {
+                amount: AmountValue::Fixed(3),
+                next_turn: false,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

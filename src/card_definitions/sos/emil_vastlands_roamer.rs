@@ -8,27 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CounterGrant::plus_one(Keywords::TRAMPLE),
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensWithCounters {
+        &[Instruction::CreateTokensWithCounters {
             token: Card::SosFractalToken,
             amount: 1,
             kind: CounterKind::PlusOne,
@@ -36,8 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LAND_KIND,
             ))),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

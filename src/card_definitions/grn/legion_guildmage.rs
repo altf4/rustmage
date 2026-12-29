@@ -1,40 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Red]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
+            &[Instruction::damage_players(PlayerSet::Opponent, 3)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
             },
-            targets: one(TargetRule::OTHER_CREATURE),
-            program: &[Instruction::Tap(Subject::Targets)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-        },
+            one(TargetRule::OTHER_CREATURE),
+            &[Instruction::Tap(Subject::Targets)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -4,26 +4,18 @@ const CREATE_DRAKE: &[Instruction] = &[Instruction::create_tokens(DRAKE, 1)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfKicked,
-            targets: TargetPlan::NONE,
-            program: CREATE_DRAKE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(TriggerCondition::SelfKicked, CREATE_DRAKE),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Kicked,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: CREATE_DRAKE,
-        },
+            CREATE_DRAKE,
+        ),
     ],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

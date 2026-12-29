@@ -34,10 +34,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::CostReduction(DISCOUNTS[4]),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[
             Instruction::may_if(OptionalCondition::TransformableSource, 5),
             Instruction::TransformSource,
             Instruction::gain_life(4),
@@ -45,6 +44,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 4),
             Instruction::damage_players(PlayerSet::Opponent, 4),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

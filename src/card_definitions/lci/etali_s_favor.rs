@@ -9,10 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(AmountValue::Fixed(3))],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Discover(
+        AmountValue::Fixed(3),
+    )])],
     ..CardRules::EMPTY
 };

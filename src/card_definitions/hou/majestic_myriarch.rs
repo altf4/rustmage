@@ -15,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Cda,
         fragments: &[StaticAbilityFragment::DynamicStats(MYRIARCH_STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantSourceKeywordsFromControlledCreatures(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_BEGINNING_OF_COMBAT,
+        &[Instruction::GrantSourceKeywordsFromControlledCreatures(
             Keywords::FLYING.union(Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE.union(
                 Keywords::DEATHTOUCH.union(Keywords::HASTE.union(
                     Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE.union(
@@ -29,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )),
             ))),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

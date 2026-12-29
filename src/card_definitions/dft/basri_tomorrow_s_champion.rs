@@ -2,53 +2,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White]))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ExertCost,
                 Instruction::create_tokens(Card(5252), 1),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Hand,
-            cycling: true,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::cycling(ManaCost::with_symbols(2, &[ChoiceColor::White])),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCycled,
+        &[Instruction::grant_group(
             BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Cat"),
                 ..BattlefieldFilter::YOURS
             }]),
             Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

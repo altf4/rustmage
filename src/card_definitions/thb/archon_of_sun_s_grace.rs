@@ -13,10 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::LIFELINK,
         ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(10345), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
+        &[Instruction::create_tokens(Card(10345), 1)],
+    )],
     ..CardRules::EMPTY
 };

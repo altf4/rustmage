@@ -16,8 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureManaSpent {
             minimum: printed_nonzero!(3),
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -25,8 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

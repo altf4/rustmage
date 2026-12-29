@@ -1,10 +1,9 @@
 // Complete Oracle federation behavior, checked against pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
             Instruction::DrawRemembered(AmountValue::Divided {
                 value: &AmountValue::Stat(StatValue::DistinctControlledCreatureTypesExcept("Borg")),
                 divisor: printed_nonzero!(5),
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 2,
             ),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

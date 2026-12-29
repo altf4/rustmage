@@ -1,15 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyToken {
+        &[Instruction::CreateCopyToken {
             subject: Subject::Source,
             amount: 1,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

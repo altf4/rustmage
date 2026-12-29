@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND | PLANESWALKER_KIND,
         relation: CastRelation::Opponent,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::RememberAttachedController { skip: 2 },
             Instruction::sacrifice(
                 PlayerSet::EventPlayer,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

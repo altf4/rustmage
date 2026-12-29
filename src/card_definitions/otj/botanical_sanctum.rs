@@ -1,16 +1,8 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[],
-    activated: &[ActivatedAbility::tap_for_colors::<18>()],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
+    activated: &[ActivatedAbility::tap_for_colors::<
+        { colors::BLUE | colors::GREEN },
+    >()],
     entry: EntryTapped::UnlessAtMostTwo,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

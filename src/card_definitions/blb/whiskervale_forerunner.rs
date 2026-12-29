@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FirstTargetedByController,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstTargetedByController,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
@@ -16,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: false,
             maximum_mana_value: Some(AmountValue::Fixed(3)),
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

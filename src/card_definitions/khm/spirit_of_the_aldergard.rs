@@ -11,13 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(
             SearchFilter::AllOf(&[SearchFilter::Snow, SearchFilter::Land]),
             1,
-        ))],
-    }],
+        ),
+    )])],
     ..CardRules::EMPTY
 };

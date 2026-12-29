@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantUntilEndTurn { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnGrantedSourceUntapped],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnGrantedSourceUntapped],
+    )],
     ..CardRules::EMPTY
 };

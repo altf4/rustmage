@@ -1,24 +1,17 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const PLUS: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        loyalty: Some(1),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[
-        Instruction::draw(1),
-        Instruction::ScheduleStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            ability: 0,
-        },
-    ],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::loyalty(1),
+        &[
+            Instruction::draw(1),
+            Instruction::ScheduleStep {
+                step: TriggerStep::End,
+                relation: CastRelation::Any,
+                ability: 0,
+            },
+        ],
+    )
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -29,27 +22,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     activated: &[
         PLUS,
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-3),
             targets: one(TargetRule::NONLAND_PERMANENT),
             program: &[Instruction::OwnerLibraryNthFromTop(3)],
             ..PLUS
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::loyalty(-8),
             program: &[Instruction::CreateEmblem(Card::from_catalogue_id(12125))],
             ..PLUS
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapLands(2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::UntapLands(2)],
+    )],
     ..CardRules::EMPTY
 };

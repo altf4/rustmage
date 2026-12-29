@@ -8,15 +8,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::up_to(1, TargetRule::NONLAND_PERMANENT),
         program: &[Instruction::RETURN_TO_HAND],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::MENACE,
     ..CardRules::EMPTY
 };

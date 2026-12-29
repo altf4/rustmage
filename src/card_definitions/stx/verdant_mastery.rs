@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 3,
-    colored: [0, 0, 0, 0, 1, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(3, &[ChoiceColor::Green]);
 const fn deploy(to_opponent: bool, amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::DeployRevealedSearchResult {

@@ -7,32 +7,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
                 ..DepartureRule::OTHER_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::may(1),
                 Instruction::ExileEventGraveyardCardLinked,
             ],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 1,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseLinkedCreatureAbilities],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::ChooseLinkedCreatureAbilities],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Ability,

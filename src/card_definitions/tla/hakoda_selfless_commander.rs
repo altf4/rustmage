@@ -17,19 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::affect_group(
+        &[Instruction::affect_group(
             BattlefieldGroup::YOUR_CREATURES,
             BattlefieldGroupEffect::Modify {
                 power: 0,
@@ -38,6 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::INDESTRUCTIBLE,
             },
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

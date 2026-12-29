@@ -23,12 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             alternatives: &[
                 payment(1, 0, 0, 0),
                 payment(0, 1, 0, 0),
@@ -46,10 +42,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 payment(0, 1, 1, 1),
                 payment(1, 1, 1, 1),
             ],
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(8))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
             LibraryLook::Fixed(6),
             LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
@@ -65,10 +60,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remainder: LibraryRemainder::BottomRandom,
             },
         ))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

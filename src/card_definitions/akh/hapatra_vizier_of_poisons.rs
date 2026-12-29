@@ -10,17 +10,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterPlacedByYou {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::MinusOne,
                 filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(
+            &[Instruction::create_tokens(
                 Card::from_catalogue_id(17525),
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

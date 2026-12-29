@@ -6,56 +6,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(6078), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[Instruction::create_tokens(Card::from_catalogue_id(6078), 1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[
-                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
-                Instruction::AddCreatureTypes {
-                    subject: Subject::Targets,
-                    types: &["Angel"],
-                },
-                Instruction::GrantKeywordsForIncarnation {
-                    subject: Subject::Targets,
-                    keywords: Keywords::FLYING,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-2),
+                one(TargetRule::CREATURE),
+                &[
+                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+                    Instruction::AddCreatureTypes {
+                        subject: Subject::Targets,
+                        types: &["Angel"],
+                    },
+                    Instruction::GrantKeywordsForIncarnation {
+                        subject: Subject::Targets,
+                        keywords: Keywords::FLYING,
+                    },
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-6),
+                &[Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

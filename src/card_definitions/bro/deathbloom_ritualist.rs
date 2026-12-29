@@ -1,21 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
-            colors: 31,
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::ChoiceStat {
+            colors: colors::ALL,
             amount: &StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

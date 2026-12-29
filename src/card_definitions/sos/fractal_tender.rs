@@ -2,13 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ManaSpent {
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ManaSpent {
                 minimum: 0,
                 increment: true,
                 event: &TriggerCondition::SpellCast {
@@ -17,26 +13,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::PlusOne,
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceReceivedCounterThisTurn,
                 event: &TriggerCondition::EACH_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensWithCounters {
+            &[Instruction::CreateTokensWithCounters {
                 token: Card::SosFractalToken,
                 amount: 1,
                 kind: CounterKind::PlusOne,
                 counters: AmountValue::Fixed(3),
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

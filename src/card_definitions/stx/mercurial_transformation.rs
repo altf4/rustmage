@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::SetColors {
                 subject: Subject::Targets,
-                colors: ColorValue::Fixed(2),
+                colors: ColorValue::Fixed(colors::BLUE),
                 duration: AnimationDuration::EndOfTurn,
             },
             Instruction::may(2),

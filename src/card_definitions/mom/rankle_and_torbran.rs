@@ -13,51 +13,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::FIRST_STRIKE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::optional_modes(&[
-            SpellMode {
-                text: "No modes",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
-            SpellMode {
-                text: "Treasure",
-                targets: TargetPlan::NONE,
-                program: &[TREASURE],
-            },
-            SpellMode {
-                text: "Sacrifice",
-                targets: TargetPlan::NONE,
-                program: &[SACRIFICE],
-            },
-            SpellMode {
-                text: "Increase damage",
-                targets: TargetPlan::NONE,
-                program: &[DAMAGE],
-            },
-            SpellMode {
-                text: "Treasure and sacrifice",
-                targets: TargetPlan::NONE,
-                program: &[TREASURE, SACRIFICE],
-            },
-            SpellMode {
-                text: "Treasure and damage",
-                targets: TargetPlan::NONE,
-                program: &[TREASURE, DAMAGE],
-            },
-            SpellMode {
-                text: "Sacrifice and damage",
-                targets: TargetPlan::NONE,
-                program: &[SACRIFICE, DAMAGE],
-            },
-            SpellMode {
-                text: "All three modes",
-                targets: TargetPlan::NONE,
-                program: &[TREASURE, SACRIFICE, DAMAGE],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceCombatDamagePlayerOrBattle,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("No modes"),
+            SpellMode::untargeted("Treasure", &[TREASURE]),
+            SpellMode::untargeted("Sacrifice", &[SACRIFICE]),
+            SpellMode::untargeted("Increase damage", &[DAMAGE]),
+            SpellMode::untargeted("Treasure and sacrifice", &[TREASURE, SACRIFICE]),
+            SpellMode::untargeted("Treasure and damage", &[TREASURE, DAMAGE]),
+            SpellMode::untargeted("Sacrifice and damage", &[SACRIFICE, DAMAGE]),
+            SpellMode::untargeted("All three modes", &[TREASURE, SACRIFICE, DAMAGE]),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

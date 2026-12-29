@@ -9,14 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPONENT),
             program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::SelfOnly,
                 ..DepartureRule::CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceAsEnchantment],
-        },
+            &[Instruction::ReturnSourceAsEnchantment],
+        ),
     ],
     ..CardRules::EMPTY
 };

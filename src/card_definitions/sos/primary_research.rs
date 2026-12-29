@@ -12,14 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             })),
             program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::CardLeftGraveyardThisTurn, 1),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

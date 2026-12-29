@@ -2,10 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfOffspring,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfOffspring,
+            &[Instruction::CreateCopyTokenWithExceptions {
                 subject: Subject::Source,
                 amount: 1,
                 exceptions: CopyExceptions {
@@ -13,18 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CopyExceptions::NONE
                 },
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RevealTopToHandLoseManaValue],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::RevealTopToHandLoseManaValue],
+        ),
     ],
     extras: &CardExtras {
-        offspring_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 0,
-        }),
+        offspring_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

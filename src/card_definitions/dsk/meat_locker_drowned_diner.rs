@@ -9,11 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(3), Instruction::discard(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::draw(3), Instruction::discard(1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

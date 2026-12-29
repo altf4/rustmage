@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "When you cast your next instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyNextInstantSorcery { ability: 0 }],
-        },
+        SpellMode::untargeted(
+            "When you cast your next instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.",
+            &[Instruction::CopyNextInstantSorcery { ability: 0 }],
+        ),
         SpellMode {
             text: "Target creature you control gains double strike until end of turn.",
             targets: one(TargetRule::YOUR_CREATURE),

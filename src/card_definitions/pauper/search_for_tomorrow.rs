@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         suspend: Some(SuspendCost {
             time: 2,
-            cost: ManaCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 1, 0],
-            },
+            cost: ManaCost::with_symbols(0, &[ChoiceColor::Green]),
         }),
         ..CardExtras::EMPTY
     },

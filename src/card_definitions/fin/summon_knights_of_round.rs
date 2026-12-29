@@ -18,10 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         knights(2),
         knights(3),
         knights(4),
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 5 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 5 },
+            &[
                 Instruction::grow_group(BattlefieldGroup::YOUR_OTHER_CREATURES, 2, 2),
                 Instruction::put_group_counters(
                     BattlefieldGroup::YOUR_OTHER_CREATURES,
@@ -29,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     1,
                 ),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

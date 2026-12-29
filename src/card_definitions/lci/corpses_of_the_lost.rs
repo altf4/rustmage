@@ -7,17 +7,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Skeleton"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Skeleton"),
                 Keywords::HASTE,
             )),
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Skeleton"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Skeleton")],
                 stats: Stats {
                     power: 1,
                     toughness: 0,
@@ -26,22 +20,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(SKELETON_PIRATE, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::create_tokens(SKELETON_PIRATE, 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::DescendedThisTurn, 1),
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::may_pay_life(1, 1),
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

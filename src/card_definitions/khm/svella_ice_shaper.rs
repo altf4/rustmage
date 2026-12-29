@@ -5,43 +5,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                generic: 3,
-                colored: [0, 0, 0, 0, 0, 0],
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(9303), 1)],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                generic: 6,
-                colored: [0, 0, 0, 1, 1, 0],
+            &[Instruction::create_tokens(Card::from_catalogue_id(9303), 1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    6,
+                    &[ChoiceColor::Red, ChoiceColor::Green],
+                ))
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::CastLibraryTopFree(4),
                 Instruction::BottomLookedLibraryRandom,
             ],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

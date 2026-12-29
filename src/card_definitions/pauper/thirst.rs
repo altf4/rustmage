@@ -2,26 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Tap(Subject::Attached)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[Instruction::Tap(Subject::Attached)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 0,
-                        colored: [0, 1, 0, 0, 0, 0],
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
                     skip: 1,
                 },
                 Instruction::Skip(1),
                 Instruction::SacrificeSource,
             ],
-        },
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

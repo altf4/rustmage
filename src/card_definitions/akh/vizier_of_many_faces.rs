@@ -13,11 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            generic: 3,
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
             exile_self: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2]))
         },
         ..rustmage_card_types::engine::embalm::TEMPLATE
     }],

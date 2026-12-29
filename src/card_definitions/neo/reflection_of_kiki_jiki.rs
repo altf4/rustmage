@@ -1,29 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::OTHER_CREATURE_YOU_CONTROL,
             predicate: &TargetPredicate::Nonlegendary,
         }),
-        program: &[Instruction::CreateCopyWithExceptionsAndDelayedSacrifice(
+        &[Instruction::CreateCopyWithExceptionsAndDelayedSacrifice(
             CopyExceptions {
                 add_keywords: Keywords::HASTE,
                 ..CopyExceptions::NONE
             },
         )],
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

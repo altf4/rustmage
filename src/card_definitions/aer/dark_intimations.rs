@@ -24,8 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::draw(1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -33,14 +33,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ExileSourceFromZone(TargetZone::Graveyard),
             Instruction::AddCastEntryCounters {
                 kind: CounterKind::Loyalty,
                 amount: AmountValue::Fixed(1),
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

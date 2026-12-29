@@ -1,15 +1,8 @@
 const PROTECTION: Keywords = Keywords::PROTECTION_BLUE.union(Keywords::PROTECTION_BLACK);
 
 const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[])
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -22,10 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(PROTECTION),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::surveil(2),
             Instruction::CastOneGraveyardFreeThenExile {
                 players: PlayerSet::Controller,
@@ -33,13 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: 2,
             },
         ],
-    }],
+    )],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(generic(2)),
         targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::AttachSource],
         ..ACTIVATION

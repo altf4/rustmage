@@ -1,16 +1,10 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green; 2])),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
             Instruction::ActivationX,
             Instruction::PutCounters {
                 subject: Subject::Targets,
@@ -25,10 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::Permanent,
             }),
         ],
-        sorcery: false,
-        cycling: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

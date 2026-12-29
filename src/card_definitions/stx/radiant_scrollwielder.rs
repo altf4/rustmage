@@ -8,16 +8,15 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::ExileRandomMatchingGraveyardRemember {
                 filter: CastFilter::InstantSorcery,
                 amount: 1,
             },
             Instruction::GrantRememberedExileCastThenExile,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

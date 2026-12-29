@@ -12,49 +12,43 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessPayLife(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::CounterRelatedUnlessPayLife(2)],
+        ),
     ],
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
-                filter: SacrificeFilter::ARTIFACT,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
-            group: BattlefieldGroup::CREATURES,
-            predicates: &[
-                TargetPredicate::OtherThanSource,
-                TargetPredicate::WithoutKinds(ARTIFACT_KIND),
-            ],
-            effect: BattlefieldGroupEffect::Modify {
-                power: -1,
-                toughness: -1,
-                amount: AmountValue::PaidAdditionalCostSelectionCount,
-                keywords: Keywords::NONE,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
+                    filter: SacrificeFilter::ARTIFACT,
+                }),
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Blue, ChoiceColor::Black],
+                ))
             },
-        }],
-        sorcery: false,
-        once_per_turn: false,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[
+                    TargetPredicate::OtherThanSource,
+                    TargetPredicate::WithoutKinds(ARTIFACT_KIND),
+                ],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::PaidAdditionalCostSelectionCount,
+                    keywords: Keywords::NONE,
+                },
+            }],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

@@ -1,48 +1,26 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(2))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter {
                     other: true,
                     ..SacrificeFilter::ANY
                 },
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
+            &[Instruction::grow_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 1,
                 0,
             )],
-        },
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 1, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Black, ChoiceColor::Red]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

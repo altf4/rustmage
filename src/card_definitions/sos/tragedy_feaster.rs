@@ -3,10 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 6),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Opponent,
@@ -17,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::CounterRelated,
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::If {
                     guard: StepGuard::at_least(
                         StatValue::Not(&StatValue::LifeGainOccurredThisTurn),
@@ -31,7 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

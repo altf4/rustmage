@@ -22,10 +22,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleControllerLifeTotal],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::DoubleControllerLifeTotal,
+    ])],
     ..CardRules::EMPTY
 };

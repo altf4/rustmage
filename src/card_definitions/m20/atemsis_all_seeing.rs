@@ -1,27 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2), Instruction::discard(1)],
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
-        targets: TargetPlan::NONE,
-        program: &[
+        &[Instruction::draw(2), Instruction::discard(1)],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DAMAGE_TO_OPPONENT,
+        &[
             Instruction::may(2),
             Instruction::RevealHandCheckDistinctManaValues {
                 minimum: 6,
@@ -29,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseGame(PlayerSet::DamagedPlayer),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,22 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::scry(1)])],
 
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 1, 0, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Blue]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

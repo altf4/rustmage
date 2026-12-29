@@ -2,19 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YouAttack,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YouAttack,
+            &[
                 Instruction::CastLibraryTopUpToAttackingPower(6),
                 Instruction::BottomLookedLibraryRandom,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

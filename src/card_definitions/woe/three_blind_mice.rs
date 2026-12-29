@@ -12,11 +12,10 @@ const COPY: &[Instruction] = &[Instruction::CreateCopyToken {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(MOUSE, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(MOUSE, 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: OWN_TOKEN,
@@ -27,10 +26,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: OWN_TOKEN,
             program: COPY,
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::affect_group(
                 BattlefieldGroup::YOUR_CREATURES,
                 BattlefieldGroupEffect::Modify {
                     power: 1,
@@ -39,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::VIGILANCE,
                 },
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,28 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::enters(&[Instruction::draw(3)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::lose_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTargeted {
+            &[Instruction::lose_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfTargeted {
                 relation: CastRelation::Any,
                 spells_only: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+            &[Instruction::SacrificeSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

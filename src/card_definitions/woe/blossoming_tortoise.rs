@@ -1,14 +1,13 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseOwnGraveyardLandReturn { tapped: true },
         ],
-    }],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,

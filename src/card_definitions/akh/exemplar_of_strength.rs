@@ -11,17 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 3,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::RemoveSourceCounterIfAny {
-                    kind: CounterKind::MinusOne,
-                    skip: 1,
-                },
-                Instruction::gain_life(1),
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::RemoveSourceCounterIfAny {
+                kind: CounterKind::MinusOne,
+                skip: 1,
+            },
+            Instruction::gain_life(1),
+        ]),
     ],
     ..CardRules::EMPTY
 };

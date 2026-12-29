@@ -6,14 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         BASE_MANA,
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                tap: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::TapXPermanents,
                     filter: SacrificeFilter::ARTIFACT,
                 }),
-                ..ActivationCost::ZERO
+                tap: true,
+                ..ActivationCost::mana(generic(2))
             },
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::Grow {
@@ -27,10 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(5))
             },
             program: &[Instruction::create_tokens(Card(5309), 1)],
             ..BASE_MANA

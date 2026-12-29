@@ -26,19 +26,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     // The nontoken qualification belongs only to the other-creature branch.
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: SATYRS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::dies(SATYRS),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: SATYRS,
-        },
+            SATYRS,
+        ),
     ],
     ..CardRules::EMPTY
 };

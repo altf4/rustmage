@@ -7,63 +7,44 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
-            program: &[
-                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::MENACE,
-                },
-            ],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(2),
+                TargetPlan::up_to(1, TargetRule::CREATURE),
+                &[
+                    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                    Instruction::GrantKeywords {
+                        subject: Subject::Targets,
+                        keywords: Keywords::MENACE,
+                    },
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::DESTROY],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-3),
+                one(TargetRule::CREATURE),
+                &[Instruction::DESTROY],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::affect_group(
-                    BattlefieldGroup::YOUR_CREATURES,
-                    BattlefieldGroupEffect::GrantAndRemember(Keywords::NONE),
-                ),
-                Instruction::PutRememberedPermanentCounters {
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
-                        CREATURE_KIND,
-                    ))),
-                },
-            ],
             sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-10),
+                &[
+                    Instruction::affect_group(
+                        BattlefieldGroup::YOUR_CREATURES,
+                        BattlefieldGroupEffect::GrantAndRemember(Keywords::NONE),
+                    ),
+                    Instruction::PutRememberedPermanentCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Stat(StatValue::Count(
+                            CountFilter::in_your_graveyard(CREATURE_KIND),
+                        )),
+                    },
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

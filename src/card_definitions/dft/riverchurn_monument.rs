@@ -2,41 +2,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 1,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::up_to(2, TargetRule::PLAYER),
-            program: &[Instruction::mill(PlayerSet::Targeted, 2)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            TargetPlan::up_to(2, TargetRule::PLAYER),
+            &[Instruction::mill(PlayerSet::Targeted, 2)],
+        ),
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-                tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::up_to(2, TargetRule::PLAYER),
-            program: &[Instruction::Mill(
-                PlayerSet::Targeted,
-                MillAmount::RecipientGraveyard,
-            )],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    tap: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]))
+                },
+                TargetPlan::up_to(2, TargetRule::PLAYER),
+                &[Instruction::Mill(
+                    PlayerSet::Targeted,
+                    MillAmount::RecipientGraveyard,
+                )],
+            )
         },
     ],
     extras: &CardExtras {

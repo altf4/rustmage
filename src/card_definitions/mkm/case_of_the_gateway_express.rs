@@ -11,17 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: 1,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
                     StatValue::DistinctDeclaredAttackersThisTurn,
                     3,
                 )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

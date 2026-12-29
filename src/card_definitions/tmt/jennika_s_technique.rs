@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     ),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(0, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

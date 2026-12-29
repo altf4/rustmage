@@ -11,28 +11,25 @@ const GRIMOIRE_RULES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersIfCastByController,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(5)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersIfCastByController,
+            &[Instruction::draw(5)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::LifeEventAmount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeLost {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeLost {
                 relation: CastRelation::You,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::Discard(PlayerSet::Controller, AmountValue::LifeEventAmount),
                 Instruction::If {
                     guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
@@ -40,7 +37,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::LoseGame(PlayerSet::Controller),
             ],
-        },
+        ),
     ],
     static_groups: GRIMOIRE_RULES,
     ..CardRules::EMPTY

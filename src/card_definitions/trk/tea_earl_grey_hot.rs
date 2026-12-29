@@ -1,38 +1,21 @@
 // Oracle and pinned XMage reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+        &[Instruction::modal(&[
             SpellMode {
                 text: "This artifact deals 2 damage to target opponent.",
                 targets: one(TargetRule::OPPONENT),
                 program: &[Instruction::damage(2)],
             },
-            SpellMode {
-                text: "You gain 3 life.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::gain_life(3)],
-            },
+            SpellMode::untargeted("You gain 3 life.", &[Instruction::gain_life(3)]),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

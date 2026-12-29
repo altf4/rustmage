@@ -6,28 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::AttachSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+            &[Instruction::gain_life(2)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::equip(generic(2))],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

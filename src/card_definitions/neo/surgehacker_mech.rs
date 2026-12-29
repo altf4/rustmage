@@ -14,17 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             factor: 2,
         })],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 4 }],
-    }],
+    activated: &[ActivatedAbility::crew::<4>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 5,

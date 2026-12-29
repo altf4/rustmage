@@ -3,37 +3,19 @@ const HIT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 1
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
-            targets: TargetPlan::NONE,
-            program: HIT,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield,
-            targets: TargetPlan::NONE,
-            program: HIT,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureCardLeavesYourGraveyard,
-            targets: TargetPlan::NONE,
-            program: HIT,
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
+            HIT,
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CreatureCardEntersAnyGraveyardExceptFromBattlefield,
+            HIT,
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::CreatureCardLeavesYourGraveyard, HIT),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Each, 1)],
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+        &[Instruction::mill(PlayerSet::Each, 1)],
+    )],
     ..CardRules::EMPTY
 };

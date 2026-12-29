@@ -14,25 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(ALLY_COLORS)],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [1, 1, 1, 1, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL)),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
             Instruction::AnimateEarthbendTargets,
             Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 5),
             Instruction::RegisterEarthbendReturn,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

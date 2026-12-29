@@ -1,10 +1,8 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::modal(&[
             SpellMode {
                 text: "Target creature you control gets +2/+0 until end of turn.",
                 targets: one(TargetRule::YOUR_CREATURE),
@@ -19,16 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
             },
         ])],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    )],
     ..CardRules::EMPTY
 };

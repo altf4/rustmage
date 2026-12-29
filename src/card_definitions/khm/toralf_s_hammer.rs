@@ -1,42 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Any),
-            program: &[
+            one(TargetRule::Any),
+            &[
                 Instruction::EventObjectDamageTargets(3),
                 Instruction::ReturnAttachmentGrantorToHand,
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
+        ActivatedAbility::equip(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
     ],
     static_groups: &[
         StaticAbilityGroup {

@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,
@@ -14,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LinkRememberedExiledCards,
         ],
-    }],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 2,

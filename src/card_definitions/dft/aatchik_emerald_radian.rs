@@ -2,39 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card(5249),
-                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
-                    CREATURE_KIND | ARTIFACT_KIND,
-                ))),
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card(5249),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND | ARTIFACT_KIND,
+            ))),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subtypes: &["Insect"],
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
                 Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
-        },
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

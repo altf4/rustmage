@@ -15,18 +15,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ),
             program: &[Instruction::AirbendTargets],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Subtype("Lesson"),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
+            &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::LIFELINK,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

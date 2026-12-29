@@ -6,20 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Sorcery)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 2,
-                    },
-                    skip: 1,
-                },
-                Instruction::CopyNextInstantSorcery { ability: 1 },
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::MayPayMana {
+                cost: generic(2),
+                skip: 1,
+            },
+            Instruction::CopyNextInstantSorcery { ability: 1 },
+        ]),
         TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     ..CardRules::EMPTY

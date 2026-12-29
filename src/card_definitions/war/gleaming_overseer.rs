@@ -9,14 +9,10 @@ const ZOMBIES: KeywordGrant = KeywordGrant::matching(
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ensure_army(Card::from_catalogue_id(11159)),
-            Instruction::amass(&["Zombie"], 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ensure_army(Card::from_catalogue_id(11159)),
+        Instruction::amass(&["Zombie"], 1),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

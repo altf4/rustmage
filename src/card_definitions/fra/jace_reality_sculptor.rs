@@ -5,92 +5,41 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::WeakenDeclaredAttacker(-5)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Reflexive),
+        &[Instruction::WeakenDeclaredAttacker(-5)],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(1),
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::EnsureJaceToken,
-                Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(CountFilter {
-                    subtype: Some("Island"),
-                    ..CountFilter::controlled(0)
-                }))),
-            ],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::EnsureJaceToken,
+                    Instruction::EmpowerJace(AmountValue::Stat(StatValue::Count(CountFilter {
+                        subtype: Some("Island"),
+                        ..CountFilter::controlled(0)
+                    }))),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-3),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 0 }],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-3),
+                &[Instruction::ScheduleOpponentAttackUntilNextTurn { ability: 0 }],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ControlledPlaneswalkerSubtypeLoyaltyAtLeast {
                 subtype: "Jace",
                 minimum: 25,
             },
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            once_per_turn: false,
             sorcery: true,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(0),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileOpponentLibrariesExceptBottom],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(0),
+                &[Instruction::ExileOpponentLibrariesExceptBottom],
+            )
         },
     ],
     ..CardRules::EMPTY

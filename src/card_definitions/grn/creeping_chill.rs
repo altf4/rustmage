@@ -6,13 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::gain_life(3),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::SelfEntersGraveyardFromLibrary,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 3),
             Instruction::ExileSourceFromZoneOrSkip {
                 zone: TargetZone::Graveyard,
@@ -21,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::damage_players(PlayerSet::Opponent, 3),
             Instruction::gain_life(3),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

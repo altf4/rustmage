@@ -3,22 +3,11 @@ const PERMANENT_CARDS: StatValue =
     StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
-            colors: 31,
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::ChoiceStat {
+            colors: colors::ALL,
             amount: &PERMANENT_CARDS,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

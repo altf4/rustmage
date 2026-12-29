@@ -6,41 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         x_entry_counters: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(
-            PlayerSet::Controller,
-            AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
-        )],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::dies(&[Instruction::Draw(
+        PlayerSet::Controller,
+        AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(4)),
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    )],
     ..CardRules::EMPTY
 };

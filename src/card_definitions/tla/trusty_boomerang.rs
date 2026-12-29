@@ -1,19 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
+const ACTIVATION: ActivatedAbility =
+    ActivatedAbility::untargeted(ActivationCost::mana(generic(1)), &[]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {

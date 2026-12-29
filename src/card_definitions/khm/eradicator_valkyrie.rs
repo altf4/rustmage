@@ -9,28 +9,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Boast,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::sacrifice(
-            PlayerSet::Opponent,
-            SacrificeFilter {
-                kinds: CREATURE_KIND | PLANESWALKER_KIND,
-                ..SacrificeFilter::ANY
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
             },
-            1,
-        )],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+            &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
+                },
+                1,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

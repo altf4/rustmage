@@ -14,31 +14,22 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter::ANY,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(1),
-            },
-            Instruction::draw(2),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::Discard,
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(1),
+        },
+        Instruction::draw(2),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             sacrifice: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grant_group(
+        &[Instruction::grant_group(
             BattlefieldGroup::Matching(&[
                 BattlefieldFilter::YOUR_CREATURE,
                 BattlefieldFilter {
@@ -48,8 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             Keywords::HASTE,
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

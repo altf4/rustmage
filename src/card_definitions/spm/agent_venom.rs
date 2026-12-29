@@ -1,22 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
             ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1), Instruction::lose_life(1)],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+        &[Instruction::draw(1), Instruction::lose_life(1)],
+    )],
     keywords: Keywords::FLASH.union(Keywords::MENACE),
     ..CardRules::EMPTY
 };

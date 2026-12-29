@@ -10,10 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::ENCHANTMENT),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Steal Its Eyes",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Steal Its Eyes",
+            &[
                 Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
                 Instruction::VentureIntoDungeon(&[
                     Card::from_catalogue_id(8693),
@@ -21,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Card::from_catalogue_id(8695),
                 ]),
             ],
-        },
+        ),
     ]),
 
     ..CardRules::EMPTY

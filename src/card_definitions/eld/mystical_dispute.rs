@@ -1,6 +1,6 @@
 const BLUE: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::SpellCharacteristics {
-        colors: 2,
+        colors: colors::BLUE,
         min_mana: 0,
         max_mana: u64::MAX,
     },

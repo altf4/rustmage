@@ -12,14 +12,10 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CreatureOrVehicle(CastRelation::Any))),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::may(1),
-            Instruction::mill(PlayerSet::Controller, 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::mill(PlayerSet::Controller, 2),
+    ])],
     static_groups: GROUPS,
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Vehicle"),

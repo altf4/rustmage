@@ -1,47 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Discarded {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Discarded {
             relation: CastRelation::You,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
-    }],
+        &[Instruction::ExileEventGraveyardCardLinked],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1), Instruction::discard(1)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(4))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaValueMinimum {
                 filter: &CastFilter::Any,
@@ -11,11 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
             Instruction::ExileTopPlayUntilSourceExilesAnother,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

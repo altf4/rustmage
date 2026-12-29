@@ -1,58 +1,38 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,
             1,
         )],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            targets: one(TargetRule::Any),
-            program: &[
+            one(TargetRule::Any),
+            &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Charge,
                 },
                 Instruction::Damage(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
             ],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::exile_and_play_this_turn(1)],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
-        },
+            &[Instruction::exile_and_play_this_turn(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

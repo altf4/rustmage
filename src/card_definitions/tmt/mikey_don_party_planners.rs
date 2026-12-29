@@ -1,11 +1,7 @@
 // Direct typed behavior from full pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-    }],
+    triggers: &[TriggeredAbility::ward::<2>()],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
@@ -25,14 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

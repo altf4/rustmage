@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::SetColors {
                 subject: Subject::Targets,
-                colors: ColorValue::Fixed(16),
+                colors: ColorValue::Fixed(colors::GREEN),
                 duration: AnimationDuration::Permanent,
             },
         ],

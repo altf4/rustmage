@@ -1,46 +1,26 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+        &[
             Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::gain_life(1),
         ],
-    }],
+    )],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 1, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
-        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                tap: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Black, ChoiceColor::Green],
+                ))
+            },
+            one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
+        )
     }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

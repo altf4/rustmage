@@ -2,38 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::TRAMPLE,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, -1)],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [0, 0, 0, 2, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            &[Instruction::grow(Subject::Source, 1, -1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Red; 2])),
+            &[Instruction::TransformSource],
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

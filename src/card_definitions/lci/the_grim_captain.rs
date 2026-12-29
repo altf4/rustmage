@@ -9,19 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::LIFELINK)
         .union(Keywords::HEXPROOF),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::sacrifice(PlayerSet::Opponent, NONLAND, 1),
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnCraftedCreatureAttacking,
-                players: PlayerSet::Controller,
-                filter: NONLAND,
-                amount: AmountValue::Fixed(1),
-                optional_skip: Some(0),
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::sacrifice(PlayerSet::Opponent, NONLAND, 1),
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::ReturnCraftedCreatureAttacking,
+            players: PlayerSet::Controller,
+            filter: NONLAND,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(0),
+        },
+    ])],
     ..CardRules::EMPTY
 };

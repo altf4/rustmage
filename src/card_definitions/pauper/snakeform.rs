@@ -8,17 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::SetCreatureForm {
                 types: &["Snake"],
-                colors: 16,
+                colors: colors::GREEN,
                 base: AmountValue::Fixed(1),
             },
             Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,18 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 kinds: CREATURE_KIND,
                 relation: CastRelation::You,
                 counters: DepartureCounters::Any,
                 ..DepartureRule::ANY
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutEventCounters {
+            &[Instruction::PutEventCounters {
                 subject: Subject::Source,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceHasCounters,

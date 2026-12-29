@@ -3,11 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayTapSourceReflexive { ability: 1 }],
-        },
+        TriggeredAbility::enters(&[Instruction::MayTapSourceReflexive { ability: 1 }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
@@ -18,18 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::affect_group(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(1)),
+            &[Instruction::affect_group(
                 BattlefieldGroup::ControlledBy {
                     players: PlayerSet::Opponent,
                     kinds: 0,
@@ -38,20 +25,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
                 ),
             )],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::crew::<2>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

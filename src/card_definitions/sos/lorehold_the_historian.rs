@@ -11,16 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OPPONENT_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::discard_up_to_draw(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OfferMiracleCast(generic(2))],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OPPONENT_UPKEEP,
+            &[Instruction::discard_up_to_draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Reflexive),
+            &[Instruction::OfferMiracleCast(generic(2))],
+        ),
     ],
     ..CardRules::EMPTY
 };

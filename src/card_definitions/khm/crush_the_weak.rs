@@ -7,10 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

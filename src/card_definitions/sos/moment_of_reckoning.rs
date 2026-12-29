@@ -9,11 +9,7 @@ const RETURN: TargetRule = TargetRule::Filtered {
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Choose no modes.",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("Choose no modes."),
         SpellMode {
             text: "Return target nonland permanent card from your graveyard to the battlefield.",
             targets: TargetPlan::Groups(&[TargetSpec::one(RETURN)]),

@@ -7,38 +7,31 @@ const INCUBATE: Instruction = Instruction::CreateTokensEnteringWithCounters {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Incubate twice",
-                targets: TargetPlan::NONE,
-                program: &[INCUBATE, INCUBATE],
-            },
-            SpellMode {
-                text: "Transform controlled Incubators",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::TransformPermanents(TransformationFilter {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::modal(&[
+            SpellMode::untargeted("Incubate twice", &[INCUBATE, INCUBATE]),
+            SpellMode::untargeted(
+                "Transform controlled Incubators",
+                &[Instruction::TransformPermanents(TransformationFilter {
                     permanents: BattlefieldFilter {
                         subtype: Some("Incubator"),
                         ..BattlefieldFilter::YOURS
                     },
                     tokens_only: true,
                 })],
-            },
-            SpellMode {
-                text: "Grant first strike and deathtouch",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::grant_group(
+            ),
+            SpellMode::untargeted(
+                "Grant first strike and deathtouch",
+                &[Instruction::grant_group(
                     BattlefieldGroup::Matching(&[BattlefieldFilter {
                         subtype: Some("Phyrexian"),
                         ..BattlefieldFilter::YOURS
                     }]),
                     Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
                 )],
-            },
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

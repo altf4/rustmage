@@ -4,10 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::EachPlayerSacrificesCreatures(2)],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 0, 2, 0, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

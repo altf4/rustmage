@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
     triggers: &[
@@ -12,66 +11,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )),
             program: &[Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersManaSpent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersManaSpent {
                 color: 1,
                 minimum: 2,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2), Instruction::discard(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEvokedEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceByController],
-        },
+            &[Instruction::draw(2), Instruction::discard(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEvokedEnters,
+            &[Instruction::SacrificeSourceByController],
+        ),
     ],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         evoke_costs: &[
-            ManaCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
         ],
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 3,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 3,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(3, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

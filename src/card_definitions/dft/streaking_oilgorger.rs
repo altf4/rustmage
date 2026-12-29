@@ -22,8 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
     static_groups: GROUPS,
-    activated: &[],
-    triggers: &[],
 
     ..CardRules::EMPTY
 };

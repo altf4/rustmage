@@ -3,24 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MUTATE,
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 5,
-                colored: [0, 0, 0, 0, 1, 0],
-            }],
+            costs: &[ManaCost::with_symbols(5, &[ChoiceColor::Green])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfMutates,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfMutates,
+        &[
             Instruction::ExileUntilPermanents {
                 amount: AmountValue::SourceMutations,
                 nonland: false,
             },
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

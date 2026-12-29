@@ -3,61 +3,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 2,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::any_color(2),
-                quality: &ManaQuality::restricted(ManaRestriction::EquipmentSpellOrEquip),
-            })],
-            sorcery: false,
             once_per_turn: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    life: 2,
+                    ..ActivationCost::ZERO
+                },
+                &[Instruction::AddMana(ManaProduction::Tagged {
+                    production: &ManaProduction::any_color(2),
+                    quality: &ManaQuality::restricted(ManaRestriction::EquipmentSpellOrEquip),
+                })],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::SacrificeAttachedEquipment,
-                    filter: SacrificeFilter {
-                        subtype: Some("Equipment"),
-                        ..SacrificeFilter::ANY
-                    },
-                }),
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::grow(Subject::Targets, -4, -4)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::SacrificeAttachedEquipment,
+                        filter: SacrificeFilter {
+                            subtype: Some("Equipment"),
+                            ..SacrificeFilter::ANY
+                        },
+                    }),
+                    ..ActivationCost::TAP
+                },
+                one(TargetRule::CREATURE),
+                &[Instruction::grow(Subject::Targets, -4, -4)],
+            )
         },
     ],
     ..CardRules::EMPTY

@@ -11,12 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
-            CounterKind::Oil,
-        )),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(CounterKind::Oil)),
+        &[
             Instruction::IfSubjectHasCounter {
                 subject: Subject::Entering,
                 kind: CounterKind::Oil,
@@ -24,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::put_counters(Subject::Entering, CounterKind::Oil, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

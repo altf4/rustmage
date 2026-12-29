@@ -7,10 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Paradigm { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CastParadigmCopy],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::CastParadigmCopy],
+    )],
     ..CardRules::EMPTY
 };

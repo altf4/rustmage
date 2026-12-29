@@ -6,38 +6,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_players(PlayerSet::Controller, 3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        TriggeredAbility::enters(&[Instruction::damage_players(PlayerSet::Controller, 3)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Credit,
                 1,
             )],
-        },
+        ),
     ],
 
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::OwnUpkeep,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
-            PlayerSet::Controller,
-            AmountValue::SourceCounterQuantity(CounterKind::Credit),
-        )],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::GainLife(
+                PlayerSet::Controller,
+                AmountValue::SourceCounterQuantity(CounterKind::Credit),
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,14 +1,13 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Deal 1 damage to each opposing creature",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_group(
+        SpellMode::untargeted(
+            "Deal 1 damage to each opposing creature",
+            &[Instruction::damage_group(
                 BattlefieldGroup::OPPOSING_CREATURES,
                 AmountValue::Fixed(1),
             )],
-        },
+        ),
         SpellMode {
             text: "Deal 4 damage to target creature",
             targets: one(TargetRule::CREATURE),

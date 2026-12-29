@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_ARTIFACT_ENTERS,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_ARTIFACT_ENTERS,
+        &[
             Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

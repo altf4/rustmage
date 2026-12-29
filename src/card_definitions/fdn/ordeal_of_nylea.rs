@@ -3,26 +3,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::EquippedAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::EquippedAttacks,
+            &[
                 Instruction::put_counters(Subject::Attached, CounterKind::PlusOne, 1),
                 Instruction::SacrificeSourceIfAttachedCounters { minimum: 3 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 filter: SacrificeFilter::SOURCE,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 2,
                 true,
             ))],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

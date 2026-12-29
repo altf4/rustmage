@@ -3,22 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::HASTE)
         .union(Keywords::CANT_BLOCK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::attack_with(3, AttackerFilter::Any),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 2, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
                 skip: 1,
             },
             Instruction::ReturnSourceTappedAttackingWithCounter(CounterKind::PlusOne),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

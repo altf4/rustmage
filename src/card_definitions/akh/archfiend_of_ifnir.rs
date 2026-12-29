@@ -2,35 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            discard: true,
-
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: true,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Discarded {
+    activated: &[ActivatedAbility::cycling(generic(2))],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Discarded {
             relation: CastRelation::You,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_group_counters(
+        &[Instruction::put_group_counters(
             BattlefieldGroup::OPPOSING_CREATURES,
             CounterKind::MinusOne,
             1,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

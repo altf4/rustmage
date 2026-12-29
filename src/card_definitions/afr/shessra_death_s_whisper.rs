@@ -10,14 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: CombatRequirementDuration::ThisTurn,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::CreatureDied,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
-        },
+            &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
+        ),
     ],
 
     ..CardRules::EMPTY

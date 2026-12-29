@@ -1,16 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[
         StaticAbilityGroup {
@@ -22,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         base: &TargetRule::CREATURE,
                         predicate: &TargetPredicate::Keyword(Keywords::FLYING),
                     },
-                    discount: ManaCost {
-                        colored: [0, 0, 0, 0, 0, 0],
-                        generic: 1,
-                    },
+                    discount: generic(1),
                 },
             )],
         },

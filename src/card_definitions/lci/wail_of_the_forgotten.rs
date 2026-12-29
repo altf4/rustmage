@@ -30,11 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 AmountValue::Fixed(1),
             )],
         },
-        SpellMode {
-            text: "Look at the top three and keep one",
-            targets: TargetPlan::NONE,
-            program: &[LOOK],
-        },
+        SpellMode::untargeted("Look at the top three and keep one", &[LOOK]),
         SpellMode {
             text: "Return and discard",
             targets: TargetPlan::Groups(&[RETURN, DISCARD]),

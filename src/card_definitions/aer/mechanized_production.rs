@@ -4,16 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: ARTIFACT_KIND,
         relation: CastRelation::You,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::CreateCopyToken {
                 subject: Subject::Attached,
                 amount: 1,
             },
             Instruction::WinIfSameNamedArtifacts { minimum: 8 },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -7,25 +7,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::RetainManaColor(ChoiceColor::Red)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::InstantSorcery,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 1, 0, 0,
-            ]))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Red,
+                1,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[
                 Instruction::may(1),
                 Instruction::PayXReflexive { ability: 2 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::PLAYER),

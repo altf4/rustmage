@@ -5,11 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::Any),
         program: &[Instruction::damage(4)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanentsAndDiscardNamed {
                     count: 2,
@@ -22,11 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::damage(4)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::Any),
+        &[Instruction::damage(4)],
+    )],
     ..CardRules::EMPTY
 };

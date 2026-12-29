@@ -19,20 +19,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::mill(PlayerSet::Controller, 4),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::KindsOrSubtype {
-                    kinds: 0,
-                    subtype: "Elf",
-                },
-                count: MilledCount::All,
-                destination: MilledDestination::Hand,
-            }),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Controller, 4),
+        Instruction::SelectMilled(MilledSelectionSpec {
+            filter: MilledFilter::KindsOrSubtype {
+                kinds: 0,
+                subtype: "Elf",
+            },
+            count: MilledCount::All,
+            destination: MilledDestination::Hand,
+        }),
+    ])],
     ..CardRules::EMPTY
 };

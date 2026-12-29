@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaProduction::any_color(1),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard(1),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardsLeaveGraveyard(1),
+        &[
             Instruction::create_tokens(Card(5682), 1),
             Instruction::AffectBattlefieldGroup {
                 group: BattlefieldGroup::YOUR_PERMANENTS,
@@ -23,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

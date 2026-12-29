@@ -26,10 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ]),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        )],
         ..CardExtras::EMPTY
     },
     mode_counts: Some(&[1, 1, 2]),

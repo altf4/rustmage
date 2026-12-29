@@ -16,11 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard(0),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(0),
+            &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+        ),
     ],
     ..CardRules::EMPTY
 };

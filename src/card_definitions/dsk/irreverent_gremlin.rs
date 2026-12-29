@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
+        &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
@@ -19,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RecordOncePerTurn,
             Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

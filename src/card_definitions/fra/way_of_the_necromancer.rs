@@ -2,23 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::EnsureJaceToken,
-                Instruction::EmpowerJace(AmountValue::Fixed(2)),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_group_counters(
+        TriggeredAbility::enters(&[
+            Instruction::EnsureJaceToken,
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
+            &[Instruction::put_group_counters(
                 BattlefieldGroup::YOUR_PLANESWALKERS,
                 CounterKind::Loyalty,
                 1,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

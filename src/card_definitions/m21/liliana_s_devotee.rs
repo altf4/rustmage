@@ -4,32 +4,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Zombie"),
-                ..CreatureFilter::YOURS
-            }],
+            filters: &[CreatureFilter::YOURS.with_subtype("Zombie")],
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::CreatureDied,
             event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 1, 0, 0, 0],
-                    generic: 1,
-                },
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Black]),
                 skip: 1,
             },
             Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

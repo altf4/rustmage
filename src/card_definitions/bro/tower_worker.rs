@@ -22,22 +22,11 @@ const PAIR: StatValue = StatValue::AtLeast {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::REACH,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::ChoiceStat {
-            colors: 32,
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::ChoiceStat {
+            colors: ManaProduction::COLORLESS_MASK,
             amount: &StatValue::Sum(&[StatValue::Fixed(1), PAIR, PAIR]),
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

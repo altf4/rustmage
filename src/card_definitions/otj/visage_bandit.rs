@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             exceptions: CopyExceptions::SHAPESHIFTER_ROGUE,
             ..EntryCopyOptions::DEFAULT
         }),
-        plot_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

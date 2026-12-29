@@ -8,22 +8,13 @@ const fn sacrifice_land(subtype: &'static str) -> AdditionalCost {
     }
 }
 
-const ISLAND: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        colored: [0, 1, 0, 0, 0, 0],
-        mana_component: true,
+const ISLAND: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         additional: Some(sacrifice_land("Island")),
-        ..ActivationCost::ZERO
+        ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
     },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::cannot_be_blocked(Subject::Source)],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
+    &[Instruction::cannot_be_blocked(Subject::Source)],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
@@ -32,31 +23,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ISLAND,
         ActivatedAbility {
             cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                mana_component: true,
                 additional: Some(sacrifice_land("Swamp")),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black]))
             },
             program: &[Instruction::gain_life(1), Instruction::draw(1)],
             ..ISLAND
         },
         ActivatedAbility {
             origin: ActivationOrigin::Graveyard,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 1, 1, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::exactly(5, TargetRule::graveyard(0, TargetRelation::Opponent)),
-            program: &[
-                Instruction::EXILE,
-                Instruction::ReturnSourceToHand(TargetZone::Graveyard),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Blue, ChoiceColor::Black],
+                )),
+                TargetPlan::exactly(5, TargetRule::graveyard(0, TargetRelation::Opponent)),
+                &[
+                    Instruction::EXILE,
+                    Instruction::ReturnSourceToHand(TargetZone::Graveyard),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

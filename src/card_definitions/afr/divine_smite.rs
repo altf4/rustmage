@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )),
         &[
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Colors(4),
+                predicate: LiveTargetPredicate::Colors(colors::BLACK),
                 skip: 2,
             },
             Instruction::EXILE,

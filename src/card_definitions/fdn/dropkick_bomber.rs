@@ -1,55 +1,32 @@
 // Direct typed behavior; full Oracle and pinned XMage dependencies reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeAbilitySource],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::Filtered {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
+        &[Instruction::SacrificeAbilitySource],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+        one(TargetRule::Filtered {
             base: &TargetRule::Object(ObjectTarget {
                 other: true,
                 ..ObjectTarget::YOURS
             }),
             predicate: &TargetPredicate::Subtype("Goblin"),
         }),
-        program: &[
+        &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
             },
             Instruction::GrantUntilEndTurn { ability: 0 },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                subtype: Some("Goblin"),
-                ..CreatureFilter::OTHER_YOURS
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Goblin")],
             stats: Stats {
                 power: 1,
                 toughness: 1,

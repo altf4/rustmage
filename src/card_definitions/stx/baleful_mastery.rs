@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 1,
-    colored: [0, 0, 1, 0, 0, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(1, &[ChoiceColor::Black]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE_OR_PLANESWALKER),

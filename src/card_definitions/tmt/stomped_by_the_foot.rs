@@ -10,10 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0; 6],
-            generic: 0,
-        }),
+        kicker_cost: Some(ManaCost::ZERO),
         kicker_additional_cost: Some(AdditionalCost::sacrifice(
             SacrificeFilter::ARTIFACT_OR_CREATURE,
         )),

@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Outlaw,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
+        &[Instruction::CopyCapturedSpell {
             count: SpellCopyCount::Fixed(1),
             retarget: false,
             modification: CapturedSpellModification::None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

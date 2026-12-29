@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::ExileTopLibraryRemember {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
@@ -19,16 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::GrantExiledResultCastThisTurn,
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: Some(3),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::may(1), Instruction::TransformSource],
-        },
+            &[Instruction::may(1), Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

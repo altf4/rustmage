@@ -2,27 +2,39 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 3, 0, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 2, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 3, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 4, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::Green; 4]),
         ],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaValueMinimum {
                 filter: &CastFilter::Any,
@@ -30,8 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

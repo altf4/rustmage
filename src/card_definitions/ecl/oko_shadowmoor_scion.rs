@@ -17,56 +17,40 @@ const fn loyalty(n: i32) -> ActivationCost {
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_FIRST_MAIN,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 1, 0, 0, 0, 0],
-                    generic: 0,
-                },
+                cost: ManaCost::with_symbols(0, &[ChoiceColor::Blue]),
                 skip: 1,
             },
             Instruction::TransformSource,
         ],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-1),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::mill(PlayerSet::Controller, 3),
-                Instruction::may_recover_milled(MilledFilter::Permanent),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-1),
+                &[
+                    Instruction::mill(PlayerSet::Controller, 3),
+                    Instruction::may_recover_milled(MilledFilter::Permanent),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-3),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5474), 2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-3),
+                &[Instruction::create_tokens(Card(5474), 2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-6),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblemForChosenCreatureType(Card(5475))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(-6),
+                &[Instruction::CreateEmblemForChosenCreatureType(Card(5475))],
+            )
         },
     ],
     extras: &CardExtras {

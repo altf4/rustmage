@@ -405,6 +405,21 @@ pub struct SpellMode {
     pub program: &'static [Instruction],
 }
 
+impl SpellMode {
+    pub const fn untargeted(text: &'static str, program: &'static [Instruction]) -> Self {
+        Self {
+            text,
+            targets: TargetPlan::NONE,
+            program,
+        }
+    }
+
+    /// A zero-mode combination. The selection rule determines whether it is legal.
+    pub const fn no_modes(text: &'static str) -> Self {
+        Self::untargeted(text, &[])
+    }
+}
+
 /// A command-zone dungeon room. Its printed triggered ability has the same
 /// ordinal in CardRules::triggers. Arrows refer to ordinals in this dungeon.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1375,6 +1390,18 @@ impl ChoiceColor {
         self as usize
     }
 }
+/// Color masks for costs, effects and filters. Colorless is not a color.
+pub mod colors {
+    use super::ChoiceColor;
+
+    pub const WHITE: u8 = 1 << ChoiceColor::White.index();
+    pub const BLUE: u8 = 1 << ChoiceColor::Blue.index();
+    pub const BLACK: u8 = 1 << ChoiceColor::Black.index();
+    pub const RED: u8 = 1 << ChoiceColor::Red.index();
+    pub const GREEN: u8 = 1 << ChoiceColor::Green.index();
+    pub const ALL: u8 = WHITE | BLUE | BLACK | RED | GREEN;
+}
+
 /// Validated index into the pinned complete creature-type taxonomy; wire values
 /// remain readable names and no owned String is stored in a game branch.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2023,13 +2050,22 @@ impl ManaSplit {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaProduction {
+    /// The sixth mana component is available to mana production but not color choices.
+    pub const COLORLESS_MASK: u8 = 1 << 5;
+
+    pub const fn colored(color: ChoiceColor, amount: u32) -> Self {
+        let mut mana = [0; 6];
+        mana[color.index()] = amount;
+        Self::Fixed(mana)
+    }
+
+    pub const fn colorless(amount: u32) -> Self {
+        Self::Fixed([0, 0, 0, 0, 0, amount])
+    }
+
     pub const fn any_color(amount: u32) -> Self {
         Self::Choice {
-            mask: (1 << ChoiceColor::White.index())
-                | (1 << ChoiceColor::Blue.index())
-                | (1 << ChoiceColor::Black.index())
-                | (1 << ChoiceColor::Red.index())
-                | (1 << ChoiceColor::Green.index()),
+            mask: colors::ALL,
             amount,
         }
     }
@@ -4149,6 +4185,21 @@ pub enum DisguiseCostModifier {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManaCost {
+    /// A generic amount followed by the printed colored symbols. Repeat
+    /// a color for each symbol of that color in the cost.
+    pub const fn with_symbols(generic: u32, symbols: &[ChoiceColor]) -> Self {
+        let mut cost = Self {
+            generic,
+            ..Self::ZERO
+        };
+        let mut i = 0;
+        while i < symbols.len() {
+            cost.colored[symbols[i].index()] += 1;
+            i += 1;
+        }
+        cost
+    }
+
     /// Alternatives exist only for a declared price. A missing price must not
     /// introduce a free route or promote an alternative to the primary price.
     #[doc(hidden)]
@@ -15783,18 +15834,55 @@ pub struct TriggeredAbility {
 }
 
 impl TriggeredAbility {
-    /// The next-spell effect decides which cast fires this delayed callback.
-    pub const DELAYED_SPELL_COPY: Self = Self {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::COPY_SPELL],
-    };
+    pub const fn untargeted(condition: TriggerCondition, program: &'static [Instruction]) -> Self {
+        Self {
+            condition,
+            targets: TargetPlan::NONE,
+            program,
+        }
+    }
 
-    pub const TRAINING: Self = Self {
-        condition: TriggerCondition::SelfAttacksWithGreaterPower,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Train],
-    };
+    pub const fn enters(program: &'static [Instruction]) -> Self {
+        Self::untargeted(TriggerCondition::SelfEnters, program)
+    }
+
+    pub const fn dies(program: &'static [Instruction]) -> Self {
+        Self::untargeted(TriggerCondition::SelfDies, program)
+    }
+
+    pub const fn attacks(program: &'static [Instruction]) -> Self {
+        Self::untargeted(TriggerCondition::SelfAttacks, program)
+    }
+
+    pub const fn ward<const GENERIC: u16>() -> Self {
+        Self::untargeted(
+            TriggerCondition::Ward,
+            const {
+                &[Instruction::counter_unless_pay(
+                    CounterSubject::Related,
+                    GENERIC,
+                )]
+            },
+        )
+    }
+
+    pub const PROWESS: Self = Self::untargeted(
+        TriggerCondition::SpellCast {
+            relation: CastRelation::You,
+            filter: CastFilter::Noncreature,
+            ordinal: None,
+        },
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    );
+
+    /// The next-spell effect decides which cast fires this delayed callback.
+    pub const DELAYED_SPELL_COPY: Self =
+        Self::untargeted(TriggerCondition::Reflexive, &[Instruction::COPY_SPELL]);
+
+    pub const TRAINING: Self = Self::untargeted(
+        TriggerCondition::SelfAttacksWithGreaterPower,
+        &[Instruction::Train],
+    );
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -15815,6 +15903,24 @@ pub struct ActivationCost {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivationCost {
+    /// A printed mana component, including an explicit {0}. An ability
+    /// with no mana component instead starts from ZERO.
+    pub const fn mana(mana: ManaCost) -> Self {
+        Self {
+            generic: mana.generic,
+            colored: mana.colored,
+            mana_component: true,
+            ..Self::ZERO
+        }
+    }
+
+    pub const fn loyalty(change: i32) -> Self {
+        Self {
+            loyalty: Some(change),
+            ..Self::ZERO
+        }
+    }
+
     pub const TAP: Self = Self {
         tap: true,
         ..Self::ZERO
@@ -16086,6 +16192,57 @@ impl ManaFollowup {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ActivatedAbility {
+    pub const fn cycling(mana: ManaCost) -> Self {
+        Self::cycling_with(mana, const { &[Instruction::draw(1)] })
+    }
+
+    /// Cycling and typecycling use the same timing, discard and cycle event.
+    pub const fn cycling_with(mana: ManaCost, program: &'static [Instruction]) -> Self {
+        Self {
+            origin: ActivationOrigin::Hand,
+            cycling: true,
+            ..Self::untargeted(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(mana)
+                },
+                program,
+            )
+        }
+    }
+
+    pub const fn equip(mana: ManaCost) -> Self {
+        Self::equip_to(mana, TargetRule::YOUR_CREATURE)
+    }
+
+    pub const fn equip_to(mana: ManaCost, recipient: TargetRule) -> Self {
+        Self {
+            sorcery: true,
+            ..Self::battlefield(
+                ActivationCost::mana(mana),
+                TargetPlan::Single(TargetSpec::one(recipient)),
+                &[Instruction::AttachSource],
+            )
+        }
+    }
+
+    pub const fn crew<const MINIMUM: u16>() -> Self {
+        Self::untargeted(
+            ActivationCost::ZERO,
+            &[Instruction::Crew { minimum: MINIMUM }],
+        )
+    }
+
+    pub const fn saddle<const MINIMUM: u16>() -> Self {
+        Self {
+            sorcery: true,
+            ..Self::untargeted(
+                ActivationCost::ZERO,
+                &[Instruction::BecomeSaddled { minimum: MINIMUM }],
+            )
+        }
+    }
+
     pub const fn battlefield(
         cost: ActivationCost,
         targets: TargetPlan,
@@ -16112,24 +16269,28 @@ impl ActivatedAbility {
         Self::untargeted(ActivationCost::TAP, program)
     }
 
-    pub const TAP_WHITE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        1, 0, 0, 0, 0, 0,
-    ]))]);
-    pub const TAP_BLUE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        0, 1, 0, 0, 0, 0,
-    ]))]);
-    pub const TAP_BLACK: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 1, 0, 0, 0,
-    ]))]);
-    pub const TAP_RED: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 1, 0, 0,
-    ]))]);
-    pub const TAP_GREEN: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 1, 0,
-    ]))]);
-    pub const TAP_COLORLESS: Self = Self::tap(&[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))]);
+    pub const TAP_WHITE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::colored(
+        ChoiceColor::White,
+        1,
+    ))]);
+    pub const TAP_BLUE: Self = Self::tap(&[Instruction::AddMana(ManaProduction::colored(
+        ChoiceColor::Blue,
+        1,
+    ))]);
+    pub const TAP_BLACK: Self = Self::tap(&[Instruction::AddMana(ManaProduction::colored(
+        ChoiceColor::Black,
+        1,
+    ))]);
+    pub const TAP_RED: Self = Self::tap(&[Instruction::AddMana(ManaProduction::colored(
+        ChoiceColor::Red,
+        1,
+    ))]);
+    pub const TAP_GREEN: Self = Self::tap(&[Instruction::AddMana(ManaProduction::colored(
+        ChoiceColor::Green,
+        1,
+    ))]);
+    pub const TAP_COLORLESS: Self =
+        Self::tap(&[Instruction::AddMana(ManaProduction::colorless(1))]);
     pub const TAP_ANY_COLOR: Self =
         Self::tap(&[Instruction::AddMana(ManaProduction::any_color(1))]);
     pub const TAP_CHOSEN_COLOR: Self =
@@ -16156,20 +16317,12 @@ impl ActivatedAbility {
     /// or activation restrictions.
     pub const fn reconfigure(mana: ManaCost) -> [Self; 2] {
         let attach = Self {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: mana.generic,
-                colored: mana.colored,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
-            program: &[Instruction::ReconfigureAttach],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..Self::battlefield(
+                ActivationCost::mana(mana),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
+                &[Instruction::ReconfigureAttach],
+            )
         };
         let unattach = Self {
             guard: ActivationGuard::AttachedToCreature,
@@ -16181,22 +16334,13 @@ impl ActivatedAbility {
     }
 
     pub const fn ninjutsu(mana: ManaCost) -> Self {
+        let cost = ActivationCost {
+            additional: Some(AdditionalCost::RETURN_UNBLOCKED_ATTACKER),
+            ..ActivationCost::mana(mana)
+        };
         Self {
             origin: ActivationOrigin::Hand,
-            cost: ActivationCost {
-                generic: mana.generic,
-                colored: mana.colored,
-                mana_component: true,
-                additional: Some(AdditionalCost::RETURN_UNBLOCKED_ATTACKER),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutHandSourceAttacking],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..Self::untargeted(cost, &[Instruction::PutHandSourceAttacking])
         }
     }
 
@@ -16227,19 +16371,8 @@ impl ActivatedAbility {
     pub const fn unearth(mana: ManaCost) -> Self {
         Self {
             origin: ActivationOrigin::Graveyard,
-            cost: ActivationCost {
-                generic: mana.generic,
-                colored: mana.colored,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Unearth],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..Self::untargeted(ActivationCost::mana(mana), &[Instruction::Unearth])
         }
     }
 

@@ -15,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     required_kinds: ARTIFACT_KIND,
                     ..CreatureFilter::YOURS
                 },
-                CreatureFilter {
-                    subtype: Some("Hero"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Hero"),
             ],
             value: StatValue::Sum(&[
                 StatValue::Count(ARTIFICERS),
@@ -34,21 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [1, 1, 0, 0, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
+        0,
+        &[ChoiceColor::White, ChoiceColor::Blue],
+    ))],
     ..CardRules::EMPTY
 };

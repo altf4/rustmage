@@ -15,21 +15,17 @@ const TAP_CITIZEN: ResolutionCost = ResolutionCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Controller,
-                costs: &[TAP_CITIZEN],
-                skip: 2,
-            },
-            Instruction::grow(Subject::Source, 1, 0),
-            Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::LIFELINK,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::MayPayCostsFor {
+            players: PlayerSet::Controller,
+            costs: &[TAP_CITIZEN],
+            skip: 2,
+        },
+        Instruction::grow(Subject::Source, 1, 0),
+        Instruction::GrantKeywords {
+            subject: Subject::Source,
+            keywords: Keywords::LIFELINK,
+        },
+    ])],
     ..CardRules::EMPTY
 };

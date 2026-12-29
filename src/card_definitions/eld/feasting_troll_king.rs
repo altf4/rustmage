@@ -1,27 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 6),
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersIfCastFromOwnHand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card::from_catalogue_id(5246), 3)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersIfCastFromOwnHand,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5246), 3)],
+    )],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::SacrificePermanents(3),
-                filter: SacrificeFilter::FOOD,
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
         guard: ActivationGuard::OwnTurn,
+        origin: ActivationOrigin::Graveyard,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::SacrificePermanents(3),
+                    filter: SacrificeFilter::FOOD,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::ReturnSource(ReturnSpec::OWNER)],
+        )
     }],
     ..CardRules::EMPTY
 };

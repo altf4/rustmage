@@ -2,15 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacksWhileSaddled,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfAttacksWhileSaddled,
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::AllOf(&[
                     SearchFilter::Nonland,
                     SearchFilter::KindsManaValue {
@@ -22,18 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
                 false,
             ))],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BecomeSaddled { minimum: 4 }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::saddle::<4>()],
     ..CardRules::EMPTY
 };

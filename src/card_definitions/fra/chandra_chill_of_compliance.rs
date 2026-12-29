@@ -23,65 +23,47 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ArrangeLibrary {
-                player: PlayerSet::Controller,
-                operation: LibraryArrangement::ReturnSurveilledNoncreatureNonland,
-                amount: AmountValue::Fixed(1),
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::ArrangeLibrary {
+                    player: PlayerSet::Controller,
+                    operation: LibraryArrangement::ReturnSurveilledNoncreatureNonland,
+                    amount: AmountValue::Fixed(1),
+                }],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 1, 0, 0, 0, 0]),
-                quality: &ManaQuality::restricted(ManaRestriction::NoncreatureSpell),
-            })],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(1),
+                &[Instruction::AddMana(ManaProduction::Tagged {
+                    production: &ManaProduction::colored(ChoiceColor::Blue, 1),
+                    quality: &ManaQuality::restricted(ManaRestriction::NoncreatureSpell),
+                })],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[
-                Instruction::SourceCounterCost {
-                    kind: CounterKind::Loyalty,
-                },
-                Instruction::Tap(Subject::Targets),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: AmountValue::ChosenX,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(0),
+                one(TargetRule::ARTIFACT_OR_CREATURE),
+                &[
+                    Instruction::SourceCounterCost {
+                        kind: CounterKind::Loyalty,
+                    },
+                    Instruction::Tap(Subject::Targets),
+                    Instruction::PutCounters {
+                        subject: Subject::Targets,
+                        kind: CounterKind::Stun,
+                        amount: AmountValue::ChosenX,
+                    },
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-6),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(5466))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(-6), &[Instruction::CreateEmblem(Card(5466))])
         },
     ],
     ..CardRules::EMPTY

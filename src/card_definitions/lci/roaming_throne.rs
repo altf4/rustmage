@@ -1,11 +1,7 @@
 // The chosen type is attached to the exact active entry-choice ability.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Ward,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-    }],
+    triggers: &[TriggeredAbility::ward::<2>()],
     static_groups: &[
         StaticAbilityGroup {
             line: 2,

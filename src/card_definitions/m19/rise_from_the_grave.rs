@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CharacteristicAddition {
                 card_types: 0,
                 creature_types: &["Zombie"],
-                colors: 1 << ChoiceColor::Black.index(),
+                colors: colors::BLACK,
                 duration: AnimationDuration::Permanent,
             },
         )],

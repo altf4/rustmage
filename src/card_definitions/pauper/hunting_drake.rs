@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::Colors(24),
+            predicate: &TargetPredicate::Colors(colors::RED | colors::GREEN),
         }),
         program: &[Instruction::TopLibrary],
     }],

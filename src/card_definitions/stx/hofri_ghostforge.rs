@@ -5,17 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
-                CreatureFilter {
-                    subtype: Some("Spirit"),
-                    ..CreatureFilter::YOURS
-                },
+                CreatureFilter::YOURS.with_subtype("Spirit"),
                 Keywords::TRAMPLE.union(Keywords::HASTE),
             )),
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    subtype: Some("Spirit"),
-                    ..CreatureFilter::YOURS
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Spirit")],
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -24,25 +18,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
                 ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileDeathAndCopyWithLinkedTrigger {
+            &[Instruction::ExileDeathAndCopyWithLinkedTrigger {
                 exceptions: &CopyExceptions {
                     add_spirit_subtype: true,
                     ..CopyExceptions::NONE
                 },
                 ability: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CopiedTemplate(&TriggerCondition::SelfLeaves),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToGraveyard],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CopiedTemplate(&TriggerCondition::SelfLeaves),
+            &[Instruction::ReturnLinkedExileToGraveyard],
+        ),
     ],
     ..CardRules::EMPTY
 };

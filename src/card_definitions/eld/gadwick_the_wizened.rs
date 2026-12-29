@@ -1,20 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(
-                PlayerSet::Controller,
-                AmountValue::ChosenX,
-            )],
-        },
+        TriggeredAbility::enters(&[Instruction::Draw(
+            PlayerSet::Controller,
+            AmountValue::ChosenX,
+        )]),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Colors {
                     filter: &CastFilter::Any,
-                    mask: 2,
+                    mask: colors::BLUE,
                 },
                 ordinal: None,
             },

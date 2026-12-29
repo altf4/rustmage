@@ -16,10 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHand,
                     players: PlayerSet::Controller,
@@ -34,11 +33,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::draw(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::sacrifice(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::sacrifice(
                 PlayerSet::Opponent,
                 SacrificeFilter {
                     tokens: Some(false),
@@ -46,12 +44,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 1,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TakeDelayedBattlefieldObjectsUntilEndTurn],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::EACH_BEGINNING_OF_COMBAT,
+            &[Instruction::TakeDelayedBattlefieldObjectsUntilEndTurn],
+        ),
     ],
     ..CardRules::EMPTY
 };

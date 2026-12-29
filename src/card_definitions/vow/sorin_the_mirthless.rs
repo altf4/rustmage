@@ -6,62 +6,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LookAtLibraryTops(PlayerSet::Controller),
-                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
-                Instruction::RevealTopToHandLoseManaValue,
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(1),
+                &[
+                    Instruction::LookAtLibraryTops(PlayerSet::Controller),
+                    Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
+                    Instruction::RevealTopToHandLoseManaValue,
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::from_catalogue_id(7802), 1)],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-2),
+                &[Instruction::create_tokens(Card::from_catalogue_id(7802), 1)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: false,
-                tap: false,
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::damage(13), Instruction::gain_life(13)],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            guard: ActivationGuard::Always,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-7),
+                one(TargetRule::Any),
+                &[Instruction::damage(13), Instruction::gain_life(13)],
+            )
         },
     ],
     ..CardRules::EMPTY

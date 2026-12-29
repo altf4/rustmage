@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     effect: Effect::Emblem,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::InstantSorcery,
-                mask: 1 << 3,
+                mask: colors::RED,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
-    }],
+        &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
+    )],
     ..CardRules::EMPTY
 };

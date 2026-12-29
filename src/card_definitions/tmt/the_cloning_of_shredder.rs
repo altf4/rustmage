@@ -10,16 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::CreateCapturedCopy,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyLinkedExiledAsMutant],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyLinkedExiledAsMutant],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::CopyLinkedExiledAsMutant],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::CopyLinkedExiledAsMutant],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -6,11 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileUnderControl],
-        },
+        TriggeredAbility::dies(&[Instruction::ReturnLinkedExileUnderControl]),
     ],
     ..CardRules::EMPTY
 };

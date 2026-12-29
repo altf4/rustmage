@@ -1,15 +1,9 @@
-const CHARGE: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        mana_component: true,
+const CHARGE: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost {
         tap: true,
-        ..ActivationCost::ZERO
+        ..ActivationCost::mana(ManaCost::ZERO)
     },
-    targets: TargetPlan::NONE,
-    program: &[
+    &[
         Instruction::ActivationXWithMinimum {
             symbols: 2,
             minimum: 0,
@@ -20,9 +14,7 @@ const CHARGE: ActivatedAbility = ActivatedAbility {
             amount: AmountValue::ChosenX,
         },
     ],
-    sorcery: false,
-    once_per_turn: false,
-};
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
@@ -30,11 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         CHARGE,
         ActivatedAbility {
             cost: ActivationCost {
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                generic: 3,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(3))
             },
             program: &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,

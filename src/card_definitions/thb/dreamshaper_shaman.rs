@@ -1,15 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::MayPayCosts {
                 costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        generic: 2,
-                        colored: [0, 0, 0, 1, 0, 0],
-                    },
+                    mana: ManaCost::with_symbols(2, &[ChoiceColor::Red]),
                     objects: Some(ResolutionObjectCost {
                         count: 1,
                         cost: AdditionalCost::sacrifice(SacrificeFilter {
@@ -35,6 +31,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

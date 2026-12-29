@@ -15,11 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ScheduleNextEndStepWithTargets { ability: 1 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64::MAX)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64::MAX)],
+        ),
     ],
     ..CardRules::EMPTY
 };

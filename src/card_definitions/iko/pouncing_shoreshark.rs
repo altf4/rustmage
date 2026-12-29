@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MUTATE.union(Keywords::FLASH),
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 3,
-                colored: [0, 1, 0, 0, 0, 0],
-            }],
+            costs: &[ManaCost::with_symbols(3, &[ChoiceColor::Blue])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY

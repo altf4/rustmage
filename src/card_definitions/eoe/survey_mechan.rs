@@ -12,30 +12,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 10,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(10))
         },
-        targets: TargetPlan::Groups(&[
+        TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
             TargetSpec::one(TargetRule::PLAYER),
         ]),
-        program: &[
+        &[
             Instruction::SelectGroup(0),
             Instruction::damage(3),
             Instruction::SelectGroup(1),
             Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
             Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

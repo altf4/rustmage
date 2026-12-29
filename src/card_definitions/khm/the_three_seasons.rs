@@ -5,27 +5,25 @@ const SNOW_GRAVE: TargetRule = TargetRule::Filtered {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::mill(PlayerSet::Controller, 3)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::mill(PlayerSet::Controller, 3)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::up_to(2, SNOW_GRAVE),
             program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ShuffleFromEachGraveyard,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter::ANY,
                 amount: AmountValue::Fixed(3),
                 optional_skip: None,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

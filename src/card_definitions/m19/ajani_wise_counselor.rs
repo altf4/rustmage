@@ -6,57 +6,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(
-                PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
-            )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(2),
+                &[Instruction::GainLife(
+                    PlayerSet::Controller,
+                    AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+                )],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow_group(
-                BattlefieldGroup::YOUR_CREATURES,
-                2,
-                2,
-            )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-3),
+                &[Instruction::grow_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    2,
+                    2,
+                )],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::CREATURE),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Stat(StatValue::ControllerLife),
-            }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(-9),
+                one(TargetRule::CREATURE),
+                &[Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Stat(StatValue::ControllerLife),
+                }],
+            )
         },
     ],
     ..CardRules::EMPTY

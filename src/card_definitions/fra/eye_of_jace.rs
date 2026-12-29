@@ -1,10 +1,9 @@
 // Direct Oracle and pinned XMage behavior; gated pending integration tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::surveil(1),
             Instruction::If {
                 guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
@@ -14,6 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::damage_players(PlayerSet::Opponent, 2),
             Instruction::gain_life(2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

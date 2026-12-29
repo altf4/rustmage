@@ -2,10 +2,8 @@
 // many cards, then select one privately and bottom the rest in random order.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
             LibraryLook::Amount(AmountValue::Stat(
                 StatValue::DistinctControlledCreatureTypesExcept("Borg"),
             )),
@@ -16,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
             },
-        ))],
-    }],
+        ),
+    )])],
     ..CardRules::EMPTY
 };

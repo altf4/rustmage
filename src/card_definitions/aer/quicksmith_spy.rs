@@ -9,19 +9,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::draw(1)])],
     ..CardRules::EMPTY
 };

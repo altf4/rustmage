@@ -7,22 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::OTHER_CREATURE),
-        program: &[Instruction::FightSource],
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Black, ChoiceColor::Green],
+        )),
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::FightSource],
+    )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
@@ -32,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
         escape_cost: Some((
-            ManaCost {
-                generic: 4,
-                colored: [0, 0, 1, 0, 1, 0],
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::Black, ChoiceColor::Green]),
             6,
         )),
         ..CardExtras::EMPTY

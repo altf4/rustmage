@@ -10,65 +10,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
+        ActivatedAbility::equip(generic(2)),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana(generic(1))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutGrantorCounter(CounterKind::Bait)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::PutGrantorCounter(CounterKind::Bait)],
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedBecomesUntapped,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedBecomesUntapped,
+        &[
             Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::Bait,
                 skip: 1,
             },
             Instruction::create_tokens(Card(5317), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

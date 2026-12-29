@@ -17,11 +17,7 @@ const MODES: &[SpellMode] = &[
         targets: one(TargetRule::ENCHANTMENT),
         program: &[Instruction::DESTROY],
     },
-    SpellMode {
-        text: "Draw two cards",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(2)],
-    },
+    SpellMode::untargeted("Draw two cards", &[Instruction::draw(2)]),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

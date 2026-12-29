@@ -9,17 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::create_tokens(Card(5296), 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
                     subtype: Some("Clue"),
                     ..SacrificeFilter::ANY
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn],
-        },
+            &[Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn],
+        ),
     ],
     ..CardRules::EMPTY
 };

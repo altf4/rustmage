@@ -1,25 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility::tap_for_colors::<21>(),
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::BLACK | colors::GREEN }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 tap: true,
                 sacrifice: true,
-                generic: 0,
-                colored: [1, 0, 1, 0, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::White, ChoiceColor::Black, ChoiceColor::Green],
+                ))
             },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

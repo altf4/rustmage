@@ -5,11 +5,7 @@ const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(EN
 const LAND: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Choose no modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("Choose no modes"),
         SpellMode {
             text: "Artifact",
             targets: TargetPlan::Single(ARTIFACT),

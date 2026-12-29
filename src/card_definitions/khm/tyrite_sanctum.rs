@@ -6,10 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::CREATURE,
@@ -26,11 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
                 tap: true,
                 sacrifice: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(4))
             },
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::PERMANENT,

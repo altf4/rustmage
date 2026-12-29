@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             kind: EffectChoiceKind::TapPermanents(1),
             filter: SacrificeFilter::ARTIFACT,
         }),
-        cost_alternatives: &[ManaCost {
-            generic: 1,
-            colored: [0, 2, 0, 0, 0, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue; 2])],
         mana_alternative_replaces_additional: true,
         ..CardExtras::EMPTY
     },

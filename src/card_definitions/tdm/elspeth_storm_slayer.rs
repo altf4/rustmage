@@ -22,51 +22,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5318), 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(1), &[Instruction::create_tokens(Card(5318), 1)])
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::affect_group(
-                    BattlefieldGroup::YOUR_CREATURES,
-                    BattlefieldGroupEffect::AddCounters {
-                        kind: CounterKind::PlusOne,
-                        amount: AmountValue::Fixed(1),
-                        remember: true,
-                    },
-                ),
-                Instruction::GrantRememberedCreaturesUntilNextTurn(Keywords::FLYING),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(0),
+                &[
+                    Instruction::affect_group(
+                        BattlefieldGroup::YOUR_CREATURES,
+                        BattlefieldGroupEffect::AddCounters {
+                            kind: CounterKind::PlusOne,
+                            amount: AmountValue::Fixed(1),
+                            remember: true,
+                        },
+                    ),
+                    Instruction::GrantRememberedCreaturesUntilNextTurn(Keywords::FLYING),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-3),
-            targets: one(TargetRule::Object(ObjectTarget {
-                kinds: CREATURE_KIND,
-                min_mana: 3,
-                ..ObjectTarget::OPPONENTS
-            })),
-            program: &[Instruction::DESTROY],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                loyalty(-3),
+                one(TargetRule::Object(ObjectTarget {
+                    kinds: CREATURE_KIND,
+                    min_mana: 3,
+                    ..ObjectTarget::OPPONENTS
+                })),
+                &[Instruction::DESTROY],
+            )
         },
     ],
     ..CardRules::EMPTY

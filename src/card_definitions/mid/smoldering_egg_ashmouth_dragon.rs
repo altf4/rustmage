@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 0,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -15,8 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Ember,
@@ -30,6 +29,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RemoveAllSourceCounters(CounterKind::Ember),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

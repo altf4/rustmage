@@ -13,61 +13,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::attachment_stats(0, 0)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamage,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedDealtCombatDamage,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Charge,
             1,
         )],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: one(TargetRule::YOUR_CREATURE),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
+        ActivatedAbility::equip(generic(1)),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Charge), 1)),
-                loyalty: None,
+                ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::modal(&[
+            &[Instruction::modal(&[
                 SpellMode {
                     text: "Untap target land.",
                     targets: one(TargetRule::LAND),
@@ -78,19 +39,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     targets: one(TargetRule::CREATURE),
                     program: &[Instruction::prevent_blocking(Subject::Targets)],
                 },
-                SpellMode {
-                    text: "Put a +1/+1 counter on equipped creature.",
-                    targets: TargetPlan::NONE,
-                    program: &[Instruction::put_counters(
+                SpellMode::untargeted(
+                    "Put a +1/+1 counter on equipped creature.",
+                    &[Instruction::put_counters(
                         Subject::Attached,
                         CounterKind::PlusOne,
                         1,
                     )],
-                },
+                ),
             ])],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

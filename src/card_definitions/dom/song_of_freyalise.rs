@@ -1,24 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
                 0,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
                 0,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::affect_group(
                     BattlefieldGroup::YOUR_CREATURES,
                     BattlefieldGroupEffect::AddCounters {
@@ -33,7 +30,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         .union(Keywords::INDESTRUCTIBLE),
                 ),
             ],
-        },
+        ),
     ],
     activated: &[ActivatedAbility::TAP_ANY_COLOR],
     extras: &CardExtras {

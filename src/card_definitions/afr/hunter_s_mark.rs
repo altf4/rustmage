@@ -18,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
                     base: &TargetRule::opposing_permanent(0),
-                    predicate: &TargetPredicate::Colors(2),
+                    predicate: &TargetPredicate::Colors(colors::BLUE),
                 },
                 discount: generic(3),
             },

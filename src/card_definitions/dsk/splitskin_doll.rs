@@ -1,23 +1,19 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::draw(1),
-            Instruction::If {
-                guard: StepGuard::at_most(
-                    StatValue::ControlledCreaturePowerAtMost {
-                        maximum: 2,
-                        other: true,
-                    },
-                    0,
-                ),
-                skip: 1,
-            },
-            Instruction::discard(1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::draw(1),
+        Instruction::If {
+            guard: StepGuard::at_most(
+                StatValue::ControlledCreaturePowerAtMost {
+                    maximum: 2,
+                    other: true,
+                },
+                0,
+            ),
+            skip: 1,
+        },
+        Instruction::discard(1),
+    ])],
     ..CardRules::EMPTY
 };

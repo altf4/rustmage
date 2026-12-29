@@ -3,10 +3,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
     fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-        filters: &[CreatureFilter {
-            subtype: Some("Ninja"),
-            ..CreatureFilter::YOURS
-        }],
+        filters: &[CreatureFilter::YOURS.with_subtype("Ninja")],
         stats: Stats {
             power: 1,
             toughness: 1,

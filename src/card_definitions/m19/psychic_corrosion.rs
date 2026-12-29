@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::You,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::mill(PlayerSet::Opponent, 2)],
-    }],
+        &[Instruction::mill(PlayerSet::Opponent, 2)],
+    )],
     ..CardRules::EMPTY
 };

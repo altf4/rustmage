@@ -1,12 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchLibraryAndOrGraveyardToHand(
-            SearchFilter::Name("Gideon, Martial Paragon"),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
+            "Gideon, Martial Paragon",
+        )),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

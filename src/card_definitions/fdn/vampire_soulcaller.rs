@@ -5,15 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[Instruction::RETURN_TO_HAND],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING.union(Keywords::CANT_BLOCK),
     ..CardRules::EMPTY
 };

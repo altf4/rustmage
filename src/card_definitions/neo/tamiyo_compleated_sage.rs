@@ -10,62 +10,43 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
-            program: &[
-                Instruction::Tap(Subject::Targets),
-                Instruction::PreventNextControllerUntap(Subject::Targets),
-            ],
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
+                &[
+                    Instruction::Tap(Subject::Targets),
+                    Instruction::PreventNextControllerUntap(Subject::Targets),
+                ],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::ManaValueExactly {
-                base: &TargetRule::Object(ObjectTarget {
-                    kinds: PERMANENT_KINDS,
-                    nonland: true,
-                    ..ObjectTarget::YOUR_GRAVEYARD
+            sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(0),
+                one(TargetRule::ManaValueExactly {
+                    base: &TargetRule::Object(ObjectTarget {
+                        kinds: PERMANENT_KINDS,
+                        nonland: true,
+                        ..ObjectTarget::YOUR_GRAVEYARD
+                    }),
+                    amount: AmountValue::ChosenX,
+                    value: None,
                 }),
-                amount: AmountValue::ChosenX,
-                value: None,
-            }),
-            program: &[
-                Instruction::SourceCounterCost {
-                    kind: CounterKind::Loyalty,
-                },
-                Instruction::ExileAndCopyGraveyardCard,
-            ],
-            guard: ActivationGuard::Always,
-            sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+                &[
+                    Instruction::SourceCounterCost {
+                        kind: CounterKind::Loyalty,
+                    },
+                    Instruction::ExileAndCopyGraveyardCard,
+                ],
+            )
         },
         ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(7506), 1)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-7),
+                &[Instruction::create_tokens(Card(7506), 1)],
+            )
         },
     ],
     extras: &CardExtras {

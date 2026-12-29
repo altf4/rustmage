@@ -13,14 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-            &EntryPredicate::subtypes(&["Sphinx"]),
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::OpponentPartitionsRevealedLibraryPiles(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Sphinx",
+        ]))),
+        &[Instruction::OpponentPartitionsRevealedLibraryPiles(
             AmountValue::Fixed(4),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

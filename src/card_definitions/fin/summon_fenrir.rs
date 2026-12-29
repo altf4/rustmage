@@ -2,39 +2,35 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::search(SearchSpec::to_battlefield(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::search(SearchSpec::to_battlefield(
                 SearchFilter::BasicLand,
                 1,
                 true,
             ))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DelayNextCreatureSpell { ability: 3 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::DelayNextCreatureSpell { ability: 3 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::If {
                     guard: StepGuard::ControlsGreatestCreaturePower,
                     skip: 1,
                 },
                 Instruction::draw(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedSpellCastCreature,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCastEntryCounters {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedSpellCastCreature,
+            &[Instruction::AddCastEntryCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

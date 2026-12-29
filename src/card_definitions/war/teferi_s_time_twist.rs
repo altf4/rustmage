@@ -10,10 +10,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[
             Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&[
                 TypeEntryCounter {
                     kinds: CREATURE_KIND,
@@ -22,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ]),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

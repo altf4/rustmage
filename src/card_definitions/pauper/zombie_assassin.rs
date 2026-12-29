@@ -1,26 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            exile_self: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyardCards(2),
                 filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            exile_self: true,
+            ..ActivationCost::TAP
         },
-        targets: one(TargetRule::Filtered {
+        one(TargetRule::Filtered {
             base: &TargetRule::CREATURE,
-            predicate: &TargetPredicate::WithoutColors(4),
+            predicate: &TargetPredicate::WithoutColors(colors::BLACK),
         }),
-        program: &[Instruction::DESTROY_WITHOUT_REGENERATION],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::DESTROY_WITHOUT_REGENERATION],
+    )],
     ..CardRules::EMPTY
 };

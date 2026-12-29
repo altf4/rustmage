@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec::CREATURE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Vehicle"]),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileAttached],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSubtypeAttacksAny(&["Vehicle"]),
+        &[Instruction::ExileAttached],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

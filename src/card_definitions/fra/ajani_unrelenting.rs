@@ -6,20 +6,7 @@ const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbili
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: Some(change),
-        },
+        cost: ActivationCost::loyalty(change),
         targets: TargetPlan::NONE,
         program,
         sorcery: true,
@@ -28,11 +15,10 @@ const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbili
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LoyaltyAbilityActivated,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::create_tokens(Card(5298), 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LoyaltyAbilityActivated,
+        &[Instruction::create_tokens(Card(5298), 1)],
+    )],
     activated: &[
         loyalty(
             1,

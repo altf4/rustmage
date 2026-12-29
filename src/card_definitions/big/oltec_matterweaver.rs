@@ -1,18 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Creature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Create a Gnome.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::create_tokens(Card(5267), 1)],
-            },
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Create a Gnome.",
+                &[Instruction::create_tokens(Card(5267), 1)],
+            ),
             SpellMode {
                 text: "Copy an artifact token you control.",
                 targets: one(TargetRule::Filtered {
@@ -25,6 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

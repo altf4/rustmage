@@ -14,15 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileRandomGraveyardRemember(3),
-            Instruction::CopyRememberedExileCastFree {
-                excluded_kinds: CREATURE_KIND | LAND_KIND,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ExileRandomGraveyardRemember(3),
+        Instruction::CopyRememberedExileCastFree {
+            excluded_kinds: CREATURE_KIND | LAND_KIND,
+        },
+    ])],
     ..CardRules::EMPTY
 };

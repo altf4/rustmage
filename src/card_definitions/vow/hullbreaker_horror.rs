@@ -5,19 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         uncounterable: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::optional_modes(&[
-            SpellMode {
-                text: "Choose no modes.",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose no modes."),
             SpellMode {
                 text: "Return target spell you do not control to its owner’s hand.",
                 targets: one(TargetRule::Spell {
@@ -33,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[Instruction::RETURN_TO_HAND],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,43 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[Instruction::put_counters(
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue, ChoiceColor::Green],
+        )),
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::put_counters(
             Subject::Targets,
             CounterKind::PlusOne,
             1,
         )],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
+            &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Growth,
                 amount: AmountValue::CounterPlacementAmount,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Growth), 20),
                 event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::WinGame],
-        },
+            &[Instruction::WinGame],
+        ),
     ],
     ..CardRules::EMPTY
 };

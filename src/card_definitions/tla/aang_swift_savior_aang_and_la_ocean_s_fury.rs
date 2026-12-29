@@ -10,21 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ),
         program: &[Instruction::AirbendTargets],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::WaterbendCost(8), Instruction::TransformSource],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(8)),
+        &[Instruction::WaterbendCost(8), Instruction::TransformSource],
+    )],
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY

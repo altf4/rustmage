@@ -13,11 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(REANIMATION_TARGET),
             program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::exile_and_play_this_turn(2)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &[Instruction::exile_and_play_this_turn(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

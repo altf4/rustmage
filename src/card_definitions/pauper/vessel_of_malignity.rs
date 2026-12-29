@@ -1,27 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ExileFromHand,
-            players: PlayerSet::Targeted,
-            filter: SacrificeFilter::ANY,
-            amount: AmountValue::Fixed(2),
-            optional_skip: None,
-        }],
         sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+            },
+            one(TargetRule::OPPONENT),
+            &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::ExileFromHand,
+                players: PlayerSet::Targeted,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(2),
+                optional_skip: None,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

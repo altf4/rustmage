@@ -31,10 +31,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 0,
-            colored: [0, 0, 0, 1, 1, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Red, ChoiceColor::Green],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

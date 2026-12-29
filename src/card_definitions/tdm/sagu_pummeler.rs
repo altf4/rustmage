@@ -2,24 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        targets: one(TargetRule::CREATURE),
-        program: &[Instruction::PutCountersMixed {
-            subject: Subject::Targets,
-            amounts: &[(CounterKind::PlusOne, 2), (CounterKind::Reach, 1)],
-        }],
         sorcery: true,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green]))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::PutCountersMixed {
+                subject: Subject::Targets,
+                amounts: &[(CounterKind::PlusOne, 2), (CounterKind::Reach, 1)],
+            }],
+        )
     }],
     keywords: Keywords::REACH,
     ..CardRules::EMPTY

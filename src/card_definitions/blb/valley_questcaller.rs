@@ -1,34 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersBatchYou {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FilteredEntersBatchYou {
             predicate: EntryPredicate::subtypes(&["Rabbit", "Bat", "Bird", "Mouse"]),
             other: true,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::scry(1)],
-    }],
+        &[Instruction::scry(1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                CreatureFilter {
-                    subtype: Some("Rabbit"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Bat"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Bird"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
-                CreatureFilter {
-                    subtype: Some("Mouse"),
-                    ..CreatureFilter::OTHER_YOURS
-                },
+                CreatureFilter::OTHER_YOURS.with_subtype("Rabbit"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bat"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Bird"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Mouse"),
             ],
             stats: Stats {
                 power: 1,

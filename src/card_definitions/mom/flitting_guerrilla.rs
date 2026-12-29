@@ -4,15 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::mill(PlayerSet::Each, 2),
-                Instruction::MayExileDepartedSource { skip: 1 },
-                Instruction::ExileDepartedSourceReflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::dies(&[
+            Instruction::mill(PlayerSet::Each, 2),
+            Instruction::MayExileDepartedSource { skip: 1 },
+            Instruction::ExileDepartedSourceReflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(CREATURE_OR_BATTLE),

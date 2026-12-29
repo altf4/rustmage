@@ -27,22 +27,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             CREATURE_KIND | ARTIFACT_KIND,
         )],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ReturnSnowLands(3),
                 filter: SacrificeFilter::LAND,
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-    }],
+        &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+    )],
     ..CardRules::EMPTY
 };

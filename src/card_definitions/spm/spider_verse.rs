@@ -8,14 +8,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Spider",
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayFromOutsideOwnHand(&TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayFromOutsideOwnHand(&TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         }),
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayCopyOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
             Instruction::CopyCapturedSpell {
@@ -24,6 +23,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 modification: CapturedSpellModification::PermanentHaste,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

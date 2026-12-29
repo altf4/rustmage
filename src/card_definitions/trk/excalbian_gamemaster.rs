@@ -4,16 +4,12 @@ const DIFFERENT_LANDS: AmountValue =
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(6008),
-                amount: DIFFERENT_LANDS,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card::from_catalogue_id(6008),
+            amount: DIFFERENT_LANDS,
+            tapped: false,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 subject: DepartureSubject::SelfOrOtherMatching,

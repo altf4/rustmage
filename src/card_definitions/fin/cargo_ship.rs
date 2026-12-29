@@ -2,36 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
-                quality: &ManaQuality::restricted(
-                    ManaRestriction::ArtifactSpellOrArtifactActivation,
-                ),
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 1 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colorless(1),
+            quality: &ManaQuality::restricted(ManaRestriction::ArtifactSpellOrArtifactActivation),
+        })]),
+        ActivatedAbility::crew::<1>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

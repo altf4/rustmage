@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::TRAMPLE),
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 1,
-                colored: [0, 0, 0, 0, 2, 0],
-            }],
+            costs: &[ManaCost::with_symbols(1, &[ChoiceColor::Green; 2])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY

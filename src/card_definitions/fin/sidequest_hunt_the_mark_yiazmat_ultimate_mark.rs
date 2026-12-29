@@ -7,13 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentControlledCreatureDied,
                 event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::create_tokens(Card(5302), 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::Count(CountFilter {
@@ -25,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         transforming_double_face: true,

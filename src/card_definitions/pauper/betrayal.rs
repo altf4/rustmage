@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND,
         relation: CastRelation::Opponent,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedCreatureBecomesTapped,
+        &[Instruction::draw(1)],
+    )],
 
     ..CardRules::EMPTY
 };

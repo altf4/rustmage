@@ -1,11 +1,10 @@
 // Source-audited direct typed definition; see paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create two Monks",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5486), 2)],
-        },
+        SpellMode::untargeted(
+            "Create two Monks",
+            &[Instruction::create_tokens(Card(5486), 2)],
+        ),
         SpellMode {
             text: "Pump up to two creatures",
             targets: TargetPlan::up_to(2, TargetRule::YOUR_CREATURE),

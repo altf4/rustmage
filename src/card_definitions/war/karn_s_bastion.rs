@@ -6,10 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TAP,
         ActivatedAbility {
             cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
                 tap: true,
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(4))
             },
             program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
             ..TAP

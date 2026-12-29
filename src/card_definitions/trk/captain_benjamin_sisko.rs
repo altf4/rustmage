@@ -5,38 +5,27 @@ const OFFICERS: StatValue = StatValue::Count(CountFilter {
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_END_STEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: Card(6008),
             amount: AmountValue::Stat(StatValue::DilemmasFacedThisTurn),
             tapped: false,
         }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            colored: [1, 1, 1, 1, 1, 0],
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::ExileTopLibraryRemember {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(5),
             },
             Instruction::CastRememberedExileFreeUpTo(OFFICERS),
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

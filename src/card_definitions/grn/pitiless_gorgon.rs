@@ -4,14 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Green; 2]),
         ],
         ..CardExtras::EMPTY
     },

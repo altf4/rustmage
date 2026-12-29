@@ -15,36 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::put_counters(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(1)),
+            &[Instruction::put_counters(
                 Subject::Source,
                 CounterKind::Fire,
                 1,
             )],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 3 }],
-        },
+        ),
+        ActivatedAbility::crew::<3>(),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

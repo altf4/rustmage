@@ -9,11 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Draw a card.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(1)],
-        },
+        SpellMode::untargeted("Draw a card.", &[Instruction::draw(1)]),
     ]),
     ..CardRules::EMPTY
 };

@@ -1,5 +1,5 @@
 const BRIMSTONE: &[Instruction] = &[
-    Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 4, 0, 0])),
+    Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 4)),
     Instruction::If {
         guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Lore), 3),
         skip: 1,
@@ -18,16 +18,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[Instruction::FightSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: BRIMSTONE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: BRIMSTONE,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, BRIMSTONE),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, BRIMSTONE),
     ],
     ..CardRules::EMPTY
 };

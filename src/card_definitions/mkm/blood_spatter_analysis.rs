@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::damage(3)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
+            &[
                 Instruction::mill(PlayerSet::Controller, 1),
                 Instruction::put_counters(Subject::Source, CounterKind::Bloodstain, 1),
                 Instruction::IfAmountAtLeast {
@@ -20,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::SacrificeSourceOrSkip { skip: 1 },
                 Instruction::Reflexive { ability: 2 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),

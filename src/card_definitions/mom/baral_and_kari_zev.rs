@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::FIRST_STRIKE.union(Keywords::MENACE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorceryOrdinal(1),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::CastHandFreeSharingCastType,
             Instruction::IfOfferedCastCommitted { skip: 1 },
             Instruction::CreateTokensWithTemporaryKeywords {
@@ -17,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HASTE,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,50 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost {
-            colored: [0, 0, 1, 1, 0, 0],
-            generic: 0,
-        }),
+        spectacle_cost: Some(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 0,
-                mana_component: true,
-
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Black])),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::DEATHTOUCH,
             }],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 0,
-                mana_component: true,
-
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 2, -2)],
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red])),
+            &[Instruction::grow(Subject::Source, 2, -2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

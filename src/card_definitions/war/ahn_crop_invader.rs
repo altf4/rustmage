@@ -8,21 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             KeywordGrant::source(Keywords::FIRST_STRIKE).during_your_turn(),
         )],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 2, 0)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::grow(Subject::Source, 2, 0)],
+    )],
     ..CardRules::EMPTY
 };

@@ -20,74 +20,70 @@ const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, AmountVal
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::modal(&[
-            SpellMode {
-                text: "Counter a noncreature spell unless its controller pays two; return a small creature",
-                targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(SMALL)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    UNLESS_TWO,
-                    Instruction::SelectGroup(1),
-                    BOUNCE,
-                ],
-            },
-            SpellMode {
-                text: "Counter a noncreature spell unless its controller pays two; target creature can't be blocked",
-                targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(CREATURE)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    UNLESS_TWO,
-                    Instruction::SelectGroup(1),
-                    UNBLOCK,
-                ],
-            },
-            SpellMode {
-                text: "Counter a noncreature spell unless its controller pays two; target player draws two then discards two",
-                targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(PLAYER)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    UNLESS_TWO,
-                    Instruction::SelectGroup(1),
-                    DRAW,
-                    DISCARD,
-                ],
-            },
-            SpellMode {
-                text: "Return a small creature; target creature can't be blocked",
-                targets: TargetPlan::Groups(&[TargetSpec::one(SMALL), TargetSpec::one(CREATURE)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    BOUNCE,
-                    Instruction::SelectGroup(1),
-                    UNBLOCK,
-                ],
-            },
-            SpellMode {
-                text: "Return a small creature; target player draws two then discards two",
-                targets: TargetPlan::Groups(&[TargetSpec::one(SMALL), TargetSpec::one(PLAYER)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    BOUNCE,
-                    Instruction::SelectGroup(1),
-                    DRAW,
-                    DISCARD,
-                ],
-            },
-            SpellMode {
-                text: "Target creature can't be blocked; target player draws two then discards two",
-                targets: TargetPlan::Groups(&[TargetSpec::one(CREATURE), TargetSpec::one(PLAYER)]),
-                program: &[
-                    Instruction::SelectGroup(0),
-                    UNBLOCK,
-                    Instruction::SelectGroup(1),
-                    DRAW,
-                    DISCARD,
-                ],
-            },
-        ])],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
+        SpellMode {
+            text: "Counter a noncreature spell unless its controller pays two; return a small creature",
+            targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(SMALL)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                UNLESS_TWO,
+                Instruction::SelectGroup(1),
+                BOUNCE,
+            ],
+        },
+        SpellMode {
+            text: "Counter a noncreature spell unless its controller pays two; target creature can't be blocked",
+            targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(CREATURE)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                UNLESS_TWO,
+                Instruction::SelectGroup(1),
+                UNBLOCK,
+            ],
+        },
+        SpellMode {
+            text: "Counter a noncreature spell unless its controller pays two; target player draws two then discards two",
+            targets: TargetPlan::Groups(&[TargetSpec::one(COUNTER), TargetSpec::one(PLAYER)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                UNLESS_TWO,
+                Instruction::SelectGroup(1),
+                DRAW,
+                DISCARD,
+            ],
+        },
+        SpellMode {
+            text: "Return a small creature; target creature can't be blocked",
+            targets: TargetPlan::Groups(&[TargetSpec::one(SMALL), TargetSpec::one(CREATURE)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                BOUNCE,
+                Instruction::SelectGroup(1),
+                UNBLOCK,
+            ],
+        },
+        SpellMode {
+            text: "Return a small creature; target player draws two then discards two",
+            targets: TargetPlan::Groups(&[TargetSpec::one(SMALL), TargetSpec::one(PLAYER)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                BOUNCE,
+                Instruction::SelectGroup(1),
+                DRAW,
+                DISCARD,
+            ],
+        },
+        SpellMode {
+            text: "Target creature can't be blocked; target player draws two then discards two",
+            targets: TargetPlan::Groups(&[TargetSpec::one(CREATURE), TargetSpec::one(PLAYER)]),
+            program: &[
+                Instruction::SelectGroup(0),
+                UNBLOCK,
+                Instruction::SelectGroup(1),
+                DRAW,
+                DISCARD,
+            ],
+        },
+    ])])],
     ..CardRules::EMPTY
 };

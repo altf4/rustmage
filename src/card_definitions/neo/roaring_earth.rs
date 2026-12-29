@@ -10,40 +10,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 0, 0, 0, 2, 0],
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::your_permanent(LAND_KIND)),
-        program: &[
-            Instruction::ActivationX,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::ChosenX,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]))
             },
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                base: Some((0, 0)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
-            Instruction::SetColors {
-                subject: Subject::Targets,
-                colors: ColorValue::Fixed(16),
-                duration: AnimationDuration::Permanent,
-            },
-        ],
+            one(TargetRule::your_permanent(LAND_KIND)),
+            &[
+                Instruction::ActivationX,
+                Instruction::PutCounters {
+                    subject: Subject::Targets,
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::ChosenX,
+                },
+                Instruction::AnimateTargets(AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::HASTE,
+                    duration: AnimationDuration::Permanent,
+                }),
+                Instruction::SetColors {
+                    subject: Subject::Targets,
+                    colors: ColorValue::Fixed(colors::GREEN),
+                    duration: AnimationDuration::Permanent,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

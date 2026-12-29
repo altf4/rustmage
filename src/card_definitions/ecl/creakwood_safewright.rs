@@ -8,8 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(
@@ -22,11 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 event: &TriggerCondition::YOUR_END_STEP,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveSourceCounterIfAny {
+        &[Instruction::RemoveSourceCounterIfAny {
             kind: CounterKind::MinusOne,
             skip: 0,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

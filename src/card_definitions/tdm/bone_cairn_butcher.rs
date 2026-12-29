@@ -14,13 +14,9 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Mobilize {
-            token: Card(5255),
-            amount: AmountValue::Fixed(2),
-        }],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::Mobilize {
+        token: Card(5255),
+        amount: AmountValue::Fixed(2),
+    }])],
     ..CardRules::EMPTY
 };

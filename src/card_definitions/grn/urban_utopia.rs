@@ -10,10 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ManaProduction::any_color(1),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     ..CardRules::EMPTY
 };

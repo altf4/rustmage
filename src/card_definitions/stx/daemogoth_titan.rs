@@ -6,15 +6,14 @@ const fn hybrid(black: u32) -> ManaCost {
 }
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(11, 10),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::sacrifice(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksOrBlocks,
+        &[Instruction::sacrifice(
             PlayerSet::Controller,
             SacrificeFilter::CREATURE,
             1,
         )],
-    }],
+    )],
     extras: &CardExtras {
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
         ..CardExtras::EMPTY

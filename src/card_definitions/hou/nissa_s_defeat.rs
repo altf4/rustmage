@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             TargetRule::Filtered {
                 base: &object(ENCHANTMENT_KIND | PLANESWALKER_KIND),
-                predicate: &TargetPredicate::Colors(1 << 4),
+                predicate: &TargetPredicate::Colors(colors::GREEN),
             },
         ])),
         &[

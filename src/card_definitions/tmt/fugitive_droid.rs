@@ -8,32 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::StaticRuleGrant(GRANT)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Blue]))
         },
-        targets: one(TargetRule::SpellTargetsPermanent {
+        one(TargetRule::SpellTargetsPermanent {
             controller: CastRelation::You,
             kinds: CREATURE_KIND | ARTIFACT_KIND,
         }),
-        program: &[Instruction::Counter],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::Counter],
+    )],
     ..CardRules::EMPTY
 };

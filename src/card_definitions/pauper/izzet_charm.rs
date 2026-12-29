@@ -14,11 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::CREATURE),
             program: &[Instruction::damage(2)],
         },
-        SpellMode {
-            text: "Draw two cards, then discard two cards.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2), Instruction::discard(2)],
-        },
+        SpellMode::untargeted(
+            "Draw two cards, then discard two cards.",
+            &[Instruction::draw(2), Instruction::discard(2)],
+        ),
     ]),
     ..CardRules::EMPTY
 };

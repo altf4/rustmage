@@ -11,15 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Always,
         })],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DayNightChanged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DayNightChanged,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::PlusOne,
             1,
         )],
-    }],
+    )],
     extras: &CardExtras {
         establishes_day_as_enters: true,
         ..CardExtras::EMPTY

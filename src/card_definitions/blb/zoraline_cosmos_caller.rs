@@ -4,24 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: KEYWORDS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttacks {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledSubtypeAttacks {
                 subtype: "Bat",
                 exclude: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
                 Instruction::MayPayCosts {
                     costs: &[ResolutionCost {
-                        mana: ManaCost {
-                            colored: [1, 0, 1, 0, 0, 0],
-                            generic: 0,
-                        },
+                        mana: ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Black]),
                         life: Some(AmountValue::Fixed(2)),
                         ..ResolutionCost::FREE
                     }],
@@ -29,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 2 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Object(ObjectTarget {

@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5246), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5246), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentLeftBattlefieldThisTurn,
@@ -32,29 +28,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 10,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             tap: true,
             sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(generic(10))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(15)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::gain_life(15)],
+    )],
     ..CardRules::EMPTY
 };

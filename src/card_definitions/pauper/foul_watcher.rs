@@ -14,10 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::ScalingModifier(BOOST)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::surveil(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::surveil(1)])],
     ..CardRules::EMPTY
 };

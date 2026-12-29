@@ -9,15 +9,13 @@ const POWER: DynamicStats = DynamicStats {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensAttacking {
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::CreateTokensAttacking {
             token: Card(5272),
             amount: AmountValue::Fixed(1),
             tapped: true,
-        }],
-    }],
+        },
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
@@ -25,14 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

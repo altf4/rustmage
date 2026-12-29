@@ -11,18 +11,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RegisterEarthbendReturn,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterPlacedByYou {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::PlusOne,
                 filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayOncePerTurn { skip: 2 },
                 Instruction::RecordOncePerTurn,
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

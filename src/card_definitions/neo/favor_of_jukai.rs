@@ -23,32 +23,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         relation: CastRelation::Any,
     }),
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::CREATURE),
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                amount: AmountValue::Fixed(1),
-                power: 3,
-                toughness: 3,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::REACH,
-            },
-        ],
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::Grow {
+                    subject: Subject::Targets,
+                    amount: AmountValue::Fixed(1),
+                    power: 3,
+                    toughness: 3,
+                },
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::REACH,
+                },
+            ],
+        )
     }],
     static_groups: GROUPS,
     extras: &CardExtras {

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT),
         &[
             Instruction::DESTROY,
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 0, 3, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Green, 3)),
         ],
     ),
     ..CardRules::EMPTY

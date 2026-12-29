@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter a red or green spell of mana value up to six",
             targets: one(TargetRule::SpellCharacteristics {
-                colors: 8 | 16,
+                colors: colors::RED | colors::GREEN,
                 min_mana: 0,
                 max_mana: 6,
             }),

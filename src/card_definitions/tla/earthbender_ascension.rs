@@ -12,15 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::LANDFALL,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutSourceCounterReflexive {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::PutSourceCounterReflexive {
                 kind: CounterKind::Quest,
                 amount: 1,
                 ability: 2,
             }],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 event: &TriggerCondition::Reflexive,

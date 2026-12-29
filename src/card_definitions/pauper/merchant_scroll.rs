@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::search(SearchSpec::reveal_to_hand(
             SearchFilter::KindsSharingColors {
                 kinds: INSTANT_KIND,
-                colors: 2,
+                colors: colors::BLUE,
             },
             1,
         ))],

@@ -5,14 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: CREATURE_KIND,
         relation: CastRelation::Opponent,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Tap(Subject::Attached),
-            Instruction::RemoveAllCountersFrom(Subject::Attached),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::Tap(Subject::Attached),
+        Instruction::RemoveAllCountersFrom(Subject::Attached),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Text,
@@ -25,10 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 base: Some((1, 1)),
             }),
             StaticAbilityFragment::RemoveAttachedAbilities,
-            StaticAbilityFragment::attached_mana(
-                CREATURE_KIND,
-                ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
-            ),
+            StaticAbilityFragment::attached_mana(CREATURE_KIND, ManaProduction::colorless(1)),
         ],
     }],
     ..CardRules::EMPTY

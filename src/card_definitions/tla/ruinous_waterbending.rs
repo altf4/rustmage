@@ -12,11 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::gain_life(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::gain_life(1)],
+    )],
     extras: &CardExtras {
         waterbend_additional: Some(WaterbendAdditional::Optional(4)),
         ..CardExtras::EMPTY

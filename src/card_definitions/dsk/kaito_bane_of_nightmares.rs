@@ -35,67 +35,49 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card(5476))],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(loyalty(1), &[Instruction::CreateEmblem(Card(5476))])
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
             origin: ActivationOrigin::Hand,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 1, 1, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::ReturnUnblockedAttacker,
-                    filter: SacrificeFilter::CREATURE,
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutHandSourceAttacking],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(0),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::surveil(2),
-                Instruction::If {
-                    guard: StepGuard::OpponentLostLife,
-                    skip: 1,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::ReturnUnblockedAttacker,
+                        filter: SacrificeFilter::CREATURE,
+                    }),
+                    ..ActivationCost::mana(ManaCost::with_symbols(
+                        1,
+                        &[ChoiceColor::Blue, ChoiceColor::Black],
+                    ))
                 },
-                Instruction::draw(1),
-            ],
-            sorcery: true,
-            once_per_turn: false,
+                &[Instruction::PutHandSourceAttacking],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-2),
-            targets: one(TargetRule::CREATURE),
-            program: &[
-                Instruction::Tap(Subject::Targets),
-                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                loyalty(0),
+                &[
+                    Instruction::surveil(2),
+                    Instruction::If {
+                        guard: StepGuard::OpponentLostLife,
+                        skip: 1,
+                    },
+                    Instruction::draw(1),
+                ],
+            )
+        },
+        ActivatedAbility {
+            sorcery: true,
+            ..ActivatedAbility::battlefield(
+                loyalty(-2),
+                one(TargetRule::CREATURE),
+                &[
+                    Instruction::Tap(Subject::Targets),
+                    Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

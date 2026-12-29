@@ -2,17 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
-                &EntryPredicate::kinds(CREATURE_KIND | ARTIFACT_KIND),
-            )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::gain_life(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_END_STEP,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+                CREATURE_KIND | ARTIFACT_KIND,
+            ))),
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::LifeGainedThisTurn,
                     minimum: 3,
@@ -20,13 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::draw(1),
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
-        warp_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        warp_cost: Some(ManaCost::with_symbols(0, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

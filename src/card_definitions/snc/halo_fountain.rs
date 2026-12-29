@@ -6,14 +6,15 @@ const fn untap_cost(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {
-            colored: [white, 0, 0, 0, 0, 0],
-            tap: true,
-            mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::UntapCreatures(number),
                 filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            tap: true,
+            ..ActivationCost::mana(ManaCost {
+                generic: 0,
+                colored: [white, 0, 0, 0, 0, 0],
+            })
         },
         targets: TargetPlan::NONE,
         program,

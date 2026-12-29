@@ -10,8 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::at_least(
                 StatValue::Sum(&[
@@ -21,8 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Untap(Subject::Attached)],
-    }],
+        &[Instruction::Untap(Subject::Attached)],
+    )],
     ..CardRules::EMPTY
 };

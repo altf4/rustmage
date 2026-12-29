@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileControllerLibraryTopLinkedFaceDownLook(1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::ExileControllerLibraryTopLinkedFaceDownLook(1)],
+    )],
     ..CardRules::EMPTY
 };

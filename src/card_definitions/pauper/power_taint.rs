@@ -4,13 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kinds: ENCHANTMENT_KIND,
         relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::AttachedControllerTurn,
             event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayPayCostsFor {
                 players: PlayerSet::Active,
                 costs: &[ResolutionCost {
@@ -22,24 +21,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::LoseLife(PlayerSet::Active, AmountValue::Fixed(2)),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::cycling(generic(2))],
 
     ..CardRules::EMPTY
 };

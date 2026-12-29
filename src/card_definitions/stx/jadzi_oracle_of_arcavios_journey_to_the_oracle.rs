@@ -1,23 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RevealTopLandOrCastFor(generic(1))],
-    }],
+        &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
+        &[Instruction::RevealTopLandOrCastFor(generic(1))],
+    )],
     ..CardRules::EMPTY
 };

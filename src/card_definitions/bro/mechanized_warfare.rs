@@ -1,5 +1,5 @@
 const INCREASE: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
-    colors: 8,
+    colors: colors::RED,
     kinds: ARTIFACT_KIND,
     amount: 1,
 };

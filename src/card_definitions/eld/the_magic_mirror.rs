@@ -22,16 +22,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::NoMaximumHandSize],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::put_counters(Subject::Source, CounterKind::Knowledge, 1),
             Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::SourceCounterQuantity(CounterKind::Knowledge),
             ),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

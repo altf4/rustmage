@@ -2,15 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
+        TriggeredAbility::ward::<1>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::ExileTopPlay {
                 player: PlayerSet::Controller,
                 amount: AmountValue::Stat(StatValue::CardTypes(CountFilter {
                     exclude: LAND_KIND,
@@ -19,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 })),
                 next_turn: false,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

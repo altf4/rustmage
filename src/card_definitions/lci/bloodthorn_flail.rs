@@ -6,22 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::attachment_stats(2, 1)],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YOUR_CREATURE),
-        program: &[
-            Instruction::EquipDiscardAlternative,
-            Instruction::AttachSource,
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(3)),
+            one(TargetRule::YOUR_CREATURE),
+            &[
+                Instruction::EquipDiscardAlternative,
+                Instruction::AttachSource,
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

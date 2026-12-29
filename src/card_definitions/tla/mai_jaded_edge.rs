@@ -1,33 +1,17 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
-            relation: CastRelation::You,
-            filter: CastFilter::Noncreature,
-            ordinal: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::grow(Subject::Source, 1, 1)],
-    }],
+    triggers: &[TriggeredAbility::PROWESS],
     activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
         exhaust: true,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
-            Subject::Source,
-            CounterKind::DoubleStrike,
-            1,
-        )],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::DoubleStrike,
+                1,
+            )],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

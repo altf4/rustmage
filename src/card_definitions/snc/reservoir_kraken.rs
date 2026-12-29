@@ -13,18 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::counter_unless_pay(CounterSubject::Related, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceUntapped,
                 event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::MayPayCostsFor {
                     players: PlayerSet::Opponent,
                     costs: &[TAP_CREATURE],
@@ -33,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Tap(Subject::Source),
                 Instruction::create_tokens(Card::from_catalogue_id(7232), 1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,20 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::DOUBLE_STRIKE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
-                relation: CastRelation::You,
-                filter: CastFilter::Noncreature,
-                ordinal: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::grow(Subject::Source, 1, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OpponentCreatureBlocksSmall,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageEventObjectController(1)],
-        },
+        TriggeredAbility::PROWESS,
+        TriggeredAbility::untargeted(
+            TriggerCondition::OpponentCreatureBlocksSmall,
+            &[Instruction::DamageEventObjectController(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::SacrificeSourceOrSkip { skip: 1 },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::enters(&[
+            Instruction::SacrificeSourceOrSkip { skip: 1 },
+            Instruction::Reflexive { ability: 1 },
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[
                 Instruction::search(SearchSpec::to_battlefield(
                     SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
@@ -27,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )),
                 Instruction::gain_life(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

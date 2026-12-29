@@ -10,19 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedSuspectProhibited,
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Untap(Subject::Attached),
-            Instruction::GrantKeywords {
-                subject: Subject::Attached,
-                keywords: Keywords::HEXPROOF,
-            },
-            Instruction::Unsuspect {
-                subject: Subject::Attached,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::Untap(Subject::Attached),
+        Instruction::GrantKeywords {
+            subject: Subject::Attached,
+            keywords: Keywords::HEXPROOF,
+        },
+        Instruction::Unsuspect {
+            subject: Subject::Attached,
+        },
+    ])],
     ..CardRules::EMPTY
 };

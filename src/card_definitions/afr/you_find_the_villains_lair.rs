@@ -5,11 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::SPELL),
             program: &[Instruction::Counter],
         },
-        SpellMode {
-            text: "Learn Their Secrets",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::draw(2), Instruction::discard(2)],
-        },
+        SpellMode::untargeted(
+            "Learn Their Secrets",
+            &[Instruction::draw(2), Instruction::discard(2)],
+        ),
     ]),
 
     ..CardRules::EMPTY

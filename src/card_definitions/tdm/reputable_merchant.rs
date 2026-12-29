@@ -1,4 +1,3 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -10,46 +9,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 0, 1, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::Green]),
+            ManaCost::with_symbols(4, &[ChoiceColor::Black]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(4, &[ChoiceColor::White]),
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::Black, ChoiceColor::Green],
+            ),
         ],
         ..CardExtras::EMPTY
     },

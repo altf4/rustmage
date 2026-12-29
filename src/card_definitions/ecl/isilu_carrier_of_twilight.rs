@@ -14,27 +14,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
                 ReturnDeathFilter::SourceWithoutCounter(CounterKind::MinusOne),
             )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_FIRST_MAIN,
-            targets: TargetPlan::NONE,
-            program: &[
+            &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
                 Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [1, 0, 0, 0, 0, 0],
-                        generic: 0,
-                    },
+                    cost: ManaCost::with_symbols(0, &[ChoiceColor::White]),
                     skip: 1,
                 },
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

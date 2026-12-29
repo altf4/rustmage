@@ -12,11 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeEntryChosenPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::SacrificeEntryChosenPermanent],
+    )],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::OtherControlledCreature),
         ..CardExtras::EMPTY

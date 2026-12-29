@@ -18,10 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 1, 0, 0, 0],
-            generic: 4,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(
+            4,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
         kicked_targets: Some(one(TargetRule::OPPONENT)),
         ..CardExtras::EMPTY
     },

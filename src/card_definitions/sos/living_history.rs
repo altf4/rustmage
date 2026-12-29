@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5350), 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5350), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::at_least(StatValue::CardLeftGraveyardThisTurn, 1),

@@ -5,10 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 0, 1, 0, 0, 0],
-                },
+                cost: ManaCost::with_symbols(1, &[ChoiceColor::Black]),
                 skip: 1,
             },
             Instruction::DiscardRandom(PlayerSet::Targeted, 1),

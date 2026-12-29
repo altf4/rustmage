@@ -1,21 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Exploit],
-        },
+        TriggeredAbility::enters(&[Instruction::Exploit]),
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
             targets: one(TargetRule::PLANESWALKER),
             program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::YOUR_UPKEEP,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::damage_players(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::damage_players(PlayerSet::Controller, 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

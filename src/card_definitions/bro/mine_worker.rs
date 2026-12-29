@@ -21,22 +21,9 @@ const PAIR: StatValue = StatValue::AtLeast {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Sum(&[StatValue::Fixed(1), PAIR, PAIR])),
-        )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::GainLife(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::Sum(&[StatValue::Fixed(1), PAIR, PAIR])),
+    )])],
     ..CardRules::EMPTY
 };

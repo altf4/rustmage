@@ -7,11 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::PLAYER),
             program: &[Instruction::LookTargetHandMayDiscardNonland],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::AttachedCreatureDamaged,
+            &[Instruction::DestroyEventPermanent],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::AnyOf(&[
                 CastFilter::CreatureSubtype("Bird"),
@@ -9,8 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::may(1),
             Instruction::CopyCapturedSpell {
                 count: SpellCopyCount::Fixed(1),
@@ -20,6 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ),
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -11,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 1,
             )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::untargeted(
+            TriggerCondition::BattlefieldDeparture(DepartureRule {
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
                 ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card(5259), 1)],
-        },
+            &[Instruction::create_tokens(Card(5259), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

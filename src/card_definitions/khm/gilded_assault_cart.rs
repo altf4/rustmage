@@ -2,36 +2,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 2 }],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ActivatedAbility::crew::<2>(),
         ActivatedAbility {
             origin: ActivationOrigin::Graveyard,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::SacrificePermanents(2),
-                    filter: SacrificeFilter {
-                        subtype: Some("Treasure"),
-                        ..SacrificeFilter::ANY
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::SacrificePermanents(2),
+                        filter: SacrificeFilter {
+                            subtype: Some("Treasure"),
+                            ..SacrificeFilter::ANY
+                        },
+                    }),
+                    ..ActivationCost::ZERO
+                },
+                &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+            )
         },
     ],
     extras: &CardExtras {

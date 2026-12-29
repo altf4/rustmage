@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
             DepartureRule {
                 kinds: CREATURE_KIND | ARTIFACT_KIND,
                 relation: CastRelation::You,
@@ -11,8 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..DepartureRule::DIES
             },
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::draw(1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

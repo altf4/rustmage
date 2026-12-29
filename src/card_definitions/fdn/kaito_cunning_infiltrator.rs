@@ -5,91 +5,40 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::put_counters(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::put_counters(
             Subject::Source,
             CounterKind::Loyalty,
             1,
         )],
-    }],
+    )],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(1),
-            },
-            targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
-            program: &[
-                Instruction::cannot_be_blocked(Subject::Targets),
-                Instruction::draw(1),
-                Instruction::discard(1),
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::loyalty(1),
+                TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
+                &[
+                    Instruction::cannot_be_blocked(Subject::Targets),
+                    Instruction::draw(1),
+                    Instruction::discard(1),
+                ],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-2),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::create_tokens(Card::KaitoNinjaToken, 1)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-2),
+                &[Instruction::create_tokens(Card::KaitoNinjaToken, 1)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: Some(-9),
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::KaitoEmblem)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::loyalty(-9),
+                &[Instruction::CreateEmblem(Card::KaitoEmblem)],
+            )
         },
     ],
     ..CardRules::EMPTY

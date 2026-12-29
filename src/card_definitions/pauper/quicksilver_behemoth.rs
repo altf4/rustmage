@@ -17,20 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacksOrBlocks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStep {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfAttacksOrBlocks,
+            &[Instruction::ScheduleStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::Any,
                 ability: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+        ),
     ],
     ..CardRules::EMPTY
 };

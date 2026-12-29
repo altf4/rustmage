@@ -10,50 +10,43 @@ const ATTACKING_TOKEN: TargetRule = TargetRule::Filtered {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CreateTokenBatch(&[
-                TokenGroupView {
-                    token: Card(5254),
-                    amount: 1,
-                    tapped: false,
-                },
-                TokenGroupView {
-                    token: Card(5398),
-                    amount: 1,
-                    tapped: false,
-                },
-                TokenGroupView {
-                    token: Card(5324),
-                    amount: 1,
-                    tapped: false,
-                },
-            ]),
-            Instruction::ChooseSecretCreatureType(&["Human", "Merfolk", "Goblin"]),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::RevealChosenSecretCreatureType,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(ATTACKING_TOKEN),
-        program: &[
-            Instruction::IfTargetHasRevealedCreatureType { skip: 2 },
-            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::DEATHTOUCH,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::CreateTokenBatch(&[
+            TokenGroupView {
+                token: Card(5254),
+                amount: 1,
+                tapped: false,
             },
-        ],
-        sorcery: false,
-        once_per_turn: false,
+            TokenGroupView {
+                token: Card(5398),
+                amount: 1,
+                tapped: false,
+            },
+            TokenGroupView {
+                token: Card(5324),
+                amount: 1,
+                tapped: false,
+            },
+        ]),
+        Instruction::ChooseSecretCreatureType(&["Human", "Merfolk", "Goblin"]),
+    ])],
+    activated: &[ActivatedAbility {
+        guard: ActivationGuard::RevealChosenSecretCreatureType,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            one(ATTACKING_TOKEN),
+            &[
+                Instruction::IfTargetHasRevealedCreatureType { skip: 2 },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::DEATHTOUCH,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

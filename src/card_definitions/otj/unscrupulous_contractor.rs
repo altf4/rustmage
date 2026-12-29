@@ -1,14 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may_sacrifice(SacrificeFilter::CREATURE, 1),
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::PLAYER),
@@ -19,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        plot_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

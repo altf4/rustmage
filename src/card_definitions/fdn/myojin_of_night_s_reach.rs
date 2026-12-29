@@ -15,29 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         hand_cast_entry_counters: &[(CounterKind::Divinity, 1)],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        targets: TargetPlan::NONE,
-        once_per_turn: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Divinity), 1)),
-            loyalty: None,
+            ..ActivationCost::ZERO
         },
-        program: &[Instruction::DiscardHand(PlayerSet::Opponent)],
-        sorcery: false,
-    }],
+        &[Instruction::DiscardHand(PlayerSet::Opponent)],
+    )],
     ..CardRules::EMPTY
 };

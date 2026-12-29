@@ -2,10 +2,9 @@ const INSECT: Card = Card::from_catalogue_id(5249);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LANDFALL,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
                 minimum: 6,
@@ -18,6 +17,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::create_tokens(INSECT, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

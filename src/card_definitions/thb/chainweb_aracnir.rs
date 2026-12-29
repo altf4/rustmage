@@ -10,13 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::Damage(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 3,
-                colored: [0, 0, 0, 0, 2, 0],
-            },
-            4,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]), 4)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

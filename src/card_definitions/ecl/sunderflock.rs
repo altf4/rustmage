@@ -15,11 +15,10 @@ const REDUCTION: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersIfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnCreaturesWithoutSubtype("Elemental")],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersIfCast,
+        &[Instruction::ReturnCreaturesWithoutSubtype("Elemental")],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
