@@ -361,7 +361,7 @@ fn run_pair(pair_index: usize) {
                 let selected = policy::smoke_index_from_observation(&before, &actions);
                 let (index, action) = eligible[selected];
 
-                attacks.record(action);
+                attacks.record(action, &actions);
                 if (!coverage.owned_branch || (private && !coverage.private_branch))
                     && !matches!(action, Action::Pass | Action::Keep)
                     && prove_owned_branch(&game, &before, index)

@@ -6251,6 +6251,16 @@ impl Game {
             }
             return self.behold_announcement_fundable(&proposal, cost);
         }
+        // The contributor is chosen after X. Keep that choice available
+        // even when the spell has already declared an additional life cost.
+        if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
+            let mut selected = a.clone();
+            selected.cost = Some(cost);
+            if let Some(object) = selected.harmonizer {
+                return self.harmonize_choice_fundable(&selected, object);
+            }
+            return self.any_harmonizer_fundable(&selected);
+        }
         if a.has_ordered_life_cost()
             || a.has_ordered_origin_payment()
             || matches!(
@@ -6272,14 +6282,6 @@ impl Game {
             // These routes must preflight the actual alternative and its
             // additional costs instead of inferring them from the printed cost.
             return self.behold_announcement_fundable(a, cost);
-        }
-        if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
-            let mut selected = a.clone();
-            selected.cost = Some(cost);
-            if let Some(object) = selected.harmonizer {
-                return self.harmonize_choice_fundable(&selected, object);
-            }
-            return self.any_harmonizer_fundable(&selected);
         }
         if a.item.kind == StackKind::Spell && cost_source.card.behold_cast().is_some() {
             return self.behold_announcement_fundable(a, cost);

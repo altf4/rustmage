@@ -695,7 +695,7 @@ impl Game {
             let mut proposal = a.clone();
             proposal.declare_x(x);
             proposal.add_life_cost(x);
-            self.behold_announcement_fundable(&proposal, cost)
+            self.announced_x_fundable(&proposal, cost)
         };
         if !fundable(0) {
             return Vec::new();

@@ -286,7 +286,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     format!("seed {seed}, decision {count}: no natural continuation").into(),
                 );
             }
-            attacks.record(&action);
+            attacks.record(&action, &actions);
             let owned = verify.then(|| {
                 let snapshot = game.snapshot();
                 let branch = {

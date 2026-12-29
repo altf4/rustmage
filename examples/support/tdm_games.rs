@@ -1554,7 +1554,7 @@ fn run_one(
                     game.observe(actor)
                 ));
             }
-            if attacks.record(&action) {
+            if attacks.record(&action, &actions) {
                 rejected_attack_attempts += 1;
             }
             // Four ordinary root categories plus one reserved Harmonize category

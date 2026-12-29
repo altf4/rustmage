@@ -159,7 +159,7 @@ fn smoke_play_does_not_repeat_an_unfunded_attack_after_cancellation() {
             let index = attempts.smoke_index(&game, &actions);
             assert_eq!(actions[index], expected, "{source}");
             game.apply_index(player, game.revision(), index).unwrap();
-            attempts.record(&expected);
+            attempts.record(&expected, &actions);
             if expected == Action::CancelAttackDeclaration {
                 assert_eq!(game.snapshot(), initial);
                 assert!(game.legal_actions().contains(&attack));
@@ -202,8 +202,8 @@ fn dain_taxes_only_the_player_so_smoke_play_can_still_attack_a_planeswalker() {
     let attack = Action::Attack { card };
     let mut attempts = policy::AttackAttempts::default();
     for action in [attack.clone(), Action::CancelAttackDeclaration] {
-        act(&mut game, action.clone());
-        attempts.record(&action);
+        attempts.record(&action, &game.legal_actions());
+        act(&mut game, action);
     }
     let other = Action::AttackPlaneswalker {
         card,
@@ -218,4 +218,76 @@ fn dain_taxes_only_the_player_so_smoke_play_can_still_attack_a_planeswalker() {
     act(&mut game, Action::FinishAttackers);
     assert_eq!(game.state.attackers.len(), 1);
     assert!(game.observe(player).attack_payment.is_none());
+}
+
+// The player is taxed and each walker can be attacked only once.
+// Choosing the optional Bear first must not exhaust the mandatory attacks.
+fn require_one_juggernaut_per_walker(walkers: &[&str], support: &str) {
+    use crate::support::{put, scenario};
+    use rustmage::{Action, CounterKind, Player, Step, Zone, policy};
+    use rustmage_core::engine::{CombatDefender, Pending};
+
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let required: Vec<_> = walkers
+        .iter()
+        .map(|_| put(&mut game, player, "Juggernaut", Zone::Battlefield))
+        .collect();
+    put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    put(
+        &mut game,
+        opponent,
+        "Dáin, Lord of the Iron Hills",
+        Zone::Battlefield,
+    );
+    let defenders: Vec<_> = walkers
+        .iter()
+        .map(|name| {
+            let id = put(&mut game, opponent, name, Zone::Battlefield);
+            game.add_counter(id, CounterKind::Loyalty, 4);
+            CombatDefender::Planeswalker(game.object_ref(id))
+        })
+        .collect();
+    put(&mut game, opponent, support, Zone::Battlefield);
+    game.refresh_continuous_designations();
+    assert!(game.observe(opponent).players[opponent.index()].enduring_story);
+    game.state.players[player.index()].mana = [0; 6];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    let mut attempts = policy::AttackAttempts::default();
+    for _ in 0..512 {
+        let menu = game.legal_actions();
+        let index = attempts.smoke_index(&game, &menu);
+        let action = &menu[index];
+        assert_ne!(action, &Action::Concede, "{walkers:?}");
+        attempts.record(action, &menu);
+        game.apply_index(player, game.revision(), index).unwrap();
+        if *action == Action::FinishAttackers {
+            let attackers = &game.state.attackers;
+            assert_eq!(attackers.len(), required.len());
+            for card in required {
+                assert!(attackers.iter().any(|a| a.card == card));
+            }
+            for defender in defenders {
+                assert!(attackers.iter().any(|a| a.defender == Some(defender)));
+            }
+            return;
+        }
+    }
+    panic!("failed to complete the required attacks on {walkers:?}");
+}
+
+#[test]
+fn smoke_play_can_retry_a_required_attacker_on_its_own() {
+    require_one_juggernaut_per_walker(&["The Eternal Wanderer"], "Short Bow");
+    require_one_juggernaut_per_walker(&["Oko, the Ringleader"], "Tomik, Orzhov Lawmage");
+}
+
+#[test]
+fn smoke_play_reserves_both_one_attacker_walkers_for_required_attackers() {
+    require_one_juggernaut_per_walker(
+        &["The Eternal Wanderer", "Oko, the Ringleader"],
+        "Tomik, Orzhov Lawmage",
+    );
 }

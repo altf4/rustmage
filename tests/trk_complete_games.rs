@@ -439,7 +439,7 @@ fn run_pair(pair_index: usize) {
             let chosen = policy::smoke_index_from_observation(&before, &offered);
             let (index, action) = &eligible[chosen];
             assert!(!matches!(action, Action::Concede), "{label} conceded");
-            attacks.record(action);
+            attacks.record(action, &actions);
             if sensitive || journal.len().is_multiple_of(64) {
                 let saved = game.snapshot();
                 let revision = game.revision();

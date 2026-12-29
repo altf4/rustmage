@@ -1,16 +1,17 @@
 //! Smoke policies for tests and benchmarks; not a training implementation.
 use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec, TargetMove};
-use crate::engine::AttachmentControl;
+use crate::engine::{AttachmentControl, CastCostClause};
 use crate::{Action, CardId, CastMethod, Game, ObjectRef, Observation, StackKind, Target, Zone};
+use std::collections::{BTreeMap, BTreeSet};
 
-/// Per-game memory for deterministic smoke play. A proposed attack can be
-/// legal to select even when the final declaration cannot be paid for.
-/// Keep the engine's menu intact and skip the last cancelled proposal only
-/// while choosing the remaining attackers for this combat.
+/// Per-game memory for deterministic smoke play. Selecting an attacker
+/// can be legal even when the final declaration cannot be paid for.
 #[derive(Clone, Debug, Default)]
 pub struct AttackAttempts {
     last: Option<Attack>,
-    cancelled: std::collections::BTreeSet<Attack>,
+    required: bool,
+    selected: BTreeSet<Attack>,
+    cancelled: BTreeMap<BTreeSet<Attack>, BTreeSet<Attack>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -32,22 +33,38 @@ fn attack(action: &Action) -> Option<Attack> {
 impl AttackAttempts {
     /// Different defenders can have different costs for the same creature.
     pub fn allows(&self, action: &Action) -> bool {
-        self.cancelled.is_empty() || attack(action).is_none_or(|a| !self.cancelled.contains(&a))
+        attack(action).is_none_or(|pair| {
+            self.cancelled
+                .get(&self.selected)
+                .is_none_or(|rejected| !rejected.contains(&pair))
+        })
     }
 
-    /// Remember a chosen action. Returns true for a newly cancelled attack.
-    pub fn record(&mut self, action: &Action) -> bool {
+    /// Record the chosen action and the menu that offered it. Returns true
+    /// when a cancellation rules out a new continuation for this combat.
+    pub fn record(&mut self, action: &Action, menu: &[Action]) -> bool {
         match action {
             Action::CancelAttackDeclaration => {
-                return self.last.take().is_some_and(|a| self.cancelled.insert(a));
+                let Some(last) = self.last.take() else {
+                    return false;
+                };
+                let mut previous = std::mem::take(&mut self.selected);
+                previous.remove(&last);
+                return self.cancelled.entry(previous).or_default().insert(last);
             }
-            Action::FinishAttackers => {
-                self.last = None;
-                self.cancelled.clear();
-            }
+            Action::FinishAttackers => *self = Self::default(),
             _ => {
-                if let Some(proposal) = attack(action) {
-                    self.last = Some(proposal);
+                if let Some(pair) = attack(action) {
+                    if self.last.is_none() {
+                        self.required = !menu.contains(&Action::FinishAttackers);
+                    }
+                    // If passing is legal, simply drop each failed attack.
+                    // A mandatory attack can be legal in another group. Keep
+                    // the group as a set so its order does not matter.
+                    if self.required {
+                        self.selected.insert(pair);
+                    }
+                    self.last = Some(pair);
                 }
             }
         }
@@ -84,6 +101,25 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
     let Some(actor) = observation.actor else {
         return actions.len();
     };
+    // Keep enough life to survive known additional costs, such as the
+    // payment for casting a spell from the graveyard.
+    let x_life_budget = observation
+        .announcing
+        .as_ref()
+        .filter(|spell| spell.pays_x_life())
+        .map(|_| {
+            let fees: i128 = observation
+                .cast_costs
+                .iter()
+                .flat_map(|costs| &costs.clauses)
+                .filter(|row| !row.paid)
+                .map(|row| match row.clause {
+                    CastCostClause::Life(n) | CastCostClause::AlternativeLife(n) => i128::from(n),
+                    _ => 0,
+                })
+                .sum();
+            observation.players[actor.index()].life.saturating_sub(fees)
+        });
     // Fundable declarations are offered before any speculative mana activation.
     // Preserve spare sources for later steps once those declarations are exhausted.
     let tap_for_payment = observation.announcing.is_some()
@@ -397,14 +433,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::FinishSaddle | Action::FinishCrew => 100,
             Action::ChooseSourceCounterAmount { amount } => 80 + i128::from((*amount).min(20)),
             Action::ChooseX { value } => {
-                let life_cost = observation
-                    .announcing
-                    .as_ref()
-                    .is_some_and(crate::SpellView::pays_x_life);
-                if life_cost
-                    && i128::from(*value) >= observation.players[actor.index()].life
-                    && *value != 0
-                {
+                if *value != 0 && x_life_budget.is_some_and(|life| i128::from(*value) >= life) {
                     -100
                 } else {
                     80 + i128::from((*value).min(20))

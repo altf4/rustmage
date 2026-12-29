@@ -425,7 +425,11 @@ fn life_x_reserves_the_graveyard_cast_payment_when_offering_x() {
 fn life_x_and_equal_graveyard_cast_fee_are_distinct_payments() {
     for name in ["Vicious Rivalry", "Fix What's Broken"] {
         let mut game = festival_life_spell(name);
-        act(&mut game, Action::ChooseX { value: 1 });
+        let actions = game.legal_actions();
+        let index = rustmage::policy::smoke_index(&game, &actions);
+        assert_eq!(actions[index], Action::ChooseX { value: 1 });
+        game.apply_index(Player::P0, game.revision(), index)
+            .unwrap();
         pay(&mut game);
         choose_clause(&mut game, CastCostClause::Life(1));
         assert_eq!(game.state.players[0].life, 2);

@@ -262,7 +262,7 @@ fn verify_pairings(
                     !matches!(action, Action::Concede),
                     "{label} attempted concession"
                 );
-                attacks.record(action);
+                attacks.record(action, &actions);
                 match action {
                     Action::ChooseEntryRiot { .. } => {
                         mechanics.insert("riot entry choice");

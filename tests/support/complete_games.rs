@@ -642,7 +642,7 @@ pub(super) fn run_pair<M: Mechanics>(
                     .unwrap_or_else(|| policy::smoke_index_from_observation(&before, &actions));
                 let (index, action) = eligible[selected];
 
-                attacks.record(action);
+                attacks.record(action, &actions);
                 let first_forced = coverage.singleton_branches == 0
                     && before
                         .actions
