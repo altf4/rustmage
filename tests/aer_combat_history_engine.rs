@@ -174,11 +174,11 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         let blocker = spawn(&mut game, defender, multi_blocker, Zone::Battlefield);
         let unrelated_blocker = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
         let labyrinth = put(&mut game, active, "Labyrinth of Skophos", Zone::Battlefield);
-        for _ in 0..4 {
-            put(&mut game, active, "Forest", Zone::Battlefield);
-        }
+        let forests = [(); 4].map(|_| put(&mut game, active, "Forest", Zone::Battlefield));
         put(&mut game, active, "Mountain", Zone::Battlefield);
         put(&mut game, active, "Plains", Zone::Battlefield);
+        put(&mut game, active, "Island", Zone::Battlefield);
+        let bounce = put(&mut game, active, "Unsummon", Zone::Hand);
         let spell = spawn(&mut game, active, spell, Zone::Hand);
 
         reach(&mut game, |g| g.state.pending == Pending::Attackers);
@@ -197,7 +197,30 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
                 attacker: unrelated,
             },
         );
-        act(&mut game, Action::FinishBlockers);
+        let finish = Action::FinishBlockers;
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == finish)
+            .unwrap();
+        let pending = game.snapshot();
+        let mut restored = game.clone();
+        restored
+            .apply_index(defender, game.revision(), index)
+            .unwrap();
+        act(&mut game, finish.clone());
+        assert_eq!(game.snapshot(), restored.snapshot());
+        restored.restore(&pending).unwrap();
+        act(&mut restored, finish);
+        assert_eq!(game.snapshot(), restored.snapshot());
+        game = restored;
+
+        for forest in forests {
+            choose(
+                &mut game,
+                |action| matches!(action, Action::TapMana { card, .. } if *card == forest),
+            );
+        }
         act(
             &mut game,
             Action::AnnounceActivate {
@@ -217,6 +240,24 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         assert!(game.on_battlefield(leaves_combat));
         assert!(!game.state.attackers.iter().any(|a| a.card == leaves_combat));
         assert_eq!(game.state.blocks.len(), 2);
+
+        let mut indestructible = game.clone();
+        indestructible.state.objects[blocker as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        cast(&mut indestructible, spell, Some(Target::Card(blocker)));
+        settle(&mut indestructible);
+        assert!(indestructible.on_battlefield(blocker));
+        assert!(
+            indestructible
+                .keywords(leaves_combat)
+                .contains(Keywords::TRAMPLE)
+        );
+
+        let mut stale = game.clone();
+        cast(&mut stale, spell, Some(Target::Card(blocker)));
+        cast(&mut stale, bounce, Some(Target::Card(blocker)));
+        settle(&mut stale);
+        assert_eq!(stale.object_view(blocker).zone, Zone::Hand);
+        assert!(!stale.keywords(leaves_combat).contains(Keywords::TRAMPLE));
 
         cast(&mut game, spell, Some(Target::Card(blocker)));
         settle(&mut game);

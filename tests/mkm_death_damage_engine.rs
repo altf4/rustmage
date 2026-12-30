@@ -1411,6 +1411,8 @@ fn a_surviving_combat_recipient_becomes_the_departed_dealers_copiable_form() {
     let dealer = put(&mut game, player, "Mirror Image", Zone::Hand);
     let recipient = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
     let exact_recipient = game.object_ref(recipient);
+    let blink = put(&mut game, defender, "Cloudshift", Zone::Hand);
+    put(&mut game, defender, "Plains", Zone::Battlefield);
     game.add_counter(recipient, CounterKind::PlusOne, 1);
     cast(&mut game, dealer, None);
     pass_pair(&mut game);
@@ -1442,7 +1444,35 @@ fn a_surviving_combat_recipient_becomes_the_departed_dealers_copiable_form() {
     assert_eq!(game.object_view(dealer).name, "Mirror Image");
     assert_eq!(game.object_ref(recipient), exact_recipient);
     assert_eq!(game.state.stack.len(), 1);
-    settle(&mut game);
+    assert!(game.state.stack[0].targets.is_empty());
+
+    let saved = game.snapshot();
+    let seat = game.actor().unwrap();
+    let pass_index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == Action::Pass)
+        .unwrap();
+    let mut replay = game.clone();
+    replay
+        .apply_index(seat, game.revision(), pass_index)
+        .unwrap();
+    act(&mut game, Action::Pass);
+    assert_eq!(game.snapshot(), replay.snapshot());
+
+    // Natural priority after the first combat-damage pass belongs to the
+    // defender, who can return a fresh incarnation before the copy resolves.
+    assert_eq!(game.actor(), Some(defender));
+    let mut reentered = game.clone();
+    cast(&mut reentered, blink, Some(Target::Card(recipient)));
+    settle(&mut reentered);
+    assert_ne!(reentered.object_ref(recipient), exact_recipient);
+    assert_eq!(reentered.object_view(recipient).name, "Hill Giant");
+
+    replay.restore(&saved).unwrap();
+    pass_pair(&mut replay);
+    act(&mut game, Action::Pass);
+    assert_eq!(replay.snapshot(), game.snapshot());
     let recipient = game.object_view(recipient);
     assert_eq!(recipient.reference, exact_recipient);
     assert_eq!(recipient.controller, defender);
@@ -1465,11 +1495,25 @@ fn death_observer_uses_own_creatures_last_effective_toughness_before_the_batch()
             game.add_counter(card, CounterKind::PlusOne, 1);
         }
         let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+        let mut replaced = game.clone();
+        put(
+            &mut replaced,
+            player.other(),
+            "Rest in Peace",
+            Zone::Battlefield,
+        );
+        cast(&mut replaced, sweep, None);
+        settle(&mut replaced);
+        assert_eq!(replaced.object_view(observer).zone, Zone::Exile);
+        assert_eq!(
+            replaced.state.players[player.index()].cards_drawn_this_turn,
+            0
+        );
+
         cast(&mut game, sweep, None);
         pass_pair(&mut game);
-
-        assert!(game.object_view(observer).zone == Zone::Graveyard);
-        assert!(game.object_view(below).zone == Zone::Graveyard);
+        assert_eq!(game.object_view(observer).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(below).zone, Zone::Graveyard);
         while game
             .legal_actions()
             .iter()
