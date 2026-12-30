@@ -623,3 +623,35 @@ fn the_declared_equipment_bearer_misses_only_its_next_controllers_untap() {
     assert_eq!(game.state.active, player);
     assert!(!game.object_view(bearer).tapped);
 }
+
+#[test]
+fn attached_attack_observers_do_not_cross_scan_unrelated_declarations() {
+    let definition = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &OWNED_DETACHMENT_EQUIPMENT)]);
+    let player = Player::P0;
+    for (providers, attackers) in [(8, 8), (24, 8), (8, 24), (24, 24)] {
+        let mut game = scenario(player);
+        let idle = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let exact = game.object_ref(idle);
+        for _ in 0..providers {
+            let equipment = spawn(&mut game, player, definition, Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(equipment), exact));
+        }
+        let attackers_ids: Vec<_> = (0..attackers)
+            .map(|_| put(&mut game, player, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        game.begin_step(Step::BeginCombat);
+        pass_pair(&mut game);
+        for card in attackers_ids {
+            act(&mut game, Action::Attack { card });
+        }
+        Game::take_relation_reads();
+        act(&mut game, Action::FinishAttackers);
+        let reads = Game::take_relation_reads();
+        assert!(game.state.stack.is_empty());
+        assert!(
+            reads <= 4 * (providers + attackers) + 32,
+            "{providers} equipment and {attackers} unrelated declarations examined {reads} relations"
+        );
+    }
+}

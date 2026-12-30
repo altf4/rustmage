@@ -5508,9 +5508,15 @@ impl Game {
                     || self.object_ref(recipient.card) != recipient
                     || self.state.objects[recipient.card as usize].controller != actor
                     || if let Some(declared) = declared_attacks {
-                        !declared.iter().any(|attack| attack.card == recipient.card)
+                        !declared.iter().any(|attack| {
+                            legality_work::relation_reads(1);
+                            attack.card == recipient.card
+                        })
                     } else {
-                        !self.state.blocking.contains(&recipient.card)
+                        !self.state.blocking.iter().any(|&blocker| {
+                            legality_work::relation_reads(1);
+                            blocker == recipient.card
+                        })
                     }
                 {
                     return None;
