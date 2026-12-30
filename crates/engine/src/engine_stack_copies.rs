@@ -1,4 +1,5 @@
 //! Owned spell-copy packets, delayed cast triggers, and changes to existing targets.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{CapturedSpellModification, CastFilter, SpellCopyCount};
 use std::cell::OnceCell;
