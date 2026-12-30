@@ -1588,7 +1588,7 @@ impl Game {
         if !self.stack_target_relations_hold(&changed, 0) {
             return;
         }
-        self.acquire_stack_target_set(&changed, &previous);
+        self.acquire_stack_target_set(&changed, &previous, None);
         self.state.stack[index] = changed;
     }
 
@@ -1994,7 +1994,7 @@ impl Game {
         if let Some((id, _)) = r.victim {
             if let Some(index) = self.state.stack.iter().position(|s| s.id == id) {
                 let previous = self.state.stack[index].clone();
-                self.acquire_stack_target_set(&r.item, &previous.targets);
+                self.acquire_stack_target_set(&r.item, &previous.targets, None);
                 self.state.stack[index] = r.item.clone();
             }
         } else {
@@ -2071,11 +2071,7 @@ impl Game {
         target_observers: Option<&OnceCell<ability_target_events::TargetObserverIndex>>,
     ) -> usize {
         self.capture_transform_stack_serial(&mut copy);
-        if target_observers.is_some() {
-            self.acquire_stack_target_set_indexed(&copy, &[], target_observers);
-        } else {
-            self.acquire_stack_target_set(&copy, &[]);
-        }
+        self.acquire_stack_target_set(&copy, &[], target_observers);
         let position = self.state.stack.len();
         self.state.stack.push(copy);
         position
