@@ -150,6 +150,7 @@ impl Game {
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
         for &id in legality_work::rows(&self.state.static_sources) {
             legality_work::relation_reads(1);
+            legality_work::static_spell_tax_rows(1);
             let object = &self.state.objects[id as usize];
             if object.zone != Zone::Battlefield {
                 continue;
@@ -230,6 +231,7 @@ impl Game {
             total = total.saturating_add(taxes.controller_creature[actor.index()]);
         }
         for &(id, fragment) in legality_work::rows(&taxes.other) {
+            legality_work::static_spell_tax_rows(1);
             let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
             if matches!(fragment, SpellTaxPerPriorCast) {

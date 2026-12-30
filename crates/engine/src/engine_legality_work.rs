@@ -262,6 +262,7 @@ thread_local! {
     static STACK_SPELL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
     static SOURCE_DEPARTURE_WITNESS_ROWS: Cell<usize> = const { Cell::new(0) };
     static CAST_TIMING_PROVIDER_ROWS: Cell<usize> = const { Cell::new(0) };
+    static STATIC_SPELL_TAX_ROWS: Cell<usize> = const { Cell::new(0) };
 }
 #[inline]
 pub(super) fn departure_observer_rows(_rows: usize) {
@@ -316,8 +317,18 @@ pub(super) fn source_departure_witness_rows(_rows: usize) {
     SOURCE_DEPARTURE_WITNESS_ROWS.set(SOURCE_DEPARTURE_WITNESS_ROWS.get().saturating_add(_rows));
 }
 
+#[inline]
+pub(super) fn static_spell_tax_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    STATIC_SPELL_TAX_ROWS.set(STATIC_SPELL_TAX_ROWS.get().saturating_add(_rows));
+}
+
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_static_spell_tax_rows() -> usize {
+        STATIC_SPELL_TAX_ROWS.replace(0)
+    }
+
     pub fn take_source_departure_witness_rows() -> usize {
         SOURCE_DEPARTURE_WITNESS_ROWS.replace(0)
     }
