@@ -2332,6 +2332,7 @@ impl Game {
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
             | EffectChoiceKind::CopyCastSpellToOtherCreature
+            | EffectChoiceKind::CopyCastSpellToEachOtherCreature
             | EffectChoiceKind::GrantChosenGraveyardSpellCast
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }

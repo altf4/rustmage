@@ -142,6 +142,10 @@ fn delayed_copy_all_spells(item: &SpellView) -> bool {
     )
 }
 impl SpellView {
+    pub(super) fn captured_caster(&self) -> Option<Player> {
+        Some(self.copy_event.as_ref()?.spell.cast?.caster)
+    }
+
     pub(super) fn with_captured_copies(&self) -> impl Iterator<Item = &SpellView> {
         std::iter::successors(Some(self), |item| {
             item.copy_event.as_deref().map(|event| &event.spell)
@@ -770,7 +774,8 @@ impl Game {
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
                 | Instruction::CopyOneOtherControlledCastTarget
-                | Instruction::CopyCastSpellToOtherCreature => Some(1),
+                | Instruction::CopyCastSpellToOtherCreature
+                | Instruction::CopyCastSpellToEachOtherCreature => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -2133,38 +2138,49 @@ impl Game {
         {
             return false;
         }
-        let mut probe = None;
-        for (id, object) in self.state.objects.iter().enumerate() {
-            let id = id as CardId;
-            if object.controller != controller || !self.on_battlefield(id) || !self.is_creature(id)
-            {
-                continue;
-            }
-            let recipient = self.object_ref(id);
-            if recipient == excluded {
-                continue;
-            }
-            let (probe, copy) = probe.get_or_insert_with(|| {
-                let mut probe = self.clone();
-                let copy = probe.allocate_spell_copy(template, controller);
-                (probe, copy)
-            });
-            Self::set_fixed_copy_targets(copy, template, recipient);
-            if probe.fixed_copy_targets_legal(copy) && emit(recipient) {
-                return true;
-            }
+        let query = self.characteristic_query();
+        let mut candidates = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield && object.controller == controller)
+                    .then(|| self.object_ref(id))
+                    .filter(|&recipient| recipient != excluded && query.kinds(id) & 1 != 0)
+            })
+            .peekable();
+        if candidates.peek().is_none() {
+            return false;
         }
-        false
+        let mut probe = self.clone();
+        let mut copy = probe.allocate_spell_copy(template, controller);
+        ability_evaluation::during_visit(&probe, || {
+            candidates.any(|recipient| {
+                Self::set_fixed_copy_targets(&mut copy, template, recipient);
+                probe.fixed_copy_targets_legal(&copy) && emit(recipient)
+            })
+        })
     }
 
     pub(super) fn copy_cast_spell_to_creature(&mut self, item: &SpellView, recipient: ObjectRef) {
+        self.copy_cast_spell_to_creatures(item, item.controller, &[recipient]);
+    }
+
+    pub(super) fn copy_cast_spell_to_creatures(
+        &mut self,
+        item: &SpellView,
+        controller: Player,
+        recipients: &[ObjectRef],
+    ) {
         let template = self
             .captured_copy_template(item)
             .or_rollback("validated cast spell copy")
             .clone();
-        let mut copy = self.allocate_spell_copy(&template, item.controller);
-        Self::set_fixed_copy_targets(&mut copy, &template, recipient);
-        self.push_targeted_stack_copy(copy);
+        for &recipient in legality_work::rows(recipients) {
+            let mut copy = self.allocate_spell_copy(&template, controller);
+            Self::set_fixed_copy_targets(&mut copy, &template, recipient);
+            self.push_targeted_stack_copy(copy);
+        }
     }
 
     pub(super) fn begin_resolution_spell_copies(&mut self, casts: &[u64], copies: u16) -> bool {

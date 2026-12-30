@@ -7554,6 +7554,7 @@ impl Game {
                         | EffectChoiceKind::ReturnOwnedCounteredExileToHand(_)
                         | EffectChoiceKind::CopyOtherControlledCastTarget
                         | EffectChoiceKind::CopyCastSpellToOtherCreature
+                        | EffectChoiceKind::CopyCastSpellToEachOtherCreature
                         | EffectChoiceKind::GrantChosenGraveyardSpellCast
                         | EffectChoiceKind::GraveyardCreaturesOnePerManaValue { .. }
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }

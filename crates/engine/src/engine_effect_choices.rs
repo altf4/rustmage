@@ -417,6 +417,7 @@ impl Game {
                 | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
                 | K::CopyCastSpellToOtherCreature
+                | K::CopyCastSpellToEachOtherCreature
                 | K::ReturnRememberedCreature
                 | K::ReturnDiscardedByManaValue { .. } => resolution
                     .remembered_objects
@@ -475,12 +476,20 @@ impl Game {
         player: Player,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         let picks = self.effect_picks(choice, player);
-        let (arena_len, remembered) =
-            if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
+        let (arena_len, remembered) = match choice.kind {
+            EffectChoiceKind::DeployRememberedExileUnderChooser => {
                 (0, self.state.active_resolution().milled.as_slice())
-            } else {
-                (self.state.objects.len(), &[][..])
-            };
+            }
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature => (
+                0,
+                self.state
+                    .active_resolution()
+                    .remembered_objects
+                    .as_deref()
+                    .map_or(&[][..], |rows| rows.as_slice()),
+            ),
+            _ => (self.state.objects.len(), &[][..]),
+        };
         (0..arena_len)
             .map(|id| self.object_ref(id as CardId))
             .chain(remembered.iter().copied())
@@ -613,6 +622,11 @@ impl Game {
         }
         if choice.kind == EffectChoiceKind::CopyCastSpellToOtherCreature {
             return player == self.state.active_resolution().item.controller
+                && picks.member(object);
+        }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToEachOtherCreature {
+            return choice.required[player.index()] != 0
+                && !picks.contains(object)
                 && picks.member(object);
         }
         if choice.kind == EffectChoiceKind::ReturnGreatestManaValueNonlandToHand {
@@ -2002,6 +2016,43 @@ impl Game {
             1,
             None,
         )
+    }
+
+    pub(super) fn start_mandatory_cast_copy_order(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let Some(caster) = item.captured_caster() else {
+            return false;
+        };
+        let Some(template) = self.captured_copy_template(item) else {
+            return false;
+        };
+        let mut recipients = Vec::new();
+        self.visit_cast_copy_creature_destinations(template, caster, source.object, |object| {
+            recipients.push(object);
+            false
+        });
+        match recipients.as_slice() {
+            [] => return false,
+            [_] => {
+                self.copy_cast_spell_to_creatures(item, caster, &recipients);
+                return false;
+            }
+            _ => {}
+        }
+        let amount = u32::try_from(recipients.len()).capacity("spell copy cohort count exhausted");
+        let mut choice = EffectChoice::new(
+            source.object,
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature,
+            amount,
+        );
+        choice.required[caster.index()] = amount;
+        let resolution = self.state.active_resolution_mut();
+        resolution.remembered_objects = Some(recipients.into());
+        resolution.choice = Some(Box::new(choice));
+        self.state.pending = Pending::EffectChoice { player: caster };
+        true
     }
 
     pub(super) fn start_effect_choice(
@@ -4669,6 +4720,14 @@ impl Game {
             if let Some(&recipient) = choice.selected[item.controller.index()].first() {
                 self.copy_cast_spell_to_creature(&item, recipient);
             }
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToEachOtherCreature {
+            let resolution = self.state.active_resolution_mut();
+            resolution.remembered_objects = None;
+            let item = resolution.item.clone();
+            let caster = item.captured_caster().or_rollback("original spell caster");
+            self.copy_cast_spell_to_creatures(&item, caster, &choice.selected[caster.index()]);
             return false;
         }
         if matches!(

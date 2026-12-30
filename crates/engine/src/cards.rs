@@ -3215,6 +3215,7 @@ pub enum EffectChoiceKind {
     CopyOtherControlledCastTarget,
     /// Choose an exact eligible creature for every target of the copied spell.
     CopyCastSpellToOtherCreature,
+    CopyCastSpellToEachOtherCreature,
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },

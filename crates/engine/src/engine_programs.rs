@@ -8107,7 +8107,11 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CopyCastSpellToEachOtherCreature => {}
+                Instruction::CopyCastSpellToEachOtherCreature => {
+                    if self.start_mandatory_cast_copy_order(&item) {
+                        return Ok(());
+                    }
+                }
                 Instruction::CopyOneOtherControlledCastTarget => {
                     if self.start_effect_choice(
                         &item,
