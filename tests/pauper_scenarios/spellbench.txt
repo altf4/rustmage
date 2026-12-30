@@ -1,0 +1,154 @@
+Affinity
+3 Black Mage's Rod
+2 Blood Fountain
+1 Cryogen Relic
+4 Drossforge Bridge
+1 Fanatical Offering
+4 Galvanic Blast
+3 Great Furnace
+1 Hunter's Blowgun
+4 Ichor Wellspring
+3 Krark-Clan Shaman
+1 Makeshift Munitions
+4 Mistvault Bridge
+4 Myr Enforcer
+3 Nihil Spellbomb
+4 Reckoner's Bargain
+4 Refurbished Familiar
+2 Seat of the Synod
+2 Silverbluff Bridge
+1 Swamp
+4 Thoughtcast
+2 Toxin Analysis
+3 Vault of Whispers
+
+Burn
+2 Faithless Looting
+4 Fiery Temper
+4 Fireblast
+4 Grab the Prize
+4 Guttersnipe
+4 Highway Robbery
+4 Lava Dart
+4 Lightning Bolt
+4 Masked Meower
+18 Mountain
+4 Sneaky Snacker
+4 Voldaren Epicure
+
+CawGates
+2 Azorius Guildgate
+4 Basilisk Gate
+3 Brainstorm
+4 Citadel Gate
+4 Counterspell
+1 Guardian of the Guildpact
+2 Heap Gate
+1 Idyllic Beachfront
+4 Island
+4 Journey to Nowhere
+3 Lórien Revealed
+2 Outlaw Medic
+2 Preordain
+4 Prismatic Strands
+4 Sacred Cat
+4 Sea Gate
+2 Spell Pierce
+4 Squadron Hawk
+4 The Modern Age // Vector Glider
+2 Thraben Charm
+
+Elves
+4 Avenging Hunter
+4 Elvish Mystic
+3 Fyndhorn Elves
+4 Generous Ent
+4 Lead the Stampede
+2 Llanowar Elves
+4 Masked Vandal
+4 Nyxborn Hydra
+4 Priest of Titania
+4 Quirion Ranger
+13 Snow-Covered Forest
+4 Timberwatch Elf
+2 Wellwisher
+4 Winding Way
+
+Faeries
+4 Counterspell
+2 Dispel
+4 Faerie Miscreant
+4 Faerie Seer
+2 Force Spike
+2 Harrier Strix
+4 Humbling Elder
+18 Island
+4 Moon-Circuit Hacker
+4 Ninja of the Deep Hours
+4 Of One Mind
+1 Saiba Cryptomancer
+3 Snap
+4 Spellstutter Sprite
+
+Rally
+4 Burning-Tree Emissary
+2 Chain Lightning
+4 Clockwork Percussionist
+1 End the Festivities
+3 Experimental Synthesizer
+4 Galvanic Blast
+4 Goblin Bushwhacker
+4 Goblin Tomb Raider
+4 Great Furnace
+4 Lightning Bolt
+14 Mountain
+4 Rally at the Hornburg
+4 Reckless Impulse
+4 Voldaren Epicure
+
+Spy
+4 Balustrade Spy
+2 Dread Return
+2 Elves of Deep Shadow
+3 Forest
+3 Gatecreeper Vine
+4 Generous Ent
+4 Land Grant
+4 Lead the Stampede
+2 Lotleth Giant
+2 Lotus Petal
+3 Masked Vandal
+2 Mesmeric Fiend
+4 Overgrown Battlement
+2 Quirion Ranger
+4 Sagu Wildling
+4 Saruli Caretaker
+1 Swamp
+2 Tinder Wall
+1 Troll of Khazad-dûm
+3 Wall of Roots
+4 Winding Way
+
+Wildfire
+1 Blood Fountain
+4 Cast Down
+4 Cleansing Wildfire
+4 Drossforge Bridge
+1 Eviscerator's Insight
+4 Fanatical Offering
+2 Forest
+3 Ichor Wellspring
+3 Krark-Clan Shaman
+3 Lembas
+1 Makeshift Munitions
+2 Mountain
+4 Nihil Spellbomb
+1 Nyxborn Hydra
+1 Pulse of Murasa
+4 Refurbished Familiar
+4 Slagwoods Bridge
+3 Swamp
+2 Toxin Analysis
+4 Twisted Landscape
+1 Vault of Whispers
+4 Writhing Chrysalis

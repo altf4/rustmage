@@ -205,3 +205,73 @@ fn pauper_burn_and_white_creatures_play_from_both_starts() {
         assert!(coverage.events.contains_key(event), "missing {event}");
     }
 }
+
+// The eight 60-card maindecks from Spellbench at
+// https://github.com/jackmaiorino/spellbench/blob/51b826a4f9489cbc2b74911fc92da51ba7e74de2/python/spellbench/human/manabrew/pauper_decks.json
+// with the printed accents restored in Lórien Revealed and Troll of Khazad-dûm.
+// Two legacy cards have no Oracle ID, so exercise the public name and deck
+// APIs directly, as the benchmark does.
+#[test]
+fn spellbench_maindecks_play_from_both_starts() {
+    let mut pool = std::collections::BTreeSet::new();
+    let decks = include_str!("spellbench.txt")
+        .trim()
+        .split("\n\n")
+        .map(|block| {
+            let mut lines = block.lines();
+            let deck = lines.next().unwrap();
+            let mut cards = Vec::new();
+            for line in lines {
+                let (count, name) = line.split_once(' ').unwrap();
+                let card = Card::from_name(name).unwrap_or_else(|| panic!("{deck} missing {name}"));
+                assert!(card.is_supported(), "{deck} gated {name}");
+                pool.insert(card.identity());
+                cards.extend(std::iter::repeat_n(card, count.parse().unwrap()));
+            }
+            assert_eq!(cards.len(), 60, "{deck}");
+            (deck, cards)
+        })
+        .collect::<BTreeMap<_, _>>();
+    assert_eq!(decks.len(), 8);
+    assert_eq!(pool.len(), 112);
+
+    for (left, right, seed) in [
+        ("Affinity", "Faeries", 1201),
+        ("Burn", "Elves", 1202),
+        ("Spy", "Rally", 1203),
+        ("Wildfire", "CawGates", 1204),
+    ] {
+        for starting_player in [Player::P0, Player::P1] {
+            let config = Config {
+                decks: [decks[left].clone(), decks[right].clone()],
+                seed,
+                starting_player,
+                deck_rules: DeckRules::Constructed,
+            };
+            let mut game = Game::new(config.clone()).unwrap();
+            let mut replay = Game::new(config).unwrap();
+            let mut attacks = policy::AttackAttempts::default();
+            let mut steps = 0;
+            while let Some(actor) = game.actor() {
+                let view = game.observe(actor);
+                let actions = &view.actions;
+                let index = attacks.smoke_index_from_observation(&view, actions);
+                let action = &actions[index];
+                assert_ne!(*action, Action::Concede);
+                attacks.record(action, actions);
+                game.apply_index(actor, view.revision, index).unwrap();
+                replay.apply(actor, action.clone()).unwrap();
+                steps += 1;
+                assert!(
+                    steps < 4096,
+                    "{left} vs {right} starting {starting_player:?}"
+                );
+            }
+            assert!(game.outcome().is_some());
+            assert_eq!(game.snapshot(), replay.snapshot());
+            eprintln!(
+                "{left} vs {right} starting {starting_player:?} finished in {steps} decisions"
+            );
+        }
+    }
+}
