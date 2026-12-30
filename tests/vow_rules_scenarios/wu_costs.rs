@@ -214,3 +214,57 @@ fn unrelated_noncreature_tax_providers_do_not_multiply_creature_cast_pricing() {
         );
     }
 }
+
+#[test]
+fn stacked_spell_tax_thresholds_start_at_the_announced_mana_value() {
+    const THRESHOLDS: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::OpponentNoncreatureSpellTax(1),
+                StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue {
+                    minimum: 4,
+                    generic: 2,
+                },
+                StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue {
+                    minimum: 4,
+                    generic: 3,
+                },
+                StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue {
+                    minimum: 6,
+                    generic: 4,
+                },
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let caster = Player::P0;
+    let provider = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(provider, &THRESHOLDS)]);
+    for (generic, maximum) in [(7, 1), (8, 2), (13, 3), (14, 4)] {
+        let mut game = scenario(caster);
+        spawn(&mut game, caster.other(), provider, Zone::Battlefield);
+        spawn(&mut game, caster, provider, Zone::Battlefield);
+        let spell = put(&mut game, caster, "Exsanguinate", Zone::Hand);
+        game.state.players[caster.index()].mana = [0, 0, 2, 0, 0, generic];
+        act(&mut game, Action::AnnounceCast { card: spell });
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum
+            }],
+        );
+        reject(&mut game, Action::ChooseX { value: maximum + 1 });
+        act(&mut game, Action::ChooseX { value: maximum });
+        pay(&mut game);
+        assert_eq!(game.state.stack[0].mana_value(), u64::from(maximum) + 2);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[caster.index()].life,
+            20 + i128::from(maximum)
+        );
+    }
+}
