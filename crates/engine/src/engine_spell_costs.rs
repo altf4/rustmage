@@ -1,7 +1,31 @@
 //! Reductions and the total cost locked before mana abilities/payment.
 use super::*;
-use crate::cards::{CastFilter, SpellReductionAmount};
+use crate::cards::{CastFilter, SpellReductionAmount, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
+
+#[derive(Default)]
+pub(super) struct StaticSpellTaxes {
+    controller_creature: [u64; 2],
+    other: Vec<(CardId, &'static StaticAbilityFragment)>,
+}
+
+fn static_spell_tax(fragment: &StaticAbilityFragment) -> bool {
+    use StaticAbilityFragment::*;
+    matches!(
+        fragment,
+        ControllerCreatureSpellTax(_)
+            | ChosenCardTypeSpellTax(_)
+            | EnchantedPlayerNamedSpellTax(_)
+            | NoncreatureSpellTax(_)
+            | OpponentGraveyardOrExileSpellTax(_)
+            | OpponentNamedSpellTax(_)
+            | OpponentNoncreatureSpellTax(_)
+            | OpponentNoncreatureSpellTaxAtManaValue { .. }
+            | OpponentSpellKindTax { .. }
+            | OpponentSpellTaxDuringOwnTurn(_)
+            | SpellTaxPerPriorCast
+    )
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -121,6 +145,36 @@ impl Game {
         }
     }
 
+    fn collect_static_spell_taxes(&self) -> StaticSpellTaxes {
+        let mut taxes = StaticSpellTaxes::default();
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
+        for &id in legality_work::rows(&self.state.static_sources) {
+            legality_work::relation_reads(1);
+            let object = &self.state.objects[id as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            let source = self.object_ref(id);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                if !group.fragments.iter().any(static_spell_tax)
+                    || !query.continuous_group_available(source, index, group)
+                {
+                    continue;
+                }
+                for fragment in group.fragments.iter().filter(|rule| static_spell_tax(rule)) {
+                    if let StaticAbilityFragment::ControllerCreatureSpellTax(amount) = *fragment {
+                        let total = &mut taxes.controller_creature[object.controller.index()];
+                        *total = total.saturating_add(u64::from(amount));
+                    } else {
+                        legality_work::charge(1);
+                        taxes.other.push((id, fragment));
+                    }
+                }
+            }
+        }
+        taxes
+    }
+
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         self.spell_generic_tax_at_value(actor, card, definition, definition.fixed_mana_value())
     }
@@ -171,73 +225,67 @@ impl Game {
                     _ => false,
                 })
             });
-        let mut query = None;
-        for &id in &self.state.static_sources {
-            if !self.on_battlefield(id) {
-                continue;
-            }
+        let taxes = ability_evaluation::spell_taxes(self, || self.collect_static_spell_taxes());
+        if kinds & crate::cards::CREATURE_KIND != 0 {
+            total = total.saturating_add(taxes.controller_creature[actor.index()]);
+        }
+        for &(id, fragment) in legality_work::rows(&taxes.other) {
             let object = &self.state.objects[id as usize];
             let source = self.object_ref(id);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let amount = group
-                    .fragments
-                    .iter()
-                    .filter_map(|fragment| {
-                        if matches!(fragment, SpellTaxPerPriorCast) {
-                            return Some(prior_spells);
-                        }
-                        let amount = match *fragment {
-                        OpponentSpellKindTax { kinds: taxed, generic }
-                            if object.controller != actor && kinds & taxed != 0 => Some(generic),
-                        _ if only_kind_taxes => None,
-                        NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
-                        OpponentSpellTaxDuringOwnTurn(amount)
-                            if object.controller == self.state.active && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNoncreatureSpellTax(amount)
-                            if kinds & 1 == 0 && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNoncreatureSpellTaxAtManaValue { minimum, generic }
-                            if kinds & 1 == 0 && object.controller != actor && mana_value >= minimum => Some(generic),
-                        OpponentGraveyardOrExileSpellTax(amount)
-                            if graveyard_or_exile && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNamedSpellTax(amount) | EnchantedPlayerNamedSpellTax(amount)
-                            if (if matches!(fragment, EnchantedPlayerNamedSpellTax(_)) { object.attached_to_player == Some(actor) } else { object.controller != actor })
-                                && matches!(
-                                    CharacteristicWorld::entry_value(self, source),
-                                    Some(EntryChoiceValue::CardName(chosen)) if chosen.matches(spell_name())
-                                ) =>
-                        {
-                            Some(amount)
-                        }
-                        ChosenCardTypeSpellTax(amount)
-                            if matches!(
-                                CharacteristicWorld::entry_value(self, source),
-                                Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0
-                            ) =>
-                        {
-                            Some(amount)
-                        }
-                        _ => None,
-                        };
-                        amount.map(u64::from)
-                    })
-                    .fold(0, u64::saturating_add);
-                if amount != 0
-                    && query
-                        .get_or_insert_with(|| self.characteristic_query())
-                        .continuous_group_available(source, index, group)
-                {
-                    total = total.saturating_add(amount);
-                }
+            if matches!(fragment, SpellTaxPerPriorCast) {
+                total = total.saturating_add(prior_spells);
+                continue;
             }
+            let amount = match *fragment {
+                OpponentSpellKindTax {
+                    kinds: taxed,
+                    generic,
+                } if object.controller != actor && kinds & taxed != 0 => Some(generic),
+                _ if only_kind_taxes => None,
+                NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
+                OpponentSpellTaxDuringOwnTurn(amount)
+                    if object.controller == self.state.active && object.controller != actor =>
+                {
+                    Some(amount)
+                }
+                OpponentNoncreatureSpellTax(amount)
+                    if kinds & 1 == 0 && object.controller != actor =>
+                {
+                    Some(amount)
+                }
+                OpponentNoncreatureSpellTaxAtManaValue { minimum, generic }
+                    if kinds & 1 == 0 && object.controller != actor && mana_value >= minimum =>
+                {
+                    Some(generic)
+                }
+                OpponentGraveyardOrExileSpellTax(amount)
+                    if graveyard_or_exile && object.controller != actor =>
+                {
+                    Some(amount)
+                }
+                OpponentNamedSpellTax(amount) | EnchantedPlayerNamedSpellTax(amount)
+                    if (if matches!(fragment, EnchantedPlayerNamedSpellTax(_)) {
+                        object.attached_to_player == Some(actor)
+                    } else {
+                        object.controller != actor
+                    }) && matches!(
+                        CharacteristicWorld::entry_value(self, source),
+                        Some(EntryChoiceValue::CardName(chosen)) if chosen.matches(spell_name())
+                    ) =>
+                {
+                    Some(amount)
+                }
+                ChosenCardTypeSpellTax(amount)
+                    if matches!(
+                        CharacteristicWorld::entry_value(self, source),
+                        Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0
+                    ) =>
+                {
+                    Some(amount)
+                }
+                _ => None,
+            };
+            total = total.saturating_add(u64::from(amount.unwrap_or(0)));
         }
         total
     }

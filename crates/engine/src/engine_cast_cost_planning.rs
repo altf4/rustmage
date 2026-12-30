@@ -875,6 +875,7 @@ impl FundingState<'_> {
                             | OpponentNoncreatureSpellTaxAtManaValue { .. }
                             | OpponentSpellTaxDuringOwnTurn(_)
                             | OpponentSpellKindTax { .. }
+                            | ControllerCreatureSpellTax(_)
                             | NoncreatureSpellTax(_)
                             | OpponentNamedSpellTax(_)
                             | EnchantedPlayerNamedSpellTax(_)

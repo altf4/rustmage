@@ -469,6 +469,8 @@ pub enum StaticAbilityFragment {
     /// Increase opposing spell costs during the source controller’s turn.
     OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase an opponent's spell cost once if its effective kinds intersect this mask.
+    /// A generic increase on creature spells its source's controller casts.
+    ControllerCreatureSpellTax(u32),
     OpponentSpellKindTax {
         kinds: u16,
         generic: u32,

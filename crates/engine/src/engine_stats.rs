@@ -615,6 +615,7 @@ impl Game {
                 | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
                 | F::OpponentSpellTaxDuringOwnTurn(_)
                 | F::OpponentSpellKindTax { .. }
+                | F::ControllerCreatureSpellTax(_)
                 | F::NoncreatureSpellTax(_)
                 | F::SpellTaxPerPriorCast
                 | F::OpponentCannotCastLinkedNames

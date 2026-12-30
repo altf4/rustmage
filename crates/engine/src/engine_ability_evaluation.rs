@@ -65,6 +65,7 @@ struct Layers {
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
     static_cast_timing_filters: [Option<Rc<Vec<CastFilter>>>; 2],
+    spell_taxes: Option<Rc<spell_costs::StaticSpellTaxes>>,
     source_cast_name_bans: [Option<Rc<cast_permissions::SourceCastNameBans>>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
@@ -180,6 +181,7 @@ pub(super) fn during_visit<T>(
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
             static_cast_timing_filters: [None, None],
+            spell_taxes: None,
             source_cast_name_bans: [None, None],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
@@ -1174,6 +1176,18 @@ pub(super) fn static_cast_restrictions(
         scope.static_cast_restrictions[index] = Some(restrictions)
     });
     restrictions
+}
+
+pub(super) fn spell_taxes(
+    game: &Game,
+    collect: impl FnOnce() -> spell_costs::StaticSpellTaxes,
+) -> Rc<spell_costs::StaticSpellTaxes> {
+    if let Some(taxes) = current(game, |scope| scope.spell_taxes.clone()).flatten() {
+        return taxes;
+    }
+    let taxes = Rc::new(collect());
+    current(game, |scope| scope.spell_taxes = Some(Rc::clone(&taxes)));
+    taxes
 }
 
 /// Resolve active named sources and exile identities once; each spell tests its own face name.

@@ -622,10 +622,7 @@ const CREATURE_TAX: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::OpponentSpellKindTax {
-            kinds: CREATURE_KIND,
-            generic: 1,
-        }],
+        fragments: &[StaticAbilityFragment::ControllerCreatureSpellTax(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -649,5 +646,41 @@ fn a_creature_spell_tax_can_apply_only_to_its_sources_controller() {
         pay(&mut game);
         settle(&mut game);
         assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+    }
+}
+
+#[test]
+fn a_controller_creature_tax_cohort_is_priced_once_for_a_wide_action_menu() {
+    let provider = Card::from_name("Walking Ballista").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &CREATURE_TAX)]);
+    let caster = Player::P0;
+    for (provider_count, spell_count) in [(8, 16), (32, 16), (8, 32), (32, 32)] {
+        let mut game = scenario(caster);
+        game.state.players[caster.index()].mana = [0, 0, 0, 1, 0, provider_count + 3];
+        for _ in 0..provider_count {
+            spawn(&mut game, caster, provider, Zone::Battlefield);
+            spawn(&mut game, caster.other(), provider, Zone::Battlefield);
+        }
+        let spells: Vec<_> = (0..spell_count)
+            .map(|_| spawn(&mut game, caster, Card::HillGiant, Zone::Hand))
+            .collect();
+        Game::take_relation_reads();
+        let actions = game.legal_actions();
+        let reads = Game::take_relation_reads();
+        assert!(
+            spells
+                .iter()
+                .all(|&card| actions.contains(&Action::AnnounceCast { card }))
+        );
+        assert!(
+            reads <= 6 * u64::from(provider_count) + 8 * spell_count as u64 + 32,
+            "{reads} relation reads for {provider_count} providers per seat and {spell_count} spells"
+        );
+        game.state.players[caster.index()].mana[5] -= 1;
+        assert!(spells.iter().all(|&card| {
+            !game
+                .legal_actions()
+                .contains(&Action::AnnounceCast { card })
+        }));
     }
 }
