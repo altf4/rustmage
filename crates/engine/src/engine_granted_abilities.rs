@@ -218,6 +218,7 @@ impl Game {
                     && matches!(
                         a.condition.event(),
                         TriggerCondition::SelfCrewsOrSaddles
+                            | TriggerCondition::SelfCrewsVehicle
                             | TriggerCondition::ScryOrSurveil
                             | TriggerCondition::Surveilled
                             | TriggerCondition::FirstSurveilThisTurn

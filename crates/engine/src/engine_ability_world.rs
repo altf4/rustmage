@@ -678,7 +678,7 @@ pub(super) trait CharacteristicWorld {
         source: ObjectRef,
         actor: Player,
         object: ObjectRef,
-        subject: crew::ContributorSubject,
+        restricted: &linear::IdSet,
     ) -> bool {
         let o = self.object(object.card);
         object != source
@@ -687,10 +687,34 @@ pub(super) trait CharacteristicWorld {
             && o.controller == actor
             && !o.tapped
             && self.kinds(object.card) & 1 != 0
-            && (subject != crew::ContributorSubject::Vehicle
-                || !self.attachment_rule_applies(object.card, |f| {
-                    matches!(f, StaticAbilityFragment::AttachedCannotCrewVehicles)
-                }))
+            && !restricted.contains(linear::identity(Some(object)))
+    }
+    /// Collect the affected incarnations once for this immutable contributor world.
+    fn crew_restricted_contributors(&self, subject: crew::ContributorSubject) -> linear::IdSet {
+        let mut restricted = linear::IdSet::default();
+        if subject != crew::ContributorSubject::Vehicle {
+            return restricted;
+        }
+        let prohibits = |fragment: &StaticAbilityFragment| {
+            matches!(fragment, StaticAbilityFragment::AttachedCannotCrewVehicles)
+        };
+        let query = std::cell::OnceCell::new();
+        legality_work::charge(self.attachment_sources().len());
+        for &source in self.attachment_sources() {
+            let provider = self.object(source);
+            if let Some(recipient) = provider.attached_to
+                && !restricted.contains(linear::identity(Some(recipient)))
+                && provider.card.static_fragments().any(prohibits)
+                && self.reference(recipient.card) == recipient
+                && self.attached(self.reference(source), recipient.card)
+                && query
+                    .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
+                    .continuous_fragment_available(source, prohibits)
+            {
+                restricted.insert(linear::identity(Some(recipient)));
+            }
+        }
+        restricted
     }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.game()

@@ -388,7 +388,7 @@ impl Game {
             let history = &mut self.saddle_history_mut(source.object).contributors;
             crew_participants::remember_paid_contributors(history, &selected);
         }
-        self.tap_crew_saddle_participants(item.controller, source, &selected, "Mount");
+        self.tap_crew_saddle_participants(item.controller, source, &selected, true);
         self.state.priority = item.controller;
         self.push_stack_item(item);
         self.state.pending = Pending::Priority;
