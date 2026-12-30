@@ -71,6 +71,7 @@ fn sacrificed_blocker_remembers_only_its_attacker() {
     act(&mut g, Action::Block { blocker, attacker });
     act(&mut g, Action::FinishBlockers);
     act(&mut g, Action::Pass);
+    g.state.players[P.index()].mana = [0, 0, 0, 1, 0, 0];
     announce_activation(&mut g, blocker, 0);
     reject(
         &mut g,
@@ -162,7 +163,16 @@ fn resolution_type_is_chosen_before_any_library_information() {
     for player in [P, Q] {
         assert!(g.observe(player).zone_reveals.is_empty());
     }
-    assert_eq!(g.legal_actions().len(), 2);
+    assert_eq!(
+        g.legal_actions(),
+        [
+            Action::Concede,
+            Action::ChooseResolutionCardType {
+                card_type: CardTypeChoice::Creature
+            },
+            Action::ChooseResolutionCardType { card_type: LAND },
+        ]
+    );
     reject(
         &mut g,
         Action::ChooseResolutionCardType {
