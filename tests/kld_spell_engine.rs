@@ -684,3 +684,125 @@ fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
         );
     }
 }
+
+#[test]
+fn wide_retarget_only_visits_observers_matching_the_exact_target_facts() {
+    const MANY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::CREATURE,
+                min: 1,
+                max: 64,
+            }),
+            &[],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Shock").unwrap();
+    let redirect = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &MANY), (redirect, &REDIRECT)]);
+    let measure = |width, observers, provider, target_side, positive| {
+        let mut game = scenario(P);
+        let opponents = target_side == Q;
+        let counter_observer = provider == "Swarm Shambler";
+        let existing: Vec<_> = (0..width)
+            .map(|_| {
+                Target::Card(put(
+                    &mut game,
+                    target_side,
+                    "Grizzly Bears",
+                    Zone::Battlefield,
+                ))
+            })
+            .collect();
+        let new: Vec<_> = (0..width)
+            .map(|index| {
+                let name = if positive && index == 0 && !counter_observer {
+                    "Lunarch Veteran"
+                } else {
+                    "Grizzly Bears"
+                };
+                let target = put(&mut game, target_side, name, Zone::Battlefield);
+                if counter_observer {
+                    let kind = if !opponents || (positive && index == 0) {
+                        CounterKind::PlusOne
+                    } else {
+                        CounterKind::Stun
+                    };
+                    game.add_counter(target, kind, 1);
+                }
+                target
+            })
+            .collect();
+        let mut observer_id = None;
+        for _ in 0..observers {
+            let id = put(&mut game, target_side, provider, Zone::Battlefield);
+            if counter_observer {
+                game.add_counter(id, CounterKind::PlusOne, 1);
+            }
+            observer_id = Some(id);
+        }
+
+        let spell = spawn(&mut game, P, spell, Zone::Hand);
+        let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+        announce(&mut game, spell, &existing);
+        act(&mut game, Action::Pass);
+        cast(&mut game, redirect, Some(Target::Spell(spell)));
+        passes(&mut game);
+        for (index, &id) in new.iter().enumerate() {
+            act(
+                &mut game,
+                Action::SetStackTarget {
+                    index: index as u32,
+                    target: Target::Card(id),
+                },
+            );
+        }
+        Game::take_relation_reads();
+        act(&mut game, Action::FinishStackTargets);
+        let reads = Game::take_relation_reads();
+        let stack = &game.state.stack;
+        assert_eq!(stack.len(), if positive { 2 } else { 1 });
+        assert_eq!(
+            stack[0]
+                .targets
+                .iter()
+                .map(|bound| bound.target)
+                .collect::<Vec<_>>(),
+            new.iter().copied().map(Target::Card).collect::<Vec<_>>(),
+        );
+        if positive {
+            assert_eq!(stack[1].source.unwrap().id, observer_id.unwrap());
+            if !counter_observer {
+                assert_eq!(stack[1].entering_object, Some(game.object_ref(new[0])));
+            }
+            settle(&mut game);
+            if counter_observer {
+                assert_eq!(game.controlled_token_ids(target_side).count(), 1);
+            } else {
+                assert_eq!(game.object_view(new[0]).toughness, 3);
+            }
+        }
+        reads
+    };
+
+    let measurements = [
+        ("Swarm Shambler", Q),
+        ("Swarm Shambler", P),
+        ("Daru Spiritualist", Q),
+    ]
+    .map(|(provider, side)| {
+        let reads = [(8, 12), (32, 12), (8, 48), (32, 48)]
+            .map(|(width, observers)| measure(width, observers, provider, side, false));
+        eprintln!("{provider} on {side:?} retarget observer reads: {reads:?}");
+        (provider, side, reads)
+    });
+    measure(8, 1, "Swarm Shambler", Q, true);
+    measure(8, 1, "Daru Spiritualist", Q, true);
+    for (provider, side, reads) in measurements {
+        assert!(
+            reads[3] <= reads[1] + reads[2] + 64,
+            "{provider} on {side:?} scales as a target-by-observer product: {reads:?}"
+        );
+    }
+}
