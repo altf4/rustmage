@@ -224,7 +224,12 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         assert!(game.keywords(leaves_combat).contains(Keywords::TRAMPLE));
         assert!(game.keywords(still_attacking).contains(Keywords::TRAMPLE));
         assert!(!game.keywords(unrelated).contains(Keywords::TRAMPLE));
-        assert!(game.state.attackers.iter().any(|a| a.card == still_attacking && a.blocked));
+        assert!(
+            game.state
+                .attackers
+                .iter()
+                .any(|a| a.card == still_attacking && a.blocked)
+        );
         reach(&mut game, |g| g.state.step == Step::EndCombat);
         assert_eq!(game.state.players[defender.index()].life, 17);
     }

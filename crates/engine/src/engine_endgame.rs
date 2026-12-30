@@ -327,6 +327,7 @@ impl Game {
         self.state.hits.clear();
         self.state.damage_choices.clear();
         self.state.attack_declared = false;
+        self.finish_declared_block_combat();
         self.state.ending_turn = false;
         self.end_player_control_combat();
         if let Some(rules) = &mut self.state.combat_rules {

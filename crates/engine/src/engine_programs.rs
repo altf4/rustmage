@@ -19142,7 +19142,9 @@ impl Game {
                         self.prevent_next_controller_untaps(vec![event.object.card]);
                     }
                 }
-                Instruction::GrantTrampleToCreaturesBlockedByTarget => {}
+                Instruction::GrantTrampleToCreaturesBlockedByTarget => {
+                    self.grant_trample_to_creatures_blocked_by_target(&item);
+                }
                 Instruction::CopySourceOntoCombatDamageRecipient => {
                     if let Some(recipient) = item.event_subject(Subject::Event)
                         && let Some(recipe) = self.recipe_for_subject(&item, Subject::Source)
