@@ -591,3 +591,395 @@ fn conditional_bonuses_follow_control_and_the_correct_permanent_kind() {
             .contains(Keywords::MENACE)
     );
 }
+
+fn target_trigger(game: &mut Game, target: Target) {
+    act(game, Action::ChooseTarget { target });
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+}
+
+fn finish_if_offered(game: &mut Game, action: Action) {
+    if game.legal_actions().contains(&action) {
+        act(game, action);
+    }
+}
+
+#[test]
+fn diabolic_tutor_searches_privately_and_liberating_combustion_reveals_exact_name() {
+    let mut game = scenario(P);
+    let hidden = put(&mut game, P, "Shock", Zone::Library);
+    put_cast(&mut game, P, "Diabolic Tutor", None);
+    passes(&mut game);
+    assert!(game.observe(P).search_choice.is_some());
+    assert!(game.observe(Q).search_choice.is_none());
+    reject(&mut game, Action::FinishSearch);
+    act(&mut game, Action::ChooseSearch { card: hidden });
+    finish_if_offered(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(hidden).zone, Zone::Hand);
+    assert!(
+        !game
+            .observe(Q)
+            .known_hand
+            .contains(&game.object_ref(hidden))
+    );
+
+    let walker = put(&mut game, P, "Chandra, Pyrogenius", Zone::Graveyard);
+    let wrong = put(&mut game, P, "Chandra, Torch of Defiance", Zone::Graveyard);
+    let target = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    put_cast(
+        &mut game,
+        P,
+        "Liberating Combustion",
+        Some(Target::Card(target)),
+    );
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::ChooseSearchZones {
+            library: false,
+            graveyard: true,
+        },
+    );
+    reject(&mut game, Action::ChooseSearch { card: wrong });
+    act(&mut game, Action::ChooseSearch { card: walker });
+    finish_if_offered(&mut game, Action::FinishSearch);
+    assert!(
+        game.observe(Q)
+            .known_hand
+            .contains(&game.object_ref(walker))
+    );
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+}
+
+#[test]
+fn lost_legacy_exiles_matching_selected_cards_and_replaces_only_hand_cards() {
+    let mut game = scenario(P);
+    let hand = put(&mut game, Q, "Bear Cub", Zone::Hand);
+    let grave = put(&mut game, Q, "Bear Cub", Zone::Graveyard);
+    let library = put(&mut game, Q, "Bear Cub", Zone::Library);
+    put_cast(&mut game, P, "Lost Legacy", Some(Target::Player(Q)));
+    passes(&mut game);
+    let choose_name = |name| Action::ChooseEntryValue {
+        value: EntryChoiceValue::CardName(rustmage::CardName::from_name(name).unwrap()),
+    };
+    reject(&mut game, choose_name("Ornithopter"));
+    reject(&mut game, choose_name("Forest"));
+    act(&mut game, choose_name("Bear Cub"));
+    assert!(game.observe(Q).effect_choice.is_none());
+    for card in [hand, library] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::SelectResolutionExile { object });
+    }
+    act(&mut game, Action::FinishSearch);
+    assert_eq!(game.object_view(hand).zone, Zone::Exile);
+    assert_eq!(game.object_view(library).zone, Zone::Exile);
+    assert_eq!(game.object_view(grave).zone, Zone::Graveyard);
+    assert_eq!(game.observe(Q).players[Q.index()].hand_count, 1);
+}
+
+#[test]
+fn gonti_keeps_exact_private_cast_permission_after_leaving() {
+    let mut game = scenario(P);
+    let land = put(&mut game, Q, "Island", Zone::Library);
+    let chosen = put(&mut game, Q, "Shock", Zone::Library);
+    let keep = put(&mut game, Q, "Essence Scatter", Zone::Library);
+    let top = put(&mut game, Q, "Murder", Zone::Library);
+    let source = put_cast(&mut game, P, "Gonti, Lord of Luxury", None);
+    passes(&mut game);
+    assert!(
+        game.object_view(source)
+            .keywords
+            .contains(Keywords::DEATHTOUCH)
+    );
+    target_trigger(&mut game, Target::Player(Q));
+    passes(&mut game);
+    let remaining = game.observe(P).library_selection.unwrap().remaining;
+    assert_eq!(
+        remaining.iter().map(|row| row.id).collect::<Vec<_>>(),
+        [top, keep, chosen, land]
+    );
+    assert!(game.observe(Q).library_selection.is_none());
+    act(&mut game, Action::SelectLibrary { card: chosen });
+    act(&mut game, Action::FinishLibrarySelection);
+    assert!(game.exiled_face_down(game.object_ref(chosen)));
+    assert!(!game.observe(Q).objects.iter().any(|row| row.id == chosen));
+    game.move_object(source, Zone::Graveyard);
+    game.state.players[P.index()].mana = [0, 1, 0, 0, 0, 0];
+    act(&mut game, Action::AnnounceExile { card: chosen });
+    target_trigger(&mut game, Target::Player(Q));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+}
+
+#[test]
+fn combustible_gearhulk_gives_opponent_draw_or_mill_damage_choice() {
+    let mut game = scenario(P);
+    let physical =
+        ["Hill Giant", "Opt", "Forest"].map(|name| put(&mut game, P, name, Zone::Library));
+    let source = put_cast(&mut game, P, "Combustible Gearhulk", None);
+    passes(&mut game);
+    assert!(
+        game.object_view(source)
+            .keywords
+            .contains(Keywords::FIRST_STRIKE)
+    );
+    target_trigger(&mut game, Target::Player(Q));
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    for accept in [true, false] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseOptional { accept });
+        for card in physical {
+            assert_eq!(
+                branch.object_view(card).zone,
+                if accept { Zone::Hand } else { Zone::Graveyard }
+            );
+        }
+        assert_eq!(
+            branch.state.players[Q.index()].life,
+            if accept { 20 } else { 15 }
+        );
+    }
+}
+
+#[test]
+fn noxious_gearhulk_gains_toughness_only_when_destruction_succeeds() {
+    for (accept, indestructible, expected_life) in
+        [(true, false, 24), (true, true, 20), (false, false, 20)]
+    {
+        let mut game = scenario(P);
+        let target = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        game.add_counter(target, CounterKind::PlusOne, 1);
+        if indestructible {
+            game.state.objects[target as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        }
+        let source = put_cast(&mut game, P, "Noxious Gearhulk", None);
+        passes(&mut game);
+        assert!(game.object_view(source).keywords.contains(Keywords::MENACE));
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(source),
+            },
+        );
+        target_trigger(&mut game, Target::Card(target));
+        passes(&mut game);
+        act(&mut game, Action::ChooseOptional { accept });
+        assert_eq!(
+            game.object_view(target).zone,
+            if accept && !indestructible {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+        assert_eq!(game.state.players[P.index()].life, expected_life);
+    }
+}
+
+#[test]
+fn madcap_experiment_puts_first_artifact_into_play_and_counts_public_reveals() {
+    let mut game = scenario(P);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Library);
+    let middle = put(&mut game, P, "Forest", Zone::Library);
+    let first = put(&mut game, P, "Shock", Zone::Library);
+    put_cast(&mut game, P, "Madcap Experiment", None);
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(middle).zone, Zone::Library);
+    assert_eq!(game.object_view(first).zone, Zone::Library);
+    assert_eq!(game.state.players[P.index()].life, 17);
+    assert!(game.observe(Q).zone_reveals.len() >= 3);
+}
+
+fn pay_sacrifices(game: &mut Game, donors: &[CardId]) {
+    let mut donors = donors.iter();
+    for _ in 0..20 {
+        match game.state.pending {
+            Pending::Priority => {
+                assert!(donors.next().is_none());
+                return;
+            }
+            Pending::CastCosts { .. } => choose(game, |action| {
+                matches!(action, Action::ChooseCastCost { .. })
+            }),
+            Pending::PayCosts { .. } => pay(game),
+            Pending::AdditionalCost { .. } => {
+                let object = game.object_ref(*donors.next().expect("exact sacrifice"));
+                act(game, Action::ChooseAdditionalCost { object });
+            }
+            ref pending => panic!("unexpected payment decision {pending:?}"),
+        }
+    }
+    panic!("payment did not settle");
+}
+
+#[test]
+fn sacrifice_spells_lock_the_exact_payment_and_distinct_effect() {
+    for (name, draws) in [("Morbid Curiosity", true), ("Incendiary Sabotage", false)] {
+        let mut game = scenario(P);
+        let own = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+        let card = put(&mut game, P, name, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card });
+        pay_sacrifices(&mut game, &[if draws { own } else { artifact }]);
+        assert_eq!(game.object_view(victim).damage, 0);
+        assert_eq!(
+            game.object_view(if draws { own } else { artifact }).zone,
+            Zone::Graveyard
+        );
+        settle(&mut game);
+        assert_eq!(
+            game.observe(P).players[P.index()].hand_count,
+            if draws { 2 } else { 0 }
+        );
+        assert_eq!(
+            game.object_view(victim).zone,
+            if draws {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+        if !draws {
+            assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+        }
+    }
+}
+
+#[test]
+fn eliminate_binds_same_x_to_distinct_target_and_sacrifice_groups() {
+    let mut game = scenario(P);
+    let cost = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let other_cost = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let target = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let source = put(&mut game, P, "Eliminate the Competition", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    let mut zero = game.clone();
+    act(&mut zero, Action::ChooseX { value: 0 });
+    pay_sacrifices(&mut zero, &[]);
+    assert!(zero.state.stack.last().unwrap().targets.is_empty());
+    settle(&mut zero);
+    assert_eq!(zero.object_view(target).zone, Zone::Battlefield);
+    act(&mut game, Action::ChooseX { value: 2 });
+    let repeats = Action::ChooseTarget {
+        target: Target::Card(cost),
+    };
+    act(&mut game, repeats.clone());
+    reject(&mut game, repeats);
+    target_trigger(&mut game, Target::Card(target));
+    pay_sacrifices(&mut game, &[cost, other_cost]);
+    assert_eq!(game.object_view(cost).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(other_cost).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+}
+
+#[test]
+fn fateful_showdown_counts_damage_before_discard_and_draws_actual_discard_count() {
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Opt", Zone::Hand);
+    let second = put(&mut game, P, "Murder", Zone::Hand);
+    let draw = put(&mut game, P, "Shock", Zone::Library);
+    put_cast(&mut game, P, "Fateful Showdown", Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(draw).zone, Zone::Hand);
+    assert_eq!(game.observe(P).players[P.index()].hand_count, 2);
+}
+
+#[test]
+fn harsh_scrutiny_reveals_hand_and_scries_even_without_a_creature() {
+    for creature in [false, true] {
+        let mut game = scenario(P);
+        let noncreature = put(&mut game, Q, "Opt", Zone::Hand);
+        let eligible = creature.then(|| put(&mut game, Q, "Grizzly Bears", Zone::Hand));
+        let top = put(&mut game, P, "Mountain", Zone::Library);
+        put_cast(&mut game, P, "Harsh Scrutiny", Some(Target::Player(Q)));
+        passes(&mut game);
+        assert!(
+            game.observe(P)
+                .known_hand
+                .contains(&game.object_ref(noncreature))
+        );
+        if let Some(card) = eligible {
+            let object = Some(game.object_ref(card));
+            reject(&mut game, Action::ChooseHandCard { object: None });
+            act(&mut game, Action::ChooseHandCard { object });
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        }
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: top,
+                destination: LibraryDestination::Bottom,
+            },
+        );
+        assert_eq!(
+            game.state.players[P.index()].library.first().copied(),
+            Some(top)
+        );
+    }
+}
+
+#[test]
+fn disintegration_checks_artifact_after_destruction_and_uses_target_controller() {
+    let mut game = scenario(P);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.state.objects[victim as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    let only_artifact = put(&mut game, P, "Ornithopter", Zone::Battlefield);
+    let mut own = game.clone();
+    put_cast(
+        &mut own,
+        P,
+        "Unlicensed Disintegration",
+        Some(Target::Card(only_artifact)),
+    );
+    settle(&mut own);
+    assert_eq!(own.object_view(only_artifact).zone, Zone::Graveyard);
+    assert_eq!(own.state.players[P.index()].life, 20);
+
+    put_cast(
+        &mut game,
+        P,
+        "Unlicensed Disintegration",
+        Some(Target::Card(victim)),
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[Q.index()].life, 17);
+}
+
+#[test]
+fn spark_uses_exact_exiled_mana_value_or_grants_an_ordinary_play() {
+    for accept in [false, true] {
+        let mut game = scenario(P);
+        let top = put(
+            &mut game,
+            P,
+            if accept { "Opt" } else { "Mountain" },
+            Zone::Library,
+        );
+        let target = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        put_cast(
+            &mut game,
+            P,
+            "Spark of Creativity",
+            Some(Target::Card(target)),
+        );
+        passes(&mut game);
+        assert_eq!(game.object_view(top).zone, Zone::Exile);
+        act(&mut game, Action::ChooseOptional { accept });
+        assert_eq!(game.object_view(target).damage, i128::from(accept));
+        if !accept {
+            act(&mut game, Action::PlayLand { card: top });
+            assert_eq!(game.object_view(top).zone, Zone::Battlefield);
+        }
+    }
+}

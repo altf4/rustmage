@@ -46,5 +46,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "e759f75c52513ff4702fecc196ac14e3c579969a34c8470c7f44ded97a3560bd"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::diabolic_tutor_searches_privately_and_liberating_combustion_reveals_exact_name"
+  ]
 }

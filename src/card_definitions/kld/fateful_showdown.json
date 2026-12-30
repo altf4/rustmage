@@ -61,5 +61,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "1013f128ab6a6b492c9fa2f6a2d39edbc59e80a914bbf8854e6ba469177fa767"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::fateful_showdown_counts_damage_before_discard_and_draws_actual_discard_count"
+  ]
 }

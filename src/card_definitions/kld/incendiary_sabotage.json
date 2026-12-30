@@ -66,5 +66,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "672dcca9070efabbc17752617b1b246df2f2a71e50a9183b3b449c1078c70f1b"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::sacrifice_spells_lock_the_exact_payment_and_distinct_effect"
+  ]
 }

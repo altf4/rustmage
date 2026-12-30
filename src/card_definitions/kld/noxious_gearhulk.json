@@ -101,5 +101,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "4e1ea57de695f8e8a4a6b5fdf437f9ebf0613c4dabeb95f5e0179b2af2c94aac"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::noxious_gearhulk_gains_toughness_only_when_destruction_succeeds"
+  ]
 }

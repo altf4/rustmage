@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility::untargeted(
             TriggerCondition::YOUR_END_STEP,
             &[
-                Instruction::PayPlayerCountersOrSkip {
+                Instruction::MayPayPlayerCounters {
                     cost: PlayerCounterCost {
                         kind: PlayerCounterKind::Energy,
                         amount: 2,

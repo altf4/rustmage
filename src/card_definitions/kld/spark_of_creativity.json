@@ -106,5 +106,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "d2d3530d4b66174bcd81f98d0c01098d135a8bab5fba489fbf5695d171eaab00"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::spark_uses_exact_exiled_mana_value_or_grants_an_ordinary_play"
+  ]
 }
