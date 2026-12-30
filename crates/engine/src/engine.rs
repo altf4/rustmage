@@ -2868,6 +2868,12 @@ enum Pending {
     SourceCounterAmount {
         player: Player,
     },
+    PlayerCounterAmount {
+        player: Player,
+        kind: crate::cards::PlayerCounterKind,
+        maximum: u64,
+        skip_to: usize,
+    },
     ManaRollback {
         player: Player,
     },
@@ -4383,6 +4389,14 @@ impl SourceCounterChoiceView {
                 .is_none_or(|values| values.binary_search(&amount).is_ok())
     }
 }
+/// An optional player-counter payment. Zero declines the effect.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlayerCounterChoiceView {
+    pub kind: crate::cards::PlayerCounterKind,
+    pub maximum: u64,
+}
+
 /// Incremental, owned selection; counters change together when the player finishes.
 /// These intermediate steps are an implementation of one rules choice. Only the
 /// decision-making player and players sharing their information see the partial
@@ -4408,6 +4422,8 @@ pub struct LegalActionSpace {
     pub player_counter_removal: Option<PlayerCounterRemovalDomain>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_counter_choice: Option<PlayerCounterChoiceView>,
     pub mana_lot_spend: Option<ManaLotSpendRange>,
     pub mana_payment: Option<ManaPaymentDomain>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -4493,6 +4509,8 @@ pub struct Observation {
     pub hand_library_search: Option<HandLibrarySearchView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_counter_choice: Option<PlayerCounterChoiceView>,
     /// Frozen relevant public events; present only with a public historical observer.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_facts: Option<[TurnFactsView; 2]>,
@@ -5759,6 +5777,7 @@ impl Game {
             | Pending::BeholdCost { player }
             | Pending::ResolutionX { player }
             | Pending::SourceCounterAmount { player }
+            | Pending::PlayerCounterAmount { player, .. }
             | Pending::EntryBatchCopy { player }
             | Pending::TargetCounterRemoval { player }
             | Pending::X { player }
@@ -5900,6 +5919,7 @@ impl Game {
             counter_removal: self.counter_removal_domain(),
             player_counter_removal: self.player_counter_removal_domain(),
             source_counter_choice: self.source_counter_choice(),
+            player_counter_choice: self.player_counter_choice(),
             mana_lot_spend: self.mana_lot_spend_range(),
             mana_payment: self.mana_payment_domain(),
             special_mana_payments: special_mana_payments(&choices),
@@ -6158,6 +6178,9 @@ impl Game {
                     } else if let Action::ChooseSourceCounterAmount { amount } = &action {
                         self.source_counter_choice()
                             .is_some_and(|domain| domain.contains(*amount))
+                    } else if let Action::ChoosePlayerCounterAmount { amount } = &action {
+                        self.player_counter_choice()
+                            .is_some_and(|domain| *amount <= domain.maximum)
                     } else if let Action::AllocateTargetAmount { amount } = &action {
                         self.target_amount_choice()
                             .is_some_and(|d| *amount >= d.minimum && *amount <= d.maximum)
@@ -9323,6 +9346,25 @@ impl Game {
                     }
                 }
             }
+            Pending::PlayerCounterAmount { maximum, .. } => {
+                if let Some(Action::ChoosePlayerCounterAmount { amount }) = proposed {
+                    return *amount <= maximum
+                        && emit(Action::ChoosePlayerCounterAmount { amount: *amount });
+                }
+                if maximum <= 64 {
+                    for amount in 0..=maximum {
+                        if emit(Action::ChoosePlayerCounterAmount { amount }) {
+                            return true;
+                        }
+                    }
+                } else {
+                    for amount in [0, maximum / 2, maximum] {
+                        if emit(Action::ChoosePlayerCounterAmount { amount }) {
+                            return true;
+                        }
+                    }
+                }
+            }
             Pending::X { .. } | Pending::ResolutionX { .. } | Pending::PlotX { .. } => {
                 if matches!(s.pending, Pending::ResolutionX { .. })
                     && self.can_decline_variable_resolution_mana()
@@ -12039,6 +12081,9 @@ impl Game {
             Action::FinishCrew => self.finish_crew_payment(),
             Action::ChooseSourceCounterAmount { amount } => {
                 self.choose_source_counter_amount(amount)
+            }
+            Action::ChoosePlayerCounterAmount { amount } => {
+                self.complete_variable_player_counter_payment(amount);
             }
             Action::ChooseX { value }
                 if matches!(self.state.pending, Pending::FaceUpPayment { .. }) =>
@@ -17386,6 +17431,11 @@ impl Game {
             } else {
                 None
             },
+            player_counter_choice: if owns_choice {
+                self.player_counter_choice()
+            } else {
+                None
+            },
             x_choice: if owns_choice { self.x_choice() } else { None },
             solved_cases: s
                 .solved_cases
@@ -17831,6 +17881,7 @@ impl Game {
                 Pending::Manifest { .. } => "manifest",
                 Pending::ResolutionX { .. } => "resolution_x",
                 Pending::SourceCounterAmount { .. } => "source_counter_amount",
+                Pending::PlayerCounterAmount { .. } => "player_counter_amount",
                 Pending::TargetCounterRemoval { .. } => "target_counter_removal",
                 Pending::EntryBatchCopy { .. } => "entry_batch_copy",
                 Pending::X { .. } => "x",

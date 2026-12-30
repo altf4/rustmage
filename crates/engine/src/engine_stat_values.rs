@@ -1870,6 +1870,7 @@ impl Game {
             | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
+            | AmountValue::PaidPlayerCounters
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
             | AmountValue::ChosenXWithThresholdMultiplier { .. }

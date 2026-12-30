@@ -283,7 +283,7 @@ check_record!(
     LegalActionSpace,
     switch [],
     replay [
-        choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, mana_lot_spend,
+        choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, player_counter_choice, mana_lot_spend,
         mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
     ]
 );
@@ -525,7 +525,7 @@ check_record!(
         exile_continuation, exiled_type_replacements, repeated_instruction_remaining, connive,
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
-        original_single_spell_card_target, moved_count, exiled_library_land,
+        original_single_spell_card_target, moved_count, paid_player_counters, exiled_library_land,
         exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,

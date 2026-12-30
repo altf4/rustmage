@@ -51,6 +51,7 @@ decision_kinds! {
     Enlist(player),
     BlockPayment(player),
     SourceCounterAmount(player),
+    PlayerCounterAmount(player, kind, maximum, skip_to),
     ManaRollback(player),
     LinkedChoice(player),
     MiracleReveal(player),

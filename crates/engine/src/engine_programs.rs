@@ -149,6 +149,7 @@ pub(super) struct Resolution {
     /// Resolution may discard illegal bindings, which cannot qualify a multi-target spell.
     pub original_single_spell_card_target: bool,
     pub moved_count: Option<u64>,
+    pub paid_player_counters: u64,
     pub(super) exiled_library_land: bool,
     pub(super) exiled_library_nonland: bool,
     pub remembered_draws: Option<u64>,
@@ -6237,6 +6238,7 @@ impl Game {
             target_group: 0,
             original_single_spell_card_target,
             moved_count: None,
+            paid_player_counters: 0,
             exiled_library_land: false,
             exiled_library_nonland: false,
             remembered_draws: None,
@@ -17307,6 +17309,39 @@ impl Game {
                     let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
                     assert!(skip_to <= resolution.program.len());
                     if self.state.players[item.controller.index()].can_pay_counter_cost(cost) {
+                        self.state.pending = Pending::EffectOptional {
+                            player: item.controller,
+                            skip_to,
+                        };
+                        return Ok(());
+                    }
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+                Instruction::MayPayVariablePlayerCounters { kind, skip } => {
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                    assert!(skip_to <= resolution.program.len());
+                    self.state.active_resolution_mut().paid_player_counters = 0;
+                    let maximum = self.state.players[item.controller.index()].player_counter(kind);
+                    if maximum != 0 {
+                        self.state.pending = Pending::PlayerCounterAmount {
+                            player: item.controller,
+                            kind,
+                            maximum,
+                            skip_to,
+                        };
+                        return Ok(());
+                    }
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+                Instruction::MayPayScaledPlayerCounters { kind, amount, skip } => {
+                    let skip_to = resolution.pc.checked_add(skip).ok_or("program offset")?;
+                    assert!(skip_to <= resolution.program.len());
+                    self.state.active_resolution_mut().paid_player_counters = 0;
+                    let payer = &self.state.players[item.controller.index()];
+                    if self
+                        .scaled_player_counter_cost(&item, kind, amount)
+                        .is_some_and(|cost| payer.can_pay_counter_cost(cost))
+                    {
                         self.state.pending = Pending::EffectOptional {
                             player: item.controller,
                             skip_to,

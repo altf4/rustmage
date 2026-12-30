@@ -8169,6 +8169,18 @@ pub enum Instruction {
         cost: PlayerCounterCost,
         skip: usize,
     },
+    /// Choose a positive amount up to the controller's available counters, or
+    /// decline with zero. The dependent block reads the amount actually paid.
+    MayPayVariablePlayerCounters {
+        kind: PlayerCounterKind,
+        skip: usize,
+    },
+    /// Offer the exact evaluated cost, including a zero cost.
+    MayPayScaledPlayerCounters {
+        kind: PlayerCounterKind,
+        amount: AmountValue,
+        skip: usize,
+    },
     /// Pay the counters when possible, otherwise skip the success block.
     PayPlayerCountersOrSkip {
         cost: PlayerCounterCost,
@@ -11258,6 +11270,7 @@ impl Instruction {
             | Self::PutLandCards { maximum: value, .. }
             | Self::PutPlayerCountersScaled { amount: value, .. }
             | Self::PutRememberedPermanentCounters { amount: value, .. }
+            | Self::MayPayScaledPlayerCounters { amount: value, .. }
             | Self::ReduceColoredSpellCostsThisTurn { amount: value, .. }
             | Self::ReduceNextInstantSorceryCostThisTurn(value)
             | Self::ReflexiveWithTargetLimit { limit: value, .. }
@@ -11737,6 +11750,8 @@ pub enum AmountValue {
     RememberedExileManaValue,
     /// Actual completed departure events of this packet's additional cost.
     PaidAdditionalCostCount,
+    /// Actual counters spent by the preceding optional player-counter payment.
+    PaidPlayerCounters,
     /// Chosen cardinality for an X nonmana cost, retained even if replaced.
     PaidAdditionalCostSelectionCount,
     Multiple {

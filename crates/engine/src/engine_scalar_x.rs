@@ -920,6 +920,11 @@ impl Game {
                 })
                 .count() as u128,
             AmountValue::MovedCount => moved_count(),
+            AmountValue::PaidPlayerCounters => self
+                .state
+                .resolving
+                .as_ref()
+                .map_or(0, |resolution| u128::from(resolution.paid_player_counters)),
             AmountValue::RememberedControllerCount => self
                 .state
                 .resolving

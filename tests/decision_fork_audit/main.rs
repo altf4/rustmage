@@ -56,6 +56,7 @@ mod hou_eternalize;
 mod hou_green;
 mod hou_white;
 mod interruptions;
+mod kld_counter_payment;
 mod layout;
 mod library;
 mod links;
@@ -134,6 +135,7 @@ macro_rules! families {
 }
 families! {
     hands: [HandCardChoice],
+    kld_counter_payment: [PlayerCounterAmount],
     xln_black_red: [RevealedLibraryLifeChoice],
     links: [LinkedExile, RevealedLinkedPlay],
     piles: [LinkedChoice],

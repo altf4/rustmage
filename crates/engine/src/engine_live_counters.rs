@@ -422,18 +422,69 @@ impl Game {
         .then_some(source.id)
     }
 
+    pub fn player_counter_choice(&self) -> Option<PlayerCounterChoiceView> {
+        let Pending::PlayerCounterAmount { kind, maximum, .. } = self.state.pending else {
+            return None;
+        };
+        Some(PlayerCounterChoiceView { kind, maximum })
+    }
+
+    pub(super) fn complete_variable_player_counter_payment(&mut self, amount: u64) {
+        let Pending::PlayerCounterAmount {
+            player,
+            kind,
+            skip_to,
+            ..
+        } = self.state.pending
+        else {
+            unreachable!("variable player-counter payment");
+        };
+        if amount == 0 {
+            self.state.active_resolution_mut().pc = skip_to;
+        } else {
+            let cost = crate::cards::PlayerCounterCost { kind, amount };
+            assert!(self.state.players[player.index()].try_pay_counter_cost(cost));
+            self.state.active_resolution_mut().paid_player_counters = amount;
+        }
+        self.run_program();
+    }
+
+    pub(super) fn scaled_player_counter_cost(
+        &self,
+        item: &SpellView,
+        kind: crate::cards::PlayerCounterKind,
+        amount: AmountValue,
+    ) -> Option<crate::cards::PlayerCounterCost> {
+        Some(crate::cards::PlayerCounterCost {
+            kind,
+            amount: u64::try_from(self.item_amount(amount, item)).ok()?,
+        })
+    }
+
     pub(super) fn complete_optional_player_counters(&mut self, skip_to: usize) {
         let resolution = self.state.active_resolution();
-        let Some(Instruction::MayPayPlayerCounters { cost, .. }) = resolution
+        let payer = resolution.item.controller;
+        match resolution
             .program
             .get(resolution.pc.saturating_sub(1))
             .copied()
-        else {
-            return;
-        };
-        let payer = resolution.item.controller;
-        if !self.state.players[payer.index()].try_pay_counter_cost(cost) {
-            self.state.active_resolution_mut().pc = skip_to;
+        {
+            Some(Instruction::MayPayPlayerCounters { cost, .. }) => {
+                if !self.state.players[payer.index()].try_pay_counter_cost(cost) {
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+            }
+            Some(Instruction::MayPayScaledPlayerCounters { kind, amount, .. }) => {
+                let cost = self.scaled_player_counter_cost(&resolution.item, kind, amount);
+                if let Some(cost) = cost
+                    .filter(|&cost| self.state.players[payer.index()].try_pay_counter_cost(cost))
+                {
+                    self.state.active_resolution_mut().paid_player_counters = cost.amount;
+                } else {
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+            }
+            _ => {}
         }
     }
 

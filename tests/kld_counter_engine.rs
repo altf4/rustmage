@@ -4,10 +4,6 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const ENERGY: PlayerCounterKind = PlayerCounterKind::Energy;
-const TWO: PlayerCounterCost = PlayerCounterCost {
-    kind: ENERGY,
-    amount: 2,
-};
 
 const GAIN_THREE: Instruction = Instruction::PutPlayerCountersScaled {
     players: PlayerSet::Controller,
@@ -20,8 +16,11 @@ const VARIABLE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             GAIN_THREE,
-            Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
-            Instruction::gain_life(2),
+            Instruction::MayPayVariablePlayerCounters {
+                kind: ENERGY,
+                skip: 1,
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::PaidPlayerCounters),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,7 +31,11 @@ const SCALED: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             GAIN_THREE,
-            Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
+            Instruction::MayPayScaledPlayerCounters {
+                kind: ENERGY,
+                amount: AmountValue::TargetPermanentManaValue(0),
+                skip: 1,
+            },
             Instruction::gain_life(2),
         ],
     ),
@@ -82,11 +85,7 @@ fn energy(game: &Game, player: Player) -> u64 {
 }
 
 fn payment(amount: u64) -> Action {
-    serde_json::from_value(serde_json::json!({
-        "kind": "ChoosePlayerCounterAmount",
-        "amount": amount,
-    }))
-    .expect("the exact variable counter payment action")
+    Action::ChoosePlayerCounterAmount { amount }
 }
 
 #[test]

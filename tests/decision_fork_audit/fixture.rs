@@ -486,6 +486,7 @@ impl Trial<'_> {
             Action::ChoosePlayerCounterRemoval { .. } => "player_counter_removal",
             Action::AssignDamage { .. } => "damage_assignment",
             Action::ChooseSourceCounterAmount { .. } => "source_counter_choice",
+            Action::ChoosePlayerCounterAmount { .. } => "player_counter_choice",
             Action::AllocateTargetAmount { .. } => "target_amount",
             _ => panic!("missing numeric domain check for {action:?}"),
         };
