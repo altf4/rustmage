@@ -1007,7 +1007,7 @@ fn the_sized_companion_waits_for_the_spirits_entry_and_keeps_full_signed_graveya
     activate_separator(&mut game, separator, original);
 
     reach_choice(&mut game);
-    assert!(matches!(game.state.pending, Pending::EntryChoice { .. }));
+    assert!(matches!(game.state.pending, Pending::EntryValue { .. }));
     assert_eq!(game.object_view(original).zone, Zone::Exile);
     assert_eq!(game.controlled_token_ids(player).count(), 0);
     let choice = Action::ChooseEntryValue {
